@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static kr.modusplant.jooq.Tables.*;
 import static org.jooq.impl.DSL.*;
@@ -29,6 +30,16 @@ public class MemberJooqRepository {
                 .join(PLANT_INFO).on(PLANT_INFO_PHOTO.PLANT_INFO_ID.eq(PLANT_INFO.ID))
                 .where(PLANT_INFO.MEMBER_UUID.eq(memberId))
                 .fetchInto(String.class);
+    }
+
+    public List<String> getPlantRecordFileKeysByMemberId(UUID memberId) {
+        return dsl.select(PLANT_RECORD.VIDEO_KEY, PLANT_RECORD.THUMBNAIL_KEY)
+                .from(PLANT_RECORD)
+                .where(PLANT_RECORD.AUTH_MEMB_UUID.eq(memberId))
+                .fetch()
+                .stream()
+                .flatMap(fileKeys -> Stream.of(fileKeys.value1(), fileKeys.value2()))
+                .toList();
     }
 
     public void deleteNotificationsByMemberIdAndPostUlids(UUID memberId, String[] publishedPostUlids) {
@@ -105,7 +116,10 @@ public class MemberJooqRepository {
 
                 // plant_info_photo는 FK의 ON DELETE CASCADE로 삭제
                 dsl.deleteFrom(PLANT_INFO)
-                        .where(PLANT_INFO.MEMBER_UUID.eq(memberId))
+                        .where(PLANT_INFO.MEMBER_UUID.eq(memberId)),
+
+                dsl.deleteFrom(PLANT_RECORD)
+                        .where(PLANT_RECORD.AUTH_MEMB_UUID.eq(memberId))
 
         ).execute();
     }

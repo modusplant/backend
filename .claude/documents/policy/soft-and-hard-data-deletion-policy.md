@@ -13,7 +13,10 @@ and Redis keys removed in the same flow, and to the cascade rules declared at th
 | Data | Delete type | Effect |
 |---|---|---|
 | comment (`comm_comment`) | soft-delete | `is_deleted` set to `true`; the row stays |
+| plant record (`plant_record`) | soft-delete | `is_published` set to `DELETED`; the row stays |
 | every other table | hard-delete | the row is removed |
+
+Member withdrawal hard-deletes the member's comments and plant records whatever their state (section 2.3).
 
 ---
 
@@ -43,6 +46,7 @@ Every other hard-deleted row is removed without a copy, including:
 - member profile, member terms, member auth, and member
 - refresh tokens and FCM tokens (`refresh_token`, `fcm_token`)
 - plant spaces, plant information, and plant information photos
+- plant records (`plant_record`), on member withdrawal
 - pending-file records (`pending_file`)
 
 ### 2.3 Related-Data Handling per Flow
@@ -64,8 +68,8 @@ role, the reported comment is soft-deleted (section 3), without the author check
 transaction.
 
 **Member withdrawal**: in this order:
-1. S3 objects (every image of the member's published and draft posts, every plant information photo, the profile image)
-   and Redis keys (other members' recently-viewed entries and view counts of the published posts; the member's
+1. S3 objects (every image of the member's published and draft posts, every plant information photo, the video and
+   thumbnail of every plant record, the profile image) and Redis keys (other members' recently-viewed entries and view counts of the published posts; the member's
    recently-viewed entries and search history) are removed by events handled after the transaction commits; the
    comment-choice cache keys of the member's chosen comments are removed the same way, synchronously.
 2. Notifications whose actor or recipient is the member, that target one of the member's published posts or a comment in
@@ -80,7 +84,7 @@ transaction.
 8. Archive and report member identifiers are set to `null`.
 9. The remaining member rows are deleted: `refresh_token`, `comm_post_like`, `comm_comment_like`, `comm_post_bookmark`,
    `comm_post_abu_rep`, `comm_comment_abu_rep`, `site_member_prof`, `site_member_term`, `site_member_auth`,
-   `site_member`, `fcm_token`, `plant_space`, `plant_info` (`plant_info_photo` by cascade).
+   `site_member`, `fcm_token`, `plant_space`, `plant_info` (`plant_info_photo` by cascade), `plant_record`.
 
 **Proposal/bug report removal**: image S3 objects are removed by an event handled after the transaction commits; the
 report is archived, then deleted.
@@ -102,6 +106,9 @@ Comment counts are computed at read time; no counter column is stored:
 | comment count of a post (post lists, member post lists, search) | included |
 | comments written by a member (list and total) | excluded |
 | post search matching on comment content | excluded |
+
+A plant record is soft-deleted only by setting `plant_record.is_published` to `DELETED`
+(`PlantRecordEntity.markAsDeleted()`); the row is left as it is.
 
 ---
 
