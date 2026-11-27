@@ -40,6 +40,7 @@ Each pattern applies wherever the area has that layer.
 
 **Request DTOs** (`usecase/request/`):
 - Java records carrying Bean Validation annotations and Swagger `@Schema`; deserialized directly from external input
+- The REST Controller may pass one to the adapter Controller as it is, in place of a record
 
 **Response DTOs** (`usecase/response/`):
 - Java records
