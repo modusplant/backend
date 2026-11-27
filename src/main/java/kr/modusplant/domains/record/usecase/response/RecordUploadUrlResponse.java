@@ -27,7 +27,7 @@ public record RecordUploadUrlResponse(
     @Override
     public @NonNull String toString() {
         return "RecordUploadUrlResponse[recordId=" + recordId +
-                ", uploadUrl=" + uploadUrl +
+                ", uploadUrl=" + maskAnyString(uploadUrl) +
                 ", uploadToken=" + maskAnyString(uploadToken) +
                 ", requiredHeaders=" + requiredHeaders +
                 ", expiresAt=" + expiresAt +
