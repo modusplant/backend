@@ -13,9 +13,10 @@ fields; the rules below are otherwise shared.
   - Any call to the connector's MCP tools that the workflow specifies.
   - Reading the local files the workflow names as inputs, and composing external content from them.
   - Writing fetched external content to the local files the workflow names as outputs.
+  - Running a command the workflow gives literally, as written, when the connector has the Bash tool.
   - Comparing the fetched or updated external content against what the workflow requires.
-- If the workflow contains any other step (e.g. editing a local file or running a shell command), return `FAILED`
-  before any MCP call, so that no part of the workflow runs.
+- If the workflow contains any other step (e.g. editing a local file or running a shell command it does not give
+  literally), return `FAILED` before any MCP call, so that no part of the workflow runs.
 
 ---
 
