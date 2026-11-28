@@ -10,7 +10,7 @@ hooks:
     - matcher: Bash
       hooks:
         - type: command
-          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/allow-skill-script-only.sh"
+          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/allow-skill-python-script-only.sh"
 ---
 
 # Workflow

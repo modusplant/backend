@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Extract table sections from a saved Confluence MCP response.
 
-Commands:
-  extract --source <response-file> --tables <table>[,<table>...] --output <section-file>
+Usage:
+  --source <response-file> --tables <table>[,<table>...] --output <section-file>
 
 The source is a getConfluenceContent or updateConfluenceContent response as JSON, holding the page HTML at
 data.body.value. The output's first line is `snapshotToken<TAB><token>` (`-` when the response has none); each
@@ -71,11 +71,9 @@ def extract(source, tables, output):
 
 def main():
     parser = argparse.ArgumentParser()
-    commands = parser.add_subparsers(dest="command", required=True)
-    extract_parser = commands.add_parser("extract")
-    extract_parser.add_argument("--source", required=True)
-    extract_parser.add_argument("--tables", required=True)
-    extract_parser.add_argument("--output", required=True)
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--tables", required=True)
+    parser.add_argument("--output", required=True)
     arguments = parser.parse_args()
     tables = list(dict.fromkeys(table.strip() for table in arguments.tables.split(",") if table.strip()))
     try:

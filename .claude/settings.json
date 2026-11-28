@@ -24,8 +24,8 @@
       "Bash(docker compose logs*)",
       "Bash(docker compose config -q)",
 
-      "Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/confluence_page.py*)",
-      "Bash(python3 .claude/skills/visualize-docker-container-dependency/scripts/build_graph.py*)",
+      "Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/extract_confluence_table_section.py*)",
+      "Bash(python3 .claude/skills/visualize-docker-container-dependency/scripts/build_container_dependency_graph.py*)",
 
       "Edit(/.claude/logs/**)",
       "Edit(/.claude/output-styles/**)",
