@@ -4,7 +4,13 @@ description: Execute the Atlassian workflow given in the prompt through the Atla
 background: true
 mcpServers:
   - claude.ai Atlassian Rovo
-disallowedTools: Edit, Bash, Agent
+disallowedTools: Edit, Agent
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/allow-skill-script-only.sh"
 ---
 
 # Workflow
