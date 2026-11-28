@@ -10,7 +10,7 @@ Workflow, per page:
 2. Take the response file: the file the response was saved to, if it was saved to a file; otherwise the page's raw
    file, after writing the response JSON to it as-is.
 3. From the project root, run
-   `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/confluence_page.py extract --tables <page's tables, comma-separated> --output <absolute path of the page's section file> --source`
+   `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/extract_confluence_table_section.py --tables <page's tables, comma-separated> --output <absolute path of the page's section file> --source`
    followed by one space and the response file's absolute path, and confirm it prints `EXTRACTED`.
 
 # Resources
@@ -38,7 +38,7 @@ Workflow, per page:
    response contains the page body. Take the response file: the file the response was saved to, if it was saved to a
    file; otherwise the page's raw file, after writing the response JSON to it as-is.
 4. From the project root, run
-   `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/confluence_page.py extract --tables <page's tables, comma-separated> --output <absolute path of the page's section file> --source`
+   `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/extract_confluence_table_section.py --tables <page's tables, comma-separated> --output <absolute path of the page's section file> --source`
    followed by one space and the response file's absolute path, and confirm it prints `EXTRACTED`.
 5. Confirm the section file contains every node the page's edits file inserts or replaces, in the edits file's order
    among nodes inserted after the same node, and none of the nodes it deletes.

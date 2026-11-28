@@ -14,8 +14,9 @@ The glossary is machine-readable: UTF-8 TSV files under `glossary/`, each with o
 | `token.tsv` | `token`, `scope`, `korean` | Korean equivalent of a name fragment; `scope` is `table`, `column`, or empty for both |
 | `pattern.tsv` | `pattern`, `korean` | Column-name pattern and its Korean pattern, with `<x>` as the stem |
 
-Access the glossary through `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/glossary.py`, run
-from the project root.
+Access the glossary through
+`python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/manage_glossary_label.py`, run from the
+project root.
 
 | Command | Output per input |
 |---|---|
