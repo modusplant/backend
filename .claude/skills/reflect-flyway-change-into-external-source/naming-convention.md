@@ -14,18 +14,17 @@ The glossary is machine-readable: UTF-8 TSV files under `glossary/`, each with o
 | `token.tsv` | `token`, `scope`, `korean` | Korean equivalent of a name fragment; `scope` is `table`, `column`, or empty for both |
 | `pattern.tsv` | `pattern`, `korean` | Column-name pattern and its Korean pattern, with `<x>` as the stem |
 
-Access the glossary through
-`python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/manage_glossary_label.py`, run from the
-project root.
+Access the glossary through the scripts below, each run from the project root as
+`python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/<script> <arguments>`.
 
 | Command | Output per input |
 |---|---|
-| `lookup table <table>...` | `FOUND<TAB><table><TAB><label>` or `MISSING<TAB><table>` |
-| `lookup column <table> <column>...` | `FOUND<TAB><table><TAB><column><TAB><label>` or `MISSING<TAB><table><TAB><column>` |
-| `draft table <table>...` | `FOUND` as above, or `DRAFT<TAB><table><TAB><candidate><TAB>unresolved=<fragments>` |
-| `draft column <table> <column>...` | `FOUND` as above, or `DRAFT<TAB><table><TAB><column><TAB><candidate><TAB>pattern=<pattern><TAB>unresolved=<fragments>` |
-| `add table <table> <label>` | `ADDED<TAB>...`, or `EXISTS<TAB>...` with the current label (never overwrites) |
-| `add column <column> <table or -> <label>` | Same as `add table`; `-` registers a label for every table |
+| `lookup_glossary_label.py table <table>...` | `FOUND<TAB><table><TAB><label>` or `MISSING<TAB><table>` |
+| `lookup_glossary_label.py column <table> <column>...` | `FOUND<TAB><table><TAB><column><TAB><label>` or `MISSING<TAB><table><TAB><column>` |
+| `draft_glossary_label.py table <table>...` | `FOUND` as above, or `DRAFT<TAB><table><TAB><candidate><TAB>unresolved=<fragments>` |
+| `draft_glossary_label.py column <table> <column>...` | `FOUND` as above, or `DRAFT<TAB><table><TAB><column><TAB><candidate><TAB>pattern=<pattern><TAB>unresolved=<fragments>` |
+| `add_glossary_label.py table <table> <label>` | `ADDED<TAB>...`, or `EXISTS<TAB>...` with the current label (never overwrites) |
+| `add_glossary_label.py column <column> <table or -> <label>` | Same as `add_glossary_label.py table`; `-` registers a label for every table |
 
 - A draft candidate marks each fragment without a token as `?<fragment>`; replace it before proposing the label.
 - Exit code `0` on success (including `MISSING` and `EXISTS`); exit code `1` with an `ERROR<TAB><message>` line on
