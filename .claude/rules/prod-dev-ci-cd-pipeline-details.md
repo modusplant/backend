@@ -34,6 +34,7 @@ Test → Build and Push Image ─┬→ Deploy to Prod (EC2) → Create GitHub R
 |---|---|
 | Checkout Source Code | Fetch the repository. |
 | Set up JDK 21 | Install Temurin JDK 21 with Gradle caching. |
+| Install FFmpeg | Install the FFmpeg and FFprobe binaries that the Spring context started by the tests requires. |
 | Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
 | Load dev environment variables from SSM | Load dev DB, Redis, Wasabi, admin, and Firebase values into the environment. |
 | Grant execute permission to gradlew | Make the Gradle wrapper executable. |
