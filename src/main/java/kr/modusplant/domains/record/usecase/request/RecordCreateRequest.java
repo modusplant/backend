@@ -3,6 +3,9 @@ package kr.modusplant.domains.record.usecase.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.NonNull;
+
+import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 
 public record RecordCreateRequest(
         @Schema(
@@ -19,4 +22,10 @@ public record RecordCreateRequest(
         @Size(max = 60, message = "설명은 최대 60자까지 허용됩니다.")
         String description
 ) {
+    @Override
+    public @NonNull String toString() {
+        return "RecordCreateRequest[uploadToken=" + maskAnyString(uploadToken) +
+                ", description=" + description +
+                "]";
+    }
 }

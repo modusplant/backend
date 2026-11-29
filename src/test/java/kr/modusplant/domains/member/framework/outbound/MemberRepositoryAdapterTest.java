@@ -19,6 +19,7 @@ import kr.modusplant.shared.framework.jackson.holder.ObjectMapperHolder;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -267,5 +268,26 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         verify(memberWithdrawJpaRepository, times(1)).save(any());
         verify(memberJooqRepository, times(1)).updateMemberIdToNullByMemberId(any());
         verify(memberJooqRepository, times(1)).deleteMemberRelatedRecordsExceptOfPostAndCommentByMemberId(any());
+    }
+
+    @Test
+    @DisplayName("식물 기록 파일 키가 있을 때 withdraw로 회원 탈퇴하면서 파일 키를 포함해 이미지 삭제 작업 발행")
+    void testWithdraw_givenPlantRecordFileKeys_willPublishImagesRemoveTaskWithFileKeysWhileWithdraw() {
+        // given
+        List<String> plantRecordFileKeys = List.of("record/video.mp4", "record/thumbnail.jpg");
+        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of());
+        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
+        given(memberJooqRepository.getPlantRecordFileKeysByMemberId(any())).willReturn(plantRecordFileKeys);
+        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
+        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
+
+        // when
+        memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
+
+        // then
+        ArgumentCaptor<ImagesRemoveTask> captor = ArgumentCaptor.forClass(ImagesRemoveTask.class);
+        verify(eventPublisher, times(1)).publishEvent(captor.capture());
+        assertThat(captor.getValue().getImageFileKeys()).containsExactlyInAnyOrderElementsOf(plantRecordFileKeys);
+        verify(memberJooqRepository, times(1)).getPlantRecordFileKeysByMemberId(any());
     }
 }

@@ -1,9 +1,12 @@
 package kr.modusplant.domains.record.usecase.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.NonNull;
 
 import java.time.Instant;
 import java.util.Map;
+
+import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 
 public record RecordUploadUrlResponse(
         @Schema(description = "미리 생성된 기록 ULID", example = "01JY3PPG5YJ41H7BPD0DSQW2RD")
@@ -21,4 +24,13 @@ public record RecordUploadUrlResponse(
         @Schema(description = "업로드 URL 및 토큰 만료 시각", example = "2026-11-07T14:10:00.123456Z")
         Instant expiresAt
 ) {
+    @Override
+    public @NonNull String toString() {
+        return "RecordUploadUrlResponse[recordId=" + recordId +
+                ", uploadUrl=" + maskAnyString(uploadUrl) +
+                ", uploadToken=" + maskAnyString(uploadToken) +
+                ", requiredHeaders=" + requiredHeaders +
+                ", expiresAt=" + expiresAt +
+                "]";
+    }
 }

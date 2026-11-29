@@ -1,8 +1,7 @@
 package kr.modusplant.domains.record.adapter.controller;
 
 import com.github.f4b6a3.ulid.UlidCreator;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
-import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
+import kr.modusplant.domains.record.domain.aggregate.PlantRecord;
 import kr.modusplant.domains.record.domain.enums.RecordPublishedStatus;
 import kr.modusplant.domains.record.domain.exception.InvalidVideoDurationException;
 import kr.modusplant.domains.record.domain.exception.ThumbnailGenerationException;
@@ -10,8 +9,11 @@ import kr.modusplant.domains.record.domain.exception.UnsupportedVideoCodecExcept
 import kr.modusplant.domains.record.domain.exception.VideoFileNotFoundException;
 import kr.modusplant.domains.record.domain.exception.VideoResolutionTooLargeException;
 import kr.modusplant.domains.record.domain.exception.RecordAccessDeniedException;
-import kr.modusplant.domains.record.framework.outbound.jpa.entity.PlantRecordEntity;
-import kr.modusplant.domains.record.framework.outbound.jpa.repository.PlantRecordJpaRepository;
+import kr.modusplant.domains.record.domain.vo.RecordAuthorId;
+import kr.modusplant.domains.record.domain.vo.RecordDescription;
+import kr.modusplant.domains.record.domain.vo.RecordId;
+import kr.modusplant.domains.record.domain.vo.RecordVideo;
+import kr.modusplant.domains.record.usecase.port.repository.PlantRecordRepository;
 import kr.modusplant.domains.record.usecase.request.RecordCreateRequest;
 import kr.modusplant.domains.record.usecase.request.RecordUploadUrlRequest;
 import kr.modusplant.domains.record.usecase.response.RecordCreateResponse;
@@ -68,8 +70,7 @@ public class RecordController {
     private final VideoProbeService videoProbeService;
     private final VideoThumbnailService videoThumbnailService;
     private final VideoTranscodeService videoTranscodeService;
-    private final PlantRecordJpaRepository plantRecordJpaRepository;
-    private final MemberJpaRepository memberJpaRepository;
+    private final PlantRecordRepository plantRecordRepository;
     private final TransactionTemplate transactionTemplate;
 
     public RecordUploadUrlResponse createUploadUrl(UUID memberId, RecordUploadUrlRequest request) {
@@ -108,7 +109,7 @@ public class RecordController {
         if (!claims.memberId().equals(authenticatedMemberId)) {
             throw new RecordAccessDeniedException();
         }
-        if (plantRecordJpaRepository.existsByUlid(claims.recordId())) {
+        if (plantRecordRepository.existsById(RecordId.create(claims.recordId()))) {
             return new RecordCreateResponse(claims.recordId());
         }
         if (!amazonS3Service.checkIfFileExists(claims.videoKey())) {
@@ -241,19 +242,14 @@ public class RecordController {
     private void persistRecord(UploadTokenClaims claims, String description,
                                String finalVideoKey, String thumbnailKey,
                                long finalVideoSizeBytes) {
-        MemberEntity authMember = memberJpaRepository.getReferenceById(claims.memberId());
-        PlantRecordEntity entity = PlantRecordEntity.builder()
-                .ulid(claims.recordId())
-                .authMember(authMember)
-                .description(StringUtils.isBlank(description) ? null : description)
-                .originalFilename(claims.originalFilename())
-                .videoKey(finalVideoKey)
-                .thumbnailKey(thumbnailKey)
-                .contentType(FINAL_VIDEO_CONTENT_TYPE)
-                .sizeBytes(finalVideoSizeBytes)
-                .isPublished(RecordPublishedStatus.PUBLISHED)
-                .build();
-        plantRecordJpaRepository.save(entity);
+        plantRecordRepository.save(PlantRecord.create(
+                RecordId.create(claims.recordId()),
+                RecordAuthorId.create(claims.memberId()),
+                RecordDescription.create(description),
+                RecordVideo.create(claims.originalFilename(), finalVideoKey, thumbnailKey,
+                        FINAL_VIDEO_CONTENT_TYPE, finalVideoSizeBytes),
+                RecordPublishedStatus.PUBLISHED
+        ));
 
         List<String> keysToUntrack = finalVideoKey.equals(claims.videoKey())
                 ? List.of(claims.videoKey(), thumbnailKey)
