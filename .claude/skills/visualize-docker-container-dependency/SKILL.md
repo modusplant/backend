@@ -2,12 +2,13 @@
 name: visualize-docker-container-dependency
 description: Builds a fresh depends_on tree of every Docker container defined by the root docker-compose.yml, docker-compose.override.yml, and their include targets, and renders it with Graphviz as a single static HTML file.
 disable-model-invocation: true
-allowed-tools: Bash(python3 .claude/skills/visualize-docker-container-dependency/scripts/build_graph.py*)
+allowed-tools: Bash(python3 .claude/skills/visualize-docker-container-dependency/scripts/build_container_dependency_graph.py*)
 ---
 
 # Workflow
 
-1. From the project root, run `python3 .claude/skills/visualize-docker-container-dependency/scripts/build_graph.py`.
+1. From the project root, run
+   `python3 .claude/skills/visualize-docker-container-dependency/scripts/build_container_dependency_graph.py`.
 2. **Exit code 2 (`MISSING_TOOL`):** Relay the listed tools and install commands to the user, and ask whether to install
    them. Once approved and installed, run step 1 again.
 3. **Exit code 1 (`ERROR`):** Report the error line as-is and stop.
@@ -23,7 +24,7 @@ allowed-tools: Bash(python3 .claude/skills/visualize-docker-container-dependency
 
 # Constraint
 
-- **Single Reader:** @.claude/skills/visualize-docker-container-dependency/scripts/build_graph.py is the only component
-  that reads files, and it opens Compose files only.
+- **Single Reader:** @.claude/skills/visualize-docker-container-dependency/scripts/build_container_dependency_graph.py
+  is the only component that reads files, and it opens Compose files only.
 - **Always Fresh:** Do not read, reuse, or compare against previous files under
   @.claude/skills/visualize-docker-container-dependency/result/.

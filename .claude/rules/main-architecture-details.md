@@ -40,6 +40,7 @@ Each pattern applies wherever the area has that layer.
 
 **Request DTOs** (`usecase/request/`):
 - Java records carrying Bean Validation annotations and Swagger `@Schema`; deserialized directly from external input
+- The REST Controller may pass one to the adapter Controller as it is, in place of a record
 
 **Response DTOs** (`usecase/response/`):
 - Java records
@@ -116,6 +117,8 @@ A domain failure throws a shared kernel exception (`shared/exception/`, e.g. `In
 
 - A class holding a sensitive value (email, password, token, auth code) overrides `toString()` and masks every such
   value via `shared/util/MaskUtils`.
+- A presigned PUT URL is a sensitive value, because anyone holding it can write to storage until it expires; a
+  presigned GET URL is not, because responses hand it to the viewer to display the file.
 - A log statement printing such a value masks it via the same `MaskUtils` helpers.
 
 ---

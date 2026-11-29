@@ -115,6 +115,7 @@ public class MemberRepositoryAdapter implements MemberRepository {
             }
         }
         fileKeysToDelete.addAll(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(memberId));
+        fileKeysToDelete.addAll(memberJooqRepository.getPlantRecordFileKeysByMemberId(memberId));
         String memberProfileImageFileKey = memberJooqRepository.getProfileImagePathByMemberId(memberId);
         if (!StringUtils.isBlank(memberProfileImageFileKey)) {
             fileKeysToDelete.add(memberProfileImageFileKey);

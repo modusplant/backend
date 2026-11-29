@@ -1,8 +1,11 @@
 package kr.modusplant.domains.member.usecase.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+
+import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 
 public record ProposalOrBugReportPrepareResponse(
         @Schema(description = "건의 및 버그 제보 식별자", example = "01ARZ3NDEKTSV4RRFFQ69G5FAV")
@@ -18,6 +21,12 @@ public record ProposalOrBugReportPrepareResponse(
 
             @Schema(description = "건의 및 버그 제보 이미지를 업로드할 스토리지 URL")
             String storageUrl) {
+        @Override
+        public @NonNull String toString() {
+            return "ProposalOrBugReportImagePrepareResponse[fileKey=" + fileKey +
+                    ", storageUrl=" + maskAnyString(storageUrl) +
+                    "]";
+        }
     }
 
     public static ProposalOrBugReportPrepareResponse of(

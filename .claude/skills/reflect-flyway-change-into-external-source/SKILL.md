@@ -1,7 +1,7 @@
 ---
 name: reflect-flyway-change-into-external-source
 description: Detects unpushed Flyway migration and JPA entity changes, then reflects their table-column and default-value facts into the Confluence `테이블 정의서` pages.
-allowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-result/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-structure.md) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/glossary.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*.html) Edit(/.claude/temp/reflect-flyway-change-into-external-source-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-prompt-to-*.md)
+allowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-result/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-structure.md) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/lookup_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/draft_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/add_glossary_label.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*) Edit(/.claude/temp/reflect-flyway-change-into-external-source__*.edits.json) Edit(/.claude/temp/reflect-flyway-change-into-external-source-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-prompt-to-*.md)
 disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source/SKILL.md) Edit(/.claude/skills/reflect-flyway-change-into-external-source/prompt-template.md) Edit(/src/**) Read(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**)
 ---
 
@@ -10,16 +10,21 @@ disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-sourc
 - This skill only reads Flyway migrations, JPA entity classes, their referenced constant classes, and git metadata, plus
   the code that uses a table's entity (controllers and repositories) only to choose the page for a table absent from the
   Table Index, and the code that initializes a table's record values only to judge a removed default. It only writes
-  under its own `confluence-result/`, to its own `glossary/` (through `scripts/glossary.py`) and
+  under its own `confluence-result/`, to its own `glossary/` (through `scripts/add_glossary_label.py`) and
   `confluence-structure.md`, to its own prompt files under `.claude/temp/`, and to the Confluence pages listed in
   `confluence-structure.md` through the `atlassian-mcp-connector` subagent only; never call an Atlassian MCP tool
   directly.
-- The temp files `.claude/temp/reflect-flyway-change-into-external-source__<page-slug>.html` hold only the current
-  run's fetched pages and are deleted only with the scoped `rm -f`, each by its exact path.
+- The temp files `.claude/temp/reflect-flyway-change-into-external-source__<page-slug>.<extension>` hold only the
+  current run's files of a page and are deleted only with the scoped `rm -f`, each by its exact path:
+  - `.html`: the section file, whose first line is `snapshotToken<TAB><token>` and each following line one target
+    table's section HTML, as extracted by `scripts/extract_confluence_table_section.py`.
+  - `.edits.json`: the edits file, the page's `updateConfluenceContent` `edits` array.
+  - `.raw.json`: the raw file, a fetched response the subagent saves when it is not saved to a file automatically.
 - @.claude/skills/reflect-flyway-change-into-external-source/confluence-structure.md is the canonical page locator,
   section skeleton, and placement rule set.
 - @.claude/skills/reflect-flyway-change-into-external-source/naming-convention.md is the canonical rendering rule set
-  and the usage reference of `scripts/glossary.py`, the only access path to the Korean-label glossary under `glossary/`.
+  and the usage reference of the `scripts/*_glossary_label.py` scripts, the only access path to the Korean-label
+  glossary under `glossary/`.
 
 # Target Sources
 
@@ -95,12 +100,15 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 2. Run Change Derivation for each Target Source.
 3. Locate each table's page through `confluence-structure.md`'s Table Index. For a table absent from the index, use its
    Prefix Map; if no prefix matches, propose a page per the Prefix Map's page kinds and ask the user which page to use.
-4. Fetch every target page into its temp file by calling `atlassian-mcp-connector` once with the `# Fetch Prompt` in
-   @.claude/skills/reflect-flyway-change-into-external-source/prompt-template.md, then handle its result:
+4. List each target page's tables: every table on the page with a derived change, and for each new table the table its
+   section goes after per `confluence-structure.md`'s Placement Rules, or the page's last table in its Table Index row
+   when the section is appended at the end. Fetch them into the section files by calling `atlassian-mcp-connector` once
+   with the `# Fetch Prompt` in @.claude/skills/reflect-flyway-change-into-external-source/prompt-template.md, then
+   handle its result:
    - `SUCCEEDED`: report the returned summary.
    - `FAILED`: report the returned cause and the Confluence changes already made, then terminate.
 
-   Then read the temp files, skip every derived change already reflected in a page's current content, and run the
+   Then read the section files, skip every derived change already reflected in a page's current content, and run the
    Effect Scope Termination check.
 5. Plan each page's edit per `confluence-structure.md`'s Section Skeleton and Placement Rules, keeping every row outside
    the derived changes as-is. For a change that cannot be applied to the current content (e.g. a missing or mismatched
@@ -111,19 +119,30 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
    - migration defect (the migration contradicts the history) → apply nothing, append no result line, report the defect,
      and terminate.
 
-   Then run `scripts/glossary.py lookup` for every table and column in the edit, then `draft` for each `MISSING` one,
-   and complete each draft candidate's unresolved fragments.
+   Then run `scripts/lookup_glossary_label.py` for every table and column in the edit, then
+   `scripts/draft_glossary_label.py` for each `MISSING` one, and complete each draft candidate's unresolved fragments.
+
+   Then write the edit to the page's edits file as a JSON array of `updateConfluenceContent` `edits` operations, each
+   `{"name": "<operation>", "arguments": {"localId": "<target>", "value": "<HTML>"}}` with a `value` of one root node
+   and a target `data-local-id` taken from the section file:
+   - added row → `insertNodeAfter` on the preceding row's `tr`; changed row → `replaceNode` on its `tr`, keeping its
+     `data-local-id`; removed row or section node → `deleteNode` on it.
+   - new section → one `insertNodeAfter` per node on the last node of the section it goes after, in node order, because
+     consecutive `insertNodeAfter` operations on the same node place each node after the one before it; when appended
+     at the end, one `appendNodeToEnd` without `localId` per node, in node order.
+   - every new node copies its attributes (e.g. `data-colwidth`, `data-background`, cell text color) from the matching
+     node of an existing section in the section file, without `data-local-id`.
 6. Show the user the full edit per page — every added, changed, or removed row and section, and every drafted Korean
    label marked as drafted — and get explicit approval via AskUserQuestion. Apply nothing that was not approved; on
    rejection, adjust per the user's answer and ask again.
 7. Apply every approved page edit by calling `atlassian-mcp-connector` once with the `# Apply Prompt` in
-   `prompt-template.md`, then handle its result as in step 4, except that on `FAILED` steps 8–9 run first for the
-   pages reported as changed.
-8. Register every approved new Korean label with `scripts/glossary.py add`, and add every newly placed or removed table
-   to `confluence-structure.md`'s Table Index.
+   `prompt-template.md`, listing each page's step 4 tables plus its new tables, then handle its result as in step 4,
+   except that on `FAILED` steps 8–9 run first for the pages reported as changed.
+8. Register every approved new Korean label with `scripts/add_glossary_label.py`, and add every newly placed or
+   removed table to `confluence-structure.md`'s Table Index.
 9. Append the result lines (see Result Log Format).
-10. Delete the temp files written in step 4 and the prompt files written in steps 4 and 7, each by its exact path. Every
-    termination from step 4 on runs this step first.
+10. Delete every existing temp file of this run's pages and the prompt files written in steps 4 and 7, each by its exact
+    path. Every termination from step 4 on runs this step first.
 
 # Result Log Format
 
