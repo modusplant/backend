@@ -17,7 +17,9 @@ import java.util.Set;
 
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.BDDMockito.then;
 
 @ExtendWith(MockitoExtension.class)
@@ -76,16 +78,17 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
     }
 
     @Test
-    @DisplayName("Redis 조회수 값을 저장하고 결과 반환")
-    void testWrite_givenPostIdAndViewCount_willSaveAndReturnViewCount() {
+    @DisplayName("Redis에 조회수 키가 없을 때만 조회수 값 저장")
+    void testWriteIfAbsent_givenPostIdAndViewCount_willWriteIfAbsent() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
 
         // when
-        postViewCountRedisRepository.write(testPostId,20L);
+        postViewCountRedisRepository.writeIfAbsent(testPostId,20L);
 
         // then
-        then(valueOperations).should().set(KEY_FORMAT.formatted(TEST_POST_ULID),"20");
+        then(valueOperations).should().setIfAbsent(KEY_FORMAT.formatted(TEST_POST_ULID),"20");
+        then(valueOperations).should(never()).set(anyString(), anyString());
     }
 
     @Test

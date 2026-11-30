@@ -30,6 +30,7 @@ import kr.modusplant.infrastructure.file.service.PendingFileService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -122,7 +123,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postViewLockRepository).lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), anyLong());
         verify(postViewCountRepository).increase(any(PostId.class));
         verify(postRecentlyViewRepository).recordViewPost(eq(MEMBER_BASIC_USER_UUID), any(PostId.class));
-        verify(postViewCountRepository).read(any(PostId.class));
+        verify(postViewCountRepository, times(2)).read(any(PostId.class));
     }
 
     @Test
@@ -150,7 +151,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postViewLockRepository).lockAnonymous(any(PostId.class), eq(guestId), anyLong());
         verify(postViewCountRepository).increase(any(PostId.class));
         verify(postRecentlyViewRepository).recordViewPost(isNull(), any(PostId.class));
-        verify(postViewCountRepository).read(any(PostId.class));
+        verify(postViewCountRepository, times(2)).read(any(PostId.class));
     }
 
     @Test
@@ -570,7 +571,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
 
         given(postViewCountRepository.read(any(PostId.class))).willReturn(null);
         given(postRepository.getViewCountByUlid(any(PostId.class))).willReturn(dbViewCount);
-        willDoNothing().given(postViewCountRepository).write(any(PostId.class), eq(dbViewCount));
+        willDoNothing().given(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
 
         // when
         Long result = postController.readViewCount(TEST_POST_ULID);
@@ -579,7 +580,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(result).isEqualTo(dbViewCount);
         verify(postViewCountRepository).read(any(PostId.class));
         verify(postRepository).getViewCountByUlid(any(PostId.class));
-        verify(postViewCountRepository).write(any(PostId.class), eq(dbViewCount));
+        verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
     }
 
     @Test
@@ -587,8 +588,10 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     void testIncreaseViewCount_givenUlidAndMemberWithoutLock_willIncreasViewCount() {
         // given
         long ttl = 10L;
+        Long currentViewCount = 100L;
         Long increasedViewCount = 101L;
 
+        given(postViewCountRepository.read(any(PostId.class))).willReturn(currentViewCount);
         given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl))).willReturn(true);
         given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
 
@@ -599,6 +602,50 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(result).isEqualTo(increasedViewCount);
         verify(postViewLockRepository).lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl));
         verify(postViewCountRepository).increase(any(PostId.class));
+        verify(postRepository, never()).getViewCountByUlid(any(PostId.class));
+    }
+
+    @Test
+    @DisplayName("Redis에 조회수 키가 없는 회원일 경우 락 획득 성공 시 Long 반환")
+    void testIncreaseViewCount_givenMemberWithoutLockAndRedisCache_willReturnLong() {
+        // given
+        long ttl = 10L;
+        Long dbViewCount = 100L;
+        Long increasedViewCount = 101L;
+
+        given(postViewCountRepository.read(any(PostId.class))).willReturn(null);
+        given(postRepository.getViewCountByUlid(any(PostId.class))).willReturn(dbViewCount);
+        given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl))).willReturn(true);
+        given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
+
+        // when
+        Long result = postController.increaseViewCount(TEST_POST_ULID, MEMBER_BASIC_USER_UUID,null);
+
+        // then
+        assertThat(result).isEqualTo(increasedViewCount);
+        InOrder inOrder = inOrder(postViewCountRepository);
+        inOrder.verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
+        inOrder.verify(postViewCountRepository).increase(any(PostId.class));
+    }
+
+    @Test
+    @DisplayName("Redis에 조회수 키가 없는 회원일 경우 락 획득 실패 시 Long 반환")
+    void testIncreaseViewCount_givenMemberWithExistingLockWithoutRedisCache_willReturnLong() {
+        // given
+        long ttl = 10L;
+        Long dbViewCount = 100L;
+
+        given(postViewCountRepository.read(any(PostId.class))).willReturn(null);
+        given(postRepository.getViewCountByUlid(any(PostId.class))).willReturn(dbViewCount);
+        given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl))).willReturn(false);
+
+        // when
+        Long result = postController.increaseViewCount(TEST_POST_ULID, MEMBER_BASIC_USER_UUID,null);
+
+        // then
+        assertThat(result).isEqualTo(dbViewCount);
+        verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
+        verify(postViewCountRepository, never()).increase(any(PostId.class));
     }
 
     @Test
@@ -630,6 +677,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         Long increasedViewCount = 101L;
         UUID guestId = UUID.randomUUID();
 
+        given(postViewCountRepository.read(any(PostId.class))).willReturn(100L);
         given(postViewLockRepository.lockAnonymous(any(PostId.class), eq(guestId), eq(ttl))).willReturn(true);
         given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
 

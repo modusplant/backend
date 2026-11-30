@@ -174,12 +174,14 @@ public class PostController {
             return redisViewCount;
         }
         Long dbViewCount = postRepository.getViewCountByUlid(PostId.create(ulid));
-        postViewCountRepository.write(PostId.create(ulid), dbViewCount);
+        postViewCountRepository.writeIfAbsent(PostId.create(ulid), dbViewCount);
         return dbViewCount;
     }
 
     @Transactional
     public Long increaseViewCount(String ulid, UUID currentMemberUuid, UUID guestId) {
+        // Redis에 키가 없을 때 INCR가 키를 1로 생성하지 않도록 함
+        Long currentViewCount = readViewCount(ulid);
         // 조회수 어뷰징 정책 - 사용자는 게시글 1개당 ttl에 1번 조회수 증가
         boolean isLocked = true;
         if (currentMemberUuid != null) {
@@ -188,7 +190,7 @@ public class PostController {
             isLocked = !postViewLockRepository.lockAnonymous(PostId.create(ulid),guestId,ttlMinutes);
         }
         if (isLocked) {
-            return postViewCountRepository.read(PostId.create(ulid));
+            return currentViewCount;
         }
         // 조회수 증가
         return postViewCountRepository.increase(PostId.create(ulid));

@@ -30,8 +30,8 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
         return stringRedisTemplate.opsForValue().increment(generatedKey(postId.getValue()));
     }
 
-    public void write(PostId postId, Long viewCount) {
-        stringRedisTemplate.opsForValue().set(generatedKey(postId.getValue()), String.valueOf(viewCount));
+    public void writeIfAbsent(PostId postId, Long viewCount) {
+        stringRedisTemplate.opsForValue().setIfAbsent(generatedKey(postId.getValue()), String.valueOf(viewCount));
     }
 
     public Map<String, Long> findAll() {
