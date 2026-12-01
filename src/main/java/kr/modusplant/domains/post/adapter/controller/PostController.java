@@ -174,7 +174,7 @@ public class PostController {
             return redisViewCount;
         }
         Long dbViewCount = postRepository.getViewCountByUlid(PostId.create(ulid));
-        postViewCountRepository.write(PostId.create(ulid), dbViewCount);
+        postViewCountRepository.writeIfAbsent(PostId.create(ulid), dbViewCount);
         return dbViewCount;
     }
 
@@ -188,10 +188,14 @@ public class PostController {
             isLocked = !postViewLockRepository.lockAnonymous(PostId.create(ulid),guestId,ttlMinutes);
         }
         if (isLocked) {
-            return postViewCountRepository.read(PostId.create(ulid));
+            return readViewCount(ulid);
         }
         // 조회수 증가
-        return postViewCountRepository.increase(PostId.create(ulid));
+        Long increasedViewCount = postViewCountRepository.increaseIfPresent(PostId.create(ulid));
+        if (increasedViewCount != null) {
+            return increasedViewCount;
+        }
+        return postViewCountRepository.increaseFromBase(PostId.create(ulid), postRepository.getViewCountByUlid(PostId.create(ulid)));
     }
 
     public OffsetPageResponse<PostSummaryResponse> getByMemberUuid(UUID memberUuid, int page, int size) {
