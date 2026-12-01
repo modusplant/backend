@@ -69,7 +69,7 @@ public class PostRepositoryJpaAdapter implements PostRepository {
         postEntity.updatePrimaryCategory(primaryCategoryEntity);
         postEntity.updateSecondaryCategory(secondaryCategoryEntity);
         Long viewCount = postViewCountRedisRepository.read(post.getPostId());
-        if (viewCount != null) postEntity.updateViewCount(viewCount);
+        if (viewCount != null && viewCount > postEntity.getViewCount()) postEntity.updateViewCount(viewCount);
         postEntity.updateTitle(post.getPostContent().getTitle());
         postEntity.updateContent(post.getPostContent().getContent());
         postEntity.updateThumbnailPath(post.getPostContent().getThumbnailPath());

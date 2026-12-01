@@ -166,6 +166,58 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
     }
 
     @Test
+    @DisplayName("Redis 조회수가 DB 조회수보다 작을 때 DB 조회수를 유지하여 게시글 수정하기")
+    void testUpdate_givenRedisViewCountLowerThanDatabase_willSavePublishedPost() {
+        // given
+        Post post = createPublishedPost();
+        PostEntity postEntity = createPublishedPostEntityBuilderWithUuid().publishedAt(LocalDateTime.now()).viewCount(100L).build();
+        PrimaryCategoryEntity primaryCategoryEntity = PrimaryCategoryEntity.builder().id(post.getPrimaryCategoryId().getValue()).build();
+        SecondaryCategoryEntity secondaryCategoryEntity = createSecondaryCategoryEntityBuilder()
+                .id(post.getSecondaryCategoryId().getValue())
+                .primaryCategory(primaryCategoryEntity)
+                .build();
+
+        given(postJpaRepository.findByUlid(post.getPostId().getValue())).willReturn(Optional.of(postEntity));
+        given(primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue())).willReturn(Optional.of(primaryCategoryEntity));
+        given(secondaryCategoryJpaRepository.findById(post.getSecondaryCategoryId().getValue())).willReturn(Optional.of(secondaryCategoryEntity));
+        given(postViewCountRedisRepository.read(post.getPostId())).willReturn(1L);
+        given(postJpaRepository.save(postEntity)).willReturn(postEntity);
+
+        // when
+        postRepositoryJpaAdapter.update(post);
+
+        // then
+        assertThat(postEntity.getViewCount()).isEqualTo(100L);
+        verify(postJpaRepository).save(postEntity);
+    }
+
+    @Test
+    @DisplayName("Redis 조회수가 DB 조회수보다 클 때 Redis 조회수로 게시글 수정하기")
+    void testUpdate_givenRedisViewCountHigherThanDatabase_willSavePublishedPost() {
+        // given
+        Post post = createPublishedPost();
+        PostEntity postEntity = createPublishedPostEntityBuilderWithUuid().publishedAt(LocalDateTime.now()).viewCount(100L).build();
+        PrimaryCategoryEntity primaryCategoryEntity = PrimaryCategoryEntity.builder().id(post.getPrimaryCategoryId().getValue()).build();
+        SecondaryCategoryEntity secondaryCategoryEntity = createSecondaryCategoryEntityBuilder()
+                .id(post.getSecondaryCategoryId().getValue())
+                .primaryCategory(primaryCategoryEntity)
+                .build();
+
+        given(postJpaRepository.findByUlid(post.getPostId().getValue())).willReturn(Optional.of(postEntity));
+        given(primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue())).willReturn(Optional.of(primaryCategoryEntity));
+        given(secondaryCategoryJpaRepository.findById(post.getSecondaryCategoryId().getValue())).willReturn(Optional.of(secondaryCategoryEntity));
+        given(postViewCountRedisRepository.read(post.getPostId())).willReturn(150L);
+        given(postJpaRepository.save(postEntity)).willReturn(postEntity);
+
+        // when
+        postRepositoryJpaAdapter.update(post);
+
+        // then
+        assertThat(postEntity.getViewCount()).isEqualTo(150L);
+        verify(postJpaRepository).save(postEntity);
+    }
+
+    @Test
     @DisplayName("게시글 수정하기 - 임시저장 게시글")
     void testUpdate_givenPost_willReturnPostDetailReadModel() {
         // given
