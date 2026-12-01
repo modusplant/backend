@@ -108,7 +108,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         given(postQueryRepository.findPostDetailByPostId(any(PostId.class), eq(MEMBER_BASIC_USER_UUID))).willReturn(Optional.of(TEST_PUBLISHED_POST_DETAIL_READ_MODEL));
         given(contentDataProcessorPort.convertFileSrcToFullFileSrc(any(JsonNode.class))).willReturn((ArrayNode) TEST_POST_CONTENT_TEXT_AND_IMAGE);
         given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), anyLong())).willReturn(true);
-        given(postViewCountRepository.increase(any(PostId.class))).willReturn(viewCount);
+        given(postViewCountRepository.increaseIfPresent(any(PostId.class))).willReturn(viewCount);
         doNothing().when(postRecentlyViewRepository).recordViewPost(any(UUID.class), any(PostId.class));
         given(postViewCountRepository.read(any(PostId.class))).willReturn(viewCount);
 
@@ -121,9 +121,9 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postQueryRepository).findPostDetailByPostId(any(PostId.class), eq(MEMBER_BASIC_USER_UUID));
         verify(contentDataProcessorPort).convertFileSrcToFullFileSrc(any(JsonNode.class));
         verify(postViewLockRepository).lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), anyLong());
-        verify(postViewCountRepository).increase(any(PostId.class));
+        verify(postViewCountRepository).increaseIfPresent(any(PostId.class));
         verify(postRecentlyViewRepository).recordViewPost(eq(MEMBER_BASIC_USER_UUID), any(PostId.class));
-        verify(postViewCountRepository, times(2)).read(any(PostId.class));
+        verify(postViewCountRepository).read(any(PostId.class));
     }
 
     @Test
@@ -136,7 +136,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         given(postQueryRepository.findPostDetailByPostId(any(PostId.class), isNull())).willReturn(Optional.of(TEST_PUBLISHED_POST_DETAIL_READ_MODEL));
         given(contentDataProcessorPort.convertFileSrcToFullFileSrc(any(JsonNode.class))).willReturn((ArrayNode) TEST_POST_CONTENT_TEXT_AND_IMAGE);
         given(postViewLockRepository.lockAnonymous(any(PostId.class), eq(guestId), anyLong())).willReturn(true);
-        given(postViewCountRepository.increase(any(PostId.class))).willReturn(viewCount);
+        given(postViewCountRepository.increaseIfPresent(any(PostId.class))).willReturn(viewCount);
         doNothing().when(postRecentlyViewRepository).recordViewPost(isNull(), any(PostId.class));
         given(postViewCountRepository.read(any(PostId.class))).willReturn(viewCount);
 
@@ -149,9 +149,9 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postQueryRepository).findPostDetailByPostId(any(PostId.class), isNull());
         verify(contentDataProcessorPort).convertFileSrcToFullFileSrc(any(JsonNode.class));
         verify(postViewLockRepository).lockAnonymous(any(PostId.class), eq(guestId), anyLong());
-        verify(postViewCountRepository).increase(any(PostId.class));
+        verify(postViewCountRepository).increaseIfPresent(any(PostId.class));
         verify(postRecentlyViewRepository).recordViewPost(isNull(), any(PostId.class));
-        verify(postViewCountRepository, times(2)).read(any(PostId.class));
+        verify(postViewCountRepository).read(any(PostId.class));
     }
 
     @Test
@@ -588,12 +588,10 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     void testIncreaseViewCount_givenUlidAndMemberWithoutLock_willIncreasViewCount() {
         // given
         long ttl = 10L;
-        Long currentViewCount = 100L;
         Long increasedViewCount = 101L;
 
-        given(postViewCountRepository.read(any(PostId.class))).willReturn(currentViewCount);
         given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl))).willReturn(true);
-        given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
+        given(postViewCountRepository.increaseIfPresent(any(PostId.class))).willReturn(increasedViewCount);
 
         // when
         Long result = postController.increaseViewCount(TEST_POST_ULID, MEMBER_BASIC_USER_UUID,null);
@@ -601,7 +599,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // then
         assertThat(result).isEqualTo(increasedViewCount);
         verify(postViewLockRepository).lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl));
-        verify(postViewCountRepository).increase(any(PostId.class));
+        verify(postViewCountRepository).increaseIfPresent(any(PostId.class));
         verify(postRepository, never()).getViewCountByUlid(any(PostId.class));
     }
 
@@ -613,10 +611,10 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         Long dbViewCount = 100L;
         Long increasedViewCount = 101L;
 
-        given(postViewCountRepository.read(any(PostId.class))).willReturn(null);
-        given(postRepository.getViewCountByUlid(any(PostId.class))).willReturn(dbViewCount);
         given(postViewLockRepository.lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl))).willReturn(true);
-        given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
+        given(postViewCountRepository.increaseIfPresent(any(PostId.class))).willReturn(null);
+        given(postRepository.getViewCountByUlid(any(PostId.class))).willReturn(dbViewCount);
+        given(postViewCountRepository.increaseFromBase(any(PostId.class), eq(dbViewCount))).willReturn(increasedViewCount);
 
         // when
         Long result = postController.increaseViewCount(TEST_POST_ULID, MEMBER_BASIC_USER_UUID,null);
@@ -624,8 +622,9 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // then
         assertThat(result).isEqualTo(increasedViewCount);
         InOrder inOrder = inOrder(postViewCountRepository);
-        inOrder.verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
-        inOrder.verify(postViewCountRepository).increase(any(PostId.class));
+        inOrder.verify(postViewCountRepository).increaseIfPresent(any(PostId.class));
+        inOrder.verify(postViewCountRepository).increaseFromBase(any(PostId.class), eq(dbViewCount));
+        verify(postViewCountRepository, never()).writeIfAbsent(any(PostId.class), anyLong());
     }
 
     @Test
@@ -645,7 +644,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // then
         assertThat(result).isEqualTo(dbViewCount);
         verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
-        verify(postViewCountRepository, never()).increase(any(PostId.class));
+        verify(postViewCountRepository, never()).increaseIfPresent(any(PostId.class));
     }
 
     @Test
@@ -666,7 +665,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(result).isEqualTo(currentViewCount);
         verify(postViewLockRepository).lock(any(PostId.class), eq(MEMBER_BASIC_USER_UUID), eq(ttl));
         verify(postViewCountRepository).read(any(PostId.class));
-        verify(postViewCountRepository, never()).increase(any(PostId.class));
+        verify(postViewCountRepository, never()).increaseIfPresent(any(PostId.class));
     }
 
     @Test
@@ -677,9 +676,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         Long increasedViewCount = 101L;
         UUID guestId = UUID.randomUUID();
 
-        given(postViewCountRepository.read(any(PostId.class))).willReturn(100L);
         given(postViewLockRepository.lockAnonymous(any(PostId.class), eq(guestId), eq(ttl))).willReturn(true);
-        given(postViewCountRepository.increase(any(PostId.class))).willReturn(increasedViewCount);
+        given(postViewCountRepository.increaseIfPresent(any(PostId.class))).willReturn(increasedViewCount);
 
         // when
         Long result = postController.increaseViewCount(TEST_POST_ULID,null, guestId);
@@ -687,7 +685,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // then
         assertThat(result).isEqualTo(increasedViewCount);
         verify(postViewLockRepository).lockAnonymous(any(PostId.class), eq(guestId), eq(ttl));
-        verify(postViewCountRepository).increase(any(PostId.class));
+        verify(postViewCountRepository).increaseIfPresent(any(PostId.class));
     }
 
     @Test
@@ -709,7 +707,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(result).isEqualTo(currentViewCount);
         verify(postViewLockRepository).lockAnonymous(any(PostId.class), eq(guestId), eq(ttl));
         verify(postViewCountRepository).read(any(PostId.class));
-        verify(postViewCountRepository, never()).increase(any(PostId.class));
+        verify(postViewCountRepository, never()).increaseIfPresent(any(PostId.class));
     }
 
     @Test
@@ -726,7 +724,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // then
         assertThat(result).isEqualTo(currentViewCount);
         verify(postViewCountRepository).read(any(PostId.class));
-        verify(postViewCountRepository, never()).increase(any(PostId.class));
+        verify(postViewCountRepository, never()).increaseIfPresent(any(PostId.class));
     }
 
     @Test
