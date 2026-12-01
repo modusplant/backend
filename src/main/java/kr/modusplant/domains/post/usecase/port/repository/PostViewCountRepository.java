@@ -6,7 +6,8 @@ import java.util.Map;
 
 public interface PostViewCountRepository {
     Long read(PostId postId);
-    Long increase(PostId postId);
-    void write(PostId postId, Long viewCount);
+    Long increaseIfPresent(PostId postId);
+    Long increaseFromBase(PostId postId, Long baseViewCount);
+    void writeIfAbsent(PostId postId, Long viewCount);
     Map<String, Long> findAll();
 }

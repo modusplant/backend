@@ -6,9 +6,12 @@ import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,6 +21,18 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
     // viewCount:comm_post:{ulid}:view_count
     private static final String KEY_FORMAT = "viewCount:comm_post:%s:view_count";
 
+    // 키가 없으면 INCR가 키를 1로 생성하므로, 키가 있을 때만 증가시키고 없으면 nil 반환
+    private static final RedisScript<Long> INCREASE_IF_PRESENT_SCRIPT = new DefaultRedisScript<>(
+            "if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('INCR', KEYS[1]) end return false",
+            Long.class
+    );
+
+    // 키 생성과 증가 사이에 키가 삭제되지 않도록 한 스크립트에서 실행
+    private static final RedisScript<Long> INCREASE_FROM_BASE_SCRIPT = new DefaultRedisScript<>(
+            "redis.call('SET', KEYS[1], ARGV[1], 'NX') return redis.call('INCR', KEYS[1])",
+            Long.class
+    );
+
     private final StringRedisTemplate stringRedisTemplate;
 
     @SuppressWarnings({"UnreachableCode"})
@@ -26,21 +41,27 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
         return result == null ? null : Long.parseLong(result);
     }
 
-    public Long increase(PostId postId) {
-        return stringRedisTemplate.opsForValue().increment(generatedKey(postId.getValue()));
+    public Long increaseIfPresent(PostId postId) {
+        return stringRedisTemplate.execute(INCREASE_IF_PRESENT_SCRIPT, List.of(generatedKey(postId.getValue())));
     }
 
-    public void write(PostId postId, Long viewCount) {
-        stringRedisTemplate.opsForValue().set(generatedKey(postId.getValue()), String.valueOf(viewCount));
+    public Long increaseFromBase(PostId postId, Long baseViewCount) {
+        return stringRedisTemplate.execute(INCREASE_FROM_BASE_SCRIPT, List.of(generatedKey(postId.getValue())), String.valueOf(baseViewCount));
+    }
+
+    public void writeIfAbsent(PostId postId, Long viewCount) {
+        stringRedisTemplate.opsForValue().setIfAbsent(generatedKey(postId.getValue()), String.valueOf(viewCount));
     }
 
     public Map<String, Long> findAll() {
         Set<String> keys = stringRedisTemplate.keys("viewCount:comm_post:*:view_count");
         Map<String, Long> result = new HashMap<>();
         for (String key : keys) {
-            String ulid = extractUlidFromKey(key);
-            Long count = Long.valueOf(stringRedisTemplate.opsForValue().get(key));
-            result.put(ulid, count);
+            String count = stringRedisTemplate.opsForValue().get(key);
+            if (count == null) {
+                continue;
+            }
+            result.put(extractUlidFromKey(key), Long.valueOf(count));
         }
         return result;
     }
