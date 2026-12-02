@@ -67,4 +67,15 @@ class MonitorControllerTest {
         // then
         assertThat(monitorController.monitorAmazonS3()).isEqualTo(returnedValue);
     }
+
+    @Test
+    @DisplayName("정상 Redis 헬스 체크로 문자열 반환")
+    void testMonitorRedis_givenSuccessfulRedisHealthCheck_willReturnString() {
+        // given & when
+        String returnedValue = "Redis test executed successfully!";
+        given(monitorService.monitorRedis()).willReturn(returnedValue);
+
+        // then
+        assertThat(monitorController.monitorRedis()).isEqualTo(returnedValue);
+    }
 }
