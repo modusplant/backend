@@ -48,6 +48,15 @@ public class MonitorController {
     }
 
     @Operation(
+            summary = "Redis 헬스 체크 및 지연 측정",
+            description = "Redis 서버로 PING 명령을 보냅니다."
+    )
+    @GetMapping("/monitor-redis-health")
+    public String monitorRedis() {
+        return monitorService.monitorRedis();
+    }
+
+    @Operation(
             summary = "Redis 헬퍼 실행",
             description = "Redis 저장소에 RedisHelper를 사용하여 저장합니다."
     )
@@ -60,7 +69,7 @@ public class MonitorController {
             summary = "Amazon S3 헬스 체크 및 지연 측정",
             description = "Amazon S3의 헬스 체크 엔드포인트로 요청을 보냅니다."
     )
-    @GetMapping("/monitor-amazon-s3")
+    @GetMapping("/monitor-amazon-s3-health")
     public String monitorAmazonS3() {
         return monitorService.monitorAmazonS3();
     }

@@ -38,7 +38,7 @@ Test → Build and Push Image ─┬→ Deploy to Prod (EC2) → Create GitHub R
 | Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
 | Load dev environment variables from SSM | Load dev DB, Redis, Wasabi, admin, and Firebase values into the environment. |
 | Grant execute permission to gradlew | Make the Gradle wrapper executable. |
-| Run Gradle tests | Run the test suite against dev resources, with dummy values for OAuth and mail providers. |
+| Run Gradle tests | Run the test suite against dev resources, with dummy values for OAuth and mail providers and for the JWT signing keystore. |
 
 ### Build and Push Image
 
