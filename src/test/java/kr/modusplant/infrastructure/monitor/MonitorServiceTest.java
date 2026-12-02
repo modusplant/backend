@@ -5,6 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -23,7 +26,8 @@ import static org.mockito.Mockito.*;
 public class MonitorServiceTest {
     RedisHelper redisHelper = Mockito.mock(RedisHelper.class);
     S3Client s3Client = Mockito.mock(S3Client.class);
-    MonitorService monitorService = new MonitorService(redisHelper, s3Client);
+    StringRedisTemplate stringRedisTemplate = Mockito.mock(StringRedisTemplate.class);
+    MonitorService monitorService = new MonitorService(redisHelper, s3Client, stringRedisTemplate);
 
     {
         ReflectionTestUtils.setField(monitorService, "bucket", "test-bucket");
@@ -130,6 +134,49 @@ public class MonitorServiceTest {
             assertThatThrownBy(() -> monitorService.monitorAmazonS3())
                     .isInstanceOf(RuntimeException.class)
                     .hasMessageContaining("Exception occurred during testing the Amazon S3 storage!");
+        }
+    }
+
+    @Nested
+    @DisplayName("monitorRedis 테스트")
+    class MonitorRedisTest {
+
+        @Test
+        @DisplayName("PONG 응답에서 문자열 반환")
+        void testMonitorRedis_givenPongResponse_willReturnString() {
+            // given
+            given(stringRedisTemplate.execute(any(RedisCallback.class))).willReturn("PONG");
+
+            // when
+            String result = monitorService.monitorRedis();
+
+            // then
+            assertThat(result).isEqualTo("Redis test executed successfully!");
+        }
+
+        @Test
+        @DisplayName("PONG이 아닌 응답 시 예외 반환")
+        void testMonitorRedis_givenNonPongResponse_willThrowException() {
+            // given
+            given(stringRedisTemplate.execute(any(RedisCallback.class))).willReturn(null);
+
+            // when & then
+            assertThatThrownBy(() -> monitorService.monitorRedis())
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("Redis health check failed!");
+        }
+
+        @Test
+        @DisplayName("연결 실패 시 예외 반환")
+        void testMonitorRedis_givenConnectionFailure_willThrowException() {
+            // given
+            given(stringRedisTemplate.execute(any(RedisCallback.class)))
+                    .willThrow(new RedisConnectionFailureException("Connection refused"));
+
+            // when & then
+            assertThatThrownBy(() -> monitorService.monitorRedis())
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("Exception occurred during the Redis health check!");
         }
     }
 }
