@@ -97,6 +97,7 @@ keystore:
   key-store-type: PKCS12
   key-alias: modusplant-server
   key-store-filename: modusplant-server-keystore.12
+  key-store-base64: ${KEYSTORE_BASE64:}
 
 # JWT
 jwt:
