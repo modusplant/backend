@@ -3,6 +3,7 @@ package kr.modusplant.infrastructure.jwt.provider;
 import kr.modusplant.infrastructure.jwt.claim.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyCreationException;
+import kr.modusplant.infrastructure.jwt.exception.TokenKeyStorageException;
 import kr.modusplant.infrastructure.jwt.exception.enums.AuthTokenErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,12 +12,17 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.KeyStore;
 import java.security.NoSuchAlgorithmException;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
+import java.util.Base64;
 import java.util.Map;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
@@ -31,18 +37,97 @@ class JwtTokenProviderTest {
     @SuppressWarnings("FieldCanBeLocal")
     private JwtTokenProvider tokenProvider;
 
+    private static final String TEST_KEY_STORE_PASSWORD = "testKeystorePassword";
+    private static final String TEST_KEY_ALIAS = "test-modusplant-server";
+
     @BeforeEach
     void setUp() {
-        tokenProvider = new JwtTokenProvider();
+        tokenProvider = createTokenProvider("");
+    }
+
+    private JwtTokenProvider createTokenProvider(String keyStoreBase64) {
+        JwtTokenProvider provider = new JwtTokenProvider();
         // @Value 어노테이션으로 주입되는 값을 설정
-        ReflectionTestUtils.setField(tokenProvider,"iss","test-issuer");
-        ReflectionTestUtils.setField(tokenProvider,"aud","test-audience");
-        ReflectionTestUtils.setField(tokenProvider,"accessDuration",900000L);
-        ReflectionTestUtils.setField(tokenProvider,"refreshDuration",3600000L);
-        ReflectionTestUtils.setField(tokenProvider,"keyStorePassword","testKeystorePassword");
-        ReflectionTestUtils.setField(tokenProvider,"keyStoreType","PKCS12");
-        ReflectionTestUtils.setField(tokenProvider,"keyAlias","test-modusplant-server");
-        ReflectionTestUtils.setField(tokenProvider,"keyStoreFilename","test-modusplant-server-keystore.p12");
+        ReflectionTestUtils.setField(provider,"iss","test-issuer");
+        ReflectionTestUtils.setField(provider,"aud","test-audience");
+        ReflectionTestUtils.setField(provider,"accessDuration",900000L);
+        ReflectionTestUtils.setField(provider,"refreshDuration",3600000L);
+        ReflectionTestUtils.setField(provider,"keyStorePassword",TEST_KEY_STORE_PASSWORD);
+        ReflectionTestUtils.setField(provider,"keyStoreType","PKCS12");
+        ReflectionTestUtils.setField(provider,"keyAlias",TEST_KEY_ALIAS);
+        ReflectionTestUtils.setField(provider,"keyStoreFilename","test-modusplant-server-keystore.p12");
+        ReflectionTestUtils.setField(provider,"keyStoreBase64",keyStoreBase64);
+        return provider;
+    }
+
+    private String encodeKeyStore(String alias, String password) throws Exception {
+        KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+        keyGen.initialize(256);
+        KeyPair keyPair = keyGen.generateKeyPair();
+        X509Certificate certificate = tokenProvider.generateSelfSignedCertificate(keyPair, "SHA256withECDSA");
+
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
+        keyStore.load(null, password.toCharArray());
+        keyStore.setKeyEntry(alias, keyPair.getPrivate(), password.toCharArray(), new Certificate[]{certificate});
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        keyStore.store(outputStream, password.toCharArray());
+        return Base64.getEncoder().encodeToString(outputStream.toByteArray());
+    }
+
+    @Test
+    @DisplayName("같은 인코딩 키스토어로 재초기화 시 활동 수행")
+    void testInit_givenSameEncodedKeyStore_willProcessAction() throws Exception {
+        // given
+        String encodedKeyStore = encodeKeyStore(TEST_KEY_ALIAS, TEST_KEY_STORE_PASSWORD);
+        JwtTokenProvider issuingProvider = createTokenProvider(encodedKeyStore);
+        issuingProvider.init();
+        String refreshToken = issuingProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+        JwtTokenProvider restartedProvider = createTokenProvider(encodedKeyStore);
+
+        // when
+        restartedProvider.init();
+
+        // then
+        assertThat(restartedProvider.validateToken(refreshToken)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Base64가 아닌 인코딩 키스토어로 예외 반환")
+    void testInit_givenInvalidBase64KeyStore_willThrowException() {
+        // given
+        JwtTokenProvider provider = createTokenProvider("not-base64!");
+
+        // when & then
+        assertThatThrownBy(provider::init)
+                .isInstanceOf(TokenKeyStorageException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.INTERNAL_AUTHENTICATION_FAIL);
+    }
+
+    @Test
+    @DisplayName("비밀번호가 다른 인코딩 키스토어로 예외 반환")
+    void testInit_givenWrongKeyStorePassword_willThrowException() throws Exception {
+        // given
+        JwtTokenProvider provider = createTokenProvider(encodeKeyStore(TEST_KEY_ALIAS, "otherKeystorePassword"));
+
+        // when & then
+        assertThatThrownBy(provider::init)
+                .isInstanceOf(TokenKeyStorageException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.INTERNAL_AUTHENTICATION_FAIL);
+    }
+
+    @Test
+    @DisplayName("별칭이 없는 인코딩 키스토어로 예외 반환")
+    void testInit_givenMissingKeyAlias_willThrowException() throws Exception {
+        // given
+        JwtTokenProvider provider = createTokenProvider(encodeKeyStore("other-alias", TEST_KEY_STORE_PASSWORD));
+
+        // when & then
+        assertThatThrownBy(provider::init)
+                .isInstanceOf(TokenKeyStorageException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.INTERNAL_AUTHENTICATION_FAIL);
     }
 
     @Test

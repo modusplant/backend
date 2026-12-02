@@ -23,6 +23,8 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
@@ -32,6 +34,7 @@ import java.nio.file.Paths;
 import java.security.*;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
@@ -70,11 +73,18 @@ public class JwtTokenProvider {
     @Value("${keystore.key-store-filename}")
     private String keyStoreFilename;
 
+    @Value("${keystore.key-store-base64}")
+    private String keyStoreBase64;
+
     private PrivateKey privateKey;
     private PublicKey publicKey;
 
     @PostConstruct
     public void init() throws Exception {
+        if (!keyStoreBase64.isBlank()) {
+            loadKeysFromEncodedKeyStore();
+            return;
+        }
         Path keyStorePath = Paths.get(System.getProperty("user.home")).resolve(keyStoreFilename);
         try {
             KeyStore keyStore = KeyStore.getInstance(keyStoreType);
@@ -108,6 +118,22 @@ public class JwtTokenProvider {
             throw new TokenKeyStorageException();
         } catch (NoSuchAlgorithmException e) {
             throw new TokenKeyCreationException();
+        }
+    }
+
+    // Base64로 인코딩된 키 스토어에서 키 로드
+    private void loadKeysFromEncodedKeyStore() {
+        char[] password = keyStorePassword.toCharArray();
+        try {
+            KeyStore keyStore = KeyStore.getInstance(keyStoreType);
+            keyStore.load(new ByteArrayInputStream(Base64.getDecoder().decode(keyStoreBase64.strip())), password);
+            if (!(keyStore.getEntry(keyAlias, new KeyStore.PasswordProtection(password)) instanceof KeyStore.PrivateKeyEntry privateKeyEntry)) {
+                throw new TokenKeyStorageException();
+            }
+            privateKey = privateKeyEntry.getPrivateKey();
+            publicKey = privateKeyEntry.getCertificate().getPublicKey();
+        } catch (IllegalArgumentException | IOException | GeneralSecurityException e) {
+            throw new TokenKeyStorageException();
         }
     }
 
