@@ -27,7 +27,7 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
             Long.class
     );
 
-    // 키 생성과 증가 사이에 키가 삭제되지 않도록 한 스크립트에서 실행
+    // 키 생성과 증가 사이에 키가 변경되지 않도록 한 스크립트에서 실행
     private static final RedisScript<Long> INCREASE_FROM_BASE_SCRIPT = new DefaultRedisScript<>(
             "redis.call('SET', KEYS[1], ARGV[1], 'NX') return redis.call('INCR', KEYS[1])",
             Long.class
