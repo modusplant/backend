@@ -32,6 +32,12 @@ ProhibitedWordHolder.detectProhibitedWord(event.matches())
 AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
 ```
 
+### 3.2 Package Structure
+
+- `domains/member/adapter/listener/`
+  - `MemberEventListener` — existing; `reflectAutoAbuseReport` detects the matches of each inspected event and reflects
+    the detection through `AutoAbuseReportRepository` (§4.1)
+
 ### 3.3 Step-Specific Changes
 
 #### 3.3.1 Claude Document Changes
@@ -63,7 +69,7 @@ AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseRe
   the earlier auto-report. A missing target writes nothing and is logged.
 
 **From step 09** (§4.3): `detectProhibitedWord` scores the matches it gets, and returns
-`ProhibitedWordDetection.disabled()` while the kill switch is off.
+`ProhibitedWordDetection.DISABLED` while the kill switch is off.
 
 **From step 10** (§3.3.1): The reflect rules drop a detection older than the stored auto-report, and a clean detection
 deletes the auto-report and an auto-only row.

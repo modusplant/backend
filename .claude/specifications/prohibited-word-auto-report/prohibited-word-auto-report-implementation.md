@@ -44,8 +44,8 @@ PostController / CommentController after the save, by the write's pooled matches
 MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
  ↓
 ProhibitedWordHolder.detectProhibitedWord(event's matches)
- ├[kill switch off]→ ProhibitedWordDetection.disabled() → stop
- └[kill switch on]→ ProhibitedWordDetection.of(matches, ProhibitedWordProperties)
+ ├[kill switch off]→ ProhibitedWordDetection.DISABLED → stop
+ └[kill switch on]→ ProhibitedWordDetection.of(matches, ProhibitedWordAutoReportProperties)
    # score summed from the matched words' severities: reportable at or above the threshold, clean below it
  ↓ in one transaction, if the target still exists
 AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
@@ -76,8 +76,15 @@ new.
   - `ProhibitedWordHolder` — existing; gains `inspectProhibitedWord`, which masks a text and returns its matches, and
     `detectProhibitedWord`, which scores matches
   - `ProhibitedWordInspection` — The result of one engine scan of a text: its masked text and its matches
-  - `ProhibitedWordProperties` — `app.moderation.prohibited-word` binding: kill switch, threshold, per-word cap
+  - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, per-word
+    cap
   - `ProhibitedWordDetection` — The matches of one write, their score, and the auto-report decision
+- `infrastructure/config/prohibitedword/`
+  - `ProhibitedWordAutoReportPropertyValidator` — Fails startup on a prohibited word whose severity the score cannot use
+- `domains/post/adapter/controller/`
+  - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
+- `domains/member/adapter/listener/`
+  - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto-report
 - `domains/member/framework/outbound/`
   - `AutoAbuseReportRepositoryAdapter` — Applies the auto-report reflect rules
 

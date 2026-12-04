@@ -44,6 +44,12 @@ CommentController.register/updateContent (class-level @Transactional)
 AFTER_COMMIT listeners (none until step 12)
 ```
 
+### 3.2 Package Structure
+
+- `domains/post/adapter/controller/`
+  - `PostController` — existing; masks `title` and `contentText` with `inspectProhibitedWord`, and publishes
+    `PostProhibitedWordMatchInspectedEvent` after the save (§4.2)
+
 ### 3.3 Step-Specific Changes
 
 #### 3.3.1 Claude Document Changes
