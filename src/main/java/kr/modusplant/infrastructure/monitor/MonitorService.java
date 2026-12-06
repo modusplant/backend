@@ -4,6 +4,9 @@ import kr.modusplant.shared.framework.redis.RedisHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.connection.RedisConnection;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
@@ -19,6 +22,7 @@ public class MonitorService {
 
     private final RedisHelper redisHelper;
     private final S3Client s3Client;
+    private final StringRedisTemplate stringRedisTemplate;
 
     @Value("${cloud.wasabi.s3.bucket}")
     private String bucket;
@@ -29,6 +33,26 @@ public class MonitorService {
         } else {
             throw new RuntimeException("Exception occurred during the business logic execution!"); // 예외 발생
         }
+    }
+
+    public String monitorRedis() {
+        long startTime = System.nanoTime(); // 지연 측정을 위한 시작 시간
+
+        String pingResponse;
+        try {
+            pingResponse = stringRedisTemplate.execute(RedisConnection::ping);
+        } catch (Exception e) {
+            throw new RuntimeException("Exception occurred during the Redis health check!: ", e); // 예외 발생
+        }
+
+        double durationInMs = (System.nanoTime() - startTime) / 1_000_000.0; // 지연 측정을 위한 종료 시간
+
+        if (!"PONG".equals(pingResponse)) {
+            throw new RuntimeException("Redis health check failed!: " + pingResponse); // 비정상 PING 응답
+        }
+
+        log.info("[Redis] duration: {}ms", String.format("%.2f", durationInMs));
+        return "Redis test executed successfully!"; // 정상 흐름
     }
 
     public String monitorRedisHelper() {
@@ -69,7 +93,7 @@ public class MonitorService {
 
         double durationInMs = (System.nanoTime() - startTime) / 1_000_000.0; // 지연 측정을 위한 종료 시간
 
-        log.info("[Amazon S3] duration:{}ms", String.format("%.2f", durationInMs));
+        log.info("[Amazon S3] duration: {}ms", String.format("%.2f", durationInMs));
         return "Amazon S3 test executed successfully!"; // 정상 흐름
     }
 }
