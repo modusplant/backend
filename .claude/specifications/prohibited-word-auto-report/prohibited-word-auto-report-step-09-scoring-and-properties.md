@@ -4,18 +4,20 @@ Expands `prohibited-word-auto-report-implementation.md`.
 
 ## 1. Purpose
 
-Makes masking return the engine's matches, turns matches into a score and an auto-report decision, and binds the
-threshold, cap, and kill switch. It is a separate step because masking and nickname rejection use matches without a
-score, while only content auto-reporting uses the score. No flow calls the new methods until steps 11 and 12.
+Makes masking return the engine's matches, turns matches into a score and an auto-report decision, binds the
+threshold, score limit, and kill switch, and constrains every prohibited word's severity to the values the score uses.
+It is a separate step because masking and nickname rejection use matches without a score, while only content
+auto-reporting uses the score. No flow calls the new methods until steps 11 and 12.
 
 ---
 
 ## 2. Scope
 
 - **Report decision**, the score against a configurable threshold: `ProhibitedWordHolder.inspectProhibitedWord`
-  returns the matches that masking finds (§4.3), `ProhibitedWordDetection` computes the score and the decision from
-  them (§4.1), `ProhibitedWordAutoReportProperties` binds the threshold, the per-word cap, and the kill switch (§4.2),
-  and `ProhibitedWordAutoReportPropertyValidator` rejects the severities the score cannot use (§4.2).
+  returns the matches that masking finds (§4.3), each carrying the keyword that matched (§4.4),
+  `ProhibitedWordDetection` computes the score and the decision from them (§4.1),
+  `ProhibitedWordAutoReportProperties` binds the threshold, the score limit, and the kill switch (§4.2), and a `CHECK`
+  constraint keeps every prohibited word's severity at 1 or more (§3.3.1).
 
 ---
 
@@ -25,10 +27,6 @@ score, while only content auto-reporting uses the score. No flow calls the new m
 
 ```
 ProhibitedWordAutoReportProperties ← app.prohibited-word.auto-report (application.yml), validated at binding
-ProhibitedWordAutoReportPropertyValidator.afterSingletonsInstantiated()
- └→ JdbcTemplate: prohibited words whose severity is below 1
-  ├[any]→ ConfigurationException(INCORRECT_PROHIBITED_WORD_SEVERITY) → stop # startup fails
-  └[none]→ startup goes on
 ProhibitedWordHolder.maskProhibitedWord(text)
  └→ ProhibitedWordEngine.match(text) → masking of the matches → masked text
 ProhibitedWordHolder.inspectProhibitedWord(text)
@@ -44,12 +42,20 @@ ProhibitedWordHolder.detectProhibitedWord(matches)
   - `ProhibitedWordHolder` — existing; `inspectProhibitedWord(text)` returns the masked text and the matches of one
     engine scan, and `detectProhibitedWord(matches)` returns one detection for the given matches (§4.3)
   - `ProhibitedWordInspection` — record of the masked text and the matches of one text (§4.3)
+  - `ProhibitedWordMatch` — existing; `keyword` holds the keyword that the engine found for the match (§4.4)
   - `ProhibitedWordAutoReportProperties` — record bound to `app.prohibited-word.auto-report` and validated at binding
     (§4.2)
   - `ProhibitedWordDetection` — `of(matches, properties)` scores the matches and decides `isReportable()`; `DISABLED`
     is the one detection of a disabled kill switch, whose `isDisabled()` is true (§4.1, §4.3)
-- `infrastructure/config/prohibitedword/`
-  - `ProhibitedWordAutoReportPropertyValidator` — fails startup when a prohibited word's severity is below 1 (§4.2)
+
+### 3.3 Step-Specific Changes
+
+#### 3.3.1 Storage
+
+`schema/V7.5.8__Add_severity_check_to_prohibited_word.sql` adds `CHK_PROHIBITED_WORD_SEVERITY CHECK (severity >= 1)`
+to `prohibited_word`, taking the next free version after `V7.5.7`. The score assumes positive severities, and the
+`severity` column has no other range constraint, so the constraint guarantees them and no code checks a severity at
+runtime.
 
 ---
 
@@ -57,48 +63,43 @@ ProhibitedWordHolder.detectProhibitedWord(matches)
 
 ### 4.1 Scoring
 
-`ProhibitedWordDetection.of` computes:
+`ProhibitedWordDetection.of` groups the matches by keyword and original span, and adds the largest severity of each
+group in match order, stopping once the sum reaches the score limit:
 
 ```
-score = Σ over distinct matched words ( severity × min(occurrences, maxOccurrencesPerWord) )
+score = Σ over (keyword, originalStart, originalEnd) groups, until score ≥ scoreLimit ( max severity in the group )
 isReportable = score ≥ threshold
 ```
+
+- Prohibited words that share a keyword all match the span of one keyword match, and the engine deduplicates only the
+  matches of one prohibited word, so without the grouping one occurrence would count once per such word.
 
 | Property | Initial value | Meaning |
 |---|---|---|
 | `app.prohibited-word.auto-report.threshold` | `3` | Minimum score to auto-report |
-| `app.prohibited-word.auto-report.max-occurrences-per-word` | `3` | Repetitions of one prohibited word counted at most this many times |
+| `app.prohibited-word.auto-report.score-limit` | `30` | Score at which summing stops, so a text with very many matches is not summed to the end |
 | `app.prohibited-word.auto-report.enabled` | `true` | Kill switch for detection (masking stays on) |
 
-- With the initial values, one occurrence of a word of severity 3 or more, two of a severity-2 word, or three of a
-  severity-1 word reports; one occurrence of a severity-2 word or two of a severity-1 word only masks. The initial
-  values are provisional and are tuned with operational data.
-- The occurrences of a word are its matches among those that `ProhibitedWordEngine.match` returns.
-- `ProhibitedWordDetection` is a `final` class with a private constructor rather than a record, so that its boolean
-  fields `isReportable` and `isDisabled` have the getters `isReportable()` and `isDisabled()`; it also holds the
-  matches and `score`.
+- A score at or above `scoreLimit` therefore tells only that the sum reached the limit, not the full sum.
+- `ProhibitedWordDetection` is a `final` class with a private constructor rather than a record, because a record's
+  canonical constructor cannot be private, and only `of` and `DISABLED` create instances; it holds the matches,
+  `score`, `isReportable`, and `isDisabled`.
 
 ### 4.2 Properties and Validation
 
 - `ProhibitedWordAutoReportProperties` binds the properties above with `@ConfigurationProperties` and `@Validated`:
-  `enabled`, `threshold`, and `maxOccurrencesPerWord` are `@NotNull` boxed types, and `threshold` and
-  `maxOccurrencesPerWord` are `@Positive`, so a missing key or a value below 1 fails startup. A primitive would bind a
-  missing key to `false` or `0` without failing, which turns detection off silently.
+  `enabled`, `threshold`, and `scoreLimit` are `@NotNull` boxed types, and `threshold` and `scoreLimit` are
+  `@Positive`, so a missing key or a value below 1 fails startup. A primitive would bind a missing key to `false` or
+  `0` without failing, which turns detection off silently.
+- An `@AssertTrue` method fails startup when `scoreLimit` is below `threshold`, because summing would then stop before
+  the threshold and no text would be reportable; it returns true when either value is null, leaving that failure to
+  `@NotNull`.
 - The values are validated at binding because they come from outside the compiled code (`application*.yml`,
   environment variables, and the AWS Systems Manager (SSM) Parameter Store in `dev` and `prod`) and can differ per
   deployment, so no invariant of the code guarantees them: a threshold of 0 would make every inspected event
   reportable, an update without matches included.
-- A `@ConfigurationProperties` record becomes a bean only through `@ConfigurationPropertiesScan` or
-  `@EnableConfigurationProperties`, never through component scanning, and the application declares no
-  `@ConfigurationPropertiesScan`; `ProhibitedWordConfig` therefore registers the record with
-  `@EnableConfigurationProperties`, as `FFmpegConfig` registers `ThumbnailProperties` and `TranscodeProperties`.
 - `application.yml` gets the initial values in an `app.prohibited-word.auto-report` block next to the existing
   `app.semaphore` block.
-- `ProhibitedWordAutoReportPropertyValidator` follows `ConnectionSizePropertyValidator`: a `@Component` implementing
-  `SmartInitializingSingleton` that queries `prohibited_word` through `JdbcTemplate` in `afterSingletonsInstantiated`.
-  It throws `ConfigurationException` with the new `ConfigurationErrorCode.INCORRECT_PROHIBITED_WORD_SEVERITY`
-  (`금지된 말의 심각도가 올바르지 않습니다`), listing every prohibited word whose severity is below 1, because the score
-  assumes positive severities and the `severity` column has no range constraint.
 
 ### 4.3 `ProhibitedWordHolder.inspectProhibitedWord` and `detectProhibitedWord`
 
@@ -108,17 +109,24 @@ isReportable = score ≥ threshold
 - The masking leaves the original spans of `LINE_INITIAL` matches unmasked, as `maskProhibitedWord` does, while the
   matches that `inspectProhibitedWord` returns include them, so the score also counts the prohibited words that the
   masking leaves visible.
-- `detectProhibitedWord` scores the matches it gets once, so a caller that pools the matches of several texts (a post's
-  title and body) makes them share the per-word cap. Each text is still scanned by its own `inspectProhibitedWord`
-  call, so a prohibited word split across the end of one text and the start of the next is not matched.
+- `detectProhibitedWord` scores the matches it gets once, so the pooled matches of several texts (a post's title and
+  body) share one score and one score limit. Each text is still scanned by its own `inspectProhibitedWord` call, so a
+  prohibited word split across the end of one text and the start of the next is not matched.
 - With `enabled = false` it returns `ProhibitedWordDetection.DISABLED`, a `static final` instance shared by every call,
   whose `isDisabled()` is true, so the step 12 listener writes and deletes nothing instead of treating the text as
   clean; masking and nickname checks keep using the engine.
+
+### 4.4 Matched Keywords
+
+- `ProhibitedWordEngine.match` passes the keyword of each keyword match, `keywordMatch.keyword()`, to the new `keyword`
+  component of `ProhibitedWordMatch`, so no keyword is computed again.
+- The deduplication of one prohibited word's overlapping matches stays as it is, so a kept match carries the keyword of
+  the view it was kept from.
 
 ---
 
 ## 5. Other Implementation Requirements
 
-- When the step is done, the application starts with the new properties, fails to start when a prohibited word's
+- When the step is done, the application starts with the new properties, the migration rejects a prohibited word whose
   severity is below 1, `maskProhibitedWord` masks as before, and nothing calls `inspectProhibitedWord` or
   `detectProhibitedWord` yet.
