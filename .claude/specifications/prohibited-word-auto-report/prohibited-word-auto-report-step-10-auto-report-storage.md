@@ -40,9 +40,9 @@ AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseRe
 
 #### 3.3.1 Storage
 
-`schema/V7.5.8__Create_auto_abuse_report_tables.sql` creates the new tables and their indexes, and
-`schema/V7.5.9__Add_auto_detection_columns_to_abuse_report_dashboard.sql` makes the dashboard changes; both take the
-next free versions after `V7.5.7`.
+`schema/V7.5.9__Create_auto_abuse_report_tables.sql` creates the new tables and their indexes, and
+`schema/V7.5.10__Add_auto_detection_columns_to_abuse_report_dashboard.sql` makes the dashboard changes; both take the
+next free versions after `V7.5.8`.
 
 New tables (one row per target while its latest write is reportable, overwritten by each reportable detection and
 deleted by a clean one, dated by the event's `createdAt`):
@@ -52,8 +52,9 @@ deleted by a clean one, dated by the event's `createdAt`):
 | `comm_post_auto_abu_rep` | `post_ulid` | `score integer`, `matched_words jsonb`, `detected_at timestamp` |
 | `comm_comment_auto_abu_rep` | `post_ulid`, `path` | same as above |
 
-- `matched_words` stores one `MatchedWordEntityRecord` per matched prohibited word (normalized form, `type`, count),
-  never the user's raw text.
+- `matched_words` stores one `MatchedWordEntityRecord` (keyword, count) per distinct `keyword` among the matches, never
+  the user's raw text; the count is the number of the keyword's distinct original spans, so it counts an occurrence
+  once, as the score does.
 
 Dashboard changes (`comm_post_abuse_report_dashboard`, `comm_comment_abuse_report_dashboard`):
 
@@ -88,6 +89,9 @@ Reflect rules of one detection that is not disabled, run in the caller's transac
 - A clean detection deletes the auto-report row, so an older reportable detection that finishes after it finds no row
   to compare with and is reflected; this gap is accepted with the other concurrency gaps of the flow.
 
+**From step 09** (§4.1, §4.4): `ProhibitedWordMatch.keyword` holds the keyword that matched, and the score counts the
+matches of one keyword and original span once.
+
 ---
 
 ## 4. Technical Details
@@ -116,12 +120,13 @@ Reflect rules of one detection that is not disabled, run in the caller's transac
   clean `ProhibitedWordDetection`, and the detection time; the adapter compares that time with the stored
   `detected_at` to apply the first reflect rule.
 
-**From step 09** (§3.2): `ProhibitedWordDetection` holds the matches and their score, and exposes `isReportable()` and
-`isDisabled()`.
+**From step 09** (§3.2, §4.1): `ProhibitedWordDetection` holds the matches and their score, and exposes
+`isReportable()` and `isDisabled()`; the score stops summing once it reaches the score limit, so a stored score at or
+above the limit tells only that the sum reached it.
 
 ---
 
 ## 5. Other Implementation Requirements
 
-- When the step is done, `V7.5.8` and `V7.5.9` apply locally, no `is_auto_detected` is null, and `first_reported_at`
+- When the step is done, `V7.5.9` and `V7.5.10` apply locally, no `is_auto_detected` is null, and `first_reported_at`
   and `last_reported_at` are nullable.

@@ -75,12 +75,11 @@ new.
 - `infrastructure/prohibitedword/`
   - `ProhibitedWordHolder` — existing; gains `inspectProhibitedWord`, which masks a text and returns its matches, and
     `detectProhibitedWord`, which scores matches
+  - `ProhibitedWordMatch` — existing; carries the keyword that matched
   - `ProhibitedWordInspection` — The result of one engine scan of a text: its masked text and its matches
-  - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, per-word
-    cap
+  - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, score
+    limit
   - `ProhibitedWordDetection` — The matches of one write, their score, and the auto-report decision
-- `infrastructure/config/prohibitedword/`
-  - `ProhibitedWordAutoReportPropertyValidator` — Fails startup on a prohibited word whose severity the score cannot use
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
@@ -142,6 +141,10 @@ Every step's Claude document changes follow these rules:
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
   an update
+- **Keyword**: The text of a prohibited word that the trie of the matching view holds as a key: the lightly normalized
+  text in the line-initial normalized view, and the word's text in that view in every other view
+- **Score limit**: The score at which summing a detection's severities stops
+  (`app.prohibited-word.auto-report.score-limit`)
 - **Detection**: A `ProhibitedWordDetection`: the matches of one write, their score, and the auto-report decision
 - **Reportable detection, clean detection**: A detection whose score reaches the auto-report threshold, or one that is
   neither reportable nor disabled

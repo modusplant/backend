@@ -81,7 +81,7 @@ AFTER_COMMIT listeners (none until step 12)
   step 12 dates each detection by its write, not by its handling.
 
 **From step 09** (§4.3): `inspectProhibitedWord` returns the masked text and every match of one text, and the pooled
-matches of a post's title and body share the per-word cap.
+matches of a post's title and body share one score and one score limit.
 
 ### 4.2 Post Publish Sites
 
