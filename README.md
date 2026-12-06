@@ -1,16 +1,15 @@
 # 🪴ModusPlant
-**DDD + Clean Architecture 기반으로 확장성을 높인 REST API 제공 반려식물 관리 및 커뮤니티 플랫폼 서버**
+**DDD + Clean Architecture 기반으로 확장성을 높인 REST API 제공 커뮤니티 기반 식물 공유 플랫폼 서버**
 ### 진행 기간
 * 2024.12 ~ 현재
 ### 핵심 가치
-* **관심사 분리:** DDD + Clean Architecture 적용 후 인프라 변경(JPA -> JPA + jOOQ)에도 도메인 로직 수정이 없어 핵심 비즈니스 로직의 일관성 보장
-* **비용 최적화:** Amazon RDS 대신 비교적 저렴한 가격으로 대용량 스토리지를 이용할 수 있는 Wasabi를 채택하는 등 요구사항과 환경에 맞는 기능 개발
-* **데이터 무결성:** Bean Validation을 통한 빠른 검증 + 도메인 모델에 검증 로직을 캡슐화
+* **도메인 모듈화:** DDD + Clean Architecture 적용으로 핵심 비즈니스 로직의 일관성을 보장하고 잠재적 순환 의존 가능성 차단
+* **데이터 무결성:** Bean Validation을 통한 초기 검증 + 도메인 모델에 검증 로직을 캡슐화 + 만약을 대비한 방어적 로직
+* **성능 최적화:** Redis 캐싱을 통한 자주 접근하는 데이터 접근 오버헤드 절감 및 jOOQ를 통한 대규모 데이터 쿼리 성능 최적화
 
 | 팀원  | 역할 |
 | ------------- |:-------------:|
-| 박준희 | • Spring Security 인증/인가, 전역적 예외 핸들링<br>• 금지된 말 필터링, 일반 회원가입/댓글 API |
-| 박준혁 | • AWS 및 Vercel 배포/관리<br>• 회원 프로필/좋아요/신고/북마크/건의 및 버그 제보<br>•게시글 최신순, 정확도순 검색 API |
+| 박준혁 | • Spring Security 인증/인가, 전역적 예외 핸들링<br>• 금지된 말 필터링, 일반 회원가입/댓글 API<br>• AWS 및 Vercel 배포/관리<br>• 회원 프로필/좋아요/신고/북마크/건의 및 버그 제보<br>• 게시글 최신순, 정확도순 검색 API |
 | 송유정 | • 소셜 로그인(OAuth 2.0), JWT 생성 및 관리<br>• 비동기 푸시알림, 클라우드 스토리지 관리<br>• 게시글/게시글 1차+2차 카테고리/알림함 API |
 | 고동혁 | • 이메일 서비스 연동, 로깅, 모니터링, CI/CD 파이프라인 구축<br>• Docker 컨테이너 기반 개발 및 프로덕션 환경 운영, 회원 약관 API |
 
@@ -23,6 +22,7 @@
 - [트러블슈팅](#troubleshooting)
 - [API 명세서](#api)
 - [협업 방식](#collaboration)
+- [라이선스](#license)
 
 <br>
 
@@ -31,17 +31,21 @@
 ### 1. 인증 및 사용자 관리
 * 회원가입(email/password), 소셜 로그인, 이메일 인증
 * 사용자 프로필 관리, 비밀번호 재설정
+* 소셜 계정 연동/해제, 회원 탈퇴
 
 ### 2. 커뮤니티 기능
 * 게시글 및 댓글 작성/조회/수정/삭제
 * 게시글 검색 및 대표사진 지정, 게시글 이미지 업로드
 * 카테고리/최신순/좋아요/북마크에 따른 게시글 조회
 * 게시글/작성자에 따른 댓글 조회
+* 댓글 계층화 및 대댓글 작성, 커서 기반 댓글 페이지네이션
+* 게시글 최신순/정확도순 검색, 식물명 검색, 회원별 검색 기록 관리
 * 좋아요 및 북마크
 
 ### 3. 운영 및 피드백
 * 게시글 및 댓글 신고
 * 건의사항 및 버그 제보
+* 금지어 필터링: 게시글/댓글/프로필 소개의 금지어 마스킹(`***`), 금지어가 포함된 닉네임 거부
 
 <br>
 
@@ -50,10 +54,11 @@
 
 ### 1. 설계 방향
 * **경량의 domain 계층:** domain 계층은 상태 관리와 검증 로직만 포함하며, 비즈니스 흐름 제어 및 외부 API 오케스트레이션은 adapter 계층에서 처리
-* **단순화한 usecase 계층:** 프로젝트 복잡도 고려 후 유즈 케이스는 인터페이스 중심으로 설계하고, 불필요한 클래스 생성을 지양
+* **단순화한 usecase 계층:** 프로젝트 복잡도 고려 후 usecase는 인터페이스 중심으로 설계하고, 단일 메서드에 대응하는 과도한 클래스 생성을 지양
+* **port & adapter 대응:** usecase 계층의 port는 domain 객체를 매개변수로 받고, framework 계층의 adapter가 이를 구현
 * **프레임워크 격리:** Spring Data JPA, Redis 등 외부 의존성을 framework 계층으로 분리하여 domain 계층의 순수성 유지
 
-### 3. 설계 도면(Diagram)
+### 2. 설계 도면(Diagram)
 
 <img width="2648" height="1490" alt="소스 코드 아키텍처" src="https://github.com/user-attachments/assets/732455f1-39a1-40d6-b563-f0b613205395">
 
@@ -70,7 +75,7 @@
 <img width="517" height="175" alt="댓글 테이블" src="https://github.com/user-attachments/assets/44bee886-0dfa-401f-bc97-c630c1eb68c0" />
 </details>
 
-### 4. 패키지 레이아웃(Code Block)
+### 3. 패키지 레이아웃(Code Block)
 
 ```
 📂 modusplant
@@ -78,10 +83,10 @@
   ├─📂 domains          # 📋 핵심 비즈니스 로직 및 도메인 모델
   │  ├─📂 account       # 계정 (Email, Identity, Social, Normal)
   │  ├─📂 comment       # 댓글
-  │  └─ 📂 ...          # 회원, 알림, 게시글, 약관
-  ├─📂 framework        # ✈️ 외부 SW 연동 (jOOQ, Spring Data JPA, Spring Data Redis 등)
-  ├─📂 infrastructure   # 🔨 공통의 관심사 및 인프라 (AOP, Config, Event, Security 등)
+  │  └─ 📂 ...          # 회원, 알림, 게시글, 식물 기록, 검색, 약관
+  ├─📂 infrastructure   # 🔨 공통의 관심사 및 인프라 (AOP, Config, JWT, Security, 금지어 필터링, 모니터링 등)
   └─📂 shared           # 🧺 전역 객체 Set (Constant, Exception, Kernel 등)
+     └─📂 framework     # ✈️ 외부 SW 연동 (jOOQ, Spring Data JPA, Spring Data Redis 등)
 ```
 
 <details>
@@ -95,9 +100,11 @@
 
 ```
 📂 [domain_name]
- ├─📂 adapter   # Interface Adapter: 오케스트레이션 (Controller)
- ├─📂 domain    # Business Logic: 핵심 비즈니스 로직 (Aggregate, Entity, VO)
- ├─📂 framework # Framework: 기술 구현체 (REST Controller, Repository)
+ ├─📂 adapter   # Interface Adapter: 오케스트레이션 (Controller, Mapper, Helper, Event Listener, Translator)
+ ├─📂 domain    # Business Logic: 핵심 비즈니스 로직 (Aggregate, Entity, VO, Domain Event)
+ ├─📂 framework # Framework: 기술 구현체
+ │  ├─📂 inbound   # REST Controller, 조건부 GET(ETag / Last-Modified) 평가
+ │  └─📂 outbound  # JPA, jOOQ, Redis Repository, Scheduler
  └─📂 usecase   # Specification: 애플리케이션 사양 (Port, Request / Response, Read / Write Model)
 ```
 
@@ -114,10 +121,18 @@
     * JPA / Hibernate: 영속성 컨텍스트 기반 단순 DML 작업, dirty checking으로 데이터 무결성 확보
     * jOOQ: 영속성이 불필요한 대규모 READ, 복잡한 집계 쿼리 최적화
 * **Flyway:** DB 스키마 변경 히스토리 관리 및 CI / CD 파이프라인과 결합하여 환경 간 스키마 동기화
+* **Caffeine:** 식물명 검색에 쓰는 음역 식물명을 인메모리 캐시로 제공
+* **ICU4J:** 유니코드 정규화와 정규화 뷰 기반 텍스트 정규화, 트라이(`CharsTrie`) 기반 금지된 말 탐지
 
 ### 2. 인프라 & 모니터링
 * **Redis:** 캐싱을 통한 조회 성능 개선 및 토큰 blacklist 관리로 보안 강화
+    * 댓글 경로의 멱등성(idempotency) 보장 및 순번 발급, 검색 기록, 최근 본 게시글 및 조회수 관리
 * **LGTM Stack (Grafana, Loki, Prometheus, Tempo):** 소규모에 적합한 로그, 매트릭, 트레이싱 통합 관찰 환경 구축
+    * OpenTelemetry Collector, Promtail, Alertmanager 연동, `trace_id`/`span_id`로 로그와 트레이스 연결
+    * WARN/ERROR 로그가 발생한 트레이스를 효과적으로 보존하기 위한 tail sampling
+* **Docker & GitHub Actions:** 테스트 → ARM64 이미지 빌드(GHCR) → 운영(EC2)/개발(Mac mini) 서버 배포
+* **AWS SSM Parameter Store:** 배포 환경별 비밀 값 주입
+* **Amazon S3:** presigned URL 기반 이미지/영상 업로드 및 조회
 * **Spring AOP & Logback:** 코드 수준에서 로깅을 핵심 로직과 분리하여 중앙집중적으로 관리
 
 ### 3. 보안 & 품질
@@ -128,6 +143,8 @@
 ### 4. 외부 서비스
 * **Mailjet:** 인증 코드로 사용자 이메일 정보의 신뢰성 확보
 * **OAuth 2.0 (Google/Kakao):** 사용자 로그인 편의성 제공 및 가입 장벽 낮춤
+    * Spring Security OAuth2 없이 인가 코드 흐름(authorization code flow)을 직접 구현, 소셜 로그인 세션도 일반 로그인과 같은 JWT로 발급
+* **Firebase Cloud Messaging:** 푸시 알림 전송
 
 <br>
 
@@ -159,6 +176,37 @@
 
 </details>
 
+<details>
+<summary> <strong>우회 표기된 금지어 탐지</strong> </summary>
+
+- **문제**: 기호·공백·자모 분리로 우회한 금지어는 단순 문자열 비교로 매칭되지 않고, 반대로 `시발점` 같이 일반적인 단어는 오탐됨
+- **의사 결정**
+    - 원문에서 경량/공격적/음절/키 입력/줄 첫 글자 정규화 뷰 5종을 만들고, 뷰마다 ICU4J 트라이로 금지어를 탐색
+    - 탐지 구간을 바탕으로 원문 구간의 문자열을 마스킹하고, 허용된 말과 토큰 경계 조건으로 일반 단어 오탐 억제
+- **성과**: 우회 표기도 원래 단어로 탐지해 `***`로 마스킹, 허용된 말에 포함된 일반적인 단어는 그대로 유지
+
+</details>
+
+<details>
+<summary> <strong>댓글 경로 중복 요청 및 순번 충돌 방지</strong> </summary>
+
+- **문제**: 계층형 댓글의 경로(순번)를 동시에 또는 중복으로 요청하면 같은 경로가 중복 생성될 수 있음
+- **의사 결정**
+    - Redis setIfAbsent로 같은 요청을 한 번만 처리(멱등성 보장)
+    - 다음 순번은 Redis increase로 서버에서 발급하되, 대응하는 Redis 키 값이 비어 있으면 DB로부터 최대 순번 로드
+- **성과**: 중복 요청에 의한 댓글 중복 생성과 기존 요청과의 순번 충돌 방지
+
+</details>
+
+<details>
+<summary> <strong>배포 실패 시 자동 롤백</strong> </summary>
+
+- **문제**: 새 이미지의 컨테이너가 정상적으로 뜨지 않으면 서비스 중단으로 이어짐
+- **의사 결정**: 기존 컨테이너를 `modusplant-be-previous`로 보존한 채 새 컨테이너를 띄우고, readiness 헬스 체크 결과에 따라 컨테이너 정상 교체 또는 복원
+- **성과**: 실행 오류·`unhealthy`·재시작 발생 시 이전 컨테이너로 자동 복구
+
+</details>
+
 <br>
 
 <a id="api"></a>
@@ -167,7 +215,9 @@
 ### 설계 원칙
 * 일관된 응답 구조: status, code, data
 * 에러 코드 기반 클라이언트 처리 가능 구조
-* 버전 관리되는 REST URI (/api/v1/...)
+* 버전 관리되는 REST URI (/api/v1/...), 한 기능의 여러 버전은 엔드포인트별 `/v{n}/` 경로로 공존
+* 관리자 전용 API는 `/api/admin/**` 경로로 분리하여 `ADMIN` 권한 검사
+* 조건부 GET 요청(`If-None-Match` / `If-Modified-Since`)시 데이터에 변화가 없으면 본문 없이 304 응답
 
 ### API 명세서
 [모두의식물 API 명세서](https://resonant-tortellini-b95.notion.site/API-f0f2e2fc4ece8308bc998140c1335d60)
@@ -183,8 +233,8 @@
 
 ```json
 {
-  "postId": "string"
-  "path": "string"
+  "postId": "string",
+  "path": "string",
   "content": "string"
 }
 ```
@@ -229,6 +279,7 @@
 ### 브랜치 전략
 * Jira 과업 단위로 브랜치 생성 (ex. MP-123)
 * 작업 완료 후 PR -> 코드 리뷰 -> develop 병합
+* develop 푸시 -> 개발 서버 배포, `v*` 태그 푸시 -> 운영 서버 배포 및 GitHub Release 생성
 
 ### 커밋 컨벤션
 
@@ -264,3 +315,13 @@ MP-289 :bug: Fix: 게시글 여러 번 수정 시 발생하는 낙관적 락 에
 - 낙관적 락 충돌 문제를 방지하기 위해 전체 매핑 후 저장 방식을 제거하고 개별 필드 업데이트로 변경
 - 엔티티 업데이트 메서드 추가
 ```
+
+<br>
+
+<a id="license"></a>
+# ⚖️ 라이선스
+
+이 프로젝트는 [PolyForm Noncommercial License 1.0.0](LICENSE)을 따릅니다.
+
+* **허용 범위:** 개인 학습·연구·취미 등 비상업적 목적의 이용, 그리고 교육 기관·비영리 단체·공공 연구 기관·정부 기관의 이용
+* **상업적 이용:** 저작권자의 사전 허가가 필요하며, [akdnjs0308@naver.com](mailto:akdnjs0308@naver.com)으로 문의
