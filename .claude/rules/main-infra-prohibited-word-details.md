@@ -6,8 +6,7 @@ paths:
 
 # Prohibited Word Infrastructure Conventions
 
-The original text is the text that `ProhibitedWordEngine.match` checks. A word (§6) has the five view texts of the views
-built with the word as the original text.
+The original text is the text that `ProhibitedWordEngine.match` checks.
 
 ---
 
@@ -15,20 +14,25 @@ built with the word as the original text.
 
 - `.claude/documents/term/text-normalization-term.md` — the original text, view, and token terms (§1)
 - `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary (§1) and the matching (§2) that
-  `ProhibitedWordEngine` implements
+  `ProhibitedWordEngine` implements, and the word's text in a view and keyword terms (§3)
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
   `maskProhibitedWord` implements
+- `.claude/documents/policy/prohibited-word-auto-report-policy.md` — the score (§1.1) and the kill switch (§1.2) that
+  `ProhibitedWordDetectionResult` and `ProhibitedWordAutoReportProperties` implement
 
 ---
 
 ## 1. Package Structure
 
 - `ProhibitedWord` — one prohibited word with its type, severity, and script
-- `ProhibitedWordEngine` — per-view tries over the keywords (§6) of prohibited words and allowed words; returns the
+- `ProhibitedWordEngine` — per-view tries over the keywords of prohibited words and allowed words; returns the
   keyword matches that §4 and §5 keep
 - `ProhibitedWordScript` — the script a prohibited word is written in: `HANGUL`, `LATIN`, `OTHER`
-- `ProhibitedWordMatch` — one match: prohibited word, view, and original span (§6)
-- `ProhibitedWordHolder` — Spring entry point of the engine for masking and the nickname prohibited word check
+- `ProhibitedWordMatch` — one match: prohibited word, keyword, view, and original span (§6)
+- `ProhibitedWordHolder` — Spring entry point of the engine for masking, inspection, detection, and the nickname
+  prohibited word check
+- `ProhibitedWordDetectionResult` — the score and outcome of one detection
+- `ProhibitedWordAutoReportProperties` — the validated `app.prohibited-word.auto-report.*` properties
 
 ---
 
@@ -83,16 +87,33 @@ severity, script) and `allowed_word` (word), loaded through `JdbcTemplate`:
 any Hangul code point (ICU4J `UScript.HANGUL`) gives `HANGUL`; otherwise any Latin code point gives `LATIN`; otherwise
 `OTHER` (`十八`, `🖕`).
 
-**`ProhibitedWordMatch`** — record
-`(ProhibitedWord prohibitedWord, TextNormalizationType textNormalizationType, int originalStart, int originalEnd)`;
-`[originalStart, originalEnd)` is the original span of the keyword match.
+**`ProhibitedWordMatch`** — record `(ProhibitedWord prohibitedWord, String keyword,
+TextNormalizationType textNormalizationType, int originalStart, int originalEnd)`; `keyword` is the keyword of the
+keyword match, and `[originalStart, originalEnd)` is its original span.
 
-**`ProhibitedWordHolder`** — Spring bean that injects `ProhibitedWordEngine` and implements
-`shared/kernel/inspector/ProhibitedWordInspector`:
+**`ProhibitedWordHolder`** — Spring bean that injects `ProhibitedWordEngine` and `ProhibitedWordAutoReportProperties`
+and implements `shared/kernel/inspector/ProhibitedWordInspector`:
 - `maskProhibitedWord(String text)` merges the overlapping or adjacent original spans of the `ProhibitedWordMatch`es not
   from `LINE_INITIAL` and replaces each merged span with `***`.
+- `inspectProhibitedWord(String text)` → record `ProhibitedWordInspection(String maskedText, List<ProhibitedWordMatch>
+  matches)`: the text masked as `maskProhibitedWord` masks it, with the matches from one `match` call; a `null` or blank
+  `text` gives itself and no matches.
+- `detectProhibitedWord(List<ProhibitedWordMatch>)` returns `ProhibitedWordDetectionResult.DISABLED` while `enabled` is
+  `false`, and `ProhibitedWordDetectionResult.of` otherwise.
 - `containsProhibitedWord(String text)`, the `ProhibitedWordInspector` method, returns whether `match` returns any
   `ProhibitedWordMatch`.
+
+**`ProhibitedWordDetectionResult`** — `final`, immutable, private constructor; holds the matches, `score`,
+`isReportable`, and `isDisabled`:
+- `static of(List<ProhibitedWordMatch>, ProhibitedWordAutoReportProperties)` groups the matches by keyword and original
+  span, keeping each group's largest severity, then sums those severities in match order until the sum reaches
+  `scoreLimit` and caps the score at `scoreLimit`.
+- `DISABLED` is the disabled detection: no matches, score `0`, not reportable.
+
+**`ProhibitedWordAutoReportProperties`** — `@Validated` record
+`(Boolean enabled, Integer threshold, Integer scoreLimit)` bound to `app.prohibited-word.auto-report`; each component
+is `@NotNull`, `threshold` and `scoreLimit` are `@Positive`, and the `@AssertTrue` method
+`isScoreLimitEqualOrAboveThreshold` requires `scoreLimit >= threshold`.
 
 ---
 
@@ -120,8 +141,6 @@ view's text. Two different prohibited words whose original spans overlap both st
 
 ## 6. Glossary
 
-- **Keyword**: a text of a word that a view's tries hold as a key and that a search looks for in the view's text; the
-  §2 table gives, per view, which of the word's texts it is and for which words.
 - **Keyword match**: a keyword that a search finds in a view's text, with the range `[start, end)` of code-unit indexes
   it occupies there.
 - **Lightly normalized span** and **original span**: the range of the lightly normalized text and of the original text

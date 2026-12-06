@@ -29,7 +29,7 @@ ProhibitedWordHolder.detectProhibitedWord(event.matches())
  ├[isDisabled()]→ stop
  └[reportable or clean]→ continue
  ↓ in one transaction, if the target still exists
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
+AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
 ```
 
 ### 3.2 Package Structure
@@ -75,7 +75,7 @@ holds the inspected event publishing, and §3 is its Glossary.
   the earlier auto-report. A missing target writes nothing and is logged.
 
 **From step 09** (§4.3): `detectProhibitedWord` scores the matches it gets, and returns
-`ProhibitedWordDetection.DISABLED` while the kill switch is off.
+`ProhibitedWordDetectionResult.DISABLED` while the kill switch is off.
 
 **From step 10** (§3.3.1): The reflect rules drop a detection older than the stored auto-report, and a clean detection
 deletes the auto-report and an auto-only row.

@@ -22,7 +22,7 @@ without the event flow.
 ### 3.1 Component Flow
 
 ```
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
+AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
  └→ AutoAbuseReportRepositoryAdapter (reflect rules, caller's transaction)
    ├→ Post/CommentAutoAbuseReportJpaRepository → Post/CommentAutoAbuseReportEntity
    │ (score, MatchedWordEntityRecord list, detectedAt); deleted on a clean detection
@@ -113,14 +113,14 @@ matches of one keyword and original span once.
 
 ### 4.2 Auto-Report Entities and Port
 
-- Each auto-report entity overwrites its detection (score, matched words, detection time) in place, so one row per
-  target holds the latest reportable detection.
+- Each auto-report entity overwrites its score, matched words, and detection time in place, so one row per target
+  holds the result of the latest reportable detection.
 - `CommentAutoAbuseReportEntity` is keyed by `CommentAutoAbuseReportCompositeKey` (`post_ulid`, `path`).
 - `AutoAbuseReportRepository` has one reflect operation per target, taking the target identifiers, a reportable or
-  clean `ProhibitedWordDetection`, and the detection time; the adapter compares that time with the stored
+  clean `ProhibitedWordDetectionResult`, and the detection time; the adapter compares that time with the stored
   `detected_at` to apply the first reflect rule.
 
-**From step 09** (§3.2, §4.1): `ProhibitedWordDetection` holds the matches and their score, and exposes
+**From step 09** (§3.2, §4.1): `ProhibitedWordDetectionResult` holds the matches and their score, and exposes
 `isReportable()` and `isDisabled()`; the score stops summing once it reaches the score limit, so a stored score at or
 above the limit tells only that the sum reached it.
 

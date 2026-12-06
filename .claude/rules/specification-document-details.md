@@ -64,7 +64,8 @@ document names start with.
 6. Reference Documents: one table row per reference document, giving its name and what it holds; only when the
    implementation has one.
 7. Glossary: follows the **Glossary** rule of `CLAUDE.local.md`, except that every term that two or more documents of
-   the spec use is kept here instead of under `.claude/documents/term/`.
+   the spec use and that no document of a Claude document hierarchy defines is kept here instead of under
+   `.claude/documents/term/`.
 
 ### 4.2 Content Rules
 
@@ -101,7 +102,8 @@ document names start with.
      exists only when it holds one of these.
 4. Technical Details: subsections as the step needs.
 5. Other Implementation Requirements
-6. Glossary: only the terms that no other document of the spec uses, and only when the step document has one.
+6. Glossary: only the terms that no other document of the spec uses and that no document of a Claude document
+   hierarchy defines, and only when the step document has one.
 
 ### 5.2 Content Rules
 

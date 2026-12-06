@@ -83,7 +83,7 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         List<ProhibitedWordMatch> prohibitedWordMatches = prohibitedWordEngine.match("시.발");
 
         // then
-        assertThat(prohibitedWordMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, AGGRESSIVE, 0, 3));
+        assertThat(prohibitedWordMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", AGGRESSIVE, 0, 3));
     }
 
     @Test
@@ -113,7 +113,7 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
 
         // then
         assertThat(partialTokenMatches).isEmpty();
-        assertThat(wholeTokenMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, AGGRESSIVE, 0, 3));
+        assertThat(wholeTokenMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", AGGRESSIVE, 0, 3));
     }
 
     @Test
@@ -129,7 +129,7 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         // then
         assertThat(insideSyllableMatches).isEmpty();
         assertThat(standaloneJamoMatches)
-                .containsExactly(new ProhibitedWordMatch(testLeadingConsonantProhibitedWord, AGGRESSIVE, 0, 3));
+                .containsExactly(new ProhibitedWordMatch(testLeadingConsonantProhibitedWord, "ㅅㅂ", AGGRESSIVE, 0, 3));
     }
 
     @Test
@@ -150,10 +150,10 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         List<ProhibitedWordMatch> trailingLetterAfterJamoMatches = prohibitedWordEngine.match("ㅅlqkfb");
 
         // then
-        assertThat(wholeRunMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, KEYSTROKE, 0, 5));
-        assertThat(elongatedMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, KEYSTROKE, 0, 7));
-        assertThat(mixedMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, KEYSTROKE, 0, 3));
-        assertThat(hangulSurroundedRunMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, KEYSTROKE, 1, 6));
+        assertThat(wholeRunMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", KEYSTROKE, 0, 5));
+        assertThat(elongatedMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", KEYSTROKE, 0, 7));
+        assertThat(mixedMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", KEYSTROKE, 0, 3));
+        assertThat(hangulSurroundedRunMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", KEYSTROKE, 1, 6));
         assertThat(leadingLetterMatches).isEmpty();
         assertThat(trailingLetterMatches).isEmpty();
         assertThat(surroundingLetterMatches).isEmpty();
@@ -187,8 +187,8 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         List<ProhibitedWordMatch> trailingConsonantMatches = prohibitedWordEngine.match("시바ㄹ놈");
 
         // then
-        assertThat(asciiNoiseMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, SYLLABLE, 0, 3));
-        assertThat(trailingConsonantMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, SYLLABLE, 0, 3));
+        assertThat(asciiNoiseMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", SYLLABLE, 0, 3));
+        assertThat(trailingConsonantMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", SYLLABLE, 0, 3));
     }
 
     @Test
@@ -217,7 +217,7 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         List<ProhibitedWordMatch> prohibitedWordMatches = prohibitedWordEngine.match("- 시원\n- 발코니");
 
         // then
-        assertThat(prohibitedWordMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, LINE_INITIAL, 2, 8));
+        assertThat(prohibitedWordMatches).containsExactly(new ProhibitedWordMatch(testProhibitedWord, "시발", LINE_INITIAL, 2, 8));
     }
 
     @Test
@@ -261,10 +261,10 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
         List<ProhibitedWordMatch> symbolWordMatches = prohibitedWordEngine.match("🖕");
 
         // then
-        assertThat(digitWordMatches).containsExactly(new ProhibitedWordMatch(prohibitedWordWithDigit, LIGHT, 0, 2));
+        assertThat(digitWordMatches).containsExactly(new ProhibitedWordMatch(prohibitedWordWithDigit, "씨8", LIGHT, 0, 2));
         assertThat(separatedDigitWordMatches).isEmpty();
         assertThat(shortenedWordMatches).isEmpty();
-        assertThat(symbolWordMatches).containsExactly(new ProhibitedWordMatch(prohibitedWordWithSymbol, LIGHT, 0, 2));
+        assertThat(symbolWordMatches).containsExactly(new ProhibitedWordMatch(prohibitedWordWithSymbol, "🖕", LIGHT, 0, 2));
     }
 
     @Test
@@ -279,6 +279,6 @@ class ProhibitedWordEngineTest implements ProhibitedWordMatchTestUtils {
 
         // then
         assertThat(prohibitedWordMatches)
-                .containsExactlyInAnyOrder(testProhibitedWordMatch, new ProhibitedWordMatch(overlappingProhibitedWord, LIGHT, 1, 3));
+                .containsExactlyInAnyOrder(testProhibitedWordMatch, new ProhibitedWordMatch(overlappingProhibitedWord, "발놈", LIGHT, 1, 3));
     }
 }

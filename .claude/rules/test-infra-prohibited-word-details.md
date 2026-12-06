@@ -24,5 +24,6 @@ mocks `JdbcTemplate` with rows of both tables and builds the engine with the sam
 
 - **Group A (fields):** package root (`ProhibitedWord`, `ProhibitedWordMatch`)
 - `ProhibitedWordHolderTestUtils` creates `ProhibitedWordHolder` with a `ProhibitedWordEngine` from
-  `ProhibitedWordEngine.create` and the real `TextNormalizer`, so a test that needs real matching gets a working holder
-  with no DB.
+  `ProhibitedWordEngine.create` and the real `TextNormalizer`, and with
+  `new ProhibitedWordAutoReportProperties(true, 3, 30)`, so a test that needs real matching or detection gets a working
+  holder with no DB.

@@ -67,6 +67,11 @@ http-client:
 
 # Application
 app:
+  prohibited-word:
+    auto-report:
+      threshold: 3
+      score-limit: 30
+      enabled: true
   semaphore:
     datasource:
       bulkhead:
