@@ -16,7 +16,7 @@ step creates states the score and also that no flow calls the detection.
 
 - **Report decision**, the score against a configurable threshold: `ProhibitedWordHolder.inspectProhibitedWord`
   returns the matches that masking finds (§4.3), each carrying the keyword that matched (§4.4),
-  `ProhibitedWordDetection` computes the score and the decision from them (§4.1),
+  `ProhibitedWordDetectionResult` computes the score and the decision from them (§4.1),
   `ProhibitedWordAutoReportProperties` binds the threshold, the score limit, and the kill switch (§4.2), and a `CHECK`
   constraint keeps every prohibited word's severity at 1 or more (§3.3.1).
 
@@ -33,21 +33,22 @@ ProhibitedWordHolder.maskProhibitedWord(text)
 ProhibitedWordHolder.inspectProhibitedWord(text)
  └→ ProhibitedWordEngine.match(text) → masking of the matches → ProhibitedWordInspection (masked text, matches)
 ProhibitedWordHolder.detectProhibitedWord(matches)
- ├[enabled = false]→ ProhibitedWordDetection.DISABLED # isDisabled() true: neither reportable nor clean
- └[enabled = true]→ ProhibitedWordDetection.of(matches, ProhibitedWordAutoReportProperties) → score, isReportable()
+ ├[enabled = false]→ ProhibitedWordDetectionResult.DISABLED # isDisabled() true: neither reportable nor clean
+ └[enabled = true]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoReportProperties) → score, isReportable()
 ```
 
 ### 3.2 Package Structure
 
 - `infrastructure/prohibitedword/`
   - `ProhibitedWordHolder` — existing; `inspectProhibitedWord(text)` returns the masked text and the matches of one
-    engine scan, and `detectProhibitedWord(matches)` returns one detection for the given matches (§4.3)
+    engine scan, and `detectProhibitedWord(matches)` returns the result of one detection of the given
+    matches (§4.3)
   - `ProhibitedWordInspection` — record of the masked text and the matches of one text (§4.3)
   - `ProhibitedWordMatch` — existing; `keyword` holds the keyword that the engine found for the match (§4.4)
   - `ProhibitedWordAutoReportProperties` — record bound to `app.prohibited-word.auto-report` and validated at binding
     (§4.2)
-  - `ProhibitedWordDetection` — `of(matches, properties)` scores the matches and decides `isReportable()`; `DISABLED`
-    is the one detection of a disabled kill switch, whose `isDisabled()` is true (§4.1, §4.3)
+  - `ProhibitedWordDetectionResult` — `of(matches, properties)` scores the matches and decides `isReportable()`;
+    `DISABLED` is the one result of every disabled detection, whose `isDisabled()` is true (§4.1, §4.3)
 
 ### 3.3 Step-Specific Changes
 
@@ -63,11 +64,13 @@ runtime.
 | Document | Section | Change |
 |---|---|---|
 | `documents/policy/prohibited-word-matching-policy.md` | §1 Dictionary | An entry rule that a prohibited word's `severity` is 1 or more, which `CHK_PROHIBITED_WORD_SEVERITY` enforces |
+| `documents/policy/prohibited-word-matching-policy.md` | Parent Document | The original text and view's text terms join the terms taken from `.claude/documents/term/text-normalization-term.md` |
+| `documents/policy/prohibited-word-matching-policy.md` | §3 Glossary | **Word's text in a view**, and **Keyword**, which covers the keywords of allowed words as well as those of prohibited words |
 | `documents/policy/prohibited-word-auto-report-policy.md` | New document | Titled `Prohibited Word Auto-Report Policy`; the header says the policy defines how the matches of user input are scored and decided for auto-reporting, applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`, and states that no flow calls `detectProhibitedWord` |
-| `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches that the score counts, the line-initial ones included (§2), and the prohibited word term (§3) |
+| `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/term/text-normalization-term.md` — the original text term (§1); `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches that the score counts, the line-initial ones included (§2), and the prohibited word and keyword terms (§3) |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §1 Detection, §1.1 Score | The score of §4.1 and its three properties with their initial values, in the policy's own sentences: one occurrence counts once however many prohibited words share its keyword, the score counts every match, those formed by the first characters of lines included, the matches of several texts of one write share one score and one score limit, a prohibited word split across two texts is not matched, and a score at or above the score limit tells only that the limit was reached |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §1.2 Kill Switch | With `enabled = false`, a detection is disabled, neither reportable nor clean, while the engine keeps matching for every flow other than detection; a missing property, a threshold or score limit below 1, or a score limit below the threshold fails startup |
-| `documents/policy/prohibited-word-auto-report-policy.md` | §2 Glossary | **Keyword**, **Detection**, **Score limit**, **Reportable detection, clean detection**, and **Disabled detection** |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §2 Glossary | **Detection**, the process that decides whether to auto-report one write by the score of its matches, **Score limit**, **Reportable detection, clean detection**, and **Disabled detection** |
 
 ---
 
@@ -75,8 +78,8 @@ runtime.
 
 ### 4.1 Scoring
 
-`ProhibitedWordDetection.of` groups the matches by keyword and original span, and adds the largest severity of each
-group in match order, stopping once the sum reaches the score limit:
+`ProhibitedWordDetectionResult.of` groups the matches by keyword and original span, and adds the largest severity of
+each group in match order, stopping once the sum reaches the score limit:
 
 ```
 score = Σ over (keyword, originalStart, originalEnd) groups, until score ≥ scoreLimit ( max severity in the group )
@@ -93,7 +96,7 @@ isReportable = score ≥ threshold
 | `app.prohibited-word.auto-report.enabled` | `true` | Kill switch for detection (masking stays on) |
 
 - A score at or above `scoreLimit` therefore tells only that the sum reached the limit, not the full sum.
-- `ProhibitedWordDetection` is a `final` class with a private constructor rather than a record, because a record's
+- `ProhibitedWordDetectionResult` is a `final` class with a private constructor rather than a record, because a record's
   canonical constructor cannot be private, and only `of` and `DISABLED` create instances; it holds the matches,
   `score`, `isReportable`, and `isDisabled`.
 
@@ -124,9 +127,9 @@ isReportable = score ≥ threshold
 - `detectProhibitedWord` scores the matches it gets once, so the pooled matches of several texts (a post's title and
   body) share one score and one score limit. Each text is still scanned by its own `inspectProhibitedWord` call, so a
   prohibited word split across the end of one text and the start of the next is not matched.
-- With `enabled = false` it returns `ProhibitedWordDetection.DISABLED`, a `static final` instance shared by every call,
-  whose `isDisabled()` is true, so the step 12 listener writes and deletes nothing instead of treating the text as
-  clean; masking and nickname checks keep using the engine.
+- With `enabled = false` it returns `ProhibitedWordDetectionResult.DISABLED`, a `static final` instance shared by every
+  call, whose `isDisabled()` is true, so the step 12 listener writes and deletes nothing instead of treating the text
+  as clean; masking and nickname checks keep using the engine.
 
 ### 4.4 Matched Keywords
 

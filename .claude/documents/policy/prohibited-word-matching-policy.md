@@ -4,13 +4,14 @@ Policy that defines the dictionary of prohibited words and allowed words, and wh
 word.
 
 Applies to every flow that matches text against the dictionary through `ProhibitedWordEngine`
-(`infrastructure/prohibitedword/ProhibitedWordEngine`), the engine.
+(`infrastructure/prohibitedword/ProhibitedWordEngine`).
 
 ---
 
 ## Parent Document
 
-- `.claude/documents/term/text-normalization-term.md` — the view, lightly normalized text, and token terms (§1)
+- `.claude/documents/term/text-normalization-term.md` — the original text, view, view's text, lightly normalized text,
+  and token terms (§1)
 
 ---
 
@@ -28,6 +29,8 @@ Applies to every flow that matches text against the dictionary through `Prohibit
     likelihood to 1 or less (`시발` with `시발점`).
   - A lexical variant is entered as a prohibited word, not derived by an engine rule, because a general rule for it
     matches normal words (folding the tense `ㅆ` into `ㅅ` turns `씨바` into `시바`, as in `시바견`).
+  - A prohibited word's `severity` is 1 or more, which the `CHK_PROHIBITED_WORD_SEVERITY` constraint of
+    `prohibited_word` enforces.
   - A lexical variant takes the `type` and `severity` of its base word, so it counts the same as the spelling it evades.
   - A prohibited word's `script` is the script of its own characters (`씨x` → `HANGUL`, `sibal` → `LATIN`, `🖕` →
     `OTHER`), because the application fails to start when a `script` differs from the one its lightly normalized text
@@ -55,6 +58,7 @@ Applies to every flow that matches text against the dictionary through `Prohibit
 
 ## 3. Glossary
 
+- **Engine**: `ProhibitedWordEngine`, which matches an original text against the dictionary
 - **Prohibited word**: A word stored in `prohibited_word` that the engine matches in user input: a profanity, a sexual
   term, or a non-verbal string such as an emoji
 - **Allowed word**: A normal word that contains a prohibited word, stored in `allowed_word` (`시발점`)
@@ -66,3 +70,7 @@ Applies to every flow that matches text against the dictionary through `Prohibit
   - 4: It matches many normal words or phrases
   - 5: It matches almost any normal text
 - **Lexical variant**: A word-specific spelling of a prohibited word that no view derives (`쓰벌` for `씨벌`)
+- **Word's text in a view**: The view's text of the view built with a prohibited word or an allowed word as the
+  original text
+- **Keyword**: The text of a prohibited word or an allowed word that the engine's trie of a view holds as a key: the
+  lightly normalized text in the line-initial normalized view, and the word's text in that view in every other view

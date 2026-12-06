@@ -44,11 +44,11 @@ PostController / CommentController after the save, by the write's pooled matches
 MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
  ↓
 ProhibitedWordHolder.detectProhibitedWord(event's matches)
- ├[kill switch off]→ ProhibitedWordDetection.DISABLED → stop
- └[kill switch on]→ ProhibitedWordDetection.of(matches, ProhibitedWordAutoReportProperties)
+ ├[kill switch off]→ ProhibitedWordDetectionResult.DISABLED → stop
+ └[kill switch on]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoReportProperties)
    # score summed from the matched words' severities: reportable at or above the threshold, clean below it
  ↓ in one transaction, if the target still exists
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
+AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
  └→ AutoAbuseReportRepositoryAdapter (reflect rules)
    ├[reportable]→ auto-report row written, dashboard row given auto marking
    └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
@@ -79,7 +79,7 @@ new.
   - `ProhibitedWordInspection` — The result of one engine scan of a text: its masked text and its matches
   - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, score
     limit
-  - `ProhibitedWordDetection` — The matches of one write, their score, and the auto-report decision
+  - `ProhibitedWordDetectionResult` — The matches of one write, their score, and the auto-report decision
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
@@ -140,21 +140,11 @@ Every step's Claude document changes follow these rules:
 
 ## 7. Glossary
 
-- **Engine**: `ProhibitedWordEngine`, which matches an original text against the dictionary
-- **Prohibited word**: A word that is masked, rejected in a nickname, and scored, stored in `prohibited_word`: a
-  profanity, a sexual term, or a non-verbal string such as an emoji
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
   an update
-- **Keyword**: The text of a prohibited word that the trie of the matching view holds as a key: the lightly normalized
-  text in the line-initial normalized view, and the word's text in that view in every other view
-- **Score limit**: The score at which summing a detection's severities stops
-  (`app.prohibited-word.auto-report.score-limit`)
-- **Detection**: A `ProhibitedWordDetection`: the matches of one write, their score, and the auto-report decision
-- **Reportable detection, clean detection**: A detection whose score reaches the auto-report threshold, or one that is
-  neither reportable nor disabled
 - **Auto-report**: A report that the detector writes for admin review while the latest write of its target is
   reportable, stored apart from human abuse reports and never counted in them
 - **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
