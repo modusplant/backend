@@ -56,10 +56,17 @@ AFTER_COMMIT listeners (none until step 12)
 
 | Document | Section | Change |
 |---|---|---|
-| `documents/policy/prohibited-word-filtering-policy.md` | §1 | Post title and body (published and draft create and update) join the table as masked by `PostController`, and are removed from the closing sentence's inputs stored as submitted |
+| `documents/policy/prohibited-word-filtering-policy.md` | §1 | Post title and body (create and update, whether `isPublished` is true or false) join the table as masked by `PostController`, and are removed from the closing sentence's inputs stored as submitted |
 | `documents/policy/prohibited-word-filtering-policy.md` | Header | `inspectProhibitedWord`, which masks as `maskProhibitedWord` does and also returns the matches, joins `maskProhibitedWord` and `NicknameValidator` as an entry point |
-| `documents/policy/prohibited-word-filtering-policy.md` | §3.1 | Register and content update mask the content with `inspectProhibitedWord`; a write with matches and a content update without matches publish `CommentProhibitedWordMatchInspectedEvent` with the matches, possibly none, and a register without matches publishes nothing |
-| `documents/policy/prohibited-word-filtering-policy.md` | New §3.5 Post (`PostController`), before Stored Nicknames, which becomes §3.6 | Create and update mask the title and body with `inspectProhibitedWord` before the save; after the save, a published create with matches and every published update publish `PostProhibitedWordMatchInspectedEvent` with the pooled matches, possibly none, while a published create without matches and drafts publish nothing |
+| `documents/policy/prohibited-word-filtering-policy.md` | §3.1 | Register and content update mask the content with `inspectProhibitedWord` |
+| `documents/policy/prohibited-word-filtering-policy.md` | New §3.5 Post (`PostController`), before Stored Nicknames, which becomes §3.6 | Create and update mask the title and body with `inspectProhibitedWord` before the save |
+| `documents/policy/prohibited-word-auto-report-policy.md` | Header | The inspected event publish sites of `CommentController` and `PostController` join the flows it applies to, and the header states that no listener handles the inspected events, beside the statement that no flow calls `detectProhibitedWord` |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §2 Inspected Event Publishing, §2.1 Comment (`CommentController`), before Glossary, which becomes §3 | After the save, a register or content update with matches and a content update without matches publish `CommentProhibitedWordMatchInspectedEvent` with the matches, possibly none, and a register without matches publishes nothing |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §2.2 Post (`PostController`) | After the save, a published create with matches and every published update publish `PostProhibitedWordMatchInspectedEvent` with the pooled matches of the title and body, possibly none, while a published create without matches and drafts publish nothing |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §3 Glossary | **Inspected event**, **Published post, draft** |
+
+**From step 09** (§3.3.2): The auto-report policy's header states that no flow calls `detectProhibitedWord`, §1 holds
+the detection, and §2 is its Glossary.
 
 ---
 

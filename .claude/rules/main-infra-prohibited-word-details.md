@@ -14,8 +14,10 @@ built with the word as the original text.
 ## Parent Document
 
 - `.claude/documents/term/text-normalization-term.md` — the original text, view, and token terms (§1)
-- `.claude/documents/policy/prohibited-word-filtering-policy.md` — the dictionary (§2.1) and the masking behavior (§2.2)
-  that `ProhibitedWordEngine` and `maskProhibitedWord` implement
+- `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary (§1) and the matching (§2) that
+  `ProhibitedWordEngine` implements
+- `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
+  `maskProhibitedWord` implements
 
 ---
 

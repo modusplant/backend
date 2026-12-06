@@ -5,7 +5,7 @@ handles each one. "Implementation §" refers to `prohibited-word-auto-report-imp
 `prohibited-word-auto-report-step-09-scoring-and-properties.md`, "Normalization §" to
 `.claude/rules/main-infra-normalization-details.md`, which defines the views, and "prohibited-word §" to
 `.claude/rules/main-infra-prohibited-word-details.md`, which defines the match rules, and "policy §" to
-`.claude/documents/policy/prohibited-word-filtering-policy.md`, which defines the dictionary entry rules. Each technique
+`.claude/documents/policy/prohibited-word-matching-policy.md`, which defines the dictionary entry rules. Each technique
 has an obfuscation (OB) ID.
 
 ---
@@ -72,21 +72,21 @@ has an obfuscation (OB) ID.
 
 ## 6. Lexical Techniques
 
-Handled by dictionary entries (policy §2.1), except the forms a note excludes; each set of entries arrives as a new
+Handled by dictionary entries (policy §1), except the forms a note excludes; each set of entries arrives as a new
 seed migration.
 
 | ID | Technique | Example | Note |
 |---|---|---|---|
 | OB-26 | Homophone spellings | `쒸발`, `싀발`, `쓰벌` | Entered per word |
 | OB-27 | Tense or aspirated consonant swaps | `시팔`, `씨빨` | Entered per word |
-| OB-28 | Liaison and gemination spellings | `씹할` | Entered per word; `십알` and `십발` are excluded, because their spaced forms (`십 알`, `십 발`) are normal text (policy §2.1) |
+| OB-28 | Liaison and gemination spellings | `씹할` | Entered per word; `십알` and `십발` are excluded, because their spaced forms (`십 알`, `십 발`) are normal text (policy §1) |
 | OB-29 | Leading-consonant abbreviations | `ㅅㅂ`, `ㅂㅅ`, `ㅈㄹ`, `ㅁㅊ` | Entered per abbreviation |
 | OB-30 | Romanization | `sibal`, `ssibal`, `shibal` | Entered per spelling; a transliteration view is ambiguous |
-| OB-31 | Digit readings | `씨8`, `개18` | Entered per word; bare `18` and `10새` are excluded, because ages, dates, and years use them (`2010새해`) (policy §2.1) |
-| OB-32 | Hanja readings | `十八` | Excluded, because it is also the plain number in Chinese and Japanese text (policy §2.1) |
+| OB-31 | Digit readings | `씨8`, `개18` | Entered per word; bare `18` and `10새` are excluded, because ages, dates, and years use them (`2010새해`) (policy §1) |
+| OB-32 | Hanja readings | `十八` | Excluded, because it is also the plain number in Chinese and Japanese text (policy §1) |
 | OB-33 | Self-masked forms | `씨x`, `ㅅ*ㅂ` | `씨x` is entered; `ㅅ*ㅂ` reduces to OB-29 through OB-11 |
 | OB-34 | Emoji used as profanity | `🖕` | Entered; matched in the lightly normalized view only (prohibited-word §2 and §4) |
-| OB-35 | Neologisms | new slang | Entered by a new seed migration (policy §2.1) |
+| OB-35 | Neologisms | new slang | Entered by a new seed migration (policy §1) |
 
 ---
 

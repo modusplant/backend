@@ -128,10 +128,12 @@ then drops that fact. Each level is the parent of each document of a lower level
 
 1. `CLAUDE.md`, `CLAUDE.local.md` — every other document.
 2. A term document under `.claude/documents/term/` — each document that uses its terms.
-3. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
+3. A policy document under `.claude/documents/policy/` whose `Applies to` area contains the areas of other policy
+   documents.
+4. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
    each document on the area its `Applies to` statement names, where the policy applies or the technology is
    implemented.
-4. Every other document; among the rules, all auto-attached by path glob, a baseline rule is the parent of each rule
+5. Every other document; among the rules, all auto-attached by path glob, a baseline rule is the parent of each rule
    whose every path glob it covers (e.g. `main-architecture-details.md` over `main-<kind>-<area>-details.md`,
    `claude-document-format-details.md` over `specification-document-details.md`).
 

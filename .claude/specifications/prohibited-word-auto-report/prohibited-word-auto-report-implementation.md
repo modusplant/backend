@@ -96,11 +96,18 @@ new.
 
 Every step's Claude document changes follow these rules:
 - Paths are relative to `.claude/`.
-- `documents/policy/prohibited-word-filtering-policy.md` holds the prohibited-word policy across domains, and states
-  every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences, without naming the rule
-  that covers it, because a parent document does not depend on its children.
-- The policy uses a term this implementation coins only after its Glossary section defines it, because a coined term
-  needs its own definition in every document that uses it.
+- Three policies hold the prohibited-word policy across domains:
+  - `documents/policy/prohibited-word-matching-policy.md` holds the dictionary and the matching that every other
+    prohibited-word flow acts on, and is the parent of the other two.
+  - `documents/policy/prohibited-word-filtering-policy.md` holds masking and nickname rejection.
+  - `documents/policy/prohibited-word-auto-report-policy.md` holds the score, the auto-report properties, the inspected
+    event publishing, the auto-report reflection, and its display on the dashboards.
+- A fact that both the filtering policy and the auto-report policy need, such as a dictionary entry rule, goes into the
+  matching policy, because neither of them can depend on the other.
+- Each policy states every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences,
+  without naming the rule that covers it, because a parent document does not depend on its children.
+- A policy uses a term this implementation coins only after its own Glossary section or the matching policy defines it,
+  because a coined term needs its own definition in every document that uses it.
 
 ---
 
