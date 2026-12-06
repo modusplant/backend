@@ -7,7 +7,8 @@ Expands `prohibited-word-auto-report-implementation.md`.
 Makes masking return the engine's matches, turns matches into a score and an auto-report decision, binds the
 threshold, score limit, and kill switch, and constrains every prohibited word's severity to the values the score uses.
 It is a separate step because masking and nickname rejection use matches without a score, while only content
-auto-reporting uses the score. No flow calls the new methods until steps 11 and 12.
+auto-reporting uses the score. No flow calls the new methods until steps 11 and 12, so the auto-report policy that this
+step creates states the score and also that no flow calls the detection.
 
 ---
 
@@ -56,6 +57,17 @@ ProhibitedWordHolder.detectProhibitedWord(matches)
 to `prohibited_word`, taking the next free version after `V7.5.7`. The score assumes positive severities, and the
 `severity` column has no other range constraint, so the constraint guarantees them and no code checks a severity at
 runtime.
+
+#### 3.3.2 Claude Document Changes
+
+| Document | Section | Change |
+|---|---|---|
+| `documents/policy/prohibited-word-matching-policy.md` | §1 Dictionary | An entry rule that a prohibited word's `severity` is 1 or more, which `CHK_PROHIBITED_WORD_SEVERITY` enforces |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New document | Titled `Prohibited Word Auto-Report Policy`; the header says the policy defines how the matches of user input are scored and decided for auto-reporting, applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`, and states that no flow calls `detectProhibitedWord` |
+| `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches that the score counts, the line-initial ones included (§2), and the prohibited word term (§3) |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §1 Detection, §1.1 Score | The score of §4.1 and its three properties with their initial values, in the policy's own sentences: one occurrence counts once however many prohibited words share its keyword, the score counts every match, those formed by the first characters of lines included, the matches of several texts of one write share one score and one score limit, a prohibited word split across two texts is not matched, and a score at or above the score limit tells only that the limit was reached |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §1.2 Kill Switch | With `enabled = false`, a detection is disabled, neither reportable nor clean, while the engine keeps matching for every flow other than detection; a missing property, a threshold or score limit below 1, or a score limit below the threshold fails startup |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §2 Glossary | **Keyword**, **Detection**, **Score limit**, **Reportable detection, clean detection**, and **Disabled detection** |
 
 ---
 

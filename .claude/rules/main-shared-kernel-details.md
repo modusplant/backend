@@ -8,7 +8,7 @@ paths:
 ## Parent Document
 
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the nickname rejection that `NicknameValidator` runs
-  (§2.3), and the stored nicknames it skips (§3.5)
+  (§2.2), and the stored nicknames it skips (§3.5)
 
 ---
 
