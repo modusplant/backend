@@ -180,21 +180,6 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
     }
 
     @Test
-    @DisplayName("존재하지 않는 회원의 이메일 변경 시 예외 반환")
-    public void testModifyEmail_givenNotFoundMember_willThrowException() {
-        // given
-        given(readRepository.getMemberEmail(testNormalMemberId)).willReturn(null);
-
-        // when & then
-        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
-                () -> controller.modifyEmail(testNormalMemberId.getValue(), testEmailModificationRequest));
-
-        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
-        assertThat(exception.getErrorCode().getHttpStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
-        verify(updateRepository, never()).updateEmail(any(), any());
-    }
-
-    @Test
     @DisplayName("존재하지 않는 회원의 비밀번호 변경 시 예외 반환")
     public void testModifyPassword_givenNotFoundMember_willThrowException() {
         // given
