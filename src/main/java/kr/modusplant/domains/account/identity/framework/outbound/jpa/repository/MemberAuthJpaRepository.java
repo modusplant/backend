@@ -33,5 +33,7 @@ public interface MemberAuthJpaRepository extends
 
     boolean existsByEmail(String email);
 
+    boolean existsByEmailAndProvider(String email, AuthProvider provider);
+
     boolean existsByMember(MemberEntity member);
 }

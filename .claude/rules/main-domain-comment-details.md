@@ -35,8 +35,6 @@ paths:
 - Equality is based on the composite identity fields (the referenced post and the comment's own positional identifier)
 
 **Value Object**:
-- ID-style VOs validate against a fixed-format identifier pattern (length + regex) rather than parsing structured
-  components
 - A path-style VO may validate a delimited, hierarchical string format (digit segments separated by a fixed delimiter)
   with additional structural constraints (no leading-zero segments, 1-based indexing, a capped maximum nesting depth)
 - A bounded numeric VO (e.g. a page size) rejects null and values outside a fixed inclusive range
@@ -120,8 +118,6 @@ paths:
 - The reservation runs a set-if-absent idempotency guard (a lost race yields an empty `Optional`), then draws the next
   ordinal from an atomic increment counter that is set from the caller-supplied database lower bound before its first
   increment, so a cold counter cannot collide with existing rows
-- Bulk eviction walks each key family with cursor-based `SCAN` (never `KEYS`) and deletes the matches in fixed-size
-  batches
 - Null replies and data-access errors are rethrown as a shared connection-failure exception
 
 **JPA Entity**:

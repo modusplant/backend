@@ -10,7 +10,7 @@ public interface EmailIdentityRepository {
 
     boolean existsByEmailAndProvider(Email email, AuthProvider provider);
 
-    int updatePassword(Email email, Password pw);
+    void updatePassword(Email email, Password pw);
 
     Optional<AuthProvider> findProviderByEmail(Email email);
 }
