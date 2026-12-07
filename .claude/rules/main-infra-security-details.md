@@ -94,9 +94,12 @@ A matched request passes through these filters in order:
   `DefaultAuthToken` to the manager. `DefaultUserDetailsService` loads `DefaultUserDetails` by email;
   `DefaultAuthProvider` checks the password (BCrypt), the linked social provider, and the banned/active state, then
   returns an authenticated `DefaultAuthToken`.
-- `WriteResponseLoginSuccessHandler` resolves the member's role before it updates the member's last login time, so a
-  login that fails on the role lookup leaves that time unchanged. It then issues a token pair through `TokenService`,
-  writes the access token in the JSON body and the refresh token as a `Set-Cookie` header. The chain ends here.
+- `WriteResponseLoginSuccessHandler` resolves the member's role, then issues a token pair through `TokenService` and
+  updates the member's last login time in one transaction, so a login that fails on any of these steps neither stores
+  the refresh token nor changes that time. The transaction commits before the response writing, because the written
+  body stays in the response buffer and an exception after it would append the error body to the success body. The
+  handler then writes the access token in the JSON body and the refresh token as a `Set-Cookie` header. The chain ends
+  here.
 
 **Login failure**
 - `EmailPasswordAuthenticationFilter` → (`AuthenticationManager` → `DefaultAuthProvider` → `DefaultUserDetailsService`)
@@ -114,8 +117,8 @@ A matched request passes through these filters in order:
     `FORBIDDEN_KAKAO_LINKED_ACCOUNT`, `BannedException`, `InactiveException`
   - Role lookup in `WriteResponseLoginSuccessHandler`: `NOT_FOUND_MEMBER_ROLE`
 - Exceptions that are not `AuthenticationException` propagate to `SecurityExceptionHandlingFilter` instead (e.g.
-  `NotFoundEntityException` with `NOT_FOUND_MEMBER`, which `WriteResponseLoginSuccessHandler` throws when the member row
-  is absent).
+  `NotFoundEntityException` with `NOT_FOUND_MEMBER`, which `TokenService` throws during the token issuance in
+  `WriteResponseLoginSuccessHandler` when the member row is absent).
 
 **Logout**
 - `SecurityExceptionHandlingFilter` → `LogoutFilter` → `JwtClearingLogoutHandler` → `WriteResponseLogoutSuccessHandler`

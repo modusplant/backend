@@ -37,6 +37,7 @@ import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.Validator;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -117,6 +118,7 @@ public class SecurityConfig {
     private final Validator validator;
     private final AccessTokenRedisRepository tokenRedisRepository;
     private final Environment environment;
+    private final TransactionTemplate transactionTemplate;
 
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
@@ -151,7 +153,8 @@ public class SecurityConfig {
 
     @Bean
     public WriteResponseLoginSuccessHandler forwardRequestLoginSuccessHandler() {
-        return new WriteResponseLoginSuccessHandler(memberRepository, tokenService, cookieProvider, objectMapper);
+        return new WriteResponseLoginSuccessHandler(
+                memberRepository, tokenService, cookieProvider, objectMapper, transactionTemplate);
     }
 
     @Bean
