@@ -42,7 +42,6 @@ class PostIdTest implements PostTestUtils {
         @Test
         @DisplayName("유효한 ULID 문자열로 PostId 반환")
         void testCreate_givenUlid_willReturnPostId() {
-            // then
             assertFalse(StringUtils.isBlank(testPostId.getValue()));
             assertFalse(testPostId.getValue().length() != 26);
             assertTrue(testPostId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
@@ -53,7 +52,6 @@ class PostIdTest implements PostTestUtils {
         @Test
         @DisplayName("null이나 빈 ULID일 때 예외 반환")
         void testCreate_givenNullOrEmptyPostId_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> PostId.create(null));
             assertThrows(EmptyValueException.class, () -> PostId.create(""));
             assertThrows(EmptyValueException.class, () -> PostId.create("   "));
@@ -62,7 +60,6 @@ class PostIdTest implements PostTestUtils {
         @Test
         @DisplayName("유효하지 않은 ULID일 때 예외 반환")
         void testCreate_givenInvalidUlid_willThrowException() {
-            // when & then
             assertThrows(InvalidValueException.class, () -> PostId.create(TEST_INVALID_POST_ULID)); // 25자
             assertThrows(InvalidValueException.class, () -> PostId.create(TEST_INVALID_POST_ULID2)); // 유효하지 않은 문자 @포함
         }
@@ -76,7 +73,6 @@ class PostIdTest implements PostTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testPostId, testPostId);
             assertEquals(testPostId.hashCode(), testPostId.hashCode());
         }
@@ -84,14 +80,12 @@ class PostIdTest implements PostTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testPostId, testPostAuthorId);
         }
 
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testPostId, PostId.generate());
         }
 

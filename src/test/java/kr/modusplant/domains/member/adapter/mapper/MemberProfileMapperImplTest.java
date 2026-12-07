@@ -55,14 +55,12 @@ class MemberProfileMapperImplTest implements MemberProfileTestUtils {
     @Test
     @DisplayName("저장소 URL 반환이 필요하지 않고 이미지 경로가 없을 때 toMemberProfileResponse로 응답 반환")
     void testToMemberProfileResponse_givenNeedsToReturnStorageUrlFalseAndNoImagePath_willReturnResponse() {
-        // when & then
         assertThat(memberProfileMapper.toMemberProfileResponse(createMemberProfileWithoutImage(), false)).isEqualTo(testMemberProfileResponseWithNullImagePath);
     }
 
     @Test
     @DisplayName("toMemberProfilePrepareResponse로 응답 반환")
     void testToMemberProfilePrepareResponse_givenValidData_willReturnResponse() {
-        // when & then
         assertThat(memberProfileMapper.toMemberProfilePrepareResponse(testMemberProfileImagePath, MEMBER_PROFILE_BASIC_USER_IMAGE_STORAGE_URL)).isEqualTo(testMemberProfilePrepareResponse);
     }
 }

@@ -54,7 +54,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("null이나 빈 제목일 때 예외 반환")
         void testCreate_givenNullOrEmptyTitle_willThrowException() {
-            // when & then
             EmptyValueException exception1 = assertThrows(EmptyValueException.class,
                     () -> PostContent.create(null, TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_KEY));
             assertEquals(PostErrorCode.EMPTY_POST_CONTENT, exception1.getErrorCode());
@@ -71,7 +70,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("제목이 60자 초과일 때 예외 반환")
         void testCreate_givenOverMaxLengthTitle_willThrowException() {
-            // when & then
             InvalidValueException exception = assertThrows(InvalidValueException.class,
                     () -> PostContent.create(OVER_MAX_LENGTH_TITLE, TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_KEY));
             assertEquals(PostErrorCode.INVALID_POST_CONTENT, exception.getErrorCode());
@@ -80,7 +78,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("내용이 null일 때 예외 반환")
         void testCreate_givenNullContent_willThrowException() {
-            // when & then
             EmptyValueException exception = assertThrows(EmptyValueException.class,
                     () -> PostContent.create(TEST_POST_TITLE, null,null));
             assertEquals(PostErrorCode.EMPTY_POST_CONTENT, exception.getErrorCode());
@@ -107,7 +104,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("null이나 빈 제목일 때 예외 반환")
         void testCreateDraft_givenNullOrEmptyTitle_willThrowException() {
-            // when & then
             EmptyValueException exception1 = assertThrows(EmptyValueException.class,
                     () -> PostContent.createDraft(null, null,null));
             assertEquals(PostErrorCode.EMPTY_POST_CONTENT, exception1.getErrorCode());
@@ -124,7 +120,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("제목이 60자 초과일 때 예외 반환")
         void testCreateDraft_givenOverMaxLengthTitle_willThrowException() {
-            // when & then
             InvalidValueException exception = assertThrows(InvalidValueException.class,
                     () -> PostContent.createDraft(OVER_MAX_LENGTH_TITLE, TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_KEY));
             assertEquals(PostErrorCode.INVALID_POST_CONTENT, exception.getErrorCode());
@@ -139,7 +134,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testPostContent, testPostContent);
             assertEquals(testPostContent.hashCode(), testPostContent.hashCode());
         }
@@ -147,7 +141,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             //noinspection AssertBetweenInconvertibleTypes
             assertNotEquals(testPostContent, testPostId);
         }
@@ -155,7 +148,6 @@ class PostContentTest implements PostTestUtils {
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testPostContent, PostContent.create("title",TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_KEY));
         }
 

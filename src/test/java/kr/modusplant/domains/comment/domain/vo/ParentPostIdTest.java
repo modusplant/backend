@@ -66,7 +66,6 @@ class ParentPostIdTest implements ParentPostIdTestUtils {
     @Test
     @DisplayName("같은 객체에 대한 equals 호출 시 true 반환")
     void testEquals_givenSameObject_willReturnTrue() {
-        // when & then
         //noinspection EqualsWithItself
         assertEquals(testParentPostId, testParentPostId);
     }
@@ -85,7 +84,6 @@ class ParentPostIdTest implements ParentPostIdTestUtils {
     @Test
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출 시 false 반환")
     void testEquals_givenDifferentClassInstance_willReturnFalse() {
-        // when & then
         assertThat(testParentPostId).isNotEqualTo(TEST_POST_ULID);
     }
 }

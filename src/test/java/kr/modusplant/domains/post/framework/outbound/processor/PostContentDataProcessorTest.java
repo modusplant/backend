@@ -351,7 +351,6 @@ class PostContentDataProcessorTest implements PostRequestTestUtils, PostFileUplo
         @Test
         @DisplayName("썸네일 파일명이 null일 때 예외 반환")
         void testGenerateContentJson_givenNullThumbnailFilename_willThrowException() {
-            // when & then
             assertThatThrownBy(() -> postContentDataProcessor.generateContentJson(null, onlyImageFilesOrder, null, List.of()))
                     .isInstanceOf(EmptyThumbnailException.class);
         }
@@ -359,7 +358,6 @@ class PostContentDataProcessorTest implements PostRequestTestUtils, PostFileUplo
         @Test
         @DisplayName("썸네일 파일명이 유효하지 않을 때 예외 반환")
         void testGenerateContentJson_givenInvalidThumbnailFilename_willThrowException() {
-            // when & then
             // thumbnail이 비디오 파일명인 경우
             assertThatThrownBy(() -> postContentDataProcessor.generateContentJson(null, allMediaFilesOrder, TEST_VIDEO_MP4_FILENAME, List.of()))
                     .isInstanceOf(InvalidThumbnailException.class);
@@ -371,7 +369,6 @@ class PostContentDataProcessorTest implements PostRequestTestUtils, PostFileUplo
         @Test
         @DisplayName("이미지 없이 썸네일 지정 시 예외 반환")
         void testGenerateContentJson_givenNonNullThumbnailWithoutImages_willThrowException() {
-            // when & then
             assertThatThrownBy(() -> postContentDataProcessor.generateContentJson(TEST_POST_CONTENT_TEXT, onlyVideoFileOrder, TEST_IMAGE_JPG_FILENAME, List.of()))
                     .isInstanceOf(ThumbnailNotAllowedException.class);
         }

@@ -54,7 +54,6 @@ class SiteMemberTermRestControllerTest {
     @Test
     @DisplayName("본인이 아닌 회원의 사이트 회원 약관 등록 시 예외 반환")
     void testRegisterSiteMemberTerm_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> siteMemberTermRestController.registerSiteMemberTerm(testSiteMemberTermCreateRequest, MEMBER_BASIC_ADMIN_UUID));
 
@@ -79,7 +78,6 @@ class SiteMemberTermRestControllerTest {
     @Test
     @DisplayName("본인이 아닌 회원의 사이트 회원 약관 수정 시 예외 반환")
     void testUpdateSiteMemberTerm_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> siteMemberTermRestController.updateSiteMemberTerm(testSiteMemberTermUpdateRequest, MEMBER_BASIC_ADMIN_UUID));
 
@@ -103,7 +101,6 @@ class SiteMemberTermRestControllerTest {
     @Test
     @DisplayName("본인이 아닌 회원의 사이트 회원 약관 삭제 시 예외 반환")
     void testDeleteSiteMemberTerm_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> siteMemberTermRestController.deleteSiteMemberTerm(MEMBER_BASIC_USER_UUID, MEMBER_BASIC_ADMIN_UUID));
 
@@ -128,7 +125,6 @@ class SiteMemberTermRestControllerTest {
     @Test
     @DisplayName("본인이 아닌 회원의 사이트 회원 약관 조회 시 예외 반환")
     void testGetSiteMemberTerm_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> siteMemberTermRestController.getSiteMemberTerm(MEMBER_BASIC_USER_UUID, MEMBER_BASIC_ADMIN_UUID));
 

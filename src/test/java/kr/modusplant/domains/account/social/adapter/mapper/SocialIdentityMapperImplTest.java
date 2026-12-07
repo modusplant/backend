@@ -65,7 +65,6 @@ class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
     @Test
     @DisplayName("toSocialAuthProvider로 AuthProvider 반환")
     void testToSocialAuthProvider_givenSocialProvider_willReturnAuthProvider() {
-        // when & then
         assertEquals(AuthProvider.KAKAO, socialIdentityMapper.toSocialAuthProvider(SocialProvider.KAKAO));
         assertEquals(AuthProvider.GOOGLE, socialIdentityMapper.toSocialAuthProvider(SocialProvider.GOOGLE));
     }
@@ -73,7 +72,6 @@ class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
     @Test
     @DisplayName("toLinkedAuthProvider Linked AuthProvider 반환")
     void testToLinkedAuthProvider_givenSocialProvider_willReturnLinkedAuthProvider() {
-        // when & then
         assertEquals(AuthProvider.BASIC_KAKAO, socialIdentityMapper.toLinkedAuthProvider(SocialProvider.KAKAO));
         assertEquals(AuthProvider.BASIC_GOOGLE, socialIdentityMapper.toLinkedAuthProvider(SocialProvider.GOOGLE));
     }

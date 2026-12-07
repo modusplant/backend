@@ -120,7 +120,6 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     @Test
     @DisplayName("인증 정보 없이 요청 시 인증 실패 응답 반환")
     public void testAuthorize_givenNoAuthentication_willReturnErrorResponse() throws Exception {
-        // when & then
         mockMvc.perform(post("/api/v1/communication/comments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testCommentRegisterRequest)).characterEncoding("UTF-8"))
@@ -133,7 +132,6 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     @Test
     @DisplayName("인증 정보 없이 본인 게시글 경로 요청 시 인증 실패 응답 반환")
     public void testAuthorize_givenNoAuthenticationOnOwnPostsPath_willReturnErrorResponse() throws Exception {
-        // when & then
         mockMvc.perform(get("/api/v1/communication/posts/me"))
                 .andExpect(status().is(SecurityErrorCode.AUTHENTICATION_FAILED.getHttpStatus()))
                 .andExpect(jsonPath("$.code").value(SecurityErrorCode.AUTHENTICATION_FAILED.getCode()));
@@ -142,7 +140,6 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     @Test
     @DisplayName("인증 정보 없이 ULID 게시글 경로 요청 시 정상 응답 반환")
     public void testAuthorize_givenNoAuthenticationOnPostUlidPath_willReturnOkResponse() throws Exception {
-        // when & then
         mockMvc.perform(get("/api/v1/communication/posts/" + TEST_POST_ULID))
                 .andExpect(status().isOk());
     }

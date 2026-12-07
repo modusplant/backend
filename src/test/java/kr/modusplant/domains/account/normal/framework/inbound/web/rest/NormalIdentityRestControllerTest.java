@@ -57,7 +57,6 @@ public class NormalIdentityRestControllerTest implements
     @Test
     @DisplayName("본인이 아닌 회원의 이메일 갱신 시 예외 반환")
     public void testModifyEmail_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> restController.modifyEmail(MEMBER_BASIC_USER_UUID, testEmailModificationRequest, MEMBER_BASIC_ADMIN_UUID));
 
@@ -78,7 +77,6 @@ public class NormalIdentityRestControllerTest implements
     @Test
     @DisplayName("본인이 아닌 회원의 비밀번호 갱신 시 예외 반환")
     public void testModifyPassword_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> restController.modifyPassword(MEMBER_BASIC_USER_UUID, testPasswordModificationRequest, MEMBER_BASIC_ADMIN_UUID));
 

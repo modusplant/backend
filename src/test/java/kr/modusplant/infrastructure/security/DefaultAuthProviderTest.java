@@ -136,14 +136,12 @@ class DefaultAuthProviderTest {
     @Test
     @DisplayName("DefaultAuthToken 클래스로 지원 여부 확인 시 true 반환")
     void testSupports_givenDefaultAuthTokenClass_willReturnTrue() {
-        // given & when & then
         assertThat(authProvider.supports(DefaultAuthToken.class)).isTrue();
     }
 
     @Test
     @DisplayName("지원하지 않는 클래스로 지원 여부 확인 시 false 반환")
     void testSupports_givenUnsupportedClass_willReturnFalse() {
-        // given & when & then
         assertThat(authProvider.supports(UsernamePasswordAuthenticationToken.class)).isFalse();
     }
 }

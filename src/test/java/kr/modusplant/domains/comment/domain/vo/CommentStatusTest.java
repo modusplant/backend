@@ -15,7 +15,6 @@ public class CommentStatusTest implements CommentStatusTestUtils {
     @Test
     @DisplayName("유효한 값으로 댓글 상태 반환")
     public void testCreate_givenValidValue_willReturnCommentStatus() {
-        // given & when & then
         assertEquals(CommentStatus.active(), CommentStatus.create("active"));
         assertEquals(CommentStatus.deleted(), CommentStatus.create("deleted"));
     }
@@ -45,7 +44,6 @@ public class CommentStatusTest implements CommentStatusTestUtils {
     @Test
     @DisplayName("대문자 값으로 댓글 상태 반환")
     public void testCreate_givenUpperCaseValue_willReturnCommentStatus() {
-        // given & when & then
         assertEquals(CommentStatus.active(), CommentStatus.create("ACTIVE"));
         assertEquals(CommentStatus.deleted(), CommentStatus.create("Deleted"));
     }

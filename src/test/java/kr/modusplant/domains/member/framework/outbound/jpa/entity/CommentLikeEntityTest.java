@@ -93,6 +93,7 @@ public class CommentLikeEntityTest implements CommentLikeEntityTestUtils {
     @Test
     @DisplayName("같은 타입의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfEqualType_willReturnFalse() {
+        // given & when
         CommentLikeEntity commentLikeEntity = entityManager.find(CommentLikeEntity.class, new CommentLikeCompositeKey(postId, path, memberId));
 
         // then
