@@ -120,6 +120,11 @@ document names start with.
   `**From step <NN>** (§<section>):` block that names the source section and gives only the gist the step needs.
 - When several steps change the same section of a document, each step's Claude Document Changes give only the part of
   the change that its own implementation needs, so each step's changes apply independently of the other steps.
+- When a step's code departs from what its Claude Document Changes write into a document under `.claude/documents/`,
+  and a later step resolves the departure, the step's Claude Document Changes also state the departure in that
+  document's `Known Issues` section, as an issue to be resolved later without naming the step. The section is the
+  document's last one, or the one right above its Glossary. The resolving step designs the code change that resolves
+  the departure, and its Claude Document Changes remove the entry, with the section when no entry is left.
 - The implementation document's content rules on left-out content, files outside the repository root, and
   abbreviations apply as well.
 

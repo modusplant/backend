@@ -70,7 +70,8 @@ runtime.
 | `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/term/text-normalization-term.md` — the original text term (§1); `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches that the score counts, the line-initial ones included (§2), and the prohibited word and keyword terms (§3) |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §1 Detection, §1.1 Score | The score of §4.1 and its three properties with their initial values, in the policy's own sentences: one occurrence counts once however many prohibited words share its keyword, the score counts every match, those formed by the first characters of lines included, the matches of several texts of one write share one score and one score limit, a prohibited word split across two texts is not matched, and a score at or above the score limit tells only that the limit was reached |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §1.2 Kill Switch | With `enabled = false`, a detection is disabled, neither reportable nor clean, while the engine keeps matching for every flow other than detection; a missing property, a threshold or score limit below 1, or a score limit below the threshold fails startup |
-| `documents/policy/prohibited-word-auto-report-policy.md` | §2 Glossary | **Detection**, the process that decides whether to auto-report one write by the score of its matches, **Score limit**, **Reportable detection, clean detection**, and **Disabled detection** |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §2 Known Issues, before Glossary, which becomes §3 | Matches of different texts of one write that share one keyword and the same span of their own original texts count as one occurrence, because the score groups matches by keyword and span without telling the texts apart; to be resolved later |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §3 Glossary | **Detection**, the process that decides whether to auto-report one write by the score of its matches, **Score limit**, **Reportable detection, clean detection**, and **Disabled detection** |
 
 ---
 
@@ -88,6 +89,8 @@ isReportable = score ≥ threshold
 
 - Prohibited words that share a keyword all match the span of one keyword match, and the engine deduplicates only the
   matches of one prohibited word, so without the grouping one occurrence would count once per such word.
+- The grouping does not tell the texts of one write apart, so matches of different texts that share one keyword and
+  the same span count once. Step 11 resolves this, where a post's title and body are first scored together.
 
 | Property | Initial value | Meaning |
 |---|---|---|
@@ -125,8 +128,9 @@ isReportable = score ≥ threshold
   matches that `inspectProhibitedWord` returns include them, so the score also counts the prohibited words that the
   masking leaves visible.
 - `detectProhibitedWord` scores the matches it gets once, so the pooled matches of several texts (a post's title and
-  body) share one score and one score limit. Each text is still scanned by its own `inspectProhibitedWord` call, so a
-  prohibited word split across the end of one text and the start of the next is not matched.
+  body) share one score and one score limit, with the gap of §4.1. Each text is still scanned by its own
+  `inspectProhibitedWord` call, so a prohibited word split across the end of one text and the start of the next is not
+  matched.
 - With `enabled = false` it returns `ProhibitedWordDetectionResult.DISABLED`, a `static final` instance shared by every
   call, whose `isDisabled()` is true, so the step 12 listener writes and deletes nothing instead of treating the text
   as clean; masking and nickname checks keep using the engine.

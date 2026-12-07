@@ -1,12 +1,15 @@
 package kr.modusplant.domains.account.normal.framework.outbound.persistence.jooq;
 
+import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
 import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdentityReadRepository;
 import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.jooq.tables.SiteMember;
 import kr.modusplant.jooq.tables.SiteMemberAuth;
 import kr.modusplant.shared.enums.AuthProvider;
+import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
+import kr.modusplant.shared.persistence.constant.TableName;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -25,7 +28,8 @@ public class NormalIdentityJooqRepository implements
         return dsl.select(memberAuth.PW)
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue())).and(memberAuth.PROVIDER.eq(AuthProvider.BASIC.name()))
-                .fetchOne(memberAuth.PW);
+                .fetchOptional(memberAuth.PW)
+                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
     }
 
     @Override
@@ -33,8 +37,9 @@ public class NormalIdentityJooqRepository implements
         String fetchedEmail = dsl.select(memberAuth.EMAIL)
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue()))
-                .fetchOne(memberAuth.EMAIL);
-        return fetchedEmail == null ? null : Email.create(fetchedEmail);
+                .fetchOptional(memberAuth.EMAIL)
+                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+        return Email.create(fetchedEmail);
     }
 
     @Override
@@ -42,8 +47,9 @@ public class NormalIdentityJooqRepository implements
         String authProvider = dsl.select(memberAuth.PROVIDER)
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue()))
-                .fetchOne(memberAuth.PROVIDER);
-        return authProvider == null ? null : AuthProvider.valueOf(authProvider);
+                .fetchOptional(memberAuth.PROVIDER)
+                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+        return AuthProvider.valueOf(authProvider);
     }
 
     @Override
@@ -51,8 +57,9 @@ public class NormalIdentityJooqRepository implements
         String fetchedAuthProvider = dsl.select(memberAuth.PROVIDER)
                 .from(memberAuth)
                 .where(memberAuth.EMAIL.eq(email.getValue()))
-                .fetchOne(0, String.class);
-        return fetchedAuthProvider == null ? null : AuthProvider.valueOf(fetchedAuthProvider);
+                .fetchOptional(0, String.class)
+                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+        return AuthProvider.valueOf(fetchedAuthProvider);
     }
 
     @Override
@@ -80,5 +87,9 @@ public class NormalIdentityJooqRepository implements
                         .from(member)
                         .where(member.NICKNAME.eq(nickname.getValue()))
         );
+    }
+
+    private static NotFoundEntityException createNotFoundAccountException() {
+        return new NotFoundEntityException(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT, TableName.SITE_MEMBER_AUTH);
     }
 }
