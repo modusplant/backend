@@ -52,7 +52,7 @@ public class NormalIdentityJooqRepository implements
                 .from(memberAuth)
                 .where(memberAuth.EMAIL.eq(email.getValue()))
                 .fetchOne(0, String.class);
-        return AuthProvider.valueOf(fetchedAuthProvider);
+        return fetchedAuthProvider == null ? null : AuthProvider.valueOf(fetchedAuthProvider);
     }
 
     @Override

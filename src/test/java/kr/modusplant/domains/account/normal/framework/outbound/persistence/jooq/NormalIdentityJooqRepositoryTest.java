@@ -157,6 +157,24 @@ public class NormalIdentityJooqRepositoryTest implements
     }
 
     @Test
+    @DisplayName("존재하지 않는 이메일로 인증 제공자 조회 시 null 반환")
+    void testGetAuthProvider_givenNotFoundEmail_willReturnNull() {
+        // given
+        MockDataProvider provider = ctx -> {
+            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
+            return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.PROVIDER)) };
+        };
+
+        NormalIdentityJooqRepository repository = createRepository(provider);
+
+        // when
+        AuthProvider result = repository.getAuthProvider(testNormalUserEmail);
+
+        // then
+        assertThat(result).isNull();
+    }
+
+    @Test
     @DisplayName("사용자의 식별자로 사용자의 존재 유무 확인하기")
     void testExistsByMemberId_givenValidMemberId_willReturnBoolean() {
         // given
