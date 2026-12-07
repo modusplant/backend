@@ -29,8 +29,8 @@ paths:
 ## 3. adapter/ Patterns
 
 **Controller**:
-- Email/password modification verifies, in order, that the account exists, (for email) that its provider is `BASIC`, and
-  that the submitted current value matches the stored one (the password through `PasswordEncoder.matches`), before
+- Email/password modification verifies, in order, that the account exists, that its provider is `BASIC`, and that the
+  submitted current value matches the stored one (the password through `PasswordEncoder.matches`), before
   calling the update port
 
 ---
