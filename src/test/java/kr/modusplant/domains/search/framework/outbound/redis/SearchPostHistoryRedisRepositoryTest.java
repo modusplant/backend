@@ -74,6 +74,7 @@ class SearchPostHistoryRedisRepositoryTest {
     @Test
     @DisplayName("회원 id가 null이면 기록하지 않는다")
     void testSaveSearchKeyword_givenNullMemberId_willNotSaveKeyword() {
+        // when
         postSearchHistoryRedisRepository.saveSearchKeyword(testSearchKeyword, null);
 
         // then

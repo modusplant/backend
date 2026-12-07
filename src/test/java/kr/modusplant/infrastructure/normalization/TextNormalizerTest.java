@@ -169,7 +169,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("결합되지 않은 낱자로 키 입력 뷰 반환")
     void testNormalizeWithKeystroke_givenUncomposedJamo_willReturnNormalizedView() {
-        // given & when & then
         assertThat(keystrokeText("ㅅㅂ")).isEqualTo("ㅅㅂ");
         assertThat(keystrokeText("ㅆㅂ")).isEqualTo("ㅆㅂ");
         assertThat(keystrokeText("ㄳ")).isEqualTo("ㄳ");
@@ -200,7 +199,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("두 키로 이루는 겹모음과 겹종성의 영문 자판 입력으로 키 입력 뷰 반환")
     void testNormalizeWithKeystroke_givenAsciiLowerCaseLettersOfCompoundJamo_willReturnNormalizedView() {
-        // given & when & then
         assertThat(keystrokeText("dnjs")).isEqualTo("원");
         assertThat(keystrokeText("rkqt")).isEqualTo("값");
     }
@@ -208,7 +206,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("뒤에 모음이 오는 영문 자판 자음으로 초성으로 남은 키 입력 뷰 반환")
     void testNormalizeWithKeystroke_givenAsciiLowerCaseConsonantBeforeVowel_willReturnNormalizedView() {
-        // given & when & then
         assertThat(keystrokeText("rkqtk")).isEqualTo("갑사");
         assertThat(keystrokeText("tlqㅏㄹ")).isEqualTo("시발");
         assertThat(keystrokeText("tlq kf")).isEqualTo("시발");
@@ -232,7 +229,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("낱자로 입력한 음절과 음절 입력으로 같은 키 입력 뷰 반환")
     void testNormalizeWithKeystroke_givenJamoTypedAndSyllableTypedWord_willReturnNormalizedView() {
-        // given & when & then
         assertThat(keystrokeText("ㄹㅕㅊㅏ")).isEqualTo("려차");
         assertThat(keystrokeText("려차")).isEqualTo("려차");
         assertThat(keystrokeText("ㅁㅏㅅㅂㅗㄷㅏ")).isEqualTo("맛보다");
@@ -311,7 +307,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("모음 낱자가 뒤따르거나 다른 토큰의 자음 낱자를 붙이지 않은 음절 뷰 반환")
     void testNormalizeWithSyllable_givenConsonantNotAttachable_willReturnNormalizedView() {
-        // given & when & then
         assertThat(syllableText("시바ㄹㅏ")).isEqualTo("시바라");
         assertThat(syllableText("시바 ㄹ")).isEqualTo("시바");
     }
@@ -331,7 +326,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("같은 토큰의 호환 자모 연속으로 조합된 음절 뷰 반환")
     void testNormalizeWithSyllable_givenCompatibilityJamoRun_willReturnNormalizedView() {
-        // given & when & then
         assertThat(syllableText("ㅅㅣㅂㅏㄹ")).isEqualTo("시발");
         assertThat(syllableText("ㅅㅣ발")).isEqualTo("시발");
         assertThat(syllableText("ㅅㅂ")).isEmpty();
@@ -352,7 +346,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("ASCII 소문자와 한글 음절 외 문자로 유지된 음절 뷰 반환")
     void testNormalizeWithSyllable_givenOtherCharacters_willReturnNormalizedView() {
-        // given & when & then
         assertThat(syllableText("fuck")).isEmpty();
         assertThat(syllableText("漢字")).isEqualTo("漢字");
         assertThat(syllableText("시발")).isEqualTo("시발");
@@ -361,7 +354,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("빈 문자열로 빈 음절 뷰 반환")
     void testNormalizeWithSyllable_givenEmptyView_willReturnNormalizedView() {
-        // given & when & then
         assertThat(syllableText("")).isEmpty();
     }
 
@@ -381,7 +373,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("빈 문자열로 빈 키 입력 뷰 반환")
     void testNormalizeWithKeystroke_givenEmptyView_willReturnNormalizedView() {
-        // given & when & then
         assertThat(keystrokeText("")).isEmpty();
     }
 
@@ -413,7 +404,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("다양한 줄 종결 문자로 행 머리 뷰 반환")
     void testNormalizeWithLineInitial_givenVariousLineTerminators_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lineInitialView("시원\r\n발코니").getText()).isEqualTo("시발");
         assertThat(lineInitialView("시원 발코니").getText()).isEqualTo("시발");
     }
@@ -421,14 +411,12 @@ class TextNormalizerTest {
     @Test
     @DisplayName("문자가 없는 행 사이의 행으로 행 머리 뷰 반환")
     void testNormalizeWithLineInitial_givenLinesWithoutLetters_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lineInitialView("시원\n\n123 !!\n발코니").getText()).isEqualTo("시발");
     }
 
     @Test
     @DisplayName("사용자 정의 문자로 시작하는 행으로 행 머리 뷰 반환")
     void testNormalizeWithLineInitial_givenLineStartingWithPrivateUseCharacter_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lineInitialView("시원\n발코니").getText()).isEqualTo("시발");
     }
 
@@ -447,7 +435,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("기여한 행이 2개 미만인 문자열로 빈 행 머리 뷰 반환")
     void testNormalizeWithLineInitial_givenFewerThanTwoContributingLines_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lineInitialView("시원한 발코니").length()).isZero();
         assertThat(lineInitialView("시원\n\n123 !!\n").length()).isZero();
         assertThat(lineInitialView("").length()).isZero();
@@ -456,7 +443,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("전각 및 호환 문자로 정규화 뷰 반환")
     void testNormalizeLightly_givenFullWidthCharacters_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("시１발")).isEqualTo("시1발");
         assertThat(lightlyNormalizedText("ｓｉｂａｌ")).isEqualTo("sibal");
     }
@@ -464,7 +450,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("수학 및 원문자 영숫자로 정규화 뷰 반환")
     void testNormalizeLightly_givenMathematicalAndEnclosedAlphanumerics_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("𝐬𝐢𝐛𝐚𝐥")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("ⓢⓘⓑⓐⓛ")).isEqualTo("sibal");
     }
@@ -472,7 +457,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("호환 분해가 없고 라틴 문자와 혼동되는 기호로 정규화 뷰 반환")
     void testNormalizeLightly_givenSymbolConfusables_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("🇸🇮🇧🇦🇱")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("🅢🅘🅑🅐🅛")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("🆂🅸🅱🅰🅻")).isEqualTo("sibal");
@@ -481,7 +465,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("라틴 문자와 혼동하기 쉬운 키릴 및 그리스 문자로 정규화 뷰 반환")
     void testNormalizeLightly_givenCrossScriptConfusables_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("ѕіbаl")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("ЅІbАl")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("ѕіβаl")).isEqualTo("sibal");
@@ -490,7 +473,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("반각 및 원문자 한글로 정규화 뷰 반환")
     void testNormalizeLightly_givenHalfWidthAndEnclosedHangul_willReturnNormalizedView() {
-        // given & when & then
         // 반각 ㄱ, 반각 ㅅ, 반각 ㅂ
         assertThat(lightlyNormalizedText("ﾡ")).isEqualTo("ㄱ");
         assertThat(lightlyNormalizedText("ﾵﾲ")).isEqualTo("ㅅㅂ");
@@ -501,7 +483,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("조합형 자모 입력으로 정규화 뷰 반환")
     void testNormalizeLightly_givenConjoiningJamo_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("시발")).isEqualTo("시발");
         // 짝이 없는 초성
         assertThat(lightlyNormalizedText("ᄉᄇ")).isEqualTo("ㅅㅂ");
@@ -515,7 +496,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("호환 자모가 없는 옛한글 자모로 정규화 뷰 반환")
     void testNormalizeLightly_givenArchaicJamoWithoutCompatibilityForm_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("ᄓ")).isEqualTo("ᄓ");
         assertThat(lightlyNormalizedText("ꥠ")).isEqualTo("ꥠ");
     }
@@ -523,7 +503,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("보이지 않는 문자 삽입으로 정규화 뷰 반환")
     void testNormalizeLightly_givenInvisibleCharacters_willReturnNormalizedView() {
-        // given & when & then
         // 폭 없는 공백, 폭 없는 결합자, 양방향 제어, 태그 문자, 이체자 선택자, 보충 이체자 선택자, 소프트 하이픈, 단어 결합자,
         // 자소 결합자, BOM
         assertThat(lightlyNormalizedText("시​발")).isEqualTo("시발");
@@ -541,7 +520,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("한글 채움 문자 삽입으로 정규화 뷰 반환")
     void testNormalizeLightly_givenHangulFillers_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("시ㅤ발")).isEqualTo("시발");
         assertThat(lightlyNormalizedText("시ᅟ발")).isEqualTo("시발");
         assertThat(lightlyNormalizedText("시ᅠ발")).isEqualTo("시발");
@@ -551,7 +529,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("결합 문자 부착으로 정규화 뷰 반환")
     void testNormalizeLightly_givenCombiningMarks_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("시̈발")).isEqualTo("시발");
         assertThat(lightlyNormalizedText("s̈ibal")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("śíbàl")).isEqualTo("sibal");
@@ -562,7 +539,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("대소문자 혼용으로 정규화 뷰 반환")
     void testNormalizeLightly_givenMixedCase_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("SiBaL")).isEqualTo("sibal");
         assertThat(lightlyNormalizedText("QUDTLS")).isEqualTo("qudtls");
         // 소문자 변환 시 길이가 바뀌는 문자도 결합 문자 제거 후 한 단위로 유지
@@ -572,7 +548,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("공백과 문장 부호로 정규화 뷰 반환")
     void testNormalizeLightly_givenWhitespaceAndPunctuation_willReturnNormalizedView() {
-        // given & when & then
         assertThat(lightlyNormalizedText("시 발.")).isEqualTo("시 발.");
     }
 
@@ -677,7 +652,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("공백과 줄바꿈 삽입으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenWhitespaceInsertion_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("시 발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시\n발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시\t발")).isEqualTo("시발");
@@ -687,7 +661,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("문장 부호와 기호 삽입으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenPunctuationAndSymbolInsertion_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("시.발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시*발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("**시**발")).isEqualTo("시발");
@@ -697,7 +670,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("숫자와 이모지 삽입으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenDigitAndEmojiInsertion_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("씨1발")).isEqualTo("씨발");
         assertThat(aggressivelyNormalizedText("시2발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시🌱발")).isEqualTo("시발");
@@ -706,7 +678,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("음절로 나뉘는 자모 연속으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenComposableCompatibilityJamoRun_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅂㅕㅇ신")).isEqualTo("병신");
         assertThat(aggressivelyNormalizedText("ㅅㅣ발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("ㅅㅣㅂㅏㄹ")).isEqualTo("시발");
@@ -715,7 +686,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("음절로 나뉘지 않는 자모 연속으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenNonComposableCompatibilityJamoRun_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅅㅂ")).isEqualTo("ㅅㅂ");
         assertThat(aggressivelyNormalizedText("ㅋㅋ")).isEqualTo("ㅋ");
         assertThat(aggressivelyNormalizedText("시바ㄹ")).isEqualTo("시바ㄹ");
@@ -726,7 +696,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("낱자 하나로 된 겹모음과 겹종성이 있는 자모 연속으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenSingleCompoundJamoRun_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅂㅏㄺ")).isEqualTo("밝");
         assertThat(aggressivelyNormalizedText("ㅂㅘㄹ")).isEqualTo("봘");
     }
@@ -734,7 +703,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("두 낱자로 된 겹종성이나 모음 앞 겹종성이 있는 자모 연속으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenUnjoinedOrUnsplitCompoundTrailingConsonantRun_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅂㅏㄹㄱ")).isEqualTo("ㅂㅏㄹㄱ");
         assertThat(aggressivelyNormalizedText("ㄱㅏㄳㅣ")).isEqualTo("ㄱㅏㄳㅣ");
     }
@@ -742,14 +710,12 @@ class TextNormalizerTest {
     @Test
     @DisplayName("결합 후 모음 늘이기가 있는 자모 연속으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenComposedJamoWithElongation_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅅㅣ이발")).isEqualTo("시발");
     }
 
     @Test
     @DisplayName("한글 사이의 문자와 숫자 및 기호로 정규화 뷰 반환")
     void testNormalizeAggressively_givenLettersAndNoiseNextToHangul_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅅl발")).isEqualTo("ㅅl발");
         assertThat(aggressivelyNormalizedText("시l발")).isEqualTo("시l발");
         assertThat(aggressivelyNormalizedText("人l발")).isEqualTo("人l발");
@@ -760,7 +726,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("라틴 문자 사이의 숫자와 기호로 정규화 뷰 반환")
     void testNormalizeAggressively_givenNoiseInLatinWord_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("s1bal")).isEqualTo("sbal");
         assertThat(aggressivelyNormalizedText("$ibal")).isEqualTo("ibal");
         assertThat(aggressivelyNormalizedText("5hit")).isEqualTo("hit");
@@ -769,7 +734,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("라틴 문자와 숫자 및 기호만으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenLatinLettersOrOnlyNoise_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("tl발")).isEqualTo("tl발");
         assertThat(aggressivelyNormalizedText("helo")).isEqualTo("helo");
         assertThat(aggressivelyNormalizedText("1^0")).isEmpty();
@@ -778,7 +742,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("한글 사이의 서식 문자와 사용자 정의 문자로 정규화 뷰 반환")
     void testNormalizeAggressively_givenFormatOrPrivateUseCharacterNextToHangul_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("시؀발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시발")).isEqualTo("시발");
     }
@@ -786,7 +749,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("낱자 자모 반복으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenRepeatedJamo_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ㅋㅋㅋ")).isEqualTo("ㅋ");
         assertThat(aggressivelyNormalizedText("ㅅㅣㅂㅂㅏㄹ")).isEqualTo("시발");
     }
@@ -794,14 +756,12 @@ class TextNormalizerTest {
     @Test
     @DisplayName("호환 자모가 없는 조합형 자모 반복으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenRepeatedConjoiningJamo_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("ᄓᄓᄓ")).isEqualTo("ᄓᄓᄓ");
     }
 
     @Test
     @DisplayName("음절과 라틴 문자 반복으로 정규화 뷰 반환")
     void testNormalizeAggressively_givenRepeatedSyllablesOrLatinLetters_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("시발발발")).isEqualTo("시발발발");
         assertThat(aggressivelyNormalizedText("ssiiibal")).isEqualTo("ssiiibal");
         assertThat(aggressivelyNormalizedText("fuuuck")).isEqualTo("fuuuck");
@@ -809,7 +769,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("모음 늘이기로 정규화 뷰 반환")
     void testNormalizeAggressively_givenElongatedVowels_willReturnNormalizedView() {
-        // given & when & then
         assertThat(aggressivelyNormalizedText("시이발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("시이이발")).isEqualTo("시발");
         assertThat(aggressivelyNormalizedText("씨ㅣ발")).isEqualTo("씨발");
@@ -820,7 +779,6 @@ class TextNormalizerTest {
     @Test
     @DisplayName("늘인 모음이 아닌 음절로 정규화 뷰 반환")
     void testNormalizeAggressively_givenSyllablesWithoutElongation_willReturnNormalizedView() {
-        // given & when & then
         // 모음이 다름
         assertThat(aggressivelyNormalizedText("시아")).isEqualTo("시아");
         // 앞 음절에 종성이 있음

@@ -22,7 +22,6 @@ class PostTest implements PostTestUtils {
         @Test
         @DisplayName("유효한 파라미터로 Post 반환")
         void testCreate_givenValidParameter_willReturnPost() {
-            // then
             assertNotNull(createPublishedPost());
             assertEquals(testPostId, createPublishedPost().getPostId());
             assertEquals(testPostAuthorId, createPublishedPost().getPostAuthorId());
@@ -392,7 +391,6 @@ class PostTest implements PostTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(createDraftPost(), createDraftPost());
         }
 

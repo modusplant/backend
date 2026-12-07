@@ -62,7 +62,6 @@ class AgreedTermVersionTest implements AgreedTermVersionTestUtils {
     @Test
     @DisplayName("값이 다른 객체는 서로 다른 객체로 취급한다")
     void useEqual_givenDifferentValue_willReturnFalse() {
-        // when & then
         assertNotEquals(testAgreedTermsOfUse, testAgreedPrivacyPolicy);
     }
 }

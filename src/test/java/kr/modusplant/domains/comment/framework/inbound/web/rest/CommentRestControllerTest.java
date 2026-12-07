@@ -223,7 +223,6 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
     @Test
     @DisplayName("본인이 아닌 회원의 댓글 조회 시 예외 반환")
     void testGatherByAuthor_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> restController.gatherByAuthor(MEMBER_BASIC_USER_UUID, 1, 8, null, null, MEMBER_BASIC_ADMIN_UUID));
 

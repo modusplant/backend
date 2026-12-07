@@ -73,7 +73,8 @@ conventions above exactly as a top-level test method does.
 
 ## 7. Test Body Convention (BDD Style)
 
-Follow the `given-when-then` pattern using `BDDMockito`.
+Follow the `given-when-then` pattern using `BDDMockito`. A test whose body forms a single phase (e.g. one assertion that
+both calls the method and checks its result) carries no `given` / `when` / `then` comment.
 
 - **given:** Define one-time objects required for testing and setup stubbing using `given()`.
 - **when:** Execute the specific method under test (assign the return value to a variable if present).

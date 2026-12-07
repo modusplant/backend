@@ -84,7 +84,6 @@ class SearchPostImportanceTest {
     @Test
     @DisplayName("다른 프로퍼티(값)를 갖는 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-        // given, when & then
         assertNotEquals(testSearchPostImportanceTitle, testSearchPostImportanceContent);
     }
 

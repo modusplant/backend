@@ -29,7 +29,6 @@ class PostAuthorIdTest implements PostTestUtils {
         @Test
         @DisplayName("null UUID일 때 예외 반환")
         void testFromUuid_givenNullParameter_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> PostAuthorId.fromUuid(null));
         }
     }
@@ -52,7 +51,6 @@ class PostAuthorIdTest implements PostTestUtils {
         @Test
         @DisplayName("null이나 빈 문자열일 때 예외 반환")
         void testFromString_givenNullOrEmptyParameter_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> PostAuthorId.fromString(null));
             assertThrows(EmptyValueException.class, () -> PostAuthorId.fromString(""));
             assertThrows(EmptyValueException.class, () -> PostAuthorId.fromString("   "));
@@ -86,7 +84,6 @@ class PostAuthorIdTest implements PostTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             //noinspection EqualsWithItself
             assertEquals(testPostAuthorId, testPostAuthorId);
             assertEquals(testPostAuthorId.hashCode(), testPostAuthorId.hashCode());
@@ -95,14 +92,12 @@ class PostAuthorIdTest implements PostTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testPostAuthorId,testPostId);
         }
 
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testPostAuthorId, testPostAuthorId2);
         }
 

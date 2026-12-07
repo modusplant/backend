@@ -33,7 +33,6 @@ class RecipientIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("null UUID일 때 예외 반환")
         void testFromUuid_givenNull_willThrowException() {
-            // when & then
             EmptyValueException exception = assertThrows(EmptyValueException.class, () -> RecipientId.fromUuid(null));
             assertNotNull(exception);
         }
@@ -57,7 +56,6 @@ class RecipientIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("null이나 빈 문자열일 때 예외 반환")
         void testFromString_givenNullOrEmpty_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> RecipientId.fromString(null));
             assertThrows(EmptyValueException.class, () -> RecipientId.fromString(""));
             assertThrows(EmptyValueException.class, () -> RecipientId.fromString("   "));
@@ -66,7 +64,6 @@ class RecipientIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("유효하지 않은 UUID 문자열일 때 예외 반환")
         void testFromString_givenInvalidUuidString_willThrowException() {
-            // when & then
             InvalidValueException exception = assertThrows(InvalidValueException.class, () -> RecipientId.fromString("faejlfjakwefjlwkajf"));
             assertNotNull(exception);
         }
@@ -79,7 +76,6 @@ class RecipientIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testRecipientId, testRecipientId);
             assertEquals(testRecipientId.hashCode(), testRecipientId.hashCode());
         }
@@ -87,14 +83,12 @@ class RecipientIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testRecipientId, UUID.randomUUID());
         }
 
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testRecipientId, RecipientId.fromUuid(UUID.randomUUID()));
         }
     }

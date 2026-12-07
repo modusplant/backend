@@ -139,6 +139,7 @@ public class CommentTest implements
         // given
         Comment compare = Comment.create(testParentPostId, CommentPath.create("1"), EmptyReplyToCommentPath.create(), testCommentAuthorId, testCommentContent);
 
+        // when & then
         assertNotEquals(testValidComment, compare);
     }
 }

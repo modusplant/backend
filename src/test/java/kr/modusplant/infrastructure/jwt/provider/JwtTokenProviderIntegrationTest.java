@@ -28,7 +28,6 @@ class JwtTokenProviderIntegrationTest {
     @Test
     @DisplayName("키스토어 설정으로 비대칭키 생성 활동 수행")
     void testInit_givenKeyStoreConfig_willCreateAsymmetricKeys() {
-        // given & when & then
         assertNotNull(ReflectionTestUtils.getField(tokenProvider, "privateKey"));
         assertNotNull(ReflectionTestUtils.getField(tokenProvider, "publicKey"));
     }

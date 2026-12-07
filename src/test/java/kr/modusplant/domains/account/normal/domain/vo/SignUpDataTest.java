@@ -66,6 +66,7 @@ public class SignUpDataTest implements SignUpDataTestUtils, EmailTestUtils, Pass
                 testNormalUserNickname.getValue(), testAgreedPrivacyPolicy.getValue(),
                 testAgreedTermsOfUse.getValue(), testAgreedCommunityPolicy.getValue());
 
+        // when & then
         assertNotEquals(testNormalUserNickname, signUpData);
     }
 }
