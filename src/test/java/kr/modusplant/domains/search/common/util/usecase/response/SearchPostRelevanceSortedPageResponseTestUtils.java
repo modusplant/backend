@@ -20,5 +20,5 @@ public interface SearchPostRelevanceSortedPageResponseTestUtils {
     SearchPostRelevanceSortedPageResponse<SearchPostResponse> testSearchPostRelevanceSortedPageResponse =
             SearchPostRelevanceSortedPageResponse.of(
                     List.of(testSearchPostResponse), TEST_POST_ULID, TEST_POST_PUBLISHED_AT,
-                    SearchPostImportance.title().getValueIfNotEmpty(), TEST_SEARCH_KEYWORD_SIMILARITY_1, true);
+                    SearchPostImportance.title().getValue(), TEST_SEARCH_KEYWORD_SIMILARITY_1, true);
 }

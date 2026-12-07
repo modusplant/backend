@@ -15,8 +15,8 @@ paths:
 ## 1. Package Structure
 
 - `Email`, `Nickname`, `Password` — kernel value objects shared across domains
-- `ProhibitedWordInspector` (`inspector/`) — interface of the prohibited word check that `NicknameValidator` runs
-- `NicknameValidator` (`validator/`) — Spring bean that rejects a nickname containing a prohibited word
+- `ProhibitedWordInspector` — the prohibited word check that `NicknameValidator` runs
+- `NicknameValidator` — rejects a nickname containing a prohibited word
 
 ---
 

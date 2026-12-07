@@ -371,8 +371,8 @@ public class SearchPostRepositoryJooqAdapter implements SearchPostRepository {
 
         Condition cursorCondition = noCondition();
         if (!searchPostImportance.isEmpty() && !searchKeywordSimilarity.isEmpty()) {
-            int cursorImportance = searchPostImportance.getValueIfNotEmpty();
-            double cursorMaxWordSimilarity = searchKeywordSimilarity.getValueIfNotEmpty();
+            int cursorImportance = searchPostImportance.getValue();
+            double cursorMaxWordSimilarity = searchKeywordSimilarity.getValue();
             cursorCondition =
                     searchHitsImportance.lt(cursorImportance)
                             .or(searchHitsImportance.eq(cursorImportance).and(searchHitsImportance.in(2, 3, 4))

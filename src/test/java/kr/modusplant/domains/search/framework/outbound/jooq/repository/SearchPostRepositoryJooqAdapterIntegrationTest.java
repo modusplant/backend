@@ -24,7 +24,9 @@ import java.util.List;
 
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.*;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostPublishedAtTestUtils.testSearchPostPublishedAt;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchKeywordSimilarityTestUtils.testEmptySearchKeywordSimilarity;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostIdTestUtils.testEmptySearchPostId;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostPublishedAtTestUtils.testEmptySearchPostPublishedAt;
 import static kr.modusplant.domains.search.domain.enums.SearchPostTarget.TITLE_CONTENT;
 import static kr.modusplant.domains.search.domain.enums.SearchPostTarget.TITLE_CONTENT_COMMENT;
@@ -207,7 +209,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> result = searchPostRepository.searchByKeywordWithRelevance(
                 SearchKeyword.create("hello"), TITLE_CONTENT, null, null,
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty(),
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity,
                 SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
 
         // then
@@ -226,7 +228,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> firstPage = searchPostRepository.searchByKeywordWithRelevance(
                 keyword, TITLE_CONTENT, null, null,
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty(),
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity,
                 SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
 
         SearchPostReadModel firstPost = firstPage.getFirst();

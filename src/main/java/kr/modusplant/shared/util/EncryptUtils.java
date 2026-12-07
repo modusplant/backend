@@ -1,6 +1,8 @@
 package kr.modusplant.shared.util;
 
 import kr.modusplant.shared.exception.InvalidValueException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -9,7 +11,8 @@ import java.util.List;
 
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.INCORRECT_ALGORITHM;
 
-public abstract class EncryptUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class EncryptUtils {
     private static final String SHA_256 = "SHA-256";
 
     public static String encryptWithSha256(String input) {

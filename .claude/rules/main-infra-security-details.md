@@ -14,17 +14,16 @@ paths:
 
 ## 1. Package Structure
 
-- `SecurityConfig` (`config/`) — the Spring Security configuration
-- `DefaultAuthProvider`, `DefaultUserDetailsService` — the `AuthenticationProvider` and `UserDetailsService` of the
-  normal login
-- `DefaultAuthenticationEntryPoint` — the `AuthenticationEntryPoint` answering an unauthenticated request
-- `JwtAuthenticationFilter`, `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter` (`filter/`) — the
-  servlet filters inserted into the security filter chain
-- `*Handler` (`handler/`) — Spring Security callback handlers (login/logout success, failure, access-denied)
-- `DefaultAuthToken`, `DefaultUserDetails` (`models/`) — the authentication token and principal
-- `BusinessAuthenticationException` (`exception/`) — root of the authentication exception hierarchy
-- `SecurityAssertionUtils`, `SecurityLoggerUtils`, `SecurityResponseUtils` (`util/`) — static helpers for
-  authorization assertions, logging, and response writing
+- `DefaultAuthProvider`, `DefaultUserDetailsService` — authenticate the normal login; `DefaultAuthProvider` is unrelated
+  to the `AuthProvider` enum of social-login provider identifiers
+- `DefaultAuthenticationEntryPoint` — answers an unauthenticated request
+- `JwtAuthenticationFilter`, `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter` — the servlet
+  filters inserted into the security filter chain
+- `*Handler` — Spring Security callback handlers (login/logout success, failure, access-denied)
+- `DefaultAuthToken`, `DefaultUserDetails` — the authentication token and principal
+- `BusinessAuthenticationException` — root of the authentication exception hierarchy
+- `SecurityAssertionUtils`, `SecurityLoggerUtils`, `SecurityResponseUtils` — helpers for authorization assertions,
+  logging, and response writing
 
 ---
 
@@ -41,8 +40,8 @@ paths:
   `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter`)
 
 **Handler**:
-- Each implements a single Spring Security handler interface; naming mirrors the interface (`*SuccessHandler`,
-  `*FailureHandler`, `*LogoutHandler`)
+- Naming mirrors the single Spring Security handler interface each implements (`*SuccessHandler`, `*FailureHandler`,
+  `*LogoutHandler`)
 - `WriteResponse*` prefix marks handlers that write a JSON body directly rather than redirecting
 
 **Models**:
@@ -51,43 +50,19 @@ paths:
 - Login request DTOs use a plain `*Request` suffix (e.g. `NormalLoginRequest`)
 
 **Exception**:
-- All extend a single package-local root that itself extends Spring Security's `AuthenticationException`
+- All extend `BusinessAuthenticationException`, so the login failure handler can tell a business failure from any other
+  `AuthenticationException` (§3.2)
 - Naming describes the specific business condition (`Banned*`, `Inactive*`, `DisabledByLinking*`, `BadCredential*`,
   `AccountState*`)
 
 **Util**:
-- Static-only helper classes with a private constructor; naming suffix `*Utils`
+- Naming suffix `*Utils`
 
 ---
 
-## 3. Custom Implementation Registry
+## 3. Workflow & Filter Chain
 
-Maps each custom component to the Spring Security type it implements or extends.
-
-| Component Type | Spring Security Parent | Custom Implementation |
-|---|---|---|
-| Authentication entry point | `AuthenticationEntryPoint` | `DefaultAuthenticationEntryPoint` |
-| Authentication provider | `AuthenticationProvider` | `DefaultAuthProvider` |
-| User details service | `UserDetailsService` | `DefaultUserDetailsService` |
-| User details principal | `UserDetails` | `DefaultUserDetails` |
-| Authentication token | `AbstractAuthenticationToken` | `DefaultAuthToken` |
-| Login processing filter | `AbstractAuthenticationProcessingFilter` | `EmailPasswordAuthenticationFilter` |
-| One-shot request filter | `OncePerRequestFilter` | `JwtAuthenticationFilter`, `SecurityExceptionHandlingFilter` |
-| Access denied handler | `AccessDeniedHandler` | `DefaultAccessDeniedHandler` |
-| Logout handler | `LogoutHandler` | `JwtClearingLogoutHandler` |
-| Logout success handler | `LogoutSuccessHandler` | `WriteResponseLogoutSuccessHandler` |
-| Login success handler | `AuthenticationSuccessHandler` | `WriteResponseLoginSuccessHandler` |
-| Login failure handler | `AuthenticationFailureHandler` | `WriteResponseLoginFailureHandler` |
-| Authentication exception root | `AuthenticationException` | `BusinessAuthenticationException` |
-
-**Naming note:** `DefaultAuthProvider` (a Spring Security `AuthenticationProvider` implementation) shares a short name
-with the unrelated `AuthProvider` enum used elsewhere for social-login provider identifiers.
-
----
-
-## 4. Workflow & Filter Chain
-
-### 4.1 Chain Scope & Filter Order
+### 3.1 Chain Scope & Filter Order
 
 `SecurityConfig.defaultChain` registers the single `SecurityFilterChain`, matched by `securityMatcher("/api/**")`. The
 chain is stateless (no HTTP session), CSRF-disabled, and applies CORS through the
@@ -104,9 +79,9 @@ A matched request passes through these filters in order:
 | 5 | `EmailPasswordAuthenticationFilter` | Matches `POST /api/auth/login`; performs normal login and ends the chain |
 | 6 | `AnonymousAuthenticationFilter` | Sets an anonymous authentication when the security context is still empty |
 | 7 | `ExceptionTranslationFilter` | Translates `AuthorizationFilter` denials into `DefaultAuthenticationEntryPoint` (anonymous caller) or `DefaultAccessDeniedHandler` (authenticated caller) |
-| 8 | `AuthorizationFilter` | Applies the rules in §4.3 |
+| 8 | `AuthorizationFilter` | Applies the rules in §3.3 |
 
-### 4.2 Request Paths
+### 3.2 Request Paths
 
 **Outside `/api/**`**
 - Not matched by `securityMatcher`, so no filter of this chain runs.
@@ -119,21 +94,28 @@ A matched request passes through these filters in order:
   `DefaultAuthToken` to the manager. `DefaultUserDetailsService` loads `DefaultUserDetails` by email;
   `DefaultAuthProvider` checks the password (BCrypt), the linked social provider, and the banned/active state, then
   returns an authenticated `DefaultAuthToken`.
-- `WriteResponseLoginSuccessHandler` updates the member's last login time, issues a token pair through `TokenService`,
+- `WriteResponseLoginSuccessHandler` resolves the member's role before it updates the member's last login time, so a
+  login that fails on the role lookup leaves that time unchanged. It then issues a token pair through `TokenService`,
   writes the access token in the JSON body and the refresh token as a `Set-Cookie` header. The chain ends here.
 
 **Login failure**
 - `EmailPasswordAuthenticationFilter` → (`AuthenticationManager` → `DefaultAuthProvider` → `DefaultUserDetailsService`)
   → `WriteResponseLoginFailureHandler`
-- Any `AuthenticationException` raised during the attempt reaches `WriteResponseLoginFailureHandler`, which writes the
-  error code of a `BusinessAuthenticationException` or `AUTHENTICATION_FAILED` otherwise:
-  - Request body: `AUTHENTICATION_FAILED` for a body that does not deserialize into `NormalLoginRequest`
-  - Request validation: `BAD_PASSWORD_FORMAT`, `BAD_EMAIL_FORMAT`, or `AUTHENTICATION_FAILED`
+- Any `AuthenticationException` raised during the attempt or in `WriteResponseLoginSuccessHandler` reaches
+  `WriteResponseLoginFailureHandler`, because `AbstractAuthenticationProcessingFilter` calls the success handler inside
+  the same `try` as the attempt; the failure handler writes the error code of a `BusinessAuthenticationException` or
+  `AUTHENTICATION_FAILED` otherwise:
+  - Request body in `EmailPasswordAuthenticationFilter`: `AUTHENTICATION_FAILED` for a body that does not deserialize
+    into `NormalLoginRequest`
+  - Request validation in `EmailPasswordAuthenticationFilter`: `BAD_PASSWORD_FORMAT`, `BAD_EMAIL_FORMAT`, or
+    `AUTHENTICATION_FAILED`
   - Lookup in `DefaultUserDetailsService`: `AccountStateException` (member auth or member not found)
   - Checks in `DefaultAuthProvider`: `BAD_PASSWORD`, `FORBIDDEN_GOOGLE_LINKED_ACCOUNT` /
     `FORBIDDEN_KAKAO_LINKED_ACCOUNT`, `BannedException`, `InactiveException`
-- Exceptions that are not `AuthenticationException` (e.g. a failure inside `WriteResponseLoginSuccessHandler`)
-  propagate to `SecurityExceptionHandlingFilter` instead.
+  - Role lookup in `WriteResponseLoginSuccessHandler`: `NOT_FOUND_MEMBER_ROLE`
+- Exceptions that are not `AuthenticationException` propagate to `SecurityExceptionHandlingFilter` instead (e.g.
+  `NotFoundEntityException` with `NOT_FOUND_MEMBER`, which `WriteResponseLoginSuccessHandler` throws when the member row
+  is absent).
 
 **Logout**
 - `SecurityExceptionHandlingFilter` → `LogoutFilter` → `JwtClearingLogoutHandler` → `WriteResponseLogoutSuccessHandler`
@@ -141,18 +123,18 @@ A matched request passes through these filters in order:
   `JwtClearingLogoutHandler` reads the `refreshToken` cookie and the `Authorization` header directly, removes the
   refresh token, and blacklists the access token. `WriteResponseLogoutSuccessHandler` writes a success body. The chain
   ends here.
-- A missing cookie or header raises `BadCredentialException(BAD_CREDENTIALS)`, and a header without the `Bearer ` prefix
-  raises `BadCredentialException(INVALID_TOKEN_FORMAT)` before the refresh token is removed; both go →
-  `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`.
+- `JwtClearingLogoutHandler` raises `BadCredentialException(BAD_CREDENTIALS)` for a missing cookie or header, and
+  `BadCredentialException(INVALID_TOKEN_FORMAT)` for a header without the `Bearer ` prefix, before the refresh token is
+  removed; both go → `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`.
 
 **Request with an `Authorization` header** (any other endpoint)
 - Valid token: `JwtAuthenticationFilter` → … → `AuthorizationFilter` → controller. `JwtAuthenticationFilter` builds
   `DefaultUserDetails` from the token claims (subject UUID, nickname, role) and stores an authenticated
   `DefaultAuthToken` in the security context.
-- Invalid token: `JwtAuthenticationFilter` → `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`. A
-  header without the `Bearer ` prefix raises `INVALID_TOKEN_FORMAT`, a token that fails validation raises
-  `EXPIRED_TOKEN`, and a blacklisted token raises `BLACKLISTED_TOKEN`, all as `BadCredentialException`. This applies to
-  permit-all endpoints as well.
+- Invalid token: `JwtAuthenticationFilter` → `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`.
+  `JwtAuthenticationFilter` raises `INVALID_TOKEN_FORMAT` for a header without the `Bearer ` prefix, `EXPIRED_TOKEN`
+  for a token that fails validation, and `BLACKLISTED_TOKEN` for a blacklisted token, all as `BadCredentialException`.
+  This applies to permit-all endpoints as well.
 
 **No token, permit-all endpoint**
 - `JwtAuthenticationFilter` (skipped) → `AnonymousAuthenticationFilter` → `AuthorizationFilter` (permits) → controller.
@@ -169,7 +151,7 @@ A matched request passes through these filters in order:
 - Exceptions thrown from controllers and below are handled by `GlobalExceptionHandler` (`infrastructure/advice`), not by
   the security handlers above.
 
-### 4.3 Authorization Rules
+### 3.3 Authorization Rules
 
 `AuthorizationFilter` evaluates these rules in order:
 1. `/api/admin/**` → `hasAuthority('ADMIN')`
@@ -183,11 +165,3 @@ A matched request passes through these filters in order:
 Only failures that a client cannot cause are logged, at ERROR with the stack trace via
 `SecurityLoggerUtils.logUnknownException`: a non-`BusinessAuthenticationException` in
 `WriteResponseLoginFailureHandler`, and the "any other exception" branch of `SecurityExceptionHandlingFilter`.
-
----
-
-## 5. Self-Ownership Checks
-
-`SecurityAssertionUtils.requireSelf(authenticatedUuid, targetUuid)` is a static helper (throws `NotAccessibleException`
-with `AUTHORIZATION_FAILED` on mismatch) that REST controllers call directly to enforce that a caller only accesses
-their own resource, complementing the path- and method-level authorization described above.

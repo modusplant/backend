@@ -3,11 +3,9 @@ package kr.modusplant.infrastructure.security.models;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 
-@Component
 public class DefaultAuthToken extends AbstractAuthenticationToken {
     private Object principal;
     private String credential;

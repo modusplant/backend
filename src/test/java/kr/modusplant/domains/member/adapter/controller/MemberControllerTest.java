@@ -25,10 +25,10 @@ import kr.modusplant.domains.member.domain.vo.MemberProfileImagePath;
 import kr.modusplant.domains.member.domain.vo.ReportImagePath;
 import kr.modusplant.domains.member.domain.vo.nullobject.EmptyMemberProfileIntroduction;
 import kr.modusplant.domains.member.framework.outbound.MemberRepositoryAdapter;
-import kr.modusplant.domains.member.framework.outbound.jpa.adapter.ActivitySubjectCommentRepositoryJpaAdapter;
-import kr.modusplant.domains.member.framework.outbound.jpa.adapter.ActivitySubjectPostRepositoryJpaAdapter;
-import kr.modusplant.domains.member.framework.outbound.jpa.adapter.MemberProfileRepositoryJpaAdapter;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.ActivitySubjectCommentRepositoryJpaAdapter;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.ActivitySubjectPostRepositoryJpaAdapter;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberProfileRepositoryJpaAdapter;
 import kr.modusplant.domains.member.usecase.port.mapper.MemberProfileMapper;
 import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMapper;
 import kr.modusplant.domains.member.usecase.port.repository.*;
@@ -111,7 +111,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
-import static org.mockito.Mockito.*;
 
 class MemberControllerTest implements
         MemberTestUtils, MemberProfileTestUtils,

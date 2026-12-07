@@ -1,12 +1,13 @@
 package kr.modusplant.domains.search.domain.vo;
 
+import kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostImportanceTestUtils;
 import kr.modusplant.shared.exception.InvalidValueException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostImportanceTestUtils.*;
-import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.NOT_FOUND_SEARCH_POST_IMPORTANCE;
 import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.SEARCH_POST_IMPORTANCE_OUT_OF_RANGE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,16 +17,16 @@ class SearchPostImportanceTest {
     @Test
     @DisplayName("유효한 값(1 ~ 4)으로 create 호출 시 정상 객체 반환")
     void testCreate_givenValidValues_willReturnSearchPostImportance() {
-        assertEquals(SearchPostImportance.title().getValueIfNotEmpty(), testSearchPostImportanceTitle.getValueIfNotEmpty());
-        assertEquals(SearchPostImportance.content().getValueIfNotEmpty(), testSearchPostImportanceContent.getValueIfNotEmpty());
-        assertEquals(SearchPostImportance.commentContent().getValueIfNotEmpty(), testSearchPostImportanceCommentContent.getValueIfNotEmpty());
-        assertEquals(SearchPostImportance.others().getValueIfNotEmpty(), testSearchPostImportanceOthers.getValueIfNotEmpty());
+        assertEquals(SearchPostImportance.title().getValue(), testSearchPostImportanceTitle.getValue());
+        assertEquals(SearchPostImportance.content().getValue(), testSearchPostImportanceContent.getValue());
+        assertEquals(SearchPostImportance.commentContent().getValue(), testSearchPostImportanceCommentContent.getValue());
+        assertEquals(SearchPostImportance.others().getValue(), testSearchPostImportanceOthers.getValue());
     }
 
     @Test
     @DisplayName("null 값으로 create 호출 시 널 객체 반환")
     void testCreate_givenNull_willReturnEmptySearchPostImportance() {
-        assertEquals(SearchPostImportance.create(null), testSearchPostImportanceEmpty);
+        assertEquals(testEmptySearchPostImportance, SearchPostImportance.create(null));
     }
 
     @Test
@@ -51,26 +52,9 @@ class SearchPostImportanceTest {
     }
 
     @Test
-    @DisplayName("createEmpty 호출 시 비어있는 객체 반환")
-    void testEmptyInstance() {
-        // given & when
-        SearchPostImportance emptyImportance = SearchPostImportance.empty();
-
-        // then
-        assertTrue(emptyImportance.isEmpty());
-    }
-
-    @Test
-    @DisplayName("빈 객체에 대해 getValueIfNotEmpty 호출 시 예외 발생")
-    void testGetValueIfNotEmpty_givenEmptyObject_willThrowException() {
-        // given
-        SearchPostImportance emptyImportance = SearchPostImportance.empty();
-
-        // when
-        InvalidValueException exception = assertThrows(InvalidValueException.class, emptyImportance::getValueIfNotEmpty);
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_SEARCH_POST_IMPORTANCE);
+    @DisplayName("비어 있지 않은 객체에 대해 isEmpty 호출 시 false 반환")
+    void testIsEmpty_givenNonEmptyObject_willReturnFalse() {
+        assertFalse(testSearchPostImportanceTitle.isEmpty());
     }
 
     @Test
@@ -91,7 +75,7 @@ class SearchPostImportanceTest {
     @DisplayName("값이 같은 다른 객체에 대한 equals 호출")
     void testEquals_givenDifferentObjectWithSameValue_willReturnTrue() {
         // given
-        SearchPostImportance sameImportance = SearchPostImportance.create(SearchPostImportance.title().getValueIfNotEmpty());
+        SearchPostImportance sameImportance = SearchPostImportance.create(SearchPostImportance.title().getValue());
 
         // when & then
         assertEquals(testSearchPostImportanceTitle, sameImportance);
@@ -107,23 +91,14 @@ class SearchPostImportanceTest {
     @Test
     @DisplayName("두 객체가 모두 빈 객체일 때 equals 호출")
     void testEquals_givenBothEmptyObjects_willReturnTrue() {
-        // given
-        SearchPostImportance empty1 = SearchPostImportance.empty();
-        SearchPostImportance empty2 = SearchPostImportance.empty();
-
-        // when & then
-        assertEquals(empty1, empty2);
+        assertEquals(EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance,
+                EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance);
     }
 
     @Test
     @DisplayName("하나만 빈 객체일 때 equals 호출")
     void testEquals_givenOneEmptyObject_willReturnFalse() {
-        // given
-        SearchPostImportance empty = SearchPostImportance.empty();
-
-        // when & then
-        assertNotEquals(empty, testSearchPostImportanceTitle);
-        assertNotEquals(testSearchPostImportanceTitle, empty);
+        assertNotEquals(testSearchPostImportanceTitle, EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance);
     }
 
     @Test
@@ -136,19 +111,9 @@ class SearchPostImportanceTest {
     @DisplayName("값이 같은 객체에 대한 hashcode 동일성 보장")
     void testHashCode_givenDifferentObjectWithSameValue_willReturnSameHashCode() {
         // given
-        SearchPostImportance sameImportance = SearchPostImportance.create(SearchPostImportance.title().getValueIfNotEmpty());
+        SearchPostImportance sameImportance = SearchPostImportance.create(SearchPostImportance.title().getValue());
 
         // when & then
         assertEquals(testSearchPostImportanceTitle.hashCode(), sameImportance.hashCode());
-    }
-
-    @Test
-    @DisplayName("빈 객체의 hashCode는 0 반환")
-    void testHashCode_givenEmptyObject_willReturnZero() {
-        // given
-        SearchPostImportance emptyImportance = SearchPostImportance.empty();
-
-        // when & then
-        assertEquals(0, emptyImportance.hashCode());
     }
 }
