@@ -76,9 +76,10 @@ class, which its code shows verbatim or makes plain:
 - A role that restates the class name, or the Glossary definition of the term the class implements
 
 A fact of the first item that one kind of class shares is a convention of the baseline rule covering that code
-(`main-architecture-details.md` for `src/main/java/**`, `test-architecture-details.md` for `src/test/**`). A child rule
-states a fact of any item only as a deviation from a baseline convention, with the reason for it. A document keeps the
-behavior that the code does not make plain.
+(`main-architecture-details.md` for `src/main/java/**`, `test-architecture-details.md` for `src/test/**`). A baseline
+rule sets the minimal conventions common to all the code it covers, so a child rule states no fact of any item and
+states only behavior of its own area that either keeps to its baseline rule or has no bearing on it; code that departs
+from a baseline convention is a violation to resolve. A document keeps the behavior that the code does not make plain.
 
 A statement of the error response a request path ends in names the class that throws the exception behind it, in the
 statement itself or in the heading it falls under, because the class that writes the response does not show where the

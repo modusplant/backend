@@ -97,7 +97,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> firstPageByKeyword =
                 searchPostRepository.searchByKeywordWithLatest(
                         keyword, TITLE_CONTENT, null, null,
-                        testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                        testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         SearchPostReadModel firstPage = firstPageByKeyword.getFirst();
         SearchPostReadModel lastPage = firstPageByKeyword.getLast();
@@ -111,19 +111,19 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> secondPageByKeyword =
                 searchPostRepository.searchByKeywordWithLatest(
                         keyword, TITLE_CONTENT, null, null,
-                        cursorId, cursorPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                        cursorId, cursorPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         List<SearchPostReadModel> pageByBackslash = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("\\".repeat(10)), TITLE_CONTENT, null, null,
-                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         List<SearchPostReadModel> pageByPercent = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("%".repeat(10)), TITLE_CONTENT, null, null,
-                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         List<SearchPostReadModel> pageByUnderscore = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("_".repeat(10)), TITLE_CONTENT, null, null,
-                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         // 결과 존재 여부 확인
@@ -153,7 +153,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         int size = 10;
         List<SearchPostReadModel> result = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("title1"), SearchPostTarget.TITLE, null, null,
-                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         assertThat(result).hasSize(1);
@@ -169,11 +169,11 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         int size = 10;
         List<SearchPostReadModel> resultByContent3 = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("content3"), TITLE_CONTENT_COMMENT, null, null,
-                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         List<SearchPostReadModel> resultByContent2 = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("content2"), TITLE_CONTENT_COMMENT, null, null,
-                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testSearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         // content3은 is_deleted = false → testPost1에서 검색됨
@@ -191,7 +191,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         int size = 10;
         List<SearchPostReadModel> result = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("Hello"), TITLE_CONTENT, testPrimaryCategory1.getId(), List.of(testSecondaryCategory1.getId()),
-                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         // testPrimaryCategory1 + testSecondaryCategory1에 속한 게시글만 반환
@@ -210,7 +210,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
                 SearchKeyword.create("hello"), TITLE_CONTENT, null, null,
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
                 testEmptySearchPostImportance, testEmptySearchKeywordSimilarity,
-                SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         // 결과가 존재하고 importance 기준으로 정렬되어 있음을 확인
@@ -229,7 +229,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
                 keyword, TITLE_CONTENT, null, null,
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
                 testEmptySearchPostImportance, testEmptySearchKeywordSimilarity,
-                SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         SearchPostReadModel firstPost = firstPage.getFirst();
         SearchPostId cursorId = SearchPostId.create(firstPost.ulid());
@@ -244,7 +244,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> secondPage = searchPostRepository.searchByKeywordWithRelevance(
                 keyword, TITLE_CONTENT, null, null,
                 cursorId, cursorPublishedAt, cursorImportance, cursorSimilarity,
-                SearchResultListSize.create(size), SearcherId.fromUuid(testMember2.getUuid()));
+                SearchResultListSize.create(size), SearcherId.create(testMember2.getUuid()));
 
         // then
         // 첫 페이지 마지막 = 두 번째 페이지 첫 번째 (커서 기준 연속성 확인)
@@ -261,7 +261,7 @@ class SearchPostRepositoryJooqAdapterIntegrationTest {
         List<SearchPostReadModel> result = searchPostRepository.searchByKeywordWithLatest(
                 SearchKeyword.create("Hello"), TITLE_CONTENT, null, null,
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
-                SearchResultListSize.create(size), SearcherId.fromUuid(null));
+                SearchResultListSize.create(size), SearcherId.create(null));
 
         // then
         assertThat(result).isNotEmpty();

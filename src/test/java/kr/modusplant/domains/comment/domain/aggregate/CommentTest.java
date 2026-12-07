@@ -1,7 +1,6 @@
 package kr.modusplant.domains.comment.domain.aggregate;
 
 import kr.modusplant.domains.comment.common.util.domain.vo.*;
-import kr.modusplant.domains.comment.common.util.domain.vo.nullobject.EmptyCommentAuthorIdTestUtils;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyReplyToCommentPath;
@@ -13,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CommentTest implements
-        CommentTestUtils, ParentPostIdTestUtils, CommentPathTestUtils, ReplyToCommentPathTestUtils, CommentAuthorIdTestUtils, EmptyCommentAuthorIdTestUtils,
+        CommentTestUtils, ParentPostIdTestUtils, CommentPathTestUtils, ReplyToCommentPathTestUtils, CommentAuthorIdTestUtils,
         CommentContentTestUtils, CommentStatusTestUtils {
     @Test
     @DisplayName("null인 게시글 id로 댓글 생성 시 예외 반환")
@@ -74,19 +73,6 @@ public class CommentTest implements
         EmptyValueException result = assertThrows(
                 EmptyValueException.class, () -> Comment.create(testParentPostId, testCommentPath, testReplyToCommentPath,
                         null, testCommentContent)
-        );
-
-        // when & then
-        assertThat(result.getErrorCode()).isEqualTo(CommentErrorCode.EMPTY_COMMENT_AUTHOR);
-    }
-
-    @Test
-    @DisplayName("비어 있는 작성자 id로 댓글 생성 시 예외 반환")
-    void testCreate_givenEmptyCommentAuthorId_willThrowException() {
-        // given
-        EmptyValueException result = assertThrows(
-                EmptyValueException.class, () -> Comment.create(testParentPostId, testCommentPath, testReplyToCommentPath,
-                        testEmptyCommentAuthorId, testCommentContent)
         );
 
         // when & then

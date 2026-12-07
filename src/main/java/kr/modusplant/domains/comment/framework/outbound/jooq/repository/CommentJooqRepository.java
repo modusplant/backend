@@ -4,8 +4,9 @@ import jakarta.annotation.Nullable;
 import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
 import kr.modusplant.domains.comment.domain.vo.CommentPageSize;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
+import kr.modusplant.domains.comment.domain.vo.CommentViewerId;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
-import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentAuthorId;
+import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentViewerId;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
@@ -38,9 +39,9 @@ public class CommentJooqRepository implements CommentQueryRepository {
 
     private final Field<Boolean> isLiked = DSL.when(commentLike.MEMB_UUID.isNotNull(), true).otherwise(false);
 
-    public List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, CommentAuthorId commentAuthorId) {
+    public List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, CommentViewerId commentViewerId) {
         return dsl.select(getCommentOfPostFields())
-                .from(getCommentOfPostTable(commentAuthorId))
+                .from(getCommentOfPostTable(commentViewerId))
                 .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                 .orderBy(getCommentOfPostOrder())
                 .fetch(this::toCommentOfPostReadModel);
@@ -48,9 +49,9 @@ public class CommentJooqRepository implements CommentQueryRepository {
 
     @Override
     public List<CommentOfPostReadModel> findByPost(
-            ParentPostId parentPostId, @Nullable CommentPath lastPath, CommentPageSize pageSize, CommentAuthorId commentAuthorId) {
+            ParentPostId parentPostId, @Nullable CommentPath lastPath, CommentPageSize pageSize, CommentViewerId commentViewerId) {
         SelectSeekStepN<Record> orderedComments = dsl.select(getCommentOfPostFields())
-                .from(getCommentOfPostTable(commentAuthorId))
+                .from(getCommentOfPostTable(commentViewerId))
                 .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                 .orderBy(getCommentOfPostOrder());
 
@@ -93,12 +94,12 @@ public class CommentJooqRepository implements CommentQueryRepository {
                 replyToComment.IS_DELETED);
     }
 
-    private Table<?> getCommentOfPostTable(CommentAuthorId commentAuthorId) {
-        Condition likeJoinCondition = commentAuthorId instanceof EmptyCommentAuthorId
+    private Table<?> getCommentOfPostTable(CommentViewerId commentViewerId) {
+        Condition likeJoinCondition = commentViewerId instanceof EmptyCommentViewerId
                 ? DSL.falseCondition()
                 : commComment.POST_ULID.eq(commentLike.POST_ULID)
                 .and(commComment.PATH.eq(commentLike.PATH))
-                .and(commentLike.MEMB_UUID.eq(commentAuthorId.getValue()));
+                .and(commentLike.MEMB_UUID.eq(commentViewerId.getValue()));
 
         return commComment
                 .join(siteMember).on(commComment.AUTH_MEMB_UUID.eq(siteMember.UUID))

@@ -22,8 +22,14 @@ Each pattern applies wherever the area has that layer.
 - Private constructor + `static create(...)` factory that validates its input
 - `equals`/`hashCode` via Apache Commons `EqualsBuilder`/`HashCodeBuilder`
 - Optional VOs (blank/null input allowed): `create()` returns the VO's null-object subclass (`vo/nullobject/Empty*`), a
-  singleton whose `getValue()` returns `null`; the parent VO carries
-  `@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)` so the subclass can extend it
+  singleton whose `getValue()` returns `null`, or, when the parent VO's value is of a primitive type, a value unique to
+  that class that the parent VO's `create(...)` cannot produce (e.g. `-1` for a similarity in `[0, 1]`); the parent VO
+  carries `@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)` so the subclass can extend it
+- No factory other than `create(...)` returns the null object; a value required in one context and optional in another
+  is two VOs, a required one and an optional one
+- ID VOs (wrapping an identifier): may name factories after their input or action instead of `create(...)`, such as
+  `fromUuid(UUID)`, `fromString(String)` validating the format against a `Regex` pattern, and `generate()` issuing a new
+  identifier; each rejects null/blank input
 
 **Domain Events** (`domain/event/`):
 - `@RequiredArgsConstructor(access = AccessLevel.PRIVATE)` + `static create(...)` factory that validates the required
@@ -98,8 +104,8 @@ ports directly, in one of three kinds by what it is built over:
 - A lookup that must return a value throws an exception when the row is absent; a state check runs only after the row's
   existence is verified, so it always returns a boolean
 
-**Redis Repository** (`framework/outbound/redis/`) — in a domain, implements a usecase cache port over a
-`StringRedisTemplate`
+**Redis Repository** (`framework/outbound/redis/`) — in a domain, implements a usecase cache port, storing its entries
+through a `StringRedisTemplate`
 
 ### 1.5 Every Layer
 
@@ -121,7 +127,8 @@ Every `*ErrorCode` enum is `@Getter @RequiredArgsConstructor` and implements `Er
 `httpStatus(int)`, taken from `HttpStatus.*.value()`, `code(String)`, `message(String)`.
 
 A domain failure throws a shared kernel exception (`shared/exception/`, e.g. `InvalidValueException`,
-`NotFoundValueException`) parameterized with an error code of the domain.
+`NotFoundValueException`) parameterized with an error code of the domain; a failure that no shared kernel exception fits
+(e.g. a soft-deleted reply target) throws a domain-local exception extending the shared `BusinessException`.
 
 ---
 

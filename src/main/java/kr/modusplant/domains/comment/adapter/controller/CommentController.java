@@ -47,7 +47,7 @@ public class CommentController {
     public List<CommentOfPostResponse> gatherByPost_V1(String postUlid, UUID authorId) {
         commentValidationHelper.validateIfParentPostExists(ParentPostId.create(postUlid));
 
-        return queryRepository.findByPost(ParentPostId.create(postUlid), CommentAuthorId.fromNullableUuid(authorId))
+        return queryRepository.findByPost(ParentPostId.create(postUlid), CommentViewerId.create(authorId))
                 .stream().map(mapper::toCommentOfPostResponse)
                 .toList();
     }
@@ -56,18 +56,18 @@ public class CommentController {
     public CommentCursorPageResponse gatherByPost_V2(String postUlid, String lastPath, Integer size, UUID authorId) {
         ParentPostId parentPostId = ParentPostId.create(postUlid);
         CommentPageSize pageSize = CommentPageSize.create(size);
-        CommentAuthorId commentAuthorId = CommentAuthorId.fromNullableUuid(authorId);
+        CommentViewerId commentViewerId = CommentViewerId.create(authorId);
         commentValidationHelper.validateIfParentPostExists(parentPostId);
 
         List<CommentOfPostResponse> responses;
         if (lastPath != null) { // 특정 lastPath 이후부터 조회
             CommentPath commentPath = CommentPath.create(lastPath);
             commentValidationHelper.validateIfCommentExists(parentPostId, commentPath);
-            responses = queryRepository.findByPost(parentPostId, commentPath, pageSize, commentAuthorId)
+            responses = queryRepository.findByPost(parentPostId, commentPath, pageSize, commentViewerId)
                     .stream().map(mapper::toCommentOfPostResponse)
                     .toList();
         } else { // 첫 댓글 데이터부터 조회
-            responses = queryRepository.findByPost(parentPostId, null, pageSize, commentAuthorId)
+            responses = queryRepository.findByPost(parentPostId, null, pageSize, commentViewerId)
                     .stream().map(mapper::toCommentOfPostResponse)
                     .toList();
         }
