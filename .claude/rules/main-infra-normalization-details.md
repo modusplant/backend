@@ -14,9 +14,9 @@ paths:
 
 ## 1. Package Structure
 
-- `TextNormalizer` — Spring bean; builds the NFD/NFC forms and the five normalized views
-- `TextNormalizedView` (`view/supers/`) — a normalized text and, per code unit, its source ranges (§8); base class of
-  the `view/` subclasses, one per `TextNormalizationType` constant
+- `TextNormalizer` — builds the NFD/NFC forms and the five normalized views
+- `TextNormalizedView` — a normalized text and, per code unit, its source ranges (§8); base class of one subclass per
+  normalization method
 - `TextNormalizationType` — the normalization method that produced a view
 - `TextNormalizationCharacterMap` — immutable code-point maps
 - `TextNormalizationHelper` — stateless code-point predicates
@@ -25,39 +25,13 @@ paths:
 
 ## 2. Class Responsibilities
 
-**`TextNormalizer`** — `@Component`:
-- Receives the NFD, NFC, NFKD, and NFKC `Normalizer2` instances as `Icu4jConfig` beans, selected with
-  `@Qualifier(*_NORMALIZER_BEAN_NAME)`, so every normalization form follows the one Unicode version of ICU4J.
-- `nfdNormalize()` / `nfcNormalize()` → returns the NFD/NFC form of a `String`.
-- `normalizeLightly()` → returns the lightly normalized view of the original text, the `String` that every view derives
-  from, as a `LightlyNormalizedView` (§3).
-- `normalizeAggressively()` → returns the aggressively normalized view of a `LightlyNormalizedView` as an
-  `AggressivelyNormalizedView` (§4).
-- `normalizeWithSyllable()` → returns the syllable normalized view of an `AggressivelyNormalizedView`, given with the
-  `LightlyNormalizedView` it was built from, as a `SyllableNormalizedView` (§5).
-- `normalizeWithKeystroke()` → returns the keystroke normalized view of an `AggressivelyNormalizedView` as a
-  `KeystrokeNormalizedView` (§6).
-- `normalizeWithLineInitial()` → returns the line-initial normalized view of a `LightlyNormalizedView` as a
-  `LineInitialNormalizedView` (§7).
+**`TextNormalizer`**:
+- Takes every `Normalizer2` from `Icu4jConfig`, so every normalization form follows the one Unicode version of ICU4J.
 - Each step of a method takes and returns a plain `TextNormalizedView`, so a step shared by several methods (steps 2–4
-  of §4 and steps 2–4 of §6) serves each of them; the method wraps the last step's view in the `view/` subclass it
-  returns.
+  of §4 and steps 2–4 of §6) serves each of them; the method wraps the last step's view in the subclass it returns.
 
-**`TextNormalizedView`** — immutable, non-`final` so that the subclasses can extend it:
-- Read through `getText()`, `length()`, `getLightlyNormalizedStart` / `getLightlyNormalizedEnd`, and
-  `getOriginalStart` / `getOriginalEnd`, each taking a code-unit index.
-- Built through the public `TextNormalizedView.Builder` (`append` one code unit with its four range bounds, then
-  `build`), which copies its arrays to the final size.
-
-**`view/` subclasses** — `final`; each type tells which normalization method produced the view:
-- `LightlyNormalizedView` (`LIGHT`), `AggressivelyNormalizedView` (`AGGRESSIVE`), `SyllableNormalizedView`
-  (`SYLLABLE`), `KeystrokeNormalizedView` (`KEYSTROKE`), `LineInitialNormalizedView` (`LINE_INITIAL`).
-- Each is built through its public constructor from a `TextNormalizedView`, whose protected copy constructor shares the
-  text and the immutable arrays without copying them.
-
-**`TextNormalizationCharacterMap`** — `final`, `@NoArgsConstructor(access = PRIVATE)`:
-- Holds each map as a constant keyed by code point, with code-point values unless stated otherwise.
-- Is static, so it takes its `Normalizer2` from `Normalizer2` directly instead of an `Icu4jConfig` bean.
+**`TextNormalizationCharacterMap`** — each map is keyed by code point, with code-point values unless stated otherwise;
+being static, it takes its `Normalizer2` from `Normalizer2` directly instead of from `Icu4jConfig`:
 - `CONJOINING_COMPATIBILITY_JAMO_MAP`: every conjoining jamo of the `Hangul_Syllable_Type` L, V, or T → the Hangul
   Compatibility Jamo whose NFKD decomposition is a conjoining jamo with the same Unicode character name once the
   `HANGUL CHOSEONG `, `HANGUL JUNGSEONG `, or `HANGUL JONGSEONG ` prefix is removed from both names (`ᆨ`
@@ -78,8 +52,8 @@ paths:
   on Dubeolsik keys to form a compound vowel or compound trailing consonant (§9), in typing order → that compound vowel
   or compound trailing consonant.
 
-**`TextNormalizationHelper`** — `final`, `@NoArgsConstructor(access = PRIVATE)`; each predicate is `public static`
-and decides a Unicode property by the return value of an ICU4J property query:
+**`TextNormalizationHelper`** — each predicate decides a Unicode property by the return value of an ICU4J property
+query:
 - `isDefaultIgnorableCodePoint`: the `Default_Ignorable_Code_Point` property.
 - `isCombiningMark`: the general categories `Mn`, `Mc`, and `Me`.
 - `isLetter`: the general categories `L*`.
@@ -209,9 +183,7 @@ The aggressively normalized view passes these steps in order:
 
 ## 8. Source Ranges
 
-`TextNormalizedView` holds four parallel `int[]` arrays, whose elements at index `i` give the code unit at index `i` of
-the text its lightly normalized range (`lightlyNormalizedStarts` / `lightlyNormalizedEnds`) and original range
-(`originalStarts` / `originalEnds`).
+`TextNormalizedView` gives each code unit of its text a lightly normalized range and an original range.
 
 **`normalizeLightly`** (§3):
 - Every code unit an extended grapheme cluster produces gets, as its lightly normalized range, the range of all code

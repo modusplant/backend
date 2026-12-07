@@ -18,5 +18,5 @@ public interface SearchPostRecordTestUtils {
     SearchPostRecord testSearchPostRecordRelevance = new SearchPostRecord(
             TEST_SEARCH_KEYWORD, SearchPostTarget.TITLE_CONTENT_COMMENT, SearchPostSortCondition.RELEVANCE,
             TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORIES_ID, TEST_POST_ULID, TEST_POST_PUBLISHED_AT,
-            SearchPostImportance.title().getValueIfNotEmpty(), TEST_SEARCH_KEYWORD_SIMILARITY_1, TEST_SEARCH_POST_SIZE, MEMBER_BASIC_USER_UUID);
+            SearchPostImportance.title().getValue(), TEST_SEARCH_KEYWORD_SIMILARITY_1, TEST_SEARCH_POST_SIZE, MEMBER_BASIC_USER_UUID);
 }

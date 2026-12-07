@@ -1,8 +1,6 @@
 package kr.modusplant.domains.search.domain.entity;
 
-import kr.modusplant.domains.search.domain.vo.SearchKeywordSimilarity;
 import kr.modusplant.domains.search.domain.vo.SearchPostId;
-import kr.modusplant.domains.search.domain.vo.SearchPostImportance;
 import kr.modusplant.domains.search.domain.vo.SearchPostPublishedAt;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
@@ -18,7 +16,9 @@ import static kr.modusplant.domains.search.common.util.domain.vo.SearchKeywordSi
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostIdTestUtils.testSearchPostId;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostImportanceTestUtils.testSearchPostImportanceTitle;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostPublishedAtTestUtils.testSearchPostPublishedAt;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchKeywordSimilarityTestUtils.testEmptySearchKeywordSimilarity;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostIdTestUtils.testEmptySearchPostId;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostPublishedAtTestUtils.testEmptySearchPostPublishedAt;
 import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,7 +77,7 @@ class SearchPostOptionTest {
         void testCreateRelevanceOption_givenEmptyIdAndValidPublishedAt_willThrowException() {
             // given & when
             InvalidValueException exception = assertThrows(InvalidValueException.class,
-                    () -> SearchPostOption.createRelevanceOption(testEmptySearchPostId, testSearchPostPublishedAt, SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty()));
+                    () -> SearchPostOption.createRelevanceOption(testEmptySearchPostId, testSearchPostPublishedAt, testEmptySearchPostImportance, testEmptySearchKeywordSimilarity));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.INVALID_INPUT);
@@ -88,7 +88,7 @@ class SearchPostOptionTest {
         void testCreateRelevanceOption_givenValidIdAndEmptyPublishedAt_willThrowException() {
             // given & when
             InvalidValueException exception = assertThrows(InvalidValueException.class,
-                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testEmptySearchPostPublishedAt, SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty()));
+                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testEmptySearchPostPublishedAt, testEmptySearchPostImportance, testEmptySearchKeywordSimilarity));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.INVALID_INPUT);
@@ -99,7 +99,7 @@ class SearchPostOptionTest {
         void testCreateRelevanceOption_givenEmptyImportanceAndValidSimilarity_willThrowException() {
             // given & when
             InvalidValueException exception = assertThrows(InvalidValueException.class,
-                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, SearchPostImportance.empty(), testSearchKeywordSimilarity1));
+                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, testEmptySearchPostImportance, testSearchKeywordSimilarity1));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.INVALID_INPUT);
@@ -110,7 +110,7 @@ class SearchPostOptionTest {
         void testCreateRelevanceOption_givenValidImportanceAndEmptySimilarity_willThrowException() {
             // given & when
             InvalidValueException exception = assertThrows(InvalidValueException.class,
-                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, testSearchPostImportanceTitle, SearchKeywordSimilarity.createEmpty()));
+                    () -> SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, testSearchPostImportanceTitle, testEmptySearchKeywordSimilarity));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.INVALID_INPUT);
@@ -131,7 +131,7 @@ class SearchPostOptionTest {
         @DisplayName("기본 옵션은 유효하고 커서 옵션은 비어있을 때 SearchPostOption 반환")
         void testCreateRelevanceOption_givenValidBaseOptionsAndEmptyCursorOptions_willReturnSearchPostOption() {
             // given & when
-            SearchPostOption option = SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+            SearchPostOption option = SearchPostOption.createRelevanceOption(testSearchPostId, testSearchPostPublishedAt, testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
 
             // then
             assertNotNull(option);
@@ -142,7 +142,7 @@ class SearchPostOptionTest {
         @DisplayName("모든 옵션이 비어있을 때 SearchPostOption 반환")
         void testCreateRelevanceOption_givenAllEmptyOptions_willReturnSearchPostOption() {
             // given & when
-            SearchPostOption option = SearchPostOption.createRelevanceOption(testEmptySearchPostId, testEmptySearchPostPublishedAt, SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+            SearchPostOption option = SearchPostOption.createRelevanceOption(testEmptySearchPostId, testEmptySearchPostPublishedAt, testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
 
             // then
             assertNotNull(option);
@@ -234,8 +234,8 @@ class SearchPostOptionTest {
         SearchPostOption otherOption = SearchPostOption.createRelevanceOption(
                 SearchPostId.create(TEST_POST_ULID),
                 SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                SearchPostImportance.empty(),
-                SearchKeywordSimilarity.createEmpty()
+                testEmptySearchPostImportance,
+                testEmptySearchKeywordSimilarity
         );
 
         // when & then
@@ -256,8 +256,8 @@ class SearchPostOptionTest {
         SearchPostOption otherOption = SearchPostOption.createRelevanceOption(
                 SearchPostId.create(TEST_POST_ULID2),
                 SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                SearchPostImportance.empty(),
-                SearchKeywordSimilarity.createEmpty()
+                testEmptySearchPostImportance,
+                testEmptySearchKeywordSimilarity
         );
 
         // when & then
@@ -277,8 +277,8 @@ class SearchPostOptionTest {
         SearchPostOption otherOption = SearchPostOption.createRelevanceOption(
                 SearchPostId.create(TEST_POST_ULID),
                 SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                SearchPostImportance.empty(),
-                SearchKeywordSimilarity.createEmpty()
+                testEmptySearchPostImportance,
+                testEmptySearchKeywordSimilarity
         );
 
         // when & then

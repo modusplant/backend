@@ -4,6 +4,8 @@ import kr.modusplant.domains.search.domain.vo.SearchKeywordSimilarity;
 import kr.modusplant.domains.search.domain.vo.SearchPostId;
 import kr.modusplant.domains.search.domain.vo.SearchPostImportance;
 import kr.modusplant.domains.search.domain.vo.SearchPostPublishedAt;
+import kr.modusplant.domains.search.domain.vo.nullobject.EmptySearchKeywordSimilarity;
+import kr.modusplant.domains.search.domain.vo.nullobject.EmptySearchPostImportance;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
@@ -64,7 +66,7 @@ public class SearchPostOption {
         }
         return new SearchPostOption(
                 searchPostId, searchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+                EmptySearchPostImportance.create(), EmptySearchKeywordSimilarity.create());
     }
 
     @Override

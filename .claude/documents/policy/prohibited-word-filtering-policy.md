@@ -42,11 +42,10 @@ Every other user input is stored as submitted, including post titles and content
 ### 2.2 Rejection (Nickname Write Paths)
 
 Checks run in this order, each throwing on failure:
-1. Null or blank, in `Nickname.create` → `EmptyValueException` (`EMPTY_NICKNAME`).
-2. Mismatch with `PATTERN_NICKNAME`, in `Nickname.create` → `InvalidValueException` (`INVALID_NICKNAME_FORMAT`).
+1. Null or blank, in `Nickname.create`.
+2. Mismatch with `PATTERN_NICKNAME`, in `Nickname.create`.
 3. Any engine match through `ProhibitedWordInspector.containsProhibitedWord`, regardless of the prohibited word's
-   severity, in `NicknameValidator.validate`, which the write path's controller injects and calls right after
-   `Nickname.create` → `InvalidValueException` (`PROHIBITED_WORD_CONTAINED_NICKNAME`).
+   severity, in `NicknameValidator.validate`, which the write path's controller calls right after `Nickname.create`.
 
 ---
 

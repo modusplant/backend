@@ -97,6 +97,8 @@ class WriteResponseLoginSuccessHandlerTest {
         // when & then
         assertThatThrownBy(() -> handler.onAuthenticationSuccess(request, response, authentication))
                 .isInstanceOf(AccountStateException.class);
+        Mockito.verify(member, Mockito.never()).updateLoggedInAt(any());
+        Mockito.verify(memberRepository, Mockito.never()).save(any());
     }
 
     @Test

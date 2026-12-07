@@ -101,6 +101,18 @@ ports directly, in one of three kinds by what it is built over:
 **Redis Repository** (`framework/outbound/redis/`) — in a domain, implements a usecase cache port over a
 `StringRedisTemplate`
 
+### 1.5 Every Layer
+
+**Spring Bean** — receives its dependencies through its constructor: Lombok `@RequiredArgsConstructor` over `final`
+fields, or a handwritten constructor when a parameter carries `@Qualifier` (`lombok.config` does not copy `@Qualifier`
+onto a Lombok constructor) or the constructor derives a field from its parameters.
+
+**Static-Only Class** (constants, helpers) — `final` with a `private` constructor, handwritten or
+`@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
+
+**Configuration Properties** — a `@ConfigurationProperties` record, registered by the `@ConfigurationPropertiesScan` of
+`ModusplantApplication`; one whose components carry Bean Validation constraints is `@Validated`.
+
 ---
 
 ## 2. Error Codes
@@ -132,7 +144,8 @@ same change as the endpoint:
 
 - **New endpoint:** a permit-all endpoint is registered under its `HttpMethod` in `SecurityConfig.PUBLIC_ENDPOINTS`
   (`LOCAL_PUBLIC_ENDPOINTS` for a `local`-only one); every other endpoint carries a method-security annotation
-  (`@PreAuthorize`/`@PostAuthorize`/`@Secured`).
+  (`@PreAuthorize`/`@PostAuthorize`/`@Secured`). A controller whose endpoints sit under `/api/admin/**` carries
+  `@PreAuthorize("hasAuthority('ADMIN')")` on the class.
 - **Changed URL or HTTP method:** every pattern that matches the endpoint is updated.
 - **Removed endpoint:** its public-endpoint entry is removed, unless another endpoint still matches the pattern.
 

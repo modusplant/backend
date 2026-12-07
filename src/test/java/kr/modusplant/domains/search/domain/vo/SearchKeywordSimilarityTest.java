@@ -7,8 +7,9 @@ import org.junit.jupiter.api.Test;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
 import static kr.modusplant.domains.search.common.constant.SearchDoubleConstant.TEST_SEARCH_KEYWORD_SIMILARITY_0_6;
 import static kr.modusplant.domains.search.common.constant.SearchDoubleConstant.TEST_SEARCH_KEYWORD_SIMILARITY_0_8;
-import static kr.modusplant.domains.search.common.util.domain.vo.SearchKeywordSimilarityTestUtils.*;
-import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.NOT_FOUND_SEARCH_POST_SIMILARITY;
+import static kr.modusplant.domains.search.common.util.domain.vo.SearchKeywordSimilarityTestUtils.testSearchKeywordSimilarity06;
+import static kr.modusplant.domains.search.common.util.domain.vo.SearchKeywordSimilarityTestUtils.testSearchKeywordSimilarity08;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchKeywordSimilarityTestUtils.testEmptySearchKeywordSimilarity;
 import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.SEARCH_KEYWORD_SIMILARITY_OUT_OF_RANGE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,13 +19,13 @@ class SearchKeywordSimilarityTest {
     @Test
     @DisplayName("유효한 값으로 create 호출 시 정상 객체 반환")
     void testCreate_givenValidValue_willReturnSearchKeywordSimilarity() {
-        assertEquals(TEST_SEARCH_KEYWORD_SIMILARITY_0_6, testSearchKeywordSimilarity06.getValueIfNotEmpty());
+        assertEquals(TEST_SEARCH_KEYWORD_SIMILARITY_0_6, testSearchKeywordSimilarity06.getValue());
     }
 
     @Test
     @DisplayName("null 값으로 create 호출 시 널 객체 반환")
     void testCreate_givenNull_willReturnEmptySearchKeywordSimilarity() {
-        assertThat(SearchKeywordSimilarity.create(null)).isEqualTo(testSearchKeywordSimilarityEmpty);
+        assertThat(SearchKeywordSimilarity.create(null)).isEqualTo(testEmptySearchKeywordSimilarity);
     }
 
     @Test
@@ -57,31 +58,24 @@ class SearchKeywordSimilarityTest {
         SearchKeywordSimilarity maxSimilarity = SearchKeywordSimilarity.create(1.0);
 
         // then
-        assertEquals(0.0, minSimilarity.getValueIfNotEmpty());
-        assertEquals(1.0, maxSimilarity.getValueIfNotEmpty());
+        assertEquals(0.0, minSimilarity.getValue());
+        assertEquals(1.0, maxSimilarity.getValue());
     }
 
     @Test
-    @DisplayName("createEmpty 호출 시 비어있는 객체 반환")
-    void testCreateEmpty_givenNothing_willReturnEmptyInstance() {
-        // given & when
-        SearchKeywordSimilarity emptySimilarity = SearchKeywordSimilarity.createEmpty();
-
-        // then
-        assertTrue(emptySimilarity.isEmpty());
+    @DisplayName("비어 있지 않은 객체에 대해 isEmpty 호출 시 false 반환")
+    void testIsEmpty_givenNonEmptyObject_willReturnFalse() {
+        assertFalse(testSearchKeywordSimilarity06.isEmpty());
     }
 
     @Test
-    @DisplayName("빈 객체에 대해 getValueIfNotEmpty 호출 시 예외 발생")
-    void testGetValueIfNotEmpty_givenEmptyObject_willThrowException() {
+    @DisplayName("빈 객체와 유사도가 0인 객체에 대한 equals 호출")
+    void testEquals_givenEmptyObjectAndZeroSimilarity_willReturnFalse() {
         // given
-        SearchKeywordSimilarity emptySimilarity = SearchKeywordSimilarity.createEmpty();
+        SearchKeywordSimilarity zeroSimilarity = SearchKeywordSimilarity.create(0.0);
 
-        // when
-        InvalidValueException exception = assertThrows(InvalidValueException.class, emptySimilarity::getValueIfNotEmpty);
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_SEARCH_POST_SIMILARITY);
+        // when & then
+        assertNotEquals(testEmptySearchKeywordSimilarity, zeroSimilarity);
     }
 
     @Test
@@ -117,23 +111,13 @@ class SearchKeywordSimilarityTest {
     @Test
     @DisplayName("두 객체가 모두 빈 객체일 때 equals 호출")
     void testEquals_givenBothEmptyObjects_willReturnTrue() {
-        // given
-        SearchKeywordSimilarity empty1 = SearchKeywordSimilarity.createEmpty();
-        SearchKeywordSimilarity empty2 = SearchKeywordSimilarity.createEmpty();
-
-        // when & then
-        assertEquals(empty1, empty2);
+        assertEquals(testEmptySearchKeywordSimilarity, testEmptySearchKeywordSimilarity);
     }
 
     @Test
     @DisplayName("하나만 빈 객체일 때 equals 호출")
     void testEquals_givenOneEmptyObject_willReturnFalse() {
-        // given
-        SearchKeywordSimilarity empty = SearchKeywordSimilarity.createEmpty();
-
-        // when & then
-        assertNotEquals(empty, testSearchKeywordSimilarity06);
-        assertNotEquals(testSearchKeywordSimilarity06, empty);
+        assertNotEquals(testSearchKeywordSimilarity06, testEmptySearchKeywordSimilarity);
     }
 
     @Test
@@ -150,15 +134,5 @@ class SearchKeywordSimilarityTest {
 
         // when & then
         assertEquals(testSearchKeywordSimilarity06.hashCode(), otherSimilarity.hashCode());
-    }
-
-    @Test
-    @DisplayName("빈 객체의 hashCode는 0 반환")
-    void testHashCode_givenEmptyObject_willReturnZero() {
-        // given
-        SearchKeywordSimilarity emptySimilarity = SearchKeywordSimilarity.createEmpty();
-
-        // when & then
-        assertEquals(0, emptySimilarity.hashCode());
     }
 }

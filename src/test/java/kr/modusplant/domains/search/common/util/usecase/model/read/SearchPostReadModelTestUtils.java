@@ -31,7 +31,7 @@ public interface SearchPostReadModelTestUtils {
             TEST_SEARCH_POST_COMMENT_COUNT,
             TEST_SEARCH_POST_IS_LIKED,
             TEST_SEARCH_POST_IS_BOOKMARKED,
-            SearchPostImportance.title().getValueIfNotEmpty(),
+            SearchPostImportance.title().getValue(),
             TEST_SEARCH_KEYWORD_SIMILARITY_1
     );
 
@@ -48,7 +48,7 @@ public interface SearchPostReadModelTestUtils {
             TEST_SEARCH_POST_COMMENT_COUNT,
             TEST_SEARCH_POST_IS_LIKED,
             TEST_SEARCH_POST_IS_BOOKMARKED,
-            SearchPostImportance.content().getValueIfNotEmpty(),
+            SearchPostImportance.content().getValue(),
             TEST_SEARCH_KEYWORD_SIMILARITY_0_8
     );
 

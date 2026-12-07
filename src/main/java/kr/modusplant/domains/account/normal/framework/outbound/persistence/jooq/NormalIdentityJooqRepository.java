@@ -7,20 +7,18 @@ import kr.modusplant.jooq.tables.SiteMemberAuth;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
+import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 public class NormalIdentityJooqRepository implements
         NormalIdentityReadRepository {
 
     private final SiteMemberAuth memberAuth = SiteMemberAuth.SITE_MEMBER_AUTH;
     private final SiteMember member = SiteMember.SITE_MEMBER;
     private final DSLContext dsl;
-
-    public NormalIdentityJooqRepository(DSLContext dsl) {
-        this.dsl = dsl;
-    }
 
     @Override
     public String getMemberPassword(AccountId accountId) {

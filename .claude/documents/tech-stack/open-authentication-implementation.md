@@ -101,7 +101,7 @@ this flow and is described narratively below for workflow completeness; its deta
 | Authorization code grant | RFC 6749 §4.1 | Frontend obtains the authorization code; backend exchanges it server-side | Implemented |
 | Implicit grant | RFC 6749 §4.2 (legacy) | Not used; the flow is authorization-code only | Not applicable |
 | Token response | RFC 6749 §5.1 | Only `access_token` and `id_token` are mapped (`SocialToken`); `token_type`, `expires_in`, `refresh_token`, and `scope` are discarded | Partially implemented |
-| Token error response | RFC 6749 §5.2 | On HTTP 400/401/500, `error`/`error_description` are parsed (`OAuthErrorResponse`) and rethrown as `OAuthRequestFailException` | Implemented |
+| Token error response | RFC 6749 §5.2 | On HTTP 400/401/500, `error`/`error_description` are parsed (`OAuthErrorResponse`) and rethrown as `OAuthRequestFailException` by `GoogleAuthClient` and `KakaoAuthClient` | Implemented |
 | Provider refresh token | RFC 6749 §6 | Any provider refresh token in the token response is discarded; none is stored or used | Not implemented |
 | CSRF/replay protections (`state`, PKCE, `nonce`) | RFC 6749 §10.12, RFC 7636, OIDC Core §3.1.2.1 | The frontend's `state` is a Base64-encoded JSON intent (`LOGIN`, `LINK`, `UNLINK`, `UNLINK_AND_SIGNOUT`, `SIGNOUT`) used only to route the callback, with no signature, randomness, or stored-value check (an unparsable value falls back to `LOGIN`); PKCE and `nonce` are absent on both frontend and backend | Not implemented |
 | Bearer access-token usage | RFC 6750 §2.1 | The provider access token is sent as `Authorization: Bearer` only to the Kakao unlink API | Implemented (Kakao only) |

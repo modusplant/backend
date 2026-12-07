@@ -16,28 +16,12 @@ paths:
 ## 2. usecase/ Patterns
 
 **Repository Ports**:
-- Parameters use the account-shared `AccountId` VO; a read port may return a response DTO directly, with `null` for an
-  absent row
+- A read port returns `null` for an absent row, and the adapter Controller throws for it
 
 ---
 
-## 3. adapter/ Patterns
-
-**Controller**:
-- Throws `NotFoundValueException` with an `AccountErrorCode` when the port returns `null`
-
----
-
-## 4. framework/ Patterns
-
-**jOOQ Repository**:
-- Builds the auth-info view by joining the member-auth and member tables on their shared UUID, converting the stored
-  provider string with `AuthProvider.valueOf`
+## 3. framework/ Patterns
 
 **JPA Entity**:
-- The member-auth entity shares the member entity's primary key: `@MapsId` + `@OneToOne(fetch = LAZY, optional = false)`
-- Exposes conditional-GET helpers: an ETag source built from the UUID and the `@Version` number, and a last-modified
-  timestamp truncated to seconds
-
-**JPA Repository**:
-- Lookups are keyed by email, provider, provider ID, and member entity
+- The member-auth entity exposes conditional-GET helpers: an ETag source built from the UUID and the `@Version` number,
+  and a last-modified timestamp truncated to seconds

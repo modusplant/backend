@@ -1,9 +1,13 @@
 package kr.modusplant.shared.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /**
  * 민감 정보를 마스킹하기 위한 유틸리티
  */
-public abstract class MaskUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class MaskUtils {
     private static final String MASK = "***";
 
     public static String maskAnyString(String value) {

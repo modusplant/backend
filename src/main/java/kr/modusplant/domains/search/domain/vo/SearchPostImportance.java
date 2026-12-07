@@ -1,16 +1,17 @@
 package kr.modusplant.domains.search.domain.vo;
 
+import kr.modusplant.domains.search.domain.vo.nullobject.EmptySearchPostImportance;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.NOT_FOUND_SEARCH_POST_IMPORTANCE;
 import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.SEARCH_POST_IMPORTANCE_OUT_OF_RANGE;
 
-@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class SearchPostImportance {
     private final Importance importance;
@@ -18,11 +19,10 @@ public class SearchPostImportance {
     private static final SearchPostImportance searchPostImportanceContent = new SearchPostImportance(Importance.CONTENT);
     private static final SearchPostImportance searchPostImportanceCommentContent = new SearchPostImportance(Importance.COMMENT_CONTENT);
     private static final SearchPostImportance searchPostImportanceOthers = new SearchPostImportance(Importance.OTHERS);
-    private static final SearchPostImportance searchPostImportanceEmpty = new SearchPostImportance(Importance.EMPTY);
 
     public static SearchPostImportance create(Integer value) {
         if (value == null) {
-            return searchPostImportanceEmpty;
+            return EmptySearchPostImportance.create();
         }
         if (value < 1 || value > 4) {
             throw new InvalidValueException(SEARCH_POST_IMPORTANCE_OUT_OF_RANGE, "searchPostImportance");
@@ -54,19 +54,12 @@ public class SearchPostImportance {
         return searchPostImportanceOthers;
     }
 
-    public static SearchPostImportance empty() {
-        return searchPostImportanceEmpty;
-    }
-
-    public int getValueIfNotEmpty() {
-        if (getImportance() == Importance.EMPTY) {
-            throw new InvalidValueException(NOT_FOUND_SEARCH_POST_IMPORTANCE, "searchPostImportance");
-        }
-        return this.getImportance().getValue();
+    public int getValue() {
+        return importance.getValue();
     }
 
     public boolean isEmpty() {
-        return getImportance() == Importance.EMPTY;
+        return false;
     }
 
     @Getter
@@ -74,8 +67,7 @@ public class SearchPostImportance {
         TITLE(4),
         CONTENT(3),
         COMMENT_CONTENT(2),
-        OTHERS(1),
-        EMPTY(0);
+        OTHERS(1);
 
         private final int value;
 
@@ -90,18 +82,11 @@ public class SearchPostImportance {
 
         if (!(o instanceof SearchPostImportance searchPostImportance)) return false;
 
-        if (isEmpty() && searchPostImportance.isEmpty()) return true;
-
-        if (isEmpty() || searchPostImportance.isEmpty()) return false;
-
-        return new EqualsBuilder().append(getValueIfNotEmpty(), searchPostImportance.getValueIfNotEmpty()).isEquals();
+        return new EqualsBuilder().append(getValue(), searchPostImportance.getValue()).isEquals();
     }
 
     @Override
     public int hashCode() {
-        if (isEmpty()) {
-            return 0;
-        }
-        return new HashCodeBuilder(17, 37).append(getValueIfNotEmpty()).toHashCode();
+        return new HashCodeBuilder(17, 37).append(getValue()).toHashCode();
     }
 }
