@@ -17,14 +17,16 @@ Each pattern applies wherever the area has that layer.
 
 **Entity** (`domain/entity/`):
 - `protected` constructor + `static create()` factory
+- Optional entities: the entity's null-object subclass, a singleton `Empty*` class under `domain/entity/nullobject/`
 
 **Value Object** (`domain/vo/`):
 - Private constructor + `static create(...)` factory that validates its input
 - `equals`/`hashCode` via Apache Commons `EqualsBuilder`/`HashCodeBuilder`
-- Optional VOs (blank/null input allowed): `create()` returns the VO's null-object subclass (`vo/nullobject/Empty*`), a
-  singleton whose `getValue()` returns `null`, or, when the parent VO's value is of a primitive type, a value unique to
-  that class that the parent VO's `create(...)` cannot produce (e.g. `-1` for a similarity in `[0, 1]`); the parent VO
-  carries `@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)` so the subclass can extend it
+- Optional VOs (blank/null input allowed): `create()` returns the VO's null-object subclass
+  (`domain/vo/nullobject/Empty*`), a singleton whose `getValue()` returns `null`, or, when the parent VO's value is of a
+  primitive type, a value unique to that class that the parent VO's `create(...)` cannot produce (e.g. `-1` for a
+  similarity in `[0, 1]`); the parent VO carries `@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)` so
+  the subclass can extend it
 - No factory other than `create(...)` returns the null object; a value required in one context and optional in another
   is two VOs, a required one and an optional one
 - ID VOs (wrapping an identifier): may name factories after their input or action instead of `create(...)`, such as

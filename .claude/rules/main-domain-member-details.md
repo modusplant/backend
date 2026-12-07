@@ -32,14 +32,7 @@ paths:
 
 ---
 
-## 2. domain/ Patterns
-
-**Entity**:
-- Optional entities: Null Object pattern → singleton class under `entity/nullobject/`
-
----
-
-## 3. usecase/ Patterns
+## 2. usecase/ Patterns
 
 **Records**:
 - When an operation has multiple coexisting API versions, the record is suffixed accordingly (e.g. `*FooRecord_V1`,
@@ -53,7 +46,7 @@ paths:
 
 ---
 
-## 4. adapter/ Patterns
+## 3. adapter/ Patterns
 
 **Controller**:
 - Member-facing logic: `*Controller`; admin-only logic: `*AdminController`
@@ -72,7 +65,7 @@ paths:
 
 ---
 
-## 5. framework/ Patterns
+## 4. framework/ Patterns
 
 **REST Controller**:
 - Naming mirrors the adapter Controller it delegates to, with a `*RestController` suffix (e.g. `MemberRestController`,
