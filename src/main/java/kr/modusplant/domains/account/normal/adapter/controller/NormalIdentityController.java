@@ -83,9 +83,7 @@ public class NormalIdentityController {
     @Transactional
     public void modifyEmail(UUID memberUuid, EmailModificationRequest request) {
         Email storedEmail = readRepository.getMemberEmail(AccountId.create(memberUuid));
-        if (storedEmail == null) {
-            throw new NotFoundEntityException(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT, TableName.SITE_MEMBER_AUTH);
-        } else if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
+        if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if (!storedEmail.equals(Email.create(request.currentEmail()))) {
             throw new InvalidValueException(GeneralErrorCode.INVALID_INPUT, "currentEmail");

@@ -80,8 +80,9 @@ holds the inspected event publishing, and §3 is its Glossary.
 **From step 10** (§3.3.1): The reflect rules drop a detection older than the stored auto-report, and a clean detection
 deletes the auto-report and an auto-only row.
 
-**From step 11** (§4.1): Each event carries the creation time taken at its publish site and `matches`, pooling a
-post's title and body, which is empty only for an update without matches.
+**From step 11** (§4.1, §4.4): Each event carries the creation time taken at its publish site and `matches`, one list
+per text (a post's title and body, or a comment's content), which are all empty only for an update without matches;
+`detectProhibitedWord` takes `matches` as it is.
 
 ---
 

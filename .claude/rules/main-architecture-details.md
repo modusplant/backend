@@ -29,7 +29,7 @@ Each pattern applies wherever the area has that layer.
   is two VOs, a required one and an optional one
 - ID VOs (wrapping an identifier): may name factories after their input or action instead of `create(...)`, such as
   `fromUuid(UUID)`, `fromString(String)` validating the format against a `Regex` pattern, and `generate()` issuing a new
-  identifier; each rejects null/blank input
+  identifier
 
 **Domain Events** (`domain/event/`):
 - `@RequiredArgsConstructor(access = AccessLevel.PRIVATE)` + `static create(...)` factory that validates the required
@@ -126,9 +126,8 @@ onto a Lombok constructor) or the constructor derives a field from its parameter
 Every `*ErrorCode` enum is `@Getter @RequiredArgsConstructor` and implements `ErrorCode` with three fields:
 `httpStatus(int)`, taken from `HttpStatus.*.value()`, `code(String)`, `message(String)`.
 
-A domain failure throws a shared kernel exception (`shared/exception/`, e.g. `InvalidValueException`,
-`NotFoundValueException`) parameterized with an error code of the domain; a failure that no shared kernel exception fits
-(e.g. a soft-deleted reply target) throws a domain-local exception extending the shared `BusinessException`.
+A domain failure that no shared kernel exception (`shared/exception/`) fits (e.g. a soft-deleted reply target) throws a
+domain-local exception extending the shared `BusinessException`.
 
 ---
 

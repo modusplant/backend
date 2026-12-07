@@ -43,7 +43,15 @@ Applies to every flow that reaches the `detectProhibitedWord` method of `Prohibi
 
 ---
 
-## 2. Glossary
+## 2. Known Issues
+
+- Matches of different texts of one write that share one keyword and the same span of their own original texts count
+  as one occurrence, because the score groups matches by keyword and span without telling the texts apart. This is to
+  be resolved later.
+
+---
+
+## 3. Glossary
 
 - **Detection**: The process that decides whether to auto-report one write by the score of its matches
 - **Score limit**: The score at which summing a detection's severities stops

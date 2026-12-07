@@ -37,9 +37,6 @@ paths:
 
 ## 4. framework/ Patterns
 
-**jOOQ Repository**:
-- A lookup returns `null` when the row is absent
-
 **JPA Repository Adapter**:
 - Sign-up saves the member entity first, then the member-auth, member-term, and member-profile entities built from it
   through the JPA mappers; the raw password is encoded here and passed to the member-auth mapper
