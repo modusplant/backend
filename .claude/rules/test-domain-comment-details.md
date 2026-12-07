@@ -33,6 +33,6 @@ Exception assertions check `getErrorCode()` against `CommentErrorCode`.
 
 - **Shared constant paths:** `domains/comment/common/constant`, `domains/post/common/constant`,
   `domains/member/common/constant`, `domains/notification/common/constant`
-- **Group A (fields):** `domain/vo`, `domain/event`, `domain/aggregate`, `usecase/model`, `usecase/request`,
-  `usecase/response`, `framework/inbound/web/cache/model`, `framework/outbound/jpa/compositekey`
+- **Group A (fields):** `domain/vo` (incl. `vo/nullobject`), `domain/event`, `domain/aggregate`, `usecase/model`,
+  `usecase/request`, `usecase/response`, `framework/inbound/web/cache/model`, `framework/outbound/jpa/compositekey`
 - **Group B (methods):** `framework/outbound/jpa/entity`
