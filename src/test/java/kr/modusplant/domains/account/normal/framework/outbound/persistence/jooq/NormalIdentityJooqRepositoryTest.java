@@ -1,7 +1,9 @@
 package kr.modusplant.domains.account.normal.framework.outbound.persistence.jooq;
 
+import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
 import kr.modusplant.jooq.tables.SiteMemberAuth;
 import kr.modusplant.shared.enums.AuthProvider;
+import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.common.util.EmailTestUtils;
 import kr.modusplant.shared.kernel.common.util.NicknameTestUtils;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_BASIC_USER_PW;
 import static kr.modusplant.domains.account.shared.kernel.common.util.AccountIdTestUtils.testNormalMemberId;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NormalIdentityJooqRepositoryTest implements
         EmailTestUtils, NicknameTestUtils {
@@ -61,6 +64,24 @@ public class NormalIdentityJooqRepositoryTest implements
     }
 
     @Test
+    @DisplayName("존재하지 않는 사용자의 식별자로 비밀번호 조회 시 예외 반환")
+    void testGetMemberPassword_givenNotFoundMemberId_willThrowException() {
+        // given
+        MockDataProvider provider = ctx -> {
+            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
+            return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.PW)) };
+        };
+
+        NormalIdentityJooqRepository repository = createRepository(provider);
+
+        // when & then
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> repository.getMemberPassword(testNormalMemberId));
+
+        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
+    }
+
+    @Test
     @DisplayName("사용자의 식별자로 Email 반환")
     void testGetMemberEmail_givenValidMemberId_willReturnEmail() {
         // given
@@ -91,8 +112,8 @@ public class NormalIdentityJooqRepositoryTest implements
     }
 
     @Test
-    @DisplayName("존재하지 않는 사용자의 식별자로 null 반환")
-    void testGetMemberEmail_givenNotFoundMemberId_willReturnNull() {
+    @DisplayName("존재하지 않는 사용자의 식별자로 Email 조회 시 예외 반환")
+    void testGetMemberEmail_givenNotFoundMemberId_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
             DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
@@ -101,11 +122,11 @@ public class NormalIdentityJooqRepositoryTest implements
 
         NormalIdentityJooqRepository repository = createRepository(provider);
 
-        // when
-        Email result = repository.getMemberEmail(testNormalMemberId);
+        // when & then
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> repository.getMemberEmail(testNormalMemberId));
 
-        // then
-        assertThat(result).isNull();
+        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
     }
 
     @Test
@@ -139,8 +160,8 @@ public class NormalIdentityJooqRepositoryTest implements
     }
 
     @Test
-    @DisplayName("존재하지 않는 사용자의 식별자로 인증 제공자 조회 시 null 반환")
-    void testGetAuthProvider_givenNotFoundMemberId_willReturnNull() {
+    @DisplayName("존재하지 않는 사용자의 식별자로 인증 제공자 조회 시 예외 반환")
+    void testGetAuthProvider_givenNotFoundMemberId_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
             DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
@@ -149,16 +170,16 @@ public class NormalIdentityJooqRepositoryTest implements
 
         NormalIdentityJooqRepository repository = createRepository(provider);
 
-        // when
-        AuthProvider result = repository.getAuthProvider(testNormalMemberId);
+        // when & then
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> repository.getAuthProvider(testNormalMemberId));
 
-        // then
-        assertThat(result).isNull();
+        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
     }
 
     @Test
-    @DisplayName("존재하지 않는 이메일로 인증 제공자 조회 시 null 반환")
-    void testGetAuthProvider_givenNotFoundEmail_willReturnNull() {
+    @DisplayName("존재하지 않는 이메일로 인증 제공자 조회 시 예외 반환")
+    void testGetAuthProvider_givenNotFoundEmail_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
             DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
@@ -167,11 +188,11 @@ public class NormalIdentityJooqRepositoryTest implements
 
         NormalIdentityJooqRepository repository = createRepository(provider);
 
-        // when
-        AuthProvider result = repository.getAuthProvider(testNormalUserEmail);
+        // when & then
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> repository.getAuthProvider(testNormalUserEmail));
 
-        // then
-        assertThat(result).isNull();
+        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
     }
 
     @Test
