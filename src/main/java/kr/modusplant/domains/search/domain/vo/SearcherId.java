@@ -16,7 +16,7 @@ import java.util.UUID;
 public class SearcherId {
     private final UUID value;
 
-    public static SearcherId fromUuid(UUID value) {
+    public static SearcherId create(UUID value) {
         if (value == null) {
             return EmptySearcherId.create();
         }

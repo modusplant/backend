@@ -15,15 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class SearcherIdTest {
     @Test
-    @DisplayName("fromUuid로 검색자 ID 반환")
-    void testFromUuid_givenValidValue_willReturnSearcherId() {
-        assertThat(SearcherId.fromUuid(MEMBER_BASIC_USER_UUID)).isEqualTo(testSearcherId);
+    @DisplayName("create로 검색자 ID 반환")
+    void testCreate_givenValidValue_willReturnSearcherId() {
+        assertThat(SearcherId.create(MEMBER_BASIC_USER_UUID)).isEqualTo(testSearcherId);
     }
 
     @Test
-    @DisplayName("null로 fromUuid를 호출하여 널 객체 반환")
-    void testFromUuid_givenNull_willReturnEmptySearcherId() {
-        assertThat(SearcherId.fromUuid(null)).isEqualTo(testEmptySearcherId);
+    @DisplayName("null로 create를 호출하여 널 객체 반환")
+    void testCreate_givenNull_willReturnEmptySearcherId() {
+        assertThat(SearcherId.create(null)).isEqualTo(testEmptySearcherId);
     }
 
     @Test
@@ -43,7 +43,7 @@ class SearcherIdTest {
     @Test
     @DisplayName("다른 프로퍼티를 갖는 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-        assertNotEquals(testSearcherId, SearcherId.fromUuid(UUID.randomUUID()));
+        assertNotEquals(testSearcherId, SearcherId.create(UUID.randomUUID()));
     }
 
     @Test

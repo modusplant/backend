@@ -1,7 +1,7 @@
 package kr.modusplant.domains.comment.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.comment.common.util.domain.vo.*;
-import kr.modusplant.domains.comment.common.util.domain.vo.nullobject.EmptyCommentAuthorIdTestUtils;
+import kr.modusplant.domains.comment.common.util.domain.vo.nullobject.EmptyCommentViewerIdTestUtils;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class CommentJooqRepositoryTest implements
         ParentPostIdTestUtils, CommentPathTestUtils,
         CommentContentTestUtils, ReplyToCommentPathTestUtils, CommentPageSizeTestUtils,
-        CommentAuthorIdTestUtils, EmptyCommentAuthorIdTestUtils {
+        CommentAuthorIdTestUtils, CommentViewerIdTestUtils, EmptyCommentViewerIdTestUtils {
 
     private final LocalDateTime testDateTime = LocalDateTime.parse("2025-10-16 14:30:45", DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
@@ -186,7 +186,7 @@ public class CommentJooqRepositoryTest implements
         CommentJooqRepository repository = createRepository(provider);
 
         // when
-        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentAuthorId);
+        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);
@@ -241,7 +241,7 @@ public class CommentJooqRepositoryTest implements
         CommentJooqRepository repository = createRepository(provider);
 
         // when
-        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentAuthorId);
+        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);
@@ -286,7 +286,7 @@ public class CommentJooqRepositoryTest implements
         CommentJooqRepository repository = createRepository(provider);
 
         // when
-        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentAuthorId);
+        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);
@@ -329,7 +329,7 @@ public class CommentJooqRepositoryTest implements
         CommentJooqRepository repository = createRepository(provider);
 
         // when
-        repository.findByPost(testParentPostId, testCommentAuthorId);
+        repository.findByPost(testParentPostId, testCommentViewerId);
 
         // then
         String sql = capturedSql[0];
@@ -342,8 +342,8 @@ public class CommentJooqRepositoryTest implements
     }
 
     @Test
-    @DisplayName("빈 작성자 식별자로 게시글의 댓글 조회 시 활동 수행")
-    void testFindByPost_givenEmptyCommentAuthorId_willProcessAction() {
+    @DisplayName("빈 조회자 식별자로 게시글의 댓글 조회 시 활동 수행")
+    void testFindByPost_givenEmptyCommentViewerId_willProcessAction() {
         // given
         List<String> capturedSql = new ArrayList<>();
         List<Object[]> capturedBindings = new ArrayList<>();
@@ -356,7 +356,7 @@ public class CommentJooqRepositoryTest implements
         CommentJooqRepository repository = createRepository(provider);
 
         // when
-        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testEmptyCommentAuthorId);
+        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testEmptyCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);
@@ -380,7 +380,7 @@ public class CommentJooqRepositoryTest implements
 
         // when
         List<CommentOfPostReadModel> result =
-                repository.findByPost(testParentPostId, null, testCommentPageSize, testCommentAuthorId);
+                repository.findByPost(testParentPostId, null, testCommentPageSize, testCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);
@@ -403,7 +403,7 @@ public class CommentJooqRepositoryTest implements
 
         // when
         List<CommentOfPostReadModel> result =
-                repository.findByPost(testParentPostId, testCommentRootPath, testCommentPageSize, testCommentAuthorId);
+                repository.findByPost(testParentPostId, testCommentRootPath, testCommentPageSize, testCommentViewerId);
 
         // then
         assertThat(result).isEmpty();
@@ -433,7 +433,7 @@ public class CommentJooqRepositoryTest implements
 
         // when
         List<CommentOfPostReadModel> result =
-                repository.findByPost(testParentPostId, testCommentRootPath, testCommentPageSize, testCommentAuthorId);
+                repository.findByPost(testParentPostId, testCommentRootPath, testCommentPageSize, testCommentViewerId);
 
         // then
         assertThat(result).hasSize(1);

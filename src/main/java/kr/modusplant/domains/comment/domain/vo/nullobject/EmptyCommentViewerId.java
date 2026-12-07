@@ -1,17 +1,17 @@
 package kr.modusplant.domains.comment.domain.vo.nullobject;
 
-import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
+import kr.modusplant.domains.comment.domain.vo.CommentViewerId;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class EmptyCommentAuthorId extends CommentAuthorId {
-    public static EmptyCommentAuthorId create() {
+public class EmptyCommentViewerId extends CommentViewerId {
+    public static EmptyCommentViewerId create() {
         return instance;
     }
-    private static final EmptyCommentAuthorId instance = new EmptyCommentAuthorId();
+    private static final EmptyCommentViewerId instance = new EmptyCommentViewerId();
 
     @Override
     public UUID getValue() {

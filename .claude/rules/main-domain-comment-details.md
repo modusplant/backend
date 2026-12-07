@@ -35,8 +35,6 @@ paths:
 - Equality is based on the composite identity fields (the referenced post and the comment's own positional identifier)
 
 **Value Object**:
-- An identity VO wrapping a UUID has a null-tolerant factory that returns its null-object subclass for null input, for
-  contexts where the value is genuinely optional (e.g. an unauthenticated viewer)
 - ID-style VOs validate against a fixed-format identifier pattern (length + regex) rather than parsing structured
   components
 - A path-style VO may validate a delimited, hierarchical string format (digit segments separated by a fixed delimiter)
@@ -46,10 +44,6 @@ paths:
 **Domain Events**:
 - May derive a classification field (e.g. an action-type string) internally from the shape of another field rather than
   accepting it as a parameter
-
-**Domain Exceptions**:
-- A failure with no matching shared kernel exception (e.g. a soft-deleted reply target) has a domain-local exception
-  extending the shared `BusinessException`
 
 ---
 

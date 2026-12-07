@@ -4,6 +4,7 @@ import jakarta.annotation.Nullable;
 import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
 import kr.modusplant.domains.comment.domain.vo.CommentPageSize;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
+import kr.modusplant.domains.comment.domain.vo.CommentViewerId;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
@@ -16,13 +17,13 @@ import java.util.Optional;
 
 public interface CommentQueryRepository {
 
-    List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, CommentAuthorId commentAuthorId);
+    List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, CommentViewerId commentViewerId);
 
     /**
      * {@code lastPath} 댓글 이후(첫 페이지면 처음)부터 다음 페이지 존재 여부 판단을 위해
      * {@code pageSize} 보다 1개 많은 댓글을 조회한다.
      */
-    List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, @Nullable CommentPath lastPath, CommentPageSize pageSize, CommentAuthorId commentAuthorId);
+    List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, @Nullable CommentPath lastPath, CommentPageSize pageSize, CommentViewerId commentViewerId);
 
     PageImpl<CommentOfAuthorReadModel> findByAuthor(CommentAuthorId commentAuthorId, Pageable pageable);
 
