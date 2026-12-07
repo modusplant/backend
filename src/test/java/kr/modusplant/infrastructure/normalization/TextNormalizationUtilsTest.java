@@ -3,10 +3,10 @@ package kr.modusplant.infrastructure.normalization;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationHelper.*;
+import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class TextNormalizationHelperTest {
+class TextNormalizationUtilsTest {
     @Test
     @DisplayName("기본 무시 코드 포인트로 true 반환")
     void testIsDefaultIgnorableCodePoint_givenDefaultIgnorableCodePoint_willReturnTrue() {

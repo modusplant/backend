@@ -55,9 +55,6 @@ paths:
 - Naming describes the specific business condition (`Banned*`, `Inactive*`, `DisabledByLinking*`, `BadCredential*`,
   `AccountState*`)
 
-**Util**:
-- Naming suffix `*Utils`
-
 ---
 
 ## 3. Workflow & Filter Chain

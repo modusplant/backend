@@ -73,9 +73,6 @@ paths:
 - Multiple API versions of one operation coexist as separate methods on the same controller: the class-level
   `@RequestMapping` carries no version, each `@GetMapping`/`@PostMapping`/etc. embeds its own `/v{n}/` path segment, and
   the method name takes a matching `_v{n}` suffix (e.g. `fooBar_v1`, `fooBar_v2`)
-- `consumes = MediaType.MULTIPART_FORM_DATA_VALUE` is declared only when the method binds an actual
-  `MultipartFile`/`List<MultipartFile>` via `@RequestPart`; endpoints taking only `String`/`List<String>` params use
-  plain `@RequestParam` with no `consumes` override
 
 **JPA Entity**:
 - JSON column: `@JdbcTypeCode(SqlTypes.JSON)` + dedicated record in `entity/record/`
@@ -85,8 +82,5 @@ paths:
 
 **JPA Mapper** — may include S3 download
 - `supers/` holds base mapper interfaces shared across multiple JPA mappers in this domain
-
-**jOOQ Repository** — serves bulk cascade deletes that JPA's cascade cannot express, complex joins, paginated read
-models
 
 **Redis Repository** — falls back to a JPA lookup and populates the cache on a miss

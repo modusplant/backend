@@ -30,8 +30,9 @@ Each pattern applies wherever the area has that layer.
 - No factory other than `create(...)` returns the null object; a value required in one context and optional in another
   is two VOs, a required one and an optional one
 - ID VOs (wrapping an identifier): may name factories after their input or action instead of `create(...)`, such as
-  `fromUuid(UUID)`, `fromString(String)` validating the format against a `Regex` pattern, and `generate()` issuing a new
-  identifier
+  `fromUuid(UUID)`, `fromString(String)`, and `generate()` issuing a new identifier
+- A string-input factory of a UUID or ULID VO validates the input against the fixed `Regex` pattern of its identifier
+  format
 
 **Domain Events** (`domain/event/`):
 - `@RequiredArgsConstructor(access = AccessLevel.PRIVATE)` + `static create(...)` factory that validates the required
@@ -74,13 +75,20 @@ Each pattern applies wherever the area has that layer.
   delegating, so a caller can reach only their own member resource
 - An endpoint served by a Spring Security filter is declared as an empty dummy method documented with Javadoc, so it
   still appears in Swagger
+- `consumes = MediaType.MULTIPART_FORM_DATA_VALUE` is declared only on a method that binds a `MultipartFile` or
+  `List<MultipartFile>` through `@RequestPart`
 - Swagger: `@Tag`, `@Operation`, `@Parameter`, `@Schema`
 
 **HTTP Cache** (`framework/inbound/web/cache/`):
 - Evaluates `If-None-Match` / `If-Modified-Since` request headers against the resource's current ETag and last-modified
   timestamp; the outcome is carried in a dedicated record
+- The ETag is built from the `getETagSource()` method of the JPA entity backing the resource
 
-**jOOQ Repository** (`framework/outbound/jooq/`) — `@Repository`; uses `DSLContext` directly
+**jOOQ Repository** (`framework/outbound/jooq/`) — `@Repository`; uses `DSLContext` directly:
+- Serves bulk reads, aggregations, complex joins (avoiding N+1 queries), paginated read models, and bulk cascade deletes
+  that JPA cascade cannot express
+- Queries through the jOOQ classes generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq`
+  package
 
 **JPA Entity** (`framework/outbound/jpa/entity/`) —
 `@Entity @Table @NoArgsConstructor(access = AccessLevel.PROTECTED) @Getter`:
@@ -95,7 +103,8 @@ Each pattern applies wherever the area has that layer.
 **Composite Key** (`framework/outbound/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
 `@IdClass` entity
 
-**JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface
+**JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
+and writes through Hibernate dirty checking
 
 **Repository Adapter** (`framework/outbound/`) — `@Repository @RequiredArgsConstructor`; implements usecase repository
 ports directly, in one of three kinds by what it is built over:
@@ -107,7 +116,13 @@ ports directly, in one of three kinds by what it is built over:
   existence is verified, so it always returns a boolean
 
 **Redis Repository** (`framework/outbound/redis/`) — in a domain, implements a usecase cache port, storing its entries
-through a `StringRedisTemplate`
+through a `StringRedisTemplate`:
+- Redis serves multi-purpose caching (e.g. concurrency control) and the JWT access-token blacklist
+- A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in
+  fixed-size batches
+
+**Supertypes** — a class in a `framework/` directory is used directly, without an interface in the same directory that
+exists only to be its supertype
 
 ### 1.5 Every Layer
 
@@ -117,6 +132,11 @@ onto a Lombok constructor) or the constructor derives a field from its parameter
 
 **Static-Only Class** (constants, helpers) — `final` with a `private` constructor, handwritten or
 `@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
+
+**Class Name Suffixes**:
+- `*Event`: an event of the event-driven architecture; its publisher does not know its consumers
+- `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
+- `*Utils`: a static-only class providing a set of static methods, holding no state
 
 **Configuration Properties** — a `@ConfigurationProperties` record, registered by the `@ConfigurationPropertiesScan` of
 `ModusplantApplication`; one whose components carry Bean Validation constraints is `@Validated`.

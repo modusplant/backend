@@ -19,7 +19,7 @@ paths:
   normalization method
 - `TextNormalizationType` — the normalization method that produced a view
 - `TextNormalizationCharacterMap` — immutable code-point maps
-- `TextNormalizationHelper` — stateless code-point predicates
+- `TextNormalizationUtils` — stateless code-point predicates
 
 ---
 
@@ -52,7 +52,7 @@ being static, it takes its `Normalizer2` from `Normalizer2` directly instead of 
   on Dubeolsik keys to form a compound vowel or compound trailing consonant (§9), in typing order → that compound vowel
   or compound trailing consonant.
 
-**`TextNormalizationHelper`** — each predicate decides a Unicode property by the return value of an ICU4J property
+**`TextNormalizationUtils`** — each predicate decides a Unicode property by the return value of an ICU4J property
 query:
 - `isDefaultIgnorableCodePoint`: the `Default_Ignorable_Code_Point` property.
 - `isCombiningMark`: the general categories `Mn`, `Mc`, and `Me`.

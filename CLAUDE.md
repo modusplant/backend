@@ -81,13 +81,6 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
 - Infrastructure areas: `advice`, `aop`, `config`, `file`, `jwt`, `monitor`, `normalization`, `security`,
   `prohibitedword` (all under `infrastructure/<area>/`).
 
-### Technical Design Decisions
-- **JPA vs jOOQ**: JPA/Hibernate for simple DML and dirty-checking; jOOQ for bulk reads, aggregations, and complex joins
-  (eliminates N+1).
-- **jOOQ generated code**: Auto-generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq` package.
-  Never edit manually.
-- **Redis**: Used for multi-purpose caching (e.g. concurrency control) and JWT access-token blacklisting.
-
 ### Project Conventions
 - **IDs**: Entity identifiers use UUID v4, ULID (via `ulid-creator`), or a DB-managed identity (serial) depending on the
   entity.
