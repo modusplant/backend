@@ -2,9 +2,8 @@ package kr.modusplant.domains.post.framework.outbound.redis;
 
 import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.usecase.port.repository.PostRecentlyViewRepository;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +17,6 @@ import java.util.concurrent.TimeUnit;
 public class PostRecentlyViewRedisRepository implements PostRecentlyViewRepository {
     private static final String KEY_FORMAT = "recentlyView:member:%s:posts";
     private static final String KEY_PATTERN = "recentlyView:member:*:posts";
-    private static final int SCAN_BATCH_SIZE = 1000;
     private static final long TTL_DAYS = 7;          // TTL 7일
 
     private final StringRedisTemplate stringRedisTemplate;
@@ -62,12 +60,7 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
     }
 
     public void removePostFromAllMembers(PostId postId) {
-        ScanOptions scanOptions = ScanOptions.scanOptions().match(KEY_PATTERN).count(SCAN_BATCH_SIZE).build();
-        try (Cursor<String> cursor = stringRedisTemplate.scan(scanOptions)) {
-            while (cursor.hasNext()) {
-                stringRedisTemplate.opsForZSet().remove(cursor.next(), postId.getValue());
-            }
-        }
+        RedisUtils.removeZSetValuesInBatch(stringRedisTemplate, KEY_PATTERN, List.of(postId.getValue()));
     }
 
     private String generatedKey(UUID memberUuid) {

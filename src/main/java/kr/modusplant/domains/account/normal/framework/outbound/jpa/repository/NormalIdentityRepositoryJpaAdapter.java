@@ -1,12 +1,12 @@
-package kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.repository;
+package kr.modusplant.domains.account.normal.framework.outbound.jpa.repository;
 
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.domains.account.normal.domain.vo.SignUpData;
-import kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper.NormalIdentityAuthJpaMapper;
-import kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper.NormalIdentityJpaMapper;
-import kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper.NormalIdentityProfileJpaMapper;
-import kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper.NormalIdentityTermJpaMapper;
+import kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper.NormalIdentityAuthJpaMapper;
+import kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper.NormalIdentityJpaMapper;
+import kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper.NormalIdentityProfileJpaMapper;
+import kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper.NormalIdentityTermJpaMapper;
 import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdentityCreateRepository;
 import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdentityUpdateRepository;
 import kr.modusplant.domains.account.shared.kernel.AccountId;

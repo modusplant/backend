@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper;
+package kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper;
 
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.shared.kernel.common.util.NicknameTestUtils;

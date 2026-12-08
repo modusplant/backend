@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.normal.framework.outbound.persistence.jpa.mapper;
+package kr.modusplant.domains.account.normal.framework.outbound.jpa.mapper;
 
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.normal.common.util.domain.vo.SignUpDataTestUtils;

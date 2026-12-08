@@ -20,6 +20,7 @@ import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRep
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.framework.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import kr.modusplant.shared.kernel.Nickname;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -125,8 +126,14 @@ public class MemberRepositoryAdapter implements MemberRepository {
 
         Map<String, String> chosenPostUlidCommentPathMap =
                 activitySubjectCommentJooqRepository.getChosenCommentPathsByMemberId(memberId);
-        eventPublisher.publishEvent(
-                MemberWithdrawEvent.create(memberId, publishedPostUlidArray, chosenPostUlidCommentPathMap));
+        eventPublisher.publishEvent(MemberWithdrawEvent.create(memberId, chosenPostUlidCommentPathMap));
+        for (int from = 0; from < publishedPostUlidArray.length; from += RedisUtils.KEY_BATCH_SIZE) {
+            eventPublisher.publishEvent(
+                    MemberWithdrawPublishedPostBatchEvent.create(
+                            Arrays.copyOfRange(
+                                    publishedPostUlidArray, from,
+                                    Math.min(from + RedisUtils.KEY_BATCH_SIZE, publishedPostUlidArray.length))));
+        }
 
         // 게시글·댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 게시글·댓글 참조)
         memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
