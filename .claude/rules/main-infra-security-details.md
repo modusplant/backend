@@ -31,7 +31,7 @@ paths:
 
 **Config**:
 - A single `@Configuration` class assembles one `SecurityFilterChain` bean plus its supporting beans (password encoders,
-  authentication manager, providers, handlers, filters, CORS source)
+  `SecureRandom`, authentication manager, providers, handlers, filters, CORS source)
 
 **Filter**:
 - Extend `OncePerRequestFilter` for cross-cutting, always-run concerns (JWT parsing/verification, chain-wide exception

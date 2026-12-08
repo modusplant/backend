@@ -15,9 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
 import static kr.modusplant.infrastructure.jwt.enums.TokenScope.*;
 import static kr.modusplant.shared.util.CastUtils.downcastToStringList;
@@ -33,6 +33,7 @@ public class EmailIdentityTokenHelper {
 
     private final String SCOPE = "scope";
     private final String VERIFY_CODE = "verifyCode";
+    private final SecureRandom secureRandom;
 
     /**
      *  이메일 인증 관련 JWT 토큰 메소드
@@ -158,11 +159,9 @@ public class EmailIdentityTokenHelper {
 
     public String generateVerifyCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        Random random = new Random();
-
         StringBuilder code = new StringBuilder();
         for (int i = 0; i < 6; i++) {
-            int index = random.nextInt(characters.length());
+            int index = secureRandom.nextInt(characters.length());
             code.append(characters.charAt(index));
         }
         return code.toString();
