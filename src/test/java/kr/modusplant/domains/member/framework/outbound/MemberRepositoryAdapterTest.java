@@ -14,7 +14,7 @@ import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaR
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberWithdrawJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jooq.record.PostIsPublishedAndContentRecord;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
-import kr.modusplant.shared.framework.aws.event.ImagesRemoveTask;
+import kr.modusplant.shared.framework.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.framework.jackson.holder.ObjectMapperHolder;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
@@ -217,12 +217,8 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
 
         // then
-        verify(eventPublisher, times(1)).publishEvent(any(CommentChooseCachesRemoveEvent.class));
         verify(eventPublisher, times(1)).publishEvent(any(ImagesRemoveTask.class));
-        verify(eventPublisher, times(1)).publishEvent(any(RecentlyViewPostRemoveEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(PostViewCountRemoveEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(RecentlyViewMemberRemoveEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(MemberSearchHistoryRemoveEvent.class));
+        verify(eventPublisher, times(1)).publishEvent(any(MemberWithdrawEvent.class));
         verify(memberJooqRepository, times(1)).deleteNotificationsByMemberIdAndPostUlids(any(), any());
         verify(activitySubjectPostJooqRepository, times(1)).deleteRelatedRecordsByPostUlids(any());
         verify(activitySubjectPostJooqRepository, times(1)).archiveAllByPostUlids(any());
@@ -238,8 +234,8 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
     }
 
     @Test
-    @DisplayName("발행된 게시글과 프로필 이미지가 없을 때 withdraw로 회원 탈퇴하면서 이벤트를 발행하지 않음")
-    void testWithdraw_givenNotFoundPublishedPostsAndProfileImage_willSkipPublishingEventsWhileWithdraw() {
+    @DisplayName("발행된 게시글과 프로필 이미지가 없을 때 withdraw로 회원 탈퇴하면서 이미지 삭제 작업을 발행하지 않음")
+    void testWithdraw_givenNotFoundPublishedPostsAndProfileImage_willSkipPublishingImagesRemoveTaskWhileWithdraw() {
         // given
         given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of());
         given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
@@ -250,12 +246,8 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
 
         // then
-        verify(eventPublisher, never()).publishEvent(any(CommentChooseCachesRemoveEvent.class));
         verify(eventPublisher, never()).publishEvent(any(ImagesRemoveTask.class));
-        verify(eventPublisher, never()).publishEvent(any(RecentlyViewPostRemoveEvent.class));
-        verify(eventPublisher, never()).publishEvent(any(PostViewCountRemoveEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(RecentlyViewMemberRemoveEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(MemberSearchHistoryRemoveEvent.class));
+        verify(eventPublisher, times(1)).publishEvent(any(MemberWithdrawEvent.class));
         verify(memberJooqRepository, times(1)).deleteNotificationsByMemberIdAndPostUlids(any(), any());
         verify(activitySubjectPostJooqRepository, never()).deleteRelatedRecordsByPostUlids(any());
         verify(activitySubjectPostJooqRepository, never()).archiveAllByPostUlids(any());

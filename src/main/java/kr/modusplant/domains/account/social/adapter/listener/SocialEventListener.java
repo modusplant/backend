@@ -1,6 +1,6 @@
 package kr.modusplant.domains.account.social.adapter.listener;
 
-import kr.modusplant.domains.account.social.domain.event.SocialAccessRevokeEvent;
+import kr.modusplant.domains.account.social.domain.task.SocialAccessRevokeTask;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.usecase.port.client.SocialAuthClientFactory;
 import lombok.RequiredArgsConstructor;
@@ -20,13 +20,13 @@ public class SocialEventListener {
 
     @Async("socialDomainExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleSocialAccessRevoke(SocialAccessRevokeEvent event) {
+    public void handleSocialAccessRevoke(SocialAccessRevokeTask task) {
         try {
-            clientFactory.getClient(SocialProvider.valueOf(event.getAuthProvider().toUpperCase(Locale.ROOT)))
-                    .revokeAccess(event.getSocialAccessToken());
+            clientFactory.getClient(SocialProvider.valueOf(task.getAuthProvider().toUpperCase(Locale.ROOT)))
+                    .revokeAccess(task.getSocialAccessToken());
         } catch (Exception e) {
             log.error("[Social Domain] 소셜 계정 연결 해제 실패 - memberId = {}, authProvider = {}",
-                    event.getMemberId(), event.getAuthProvider(), e);
+                    task.getMemberId(), task.getAuthProvider(), e);
         }
     }
 }

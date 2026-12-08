@@ -19,7 +19,7 @@ import kr.modusplant.domains.member.usecase.port.repository.ReportRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.infrastructure.file.service.PendingFileService;
-import kr.modusplant.shared.framework.aws.event.ImagesRemoveTask;
+import kr.modusplant.shared.framework.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;

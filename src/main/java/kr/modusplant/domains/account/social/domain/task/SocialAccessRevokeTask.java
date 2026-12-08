@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.social.domain.event;
+package kr.modusplant.domains.account.social.domain.task;
 
 import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
@@ -14,12 +14,12 @@ import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class SocialAccessRevokeEvent {
+public class SocialAccessRevokeTask {
     private final UUID memberId;
     private final String authProvider;
     private final String socialAccessToken;
 
-    public static SocialAccessRevokeEvent create(UUID memberId, String authProvider, String socialAccessToken) {
+    public static SocialAccessRevokeTask create(UUID memberId, String authProvider, String socialAccessToken) {
         if (memberId == null) {
             throw new EmptyValueException(EMPTY_VALUE, "memberId");
         }
@@ -29,11 +29,11 @@ public class SocialAccessRevokeEvent {
         if (StringUtils.isBlank(socialAccessToken)) {
             throw new EmptyValueException(EMPTY_VALUE, "socialAccessToken");
         }
-        return new SocialAccessRevokeEvent(memberId, authProvider, socialAccessToken);
+        return new SocialAccessRevokeTask(memberId, authProvider, socialAccessToken);
     }
     @Override
     public @NonNull String toString() {
-        return "SocialAccessRevokeEvent[memberId=" + memberId +
+        return "SocialAccessRevokeTask[memberId=" + memberId +
                 ", authProvider=" + authProvider +
                 ", socialAccessToken=" + maskAnyString(socialAccessToken) +
                 "]";

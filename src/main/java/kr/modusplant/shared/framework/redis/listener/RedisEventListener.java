@@ -1,9 +1,7 @@
 package kr.modusplant.shared.framework.redis.listener;
 
-import kr.modusplant.domains.member.domain.event.MemberSearchHistoryRemoveEvent;
-import kr.modusplant.domains.member.domain.event.PostViewCountRemoveEvent;
-import kr.modusplant.domains.member.domain.event.RecentlyViewMemberRemoveEvent;
-import kr.modusplant.domains.member.domain.event.RecentlyViewPostRemoveEvent;
+import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
+import org.apache.commons.lang3.ArrayUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -29,10 +27,13 @@ public class RedisEventListener {
 
     @Async("redisExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleRecentlyViewPostRemove(RecentlyViewPostRemoveEvent event) {
+    public void handleRecentlyViewPostRemove(MemberWithdrawEvent event) {
+        if (ArrayUtils.isEmpty(event.getPublishedPostUlids())) {
+            return;
+        }
         try {
             byte[][] publishedPostUlidsBytes =
-                    Arrays.stream(event.getPostIds())
+                    Arrays.stream(event.getPublishedPostUlids())
                             .map(ulid -> ulid.getBytes(StandardCharsets.UTF_8))
                             .toArray(byte[][]::new);
 
@@ -59,13 +60,13 @@ public class RedisEventListener {
                 return null;
             });
         } catch (Exception e) {
-            log.error("[Redis] 최근에 본 게시글 제거 실패 - postIds = {}", event.getPostIds(), e);
+            log.error("[Redis] 최근에 본 게시글 제거 실패 - postIds = {}", event.getPublishedPostUlids(), e);
         }
     }
 
     @Async("redisExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleRecentlyViewMemberRemove(RecentlyViewMemberRemoveEvent event) {
+    public void handleRecentlyViewMemberRemove(MemberWithdrawEvent event) {
         try {
             stringRedisTemplate.unlink("recentlyView:member:%s:posts".formatted(event.getMemberId()));
         } catch (Exception e) {
@@ -75,7 +76,7 @@ public class RedisEventListener {
 
     @Async("redisExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleMemberSearchHistoryRemove(MemberSearchHistoryRemoveEvent event) {
+    public void handleMemberSearchHistoryRemove(MemberWithdrawEvent event) {
         try {
             stringRedisTemplate.unlink("searchHistory:member:%s".formatted(event.getMemberId()));
         } catch (Exception e) {
@@ -85,14 +86,17 @@ public class RedisEventListener {
 
     @Async("redisExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handlePostViewCountRemove(PostViewCountRemoveEvent event) {
+    public void handlePostViewCountRemove(MemberWithdrawEvent event) {
+        if (ArrayUtils.isEmpty(event.getPublishedPostUlids())) {
+            return;
+        }
         try {
             stringRedisTemplate.unlink(
-                    Arrays.stream(event.getPostIds())
+                    Arrays.stream(event.getPublishedPostUlids())
                             .map("viewCount:comm_post:%s:view_count"::formatted)
                             .toList());
         } catch (Exception e) {
-            log.error("[Redis] 게시글 조회수 제거 실패 - postIds = {}", event.getPostIds(), e);
+            log.error("[Redis] 게시글 조회수 제거 실패 - postIds = {}", event.getPublishedPostUlids(), e);
         }
     }
 

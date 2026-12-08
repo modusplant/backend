@@ -1,6 +1,6 @@
 package kr.modusplant.domains.member.adapter.controller;
 
-import kr.modusplant.domains.account.social.domain.event.SocialAccessRevokeEvent;
+import kr.modusplant.domains.account.social.domain.task.SocialAccessRevokeTask;
 import kr.modusplant.domains.member.adapter.helper.MemberImageIOHelper;
 import kr.modusplant.domains.member.adapter.helper.MemberValidationHelper;
 import kr.modusplant.domains.member.adapter.translator.MemberSocialTranslator;
@@ -16,7 +16,7 @@ import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMappe
 import kr.modusplant.domains.member.usecase.port.repository.*;
 import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.response.*;
-import kr.modusplant.infrastructure.jwt.event.AccessTokenBlacklistEvent;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.shared.enums.Role;
@@ -235,7 +235,7 @@ public class MemberController {
         validateBeforeChooseComment(memberId, activitySubjectCommentId);
 
         applicationEventPublisher.publishEvent(
-                CommentChooseCacheRemoveEvent.create(
+                CommentChooseRollbackEvent.create(
                         activitySubjectCommentId.getActivitySubjectPostId().getValue(),
                         activitySubjectCommentId.getActivitySubjectCommentPath().getValue()
                 )
@@ -337,9 +337,9 @@ public class MemberController {
 
         if (socialAccessToken != null) {
             applicationEventPublisher.publishEvent(
-                    SocialAccessRevokeEvent.create(memberId.getValue(), authProvider, socialAccessToken));
+                    SocialAccessRevokeTask.create(memberId.getValue(), authProvider, socialAccessToken));
         }
-        applicationEventPublisher.publishEvent(AccessTokenBlacklistEvent.create(accessToken));
+        applicationEventPublisher.publishEvent(AccessTokenBlacklistTask.create(accessToken));
     }
 
     private void validateBeforeOverrideProfile(MemberId memberId, Nickname nickname, MemberProfileImage memberProfileImage) {

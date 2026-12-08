@@ -5,13 +5,9 @@ import kr.modusplant.shared.framework.jpa.generator.UlidIdGenerator;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -38,16 +34,12 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.BDDMockito.then;
 
-@ExtendWith(MockitoExtension.class)
 class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
-    @Mock
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Mock
-    private ValueOperations<String, String> valueOperations;
-
-    @InjectMocks
-    private PostViewCountRedisRepository postViewCountRedisRepository;
+    private final StringRedisTemplate stringRedisTemplate = Mockito.mock(StringRedisTemplate.class);
+    @SuppressWarnings("unchecked")
+    private final ValueOperations<String, String> valueOperations = Mockito.mock(ValueOperations.class);
+    private final PostViewCountRedisRepository postViewCountRedisRepository =
+            new PostViewCountRedisRepository(stringRedisTemplate);
 
     private static final String KEY_FORMAT = "viewCount:comm_post:%s:view_count";
 
@@ -151,7 +143,7 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         String ulid = generator.generate(null,null,null, EventType.INSERT);
         List<String> keys = List.of(KEY_FORMAT.formatted(TEST_POST_ULID), KEY_FORMAT.formatted(ulid));
         Cursor<String> cursor = cursorOf(keys);
-        given(stringRedisTemplate.scan(argThat(scanPattern(SCAN_PATTERN)))).willReturn(cursor);
+        given(stringRedisTemplate.scan(argThat(scanPattern()))).willReturn(cursor);
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.multiGet(keys)).willReturn(List.of("10", "20"));
 
@@ -175,7 +167,7 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
                 .toList();
         List<String> keys = ulids.stream().map(KEY_FORMAT::formatted).toList();
         Cursor<String> cursor = cursorOf(keys);
-        given(stringRedisTemplate.scan(argThat(scanPattern(SCAN_PATTERN)))).willReturn(cursor);
+        given(stringRedisTemplate.scan(argThat(scanPattern()))).willReturn(cursor);
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         List<Integer> batchSizes = new ArrayList<>();
         given(valueOperations.multiGet(anyCollection())).willAnswer(invocation -> {
@@ -200,7 +192,7 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         String ulid = generator.generate(null,null,null, EventType.INSERT);
         List<String> keys = List.of(KEY_FORMAT.formatted(TEST_POST_ULID), KEY_FORMAT.formatted(ulid));
         Cursor<String> cursor = cursorOf(keys);
-        given(stringRedisTemplate.scan(argThat(scanPattern(SCAN_PATTERN)))).willReturn(cursor);
+        given(stringRedisTemplate.scan(argThat(scanPattern()))).willReturn(cursor);
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.multiGet(keys)).willReturn(Arrays.asList("10", null));
 
@@ -221,7 +213,8 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         return cursor;
     }
 
-    private ArgumentMatcher<ScanOptions> scanPattern(String pattern) {
-        return scanOptions -> scanOptions != null && pattern.equals(scanOptions.getPattern());
+    private ArgumentMatcher<ScanOptions> scanPattern() {
+        return scanOptions -> scanOptions != null &&
+                PostViewCountRedisRepositoryTest.SCAN_PATTERN.equals(scanOptions.getPattern());
     }
 }

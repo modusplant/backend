@@ -1,6 +1,6 @@
 package kr.modusplant.domains.member.adapter.controller;
 
-import kr.modusplant.domains.account.social.domain.event.SocialAccessRevokeEvent;
+import kr.modusplant.domains.account.social.domain.task.SocialAccessRevokeTask;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
@@ -38,7 +38,7 @@ import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithIm
 import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithImageUrl;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportPrepareResponse;
 import kr.modusplant.domains.post.common.util.framework.outbound.jpa.entity.PostEntityTestUtils;
-import kr.modusplant.infrastructure.jwt.event.AccessTokenBlacklistEvent;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.shared.enums.Role;
@@ -1001,7 +1001,7 @@ class MemberControllerTest implements
             // then
             verify(activitySubjectPostCacheRepository, times(1)).cacheBeforeChoose(any());
             verify(activitySubjectCommentRepository, times(1)).choose(any());
-            verify(applicationEventPublisher, times(1)).publishEvent(any(CommentChooseCacheRemoveEvent.class));
+            verify(applicationEventPublisher, times(1)).publishEvent(any(CommentChooseRollbackEvent.class));
             verify(applicationEventPublisher, times(1)).publishEvent(any(CommentChooseEvent.class));
         }
 
@@ -1148,7 +1148,7 @@ class MemberControllerTest implements
             // then
             assertThat(exception.getErrorCode()).isEqualTo(EXISTS_CHOSEN_COMMENT);
             verify(activitySubjectCommentRepository, times(0)).choose(any());
-            verify(applicationEventPublisher, times(1)).publishEvent(any(CommentChooseCacheRemoveEvent.class));
+            verify(applicationEventPublisher, times(1)).publishEvent(any(CommentChooseRollbackEvent.class));
             verify(applicationEventPublisher, times(0)).publishEvent(any(CommentChooseEvent.class));
         }
     }
@@ -1423,8 +1423,8 @@ class MemberControllerTest implements
         // then
         verify(memberSocialTranslator, times(1)).validateIfSocialAccountDeletable(SocialProvider.KAKAO.getValue(), MEMBER_BASIC_USER_UUID);
         verify(memberRepository, times(1)).withdraw(any(), any(), any());
-        verify(applicationEventPublisher, times(1)).publishEvent(any(SocialAccessRevokeEvent.class));
-        verify(applicationEventPublisher, times(1)).publishEvent(any(AccessTokenBlacklistEvent.class));
+        verify(applicationEventPublisher, times(1)).publishEvent(any(SocialAccessRevokeTask.class));
+        verify(applicationEventPublisher, times(1)).publishEvent(any(AccessTokenBlacklistTask.class));
     }
 
     @Test
