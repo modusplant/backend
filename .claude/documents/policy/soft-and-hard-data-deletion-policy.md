@@ -69,9 +69,10 @@ transaction.
 
 **Member withdrawal**: in this order:
 1. S3 objects (every image of the member's published and draft posts, every plant information photo, the video and
-   thumbnail of every plant record, the profile image) and Redis keys (other members' recently-viewed entries and view counts of the published posts; the member's
-   recently-viewed entries and search history) are removed by events handled after the transaction commits; the
-   comment-choice cache keys of the member's chosen comments are removed the same way, synchronously.
+   thumbnail of every plant record, the profile image) and Redis keys (other members' recently-viewed entries and view
+   counts of the published posts; the member's recently-viewed entries and search history) are removed by events handled
+   after the transaction commits; the comment-choice cache keys of the member's chosen comments are removed the same
+   way, synchronously.
 2. Notifications whose actor or recipient is the member, that target one of the member's published posts or a comment in
    one of them, or that target one of the member's comments are deleted; this runs before posts and comments are
    deleted.
