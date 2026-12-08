@@ -3,14 +3,11 @@ package kr.modusplant.shared.framework.redis;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.serializer.RedisSerializer;
+import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
@@ -19,7 +16,7 @@ import java.util.function.Consumer;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RedisUtils {
     public static final int KEY_BATCH_SIZE = 1000;
-    private static final int ZSET_VALUE_BATCH_SIZE = 100; // ZREM 명령 하나가 Redis를 점유하는 시간을 제한하기 위한 값 묶음 크기
+    private static final int ZSET_VALUE_BATCH_SIZE = 1000;
 
     public static void consumeKeysInBatch(StringRedisTemplate stringRedisTemplate, String keyPattern,
                                           Consumer<List<String>> consumer) {
@@ -64,28 +61,21 @@ public final class RedisUtils {
         return unlinkedCount.get();
     }
 
-    public static void removeZSetValuesInBatch(StringRedisTemplate stringRedisTemplate, String keyPattern,
-                                               Collection<String> values) {
-        if (values.isEmpty()) {
-            return;
+    public static void consumeZSetValuesInBatch(StringRedisTemplate stringRedisTemplate, String key,
+                                                Consumer<List<String>> consumer) {
+        ScanOptions scanOptions = ScanOptions.scanOptions().count(ZSET_VALUE_BATCH_SIZE).build();
+        List<String> scanedValueList = new ArrayList<>(ZSET_VALUE_BATCH_SIZE);
+        try (Cursor<ZSetOperations.TypedTuple<String>> cursor = stringRedisTemplate.opsForZSet().scan(key, scanOptions)) {
+            while (cursor.hasNext()) {
+                scanedValueList.add(cursor.next().getValue());
+                if (scanedValueList.size() >= ZSET_VALUE_BATCH_SIZE) {
+                    consumer.accept(scanedValueList);
+                    scanedValueList.clear();
+                }
+            }
         }
-        RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
-        byte[][] rawValues = values.stream().map(serializer::serialize).toArray(byte[][]::new);
-        List<byte[][]> rawValueBatchLists = new ArrayList<>();
-        for (int from = 0; from < rawValues.length; from += ZSET_VALUE_BATCH_SIZE) {
-            rawValueBatchLists.add(
-                    Arrays.copyOfRange(rawValues, from, Math.min(from + ZSET_VALUE_BATCH_SIZE, rawValues.length)));
+        if (!scanedValueList.isEmpty()) {
+            consumer.accept(scanedValueList);
         }
-
-        consumeKeysInBatch(stringRedisTemplate, keyPattern, scanedKeyList ->
-                stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
-                    for (String key : scanedKeyList) {
-                        byte[] rawKey = serializer.serialize(key);
-                        for (byte[][] rawValueBatchList : rawValueBatchLists) {
-                            connection.zSetCommands().zRem(rawKey, rawValueBatchList);
-                        }
-                    }
-                    return null;
-                }));
     }
 }

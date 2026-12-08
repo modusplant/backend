@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -124,7 +125,7 @@ public class PostRepositoryJpaAdapter implements PostRepository {
 
     @Override
     public void deletePostRecentlyViewRecordByPostId(PostId postId) {
-        postRecentlyViewRedisRepository.removePostFromAllMembers(postId);
+        postRecentlyViewRedisRepository.removePostsFromAllViewers(List.of(postId));
     }
 
 }
