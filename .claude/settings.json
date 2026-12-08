@@ -76,27 +76,6 @@
       "Edit(/env)"
     ]
   },
-  "sandbox": {
-    "enabled": true,
-    "excludedCommands": [
-      "./gradlew build *",
-      "./gradlew bootRun *",
-      "./gradlew test *",
-      "./gradlew compileJava *",
-      "./gradlew --version",
-
-      "docker info *",
-      "docker inspect *",
-      "docker logs *",
-      "docker network *",
-      "docker ps *",
-
-      "docker compose ps *",
-      "docker compose ls *",
-      "docker compose logs *",
-      "docker compose config -q"
-    ]
-  },
   "env": {
     "API_TIMEOUT_MS": "1200000",
     "BASH_DEFAULT_TIMEOUT_MS": "300000"
