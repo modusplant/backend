@@ -64,7 +64,6 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
  └ outbound/
   ├ jpa/ # JPA entities, mappers, Spring Data repos
   ├ jooq/ # jOOQ read repositories
-  ├ persistence/ # jpa/ and jooq/ grouped under one package (account domains)
   ├ redis/ # Redis-backed repositories
   └ scheduler/ # @Scheduled jobs
 ```

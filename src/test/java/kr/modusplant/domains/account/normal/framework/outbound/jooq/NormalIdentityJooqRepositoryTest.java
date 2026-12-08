@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.normal.framework.outbound.persistence.jooq;
+package kr.modusplant.domains.account.normal.framework.outbound.jooq;
 
 import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
 import kr.modusplant.jooq.tables.SiteMemberAuth;

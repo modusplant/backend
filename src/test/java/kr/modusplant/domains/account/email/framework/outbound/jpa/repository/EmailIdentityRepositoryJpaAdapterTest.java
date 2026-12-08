@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.email.framework.outbound.persistence.jpa.repository;
+package kr.modusplant.domains.account.email.framework.outbound.jpa.repository;
 
 import kr.modusplant.domains.account.identity.common.util.framework.outbound.jpa.entity.MemberAuthEntityTestUtils;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;

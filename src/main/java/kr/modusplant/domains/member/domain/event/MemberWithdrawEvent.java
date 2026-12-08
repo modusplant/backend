@@ -13,20 +13,15 @@ import java.util.UUID;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class MemberWithdrawEvent {
     private final UUID memberId;
-    private final String[] publishedPostUlids;
     private final Map<String, String> chosenCommentPathsByPostUlid;
 
-    public static MemberWithdrawEvent create(UUID memberId, String[] publishedPostUlidArray,
-                                             Map<String, String> chosenPostUlidCommentPathMap) {
+    public static MemberWithdrawEvent create(UUID memberId, Map<String, String> chosenPostUlidCommentPathMap) {
         if (memberId == null) {
             throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "memberId");
-        }
-        if (publishedPostUlidArray == null) {
-            throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "publishedPostUlidArray");
         }
         if (chosenPostUlidCommentPathMap == null) {
             throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "chosenPostUlidCommentPathMap");
         }
-        return new MemberWithdrawEvent(memberId, publishedPostUlidArray, chosenPostUlidCommentPathMap);
+        return new MemberWithdrawEvent(memberId, chosenPostUlidCommentPathMap);
     }
 }

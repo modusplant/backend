@@ -4,15 +4,13 @@ import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.usecase.port.repository.PostViewCountRepository;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +20,6 @@ import java.util.Map;
 public class PostViewCountRedisRepository implements PostViewCountRepository {
     // viewCount:comm_post:{ulid}:view_count
     private static final String KEY_FORMAT = "viewCount:comm_post:%s:view_count";
-
-    private static final int SCAN_BATCH_SIZE = 1000;
 
     // 키가 없으면 INCR가 키를 1로 생성하므로, 키가 있을 때만 증가시키고 없으면 nil 반환
     private static final RedisScript<Long> INCREASE_IF_PRESENT_SCRIPT = new DefaultRedisScript<>(
@@ -58,37 +54,10 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
     }
 
     public Map<String, Long> findAll() {
-        ScanOptions scanOptions = ScanOptions.scanOptions().match(KEY_FORMAT.formatted("*")).count(SCAN_BATCH_SIZE).build();
         Map<String, Long> result = new HashMap<>();
-        List<String> keys = new ArrayList<>(SCAN_BATCH_SIZE);
-        try (Cursor<String> cursor = stringRedisTemplate.scan(scanOptions)) {
-            while (cursor.hasNext()) {
-                keys.add(cursor.next());
-                if (keys.size() >= SCAN_BATCH_SIZE) {
-                    putViewCounts(keys, result);
-                }
-            }
-        }
-        putViewCounts(keys, result);
+        RedisUtils.biConsumeKeysInBatch(stringRedisTemplate, KEY_FORMAT.formatted("*"),
+                (key, count) -> result.put(extractUlidFromKey(key), Long.valueOf(count)));
         return result;
-    }
-
-    private void putViewCounts(List<String> keys, Map<String, Long> result) {
-        if (keys.isEmpty()) {
-            return;
-        }
-        List<String> counts = stringRedisTemplate.opsForValue().multiGet(keys);
-        if (counts == null) {
-            return;
-        }
-        for (int i = 0; i < keys.size(); i++) {
-            String count = counts.get(i);
-            if (count == null) {
-                continue;
-            }
-            result.put(extractUlidFromKey(keys.get(i)), Long.valueOf(count));
-        }
-        keys.clear();
     }
 
     private String generatedKey(String ulid) {
