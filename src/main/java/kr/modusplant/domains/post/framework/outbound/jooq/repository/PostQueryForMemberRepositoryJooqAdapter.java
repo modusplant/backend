@@ -21,7 +21,7 @@ import static org.jooq.impl.DSL.*;
 
 @Repository
 @RequiredArgsConstructor
-public class PostQueryForMemberJooqRepository implements PostQueryForMemberRepository {
+public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemberRepository {
     private final DSLContext dsl;
     private final PostJooqMapper postJooqMapper;
     private final JsonbJsonNodeConverter jsonConverter = new JsonbJsonNodeConverter();

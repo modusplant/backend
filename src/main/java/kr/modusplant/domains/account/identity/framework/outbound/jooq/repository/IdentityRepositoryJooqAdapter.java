@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.identity.framework.outbound.jooq;
+package kr.modusplant.domains.account.identity.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.account.identity.usecase.port.repository.IdentityRepository;
 import kr.modusplant.domains.account.identity.usecase.response.IdentityAuthResponse;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
-public class IdentityJooqRepository implements IdentityRepository {
+public class IdentityRepositoryJooqAdapter implements IdentityRepository {
 
     private final DSLContext dsl;
     private final SiteMemberAuth memberAuth = SiteMemberAuth.SITE_MEMBER_AUTH;

@@ -84,7 +84,7 @@ Each pattern applies wherever the area has that layer.
   timestamp; the outcome is carried in a dedicated record
 - The ETag is built from the `getETagSource()` method of the JPA entity backing the resource
 
-**jOOQ Repository** (`framework/outbound/jooq/`) — `@Repository`; uses `DSLContext` directly:
+**jOOQ Repository** (`framework/outbound/jooq/repository/`) — `@Repository`; uses `DSLContext` directly:
 - Serves bulk reads, aggregations, complex joins (avoiding N+1 queries), paginated read models, and bulk cascade deletes
   that JPA cascade cannot express
 - Queries through the jOOQ classes generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq`

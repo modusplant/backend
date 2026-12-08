@@ -23,17 +23,17 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class CommentJooqRepositoryTest implements
+public class CommentQueryRepositoryJooqAdapterTest implements
         ParentPostIdTestUtils, CommentPathTestUtils,
         CommentContentTestUtils, ReplyToCommentPathTestUtils, CommentPageSizeTestUtils,
         CommentAuthorIdTestUtils, CommentViewerIdTestUtils, EmptyCommentViewerIdTestUtils {
 
     private final LocalDateTime testDateTime = LocalDateTime.parse("2025-10-16 14:30:45", DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-    private CommentJooqRepository createRepository(MockDataProvider provider) {
+    private CommentQueryRepositoryJooqAdapter createRepository(MockDataProvider provider) {
         MockConnection connection = new MockConnection(provider);
         DSLContext dsl = DSL.using(connection, SQLDialect.POSTGRES);
-        return new CommentJooqRepository(dsl);
+        return new CommentQueryRepositoryJooqAdapter(dsl);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class CommentJooqRepositoryTest implements
             }
             return new MockResult[] { new MockResult(0, null) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.isCommentExists(testParentPostId, testCommentPath);
@@ -78,7 +78,7 @@ public class CommentJooqRepositoryTest implements
                             && ctx.sql().toLowerCase().contains("\"is_deleted\" = true")));
             return new MockResult[] { new MockResult(0, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.isCommentDeleted(testParentPostId, testCommentPath);
@@ -98,7 +98,7 @@ public class CommentJooqRepositoryTest implements
             result.add(dsl.newRecord(existsField).values(false));
             return new MockResult[] { new MockResult(0, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.isCommentDeleted(testParentPostId, testCommentPath);
@@ -122,7 +122,7 @@ public class CommentJooqRepositoryTest implements
                             && bindings[2].equals(testCommentAuthorId.getValue())));
             return new MockResult[] { new MockResult(0, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.isCommentWrittenByAuthor(testParentPostId, testCommentPath, testCommentAuthorId);
@@ -142,7 +142,7 @@ public class CommentJooqRepositoryTest implements
             result.add(dsl.newRecord(existsField).values(false));
             return new MockResult[] { new MockResult(0, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.isCommentWrittenByAuthor(testParentPostId, testCommentPath, testCommentAuthorId);
@@ -154,7 +154,7 @@ public class CommentJooqRepositoryTest implements
     @Test
     @DisplayName("게시글의 식별자로 댓글 읽기 모델 목록 가져오기")
     void testFindByPost_givenValidPostId_willReturnCommentOfPostReadModelList() {
-        // given: column order must match CommentJooqRepository#findByPost's select list
+        // given: column order must match CommentQueryRepositoryJooqAdapter#findByPost's select list
         // (profileImage, nickname, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt, replyToPath, replyToIsExisted, replyToNickname, replyToIsDeleted)
         Field<String> profileImage = DSL.field("profile_image", String.class);
         Field<String> nickname = DSL.field("nickname", String.class);
@@ -183,7 +183,7 @@ public class CommentJooqRepositoryTest implements
                             testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), "replyToNickname", true));
             return new MockResult[] { new MockResult(1, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
@@ -238,7 +238,7 @@ public class CommentJooqRepositoryTest implements
                             null, null, null, null));
             return new MockResult[] { new MockResult(1, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
@@ -283,7 +283,7 @@ public class CommentJooqRepositoryTest implements
                             testReplyToCommentPath.getValue(), null, null, null));
             return new MockResult[] { new MockResult(1, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
@@ -326,7 +326,7 @@ public class CommentJooqRepositoryTest implements
                             replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted);
             return new MockResult[] { new MockResult(0, result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         repository.findByPost(testParentPostId, testCommentViewerId);
@@ -353,7 +353,7 @@ public class CommentJooqRepositoryTest implements
             Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
             return new MockResult[] { new MockResult(result.size(), result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testEmptyCommentViewerId);
@@ -376,7 +376,7 @@ public class CommentJooqRepositoryTest implements
             Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
             return new MockResult[] { new MockResult(result.size(), result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result =
@@ -399,7 +399,7 @@ public class CommentJooqRepositoryTest implements
             capturedSql.add(ctx.sql().toLowerCase());
             return new MockResult[] { new MockResult(0, createSortKeyResult()) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result =
@@ -429,7 +429,7 @@ public class CommentJooqRepositoryTest implements
             Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
             return new MockResult[] { new MockResult(result.size(), result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         List<CommentOfPostReadModel> result =
@@ -446,7 +446,7 @@ public class CommentJooqRepositoryTest implements
         assertThat(capturedBindings.get(1)).contains(testCommentPageSize.getValue() + 1L);
     }
 
-    // column order must match CommentJooqRepository#getCommentOfPostFields
+    // column order must match CommentQueryRepositoryJooqAdapter#getCommentOfPostFields
     private Result<Record> createCommentOfPostResult(String commentPath) {
         DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
         Field<?>[] fields = {
@@ -474,7 +474,7 @@ public class CommentJooqRepositoryTest implements
         return result;
     }
 
-    // column order must match the sort-key select list in CommentJooqRepository#findByPost (paged)
+    // column order must match the sort-key select list in CommentQueryRepositoryJooqAdapter#findByPost (paged)
     private Result<Record> createSortKeyResult() {
         Field<?>[] fields = {
                 DSL.field("path_1_depth_value", Integer.class),
@@ -494,7 +494,7 @@ public class CommentJooqRepositoryTest implements
             capturedBindings.add(ctx.bindings());
             return new MockResult[] { createMaximumSiblingOrderResult(5) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         int result = repository.findMaximumSiblingPathOrder(testParentPostId, testCommentPath);
@@ -515,7 +515,7 @@ public class CommentJooqRepositoryTest implements
             capturedSql.add(ctx.sql().toLowerCase());
             return new MockResult[] { createMaximumSiblingOrderResult(12) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         int result = repository.findMaximumSiblingPathOrder(testParentPostId, CommentPath.create("3"));
@@ -531,7 +531,7 @@ public class CommentJooqRepositoryTest implements
     void testFindMaximumSiblingPathOrder_givenReplyPathWithoutSiblings_willReturnZero() {
         // given
         MockDataProvider provider = ctx -> new MockResult[] { createMaximumSiblingOrderResult(null) };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         int result = repository.findMaximumSiblingPathOrder(testParentPostId, testCommentPath);
@@ -549,7 +549,7 @@ public class CommentJooqRepositoryTest implements
             capturedSql.add(ctx.sql().toLowerCase());
             return new MockResult[] { createMaximumSiblingOrderResult(null) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         int result = repository.findMaximumSiblingPathOrder(testParentPostId, CommentPath.create("3"));
@@ -588,7 +588,7 @@ public class CommentJooqRepositoryTest implements
             Result<Record> result = createCommentOfAuthorResult();
             return new MockResult[] { new MockResult(result.size(), result) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         PageImpl<CommentOfAuthorReadModel> result =
@@ -624,7 +624,7 @@ public class CommentJooqRepositoryTest implements
             Field<Integer> count = DSL.field("count", Integer.class);
             return new MockResult[] { new MockResult(0, DSL.using(SQLDialect.POSTGRES).newResult(count)) };
         };
-        CommentJooqRepository repository = createRepository(provider);
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         PageImpl<CommentOfAuthorReadModel> result =
@@ -636,7 +636,7 @@ public class CommentJooqRepositoryTest implements
         assertThat(capturedSql).hasSize(1);
     }
 
-    // 컬럼 순서는 CommentJooqRepository#findByAuthor의 목록 조회 select 순서와 일치해야 한다
+    // 컬럼 순서는 CommentQueryRepositoryJooqAdapter#findByAuthor의 목록 조회 select 순서와 일치해야 한다
     private Result<Record> createCommentOfAuthorResult() {
         DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
         Field<?>[] fields = {

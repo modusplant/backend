@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.normal.framework.outbound.jooq;
+package kr.modusplant.domains.account.normal.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
 import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdentityReadRepository;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
-public class NormalIdentityJooqRepository implements
+public class NormalIdentityReadRepositoryJooqAdapter implements
         NormalIdentityReadRepository {
 
     private final SiteMemberAuth memberAuth = SiteMemberAuth.SITE_MEMBER_AUTH;
@@ -29,7 +29,7 @@ public class NormalIdentityJooqRepository implements
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue())).and(memberAuth.PROVIDER.eq(AuthProvider.BASIC.name()))
                 .fetchOptional(memberAuth.PW)
-                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+                .orElseThrow(NormalIdentityReadRepositoryJooqAdapter::createNotFoundAccountException);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class NormalIdentityJooqRepository implements
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue()))
                 .fetchOptional(memberAuth.EMAIL)
-                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+                .orElseThrow(NormalIdentityReadRepositoryJooqAdapter::createNotFoundAccountException);
         return Email.create(fetchedEmail);
     }
 
@@ -48,7 +48,7 @@ public class NormalIdentityJooqRepository implements
                 .from(memberAuth)
                 .where(memberAuth.UUID.eq(accountId.getValue()))
                 .fetchOptional(memberAuth.PROVIDER)
-                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+                .orElseThrow(NormalIdentityReadRepositoryJooqAdapter::createNotFoundAccountException);
         return AuthProvider.valueOf(authProvider);
     }
 
@@ -58,7 +58,7 @@ public class NormalIdentityJooqRepository implements
                 .from(memberAuth)
                 .where(memberAuth.EMAIL.eq(email.getValue()))
                 .fetchOptional(0, String.class)
-                .orElseThrow(NormalIdentityJooqRepository::createNotFoundAccountException);
+                .orElseThrow(NormalIdentityReadRepositoryJooqAdapter::createNotFoundAccountException);
         return AuthProvider.valueOf(fetchedAuthProvider);
     }
 

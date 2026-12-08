@@ -30,10 +30,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @TestPropertySource(properties = {
         "spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Seoul"
 })
-class PostQueryJooqRepositoryIntegrationTest {
+class PostQueryRepositoryJooqAdapterIntegrationTest {
 
     @Autowired
-    private PostQueryJooqRepository postQueryJooqRepository;
+    private PostQueryRepositoryJooqAdapter postQueryRepositoryJooqAdapter;
 
     @Autowired
     private PostTestDataHelper testDataHelper;
@@ -90,9 +90,9 @@ class PostQueryJooqRepositoryIntegrationTest {
     void testFindByCategoryWithCursor_givenNoFilter_willReturnAllPosts() {
         // when
         int size = 2;
-        List<PostSummaryReadModel> firstPage = postQueryJooqRepository.findByCategoryWithCursor(null, null,testMember2.getUuid(),null,size);
-        List<PostSummaryReadModel> secondPage = postQueryJooqRepository.findByCategoryWithCursor(null, null,testMember2.getUuid(),firstPage.get(size-1).ulid(),size);
-        List<PostSummaryReadModel> pageWithAnonymousUser = postQueryJooqRepository.findByCategoryWithCursor(null,null,null,null,size);
+        List<PostSummaryReadModel> firstPage = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(null, null,testMember2.getUuid(),null,size);
+        List<PostSummaryReadModel> secondPage = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(null, null,testMember2.getUuid(),firstPage.get(size-1).ulid(),size);
+        List<PostSummaryReadModel> pageWithAnonymousUser = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(null,null,null,null,size);
 
         // then
         assertThat(firstPage).hasSize(size+1);
@@ -129,17 +129,17 @@ class PostQueryJooqRepositoryIntegrationTest {
     void testFindByCategoryWithCursor_givenCategories_willReturnFilteredPosts() {
         // when
         int size = 2;
-        List<PostSummaryReadModel> firstPageByPrimaryCategory = postQueryJooqRepository.findByCategoryWithCursor(
+        List<PostSummaryReadModel> firstPageByPrimaryCategory = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(
                 testPrimaryCategory1.getId(), null,testMember2.getUuid(),null,size
         );
-        List<PostSummaryReadModel> secondPageByPrimaryCategory = postQueryJooqRepository.findByCategoryWithCursor(
+        List<PostSummaryReadModel> secondPageByPrimaryCategory = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(
                 testPrimaryCategory1.getId(), null,testMember2.getUuid(),firstPageByPrimaryCategory.get(size-1).ulid(),size
         );
 
-        List<PostSummaryReadModel> firstPageByCategories = postQueryJooqRepository.findByCategoryWithCursor(
+        List<PostSummaryReadModel> firstPageByCategories = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(
                 testPrimaryCategory1.getId(),List.of(testSecondaryCategory1.getId()),testMember2.getUuid(),null,size
         );
-        List<PostSummaryReadModel> secondPageByCategories = postQueryJooqRepository.findByCategoryWithCursor(
+        List<PostSummaryReadModel> secondPageByCategories = postQueryRepositoryJooqAdapter.findByCategoryWithCursor(
                 testPrimaryCategory1.getId(),List.of(testSecondaryCategory1.getId()),testMember2.getUuid(),firstPageByCategories.get(size-1).ulid(),size
         );
 
@@ -157,7 +157,7 @@ class PostQueryJooqRepositoryIntegrationTest {
 
         // when & then
         assertThatThrownBy(() ->
-                postQueryJooqRepository.findByCategoryWithCursor(
+                postQueryRepositoryJooqAdapter.findByCategoryWithCursor(
                         null, List.of(testSecondaryCategory1.getId()), testMember2.getUuid(), null, size
                 )
         ).isInstanceOf(EmptyValueException.class);
@@ -167,7 +167,7 @@ class PostQueryJooqRepositoryIntegrationTest {
     @DisplayName("PostId로 특정 게시글 조회")
     void testFindPostDetailByPostId_givenPostId_willReturnPost() {
         // when
-        Optional<PostDetailReadModel> result = postQueryJooqRepository.findPostDetailByPostId(
+        Optional<PostDetailReadModel> result = postQueryRepositoryJooqAdapter.findPostDetailByPostId(
                 PostId.create(testPost1.getUlid()), testMember2.getUuid()
         );
 
@@ -181,7 +181,7 @@ class PostQueryJooqRepositoryIntegrationTest {
     @DisplayName("PostId로 특정 게시글 데이터 조회")
     void testFindPostDetailDataByPostId_givenPostId_willReturnPost() {
         // when
-        Optional<PostDetailDataReadModel> result = postQueryJooqRepository.findPostDetailDataByPostId(PostId.create(testPost1.getUlid()));
+        Optional<PostDetailDataReadModel> result = postQueryRepositoryJooqAdapter.findPostDetailDataByPostId(PostId.create(testPost1.getUlid()));
 
         // then
         assertThat(result).isPresent();
