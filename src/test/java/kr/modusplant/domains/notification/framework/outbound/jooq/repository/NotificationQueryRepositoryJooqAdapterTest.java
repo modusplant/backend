@@ -29,9 +29,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestPropertySource(properties = {
         "spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Seoul"
 })
-class NotificationQueryJooqRepositoryTest {
+class NotificationQueryRepositoryJooqAdapterTest {
     @Autowired
-    private NotificationQueryJooqRepository notificationQueryJooqRepository;
+    private NotificationQueryRepositoryJooqAdapter notificationQueryRepositoryJooqAdapter;
 
     @Autowired
     private PostTestDataHelper postTestDataHelper;
@@ -126,7 +126,7 @@ class NotificationQueryJooqRepositoryTest {
     void testFindByStatusWithCursor_givenNoCursor_willReturnNotificationsOrderedByLatest() {
         // when
         int size = 2;
-        List<NotificationReadModel> result = notificationQueryJooqRepository.findByStatusWithCursor(null, testMember1.getUuid(), null, size);
+        List<NotificationReadModel> result = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember1.getUuid(), null, size);
 
         // then
         assertThat(result).hasSize(size + 1);
@@ -140,7 +140,7 @@ class NotificationQueryJooqRepositoryTest {
     void testFindByStatusWithCursor_givenUnreadStatus_willReturnOnlyUnreadNotifications() {
         // when
         int size = 10;
-        List<NotificationReadModel> result = notificationQueryJooqRepository.findByStatusWithCursor(NotificationStatusType.UNREAD, testMember1.getUuid(), null, size);
+        List<NotificationReadModel> result = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(NotificationStatusType.UNREAD, testMember1.getUuid(), null, size);
 
         // then
         assertThat(result).hasSize(2);
@@ -153,11 +153,11 @@ class NotificationQueryJooqRepositoryTest {
     void testFindByStatusWithCursor_givenCursor_willPaginateCorrectly() {
         // when
         int size = 1;
-        List<NotificationReadModel> firstPage = notificationQueryJooqRepository.findByStatusWithCursor(null, testMember1.getUuid(), null, size);
+        List<NotificationReadModel> firstPage = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember1.getUuid(), null, size);
 
         String cursorUlid = firstPage.get(size - 1).ulid();
 
-        List<NotificationReadModel> secondPage = notificationQueryJooqRepository.findByStatusWithCursor(null, testMember1.getUuid(), cursorUlid, size);
+        List<NotificationReadModel> secondPage = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember1.getUuid(), cursorUlid, size);
 
         // then
         assertThat(firstPage).hasSize(size + 1);
@@ -170,7 +170,7 @@ class NotificationQueryJooqRepositoryTest {
     @DisplayName("다른 recipient의 알림은 조회되지 않는다")
     void testFindByStatusWithCursor_givenDifferentRecipient_willReturnNothing() {
         // when
-        List<NotificationReadModel> result = notificationQueryJooqRepository.findByStatusWithCursor(null, testMember2.getUuid(), null, 10);
+        List<NotificationReadModel> result = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember2.getUuid(), null, 10);
 
         // then
         assertThat(result).hasSize(1);

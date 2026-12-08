@@ -33,10 +33,10 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Seoul"
 })
 @Slf4j
-class PostQueryForMemberJooqRepositoryIntegrationTest {
+class PostQueryForMemberRepositoryJooqAdapterIntegrationTest {
 
     @Autowired
-    private PostQueryForMemberJooqRepository postQueryForMemberJooqRepository;
+    private PostQueryForMemberRepositoryJooqAdapter postQueryForMemberRepositoryJooqAdapter;
 
     @Autowired
     private PostTestDataHelper testDataHelper;
@@ -96,8 +96,8 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findPublishedByAuthMemberWithOffset(postAuthorId, page, size);
-        Page<PostSummaryReadModel> secondPage = postQueryForMemberJooqRepository.findPublishedByAuthMemberWithOffset(postAuthorId, page + 1, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findPublishedByAuthMemberWithOffset(postAuthorId, page, size);
+        Page<PostSummaryReadModel> secondPage = postQueryForMemberRepositoryJooqAdapter.findPublishedByAuthMemberWithOffset(postAuthorId, page + 1, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(3);
@@ -135,7 +135,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findPublishedByAuthMemberWithOffset(postAuthorId, page, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findPublishedByAuthMemberWithOffset(postAuthorId, page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(0);
@@ -154,7 +154,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<DraftPostReadModel> firstPage = postQueryForMemberJooqRepository.findDraftByAuthMemberWithOffset(postAuthorId, page, size);
+        Page<DraftPostReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findDraftByAuthMemberWithOffset(postAuthorId, page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(2);
@@ -175,7 +175,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<DraftPostReadModel> firstPage = postQueryForMemberJooqRepository.findDraftByAuthMemberWithOffset(postAuthorId, page, size);
+        Page<DraftPostReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findDraftByAuthMemberWithOffset(postAuthorId, page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(0);
@@ -194,7 +194,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         );
 
         // when
-        List<PostSummaryReadModel> results = postQueryForMemberJooqRepository.findByIds(postIds,testMember2.getUuid());
+        List<PostSummaryReadModel> results = postQueryForMemberRepositoryJooqAdapter.findByIds(postIds,testMember2.getUuid());
 
         // then
         PostSummaryReadModel post4 = results.getFirst();
@@ -225,8 +225,8 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         UUID currentMemberUuid = testMember1.getUuid();
 
         // when
-        List<PostSummaryReadModel> result1 = postQueryForMemberJooqRepository.findByIds(List.of(),currentMemberUuid);
-        List<PostSummaryReadModel> result2 = postQueryForMemberJooqRepository.findByIds(null,currentMemberUuid);
+        List<PostSummaryReadModel> result1 = postQueryForMemberRepositoryJooqAdapter.findByIds(List.of(),currentMemberUuid);
+        List<PostSummaryReadModel> result2 = postQueryForMemberRepositoryJooqAdapter.findByIds(null,currentMemberUuid);
 
         // then
         assertThat(result1).isEmpty();
@@ -242,7 +242,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findLikedByMemberWithOffset(currentMemberUuid, page, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findLikedByMemberWithOffset(currentMemberUuid, page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(2);
@@ -276,7 +276,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findLikedByMemberWithOffset(newMember.getUuid(), page, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findLikedByMemberWithOffset(newMember.getUuid(), page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(0);
@@ -295,7 +295,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findBookmarkedByMemberWithOffset(currentMemberUuid, page, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findBookmarkedByMemberWithOffset(currentMemberUuid, page, size);
 
         log.info(firstPage.getContent().getFirst().ulid());
         log.info(firstPage.getContent().get(1).ulid());
@@ -332,7 +332,7 @@ class PostQueryForMemberJooqRepositoryIntegrationTest {
         int size = 2;
 
         // when
-        Page<PostSummaryReadModel> firstPage = postQueryForMemberJooqRepository.findBookmarkedByMemberWithOffset(newMember.getUuid(), page, size);
+        Page<PostSummaryReadModel> firstPage = postQueryForMemberRepositoryJooqAdapter.findBookmarkedByMemberWithOffset(newMember.getUuid(), page, size);
 
         // then
         assertThat(firstPage.getTotalElements()).isEqualTo(0);

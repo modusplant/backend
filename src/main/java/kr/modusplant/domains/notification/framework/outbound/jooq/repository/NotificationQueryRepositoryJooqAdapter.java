@@ -20,7 +20,7 @@ import static org.jooq.impl.DSL.row;
 
 @Repository
 @RequiredArgsConstructor
-public class NotificationQueryJooqRepository implements NotificationQueryRepository {
+public class NotificationQueryRepositoryJooqAdapter implements NotificationQueryRepository {
     private final DSLContext dsl;
     private final NotificationJooqMapper notificationJooqMapper;
 

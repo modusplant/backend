@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.normal.framework.outbound.jooq;
+package kr.modusplant.domains.account.normal.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
 import kr.modusplant.jooq.tables.SiteMemberAuth;
@@ -23,14 +23,14 @@ import static kr.modusplant.domains.account.shared.kernel.common.util.AccountIdT
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class NormalIdentityJooqRepositoryTest implements
+public class NormalIdentityReadRepositoryJooqAdapterTest implements
         EmailTestUtils, NicknameTestUtils {
     private final SiteMemberAuth memberAuth = SiteMemberAuth.SITE_MEMBER_AUTH;
 
-    private NormalIdentityJooqRepository createRepository(MockDataProvider provider) {
+    private NormalIdentityReadRepositoryJooqAdapter createRepository(MockDataProvider provider) {
         MockConnection connection = new MockConnection(provider);
         DSLContext dsl = DSL.using(connection, SQLDialect.POSTGRES);
-        return new NormalIdentityJooqRepository(dsl);
+        return new NormalIdentityReadRepositoryJooqAdapter(dsl);
     }
 
     @Test
@@ -54,7 +54,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         String result = repository.getMemberPassword(testNormalMemberId);
@@ -72,7 +72,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.PW)) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -102,7 +102,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         Email result = repository.getMemberEmail(testNormalMemberId);
@@ -120,7 +120,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.EMAIL)) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -150,7 +150,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         AuthProvider result = repository.getAuthProvider(testNormalMemberId);
@@ -168,7 +168,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.PROVIDER)) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -186,7 +186,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, dsl.newResult(memberAuth.PROVIDER)) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -214,7 +214,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.existsByMemberId(testNormalMemberId);
@@ -242,7 +242,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.existsByEmail(testNormalUserEmail);
@@ -270,7 +270,7 @@ public class NormalIdentityJooqRepositoryTest implements
             return new MockResult[] { new MockResult(0, null) };
         };
 
-        NormalIdentityJooqRepository repository = createRepository(provider);
+        NormalIdentityReadRepositoryJooqAdapter repository = createRepository(provider);
 
         // when
         boolean result = repository.existsByNickname(testNormalUserNickname);

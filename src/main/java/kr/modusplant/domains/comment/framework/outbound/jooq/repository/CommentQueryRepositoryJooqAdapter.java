@@ -26,7 +26,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class CommentJooqRepository implements CommentQueryRepository {
+public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository {
 
     private final DSLContext dsl;
     private final CommPost commPost = CommPost.COMM_POST;
