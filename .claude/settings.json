@@ -2,13 +2,14 @@
   "permissions": {
     "defaultMode": "plan",
     "allow": [
-      "Bash(/gradlew build*)",
-      "Bash(/gradlew bootRun*)",
-      "Bash(/gradlew test*)",
-      "Bash(/gradlew --version)",
-      "Bash(/gradlew compileJava*)",
+      "Bash(./gradlew build*)",
+      "Bash(./gradlew bootRun*)",
+      "Bash(./gradlew test*)",
+      "Bash(./gradlew --version)",
+      "Bash(./gradlew compileJava*)",
 
       "Bash(rm -rf ./build/test-results/**)",
+      "Edit(/build/test-results/**)",
 
       "Bash(git mv*)",
       "Bash(git status --porcelain*)",
@@ -36,8 +37,15 @@
       "Read(/docker-compose.override.yml)",
       "Read(/env)",
 
-      "Read(~/.claude/CLAUDE.md)",
-      "Read(~/.claude/skills/**)"
+      "Bash(mv *~/.claude/**)",
+      "Bash(cp *~/.claude/**)",
+      "Bash(rm *~/.claude/**)",
+      "Bash(mkdir *~/.claude/**)",
+      "Bash(touch *~/.claude/**)",
+
+      "Read(~/.claude/**)",
+
+      "Edit(~/.claude/**)"
     ],
     "ask": [
     ],
@@ -51,14 +59,42 @@
 
       "Read(/.gradle/**)",
       "Read(/.idea/**)",
-      "Read(**/.settings/**)",
+      "Read(/.settings/**)",
       "Read(/src/main/resources/application-secrets.yml)",
 
-      "Edit(/build/**)",
+      "Edit(/build/classes/**)",
+      "Edit(/build/generated/**)",
+      "Edit(/build/jacoco/**)",
+      "Edit(/build/libs/**)",
+      "Edit(/build/reports/**)",
+      "Edit(/build/resolvedMainClassName)",
+      "Edit(/build/resources/**)",
+      "Edit(/build/tmp/**)",
 
       "Edit(/src/main/resources/application-local.yml)",
       "Edit(/docker-compose.override.yml)",
       "Edit(/env)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": [
+      "./gradlew build *",
+      "./gradlew bootRun *",
+      "./gradlew test *",
+      "./gradlew compileJava *",
+      "./gradlew --version",
+
+      "docker info *",
+      "docker inspect *",
+      "docker logs *",
+      "docker network *",
+      "docker ps *",
+
+      "docker compose ps *",
+      "docker compose ls *",
+      "docker compose logs *",
+      "docker compose config -q"
     ]
   },
   "env": {
