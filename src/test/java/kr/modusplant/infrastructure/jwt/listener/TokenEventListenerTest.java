@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.jwt.listener;
 
-import kr.modusplant.infrastructure.jwt.event.AccessTokenBlacklistEvent;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,11 +21,11 @@ class TokenEventListenerTest {
     @DisplayName("접근 토큰 블랙리스팅 이벤트로 handleAccessTokenBlacklist으로 활동 수행")
     void testHandleAccessTokenBlacklist_givenAccessToken_willBlacklistAccessToken() {
         // given
-        AccessTokenBlacklistEvent event = AccessTokenBlacklistEvent.create(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
+        AccessTokenBlacklistTask task = AccessTokenBlacklistTask.create(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
         willDoNothing().given(tokenService).blacklistAccessToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
 
         // when
-        tokenEventListener.handleAccessTokenBlacklist(event);
+        tokenEventListener.handleAccessTokenBlacklist(task);
 
         // then
         verify(tokenService, times(1)).blacklistAccessToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
@@ -35,11 +35,11 @@ class TokenEventListenerTest {
     @DisplayName("접근 토큰 블랙리스팅 실패 시 handleAccessTokenBlacklist으로 활동 수행")
     void testHandleAccessTokenBlacklist_givenBlacklistFailure_willLogError() {
         // given
-        AccessTokenBlacklistEvent event = AccessTokenBlacklistEvent.create(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
+        AccessTokenBlacklistTask task = AccessTokenBlacklistTask.create(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
         willThrow(new RuntimeException()).given(tokenService).blacklistAccessToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
 
         // when & then
-        assertDoesNotThrow(() -> tokenEventListener.handleAccessTokenBlacklist(event));
+        assertDoesNotThrow(() -> tokenEventListener.handleAccessTokenBlacklist(task));
         verify(tokenService, times(1)).blacklistAccessToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN);
     }
 }

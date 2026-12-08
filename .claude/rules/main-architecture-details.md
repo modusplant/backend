@@ -134,7 +134,8 @@ onto a Lombok constructor) or the constructor derives a field from its parameter
 `@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
 
 **Class Name Suffixes**:
-- `*Event`: an event of the event-driven architecture; its publisher does not know its consumers
+- `*Event`: an event of the event-driven architecture; its publisher does not know its consumers, so a class of any
+  area or layer may depend on it regardless of the dependency direction
 - `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
 - `*Utils`: a static-only class providing a set of static methods, holding no state
 

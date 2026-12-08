@@ -1,4 +1,4 @@
-package kr.modusplant.infrastructure.jwt.event;
+package kr.modusplant.infrastructure.jwt.task;
 
 import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
@@ -12,18 +12,18 @@ import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class AccessTokenBlacklistEvent {
+public class AccessTokenBlacklistTask {
     private final String accessToken;
 
-    public static AccessTokenBlacklistEvent create(String accessToken) {
+    public static AccessTokenBlacklistTask create(String accessToken) {
         if (StringUtils.isBlank(accessToken)) {
             throw new EmptyValueException(EMPTY_VALUE, "accessToken");
         }
-        return new AccessTokenBlacklistEvent(accessToken);
+        return new AccessTokenBlacklistTask(accessToken);
     }
 
     @Override
     public @NonNull String toString() {
-        return "AccessTokenBlacklistEvent[accessToken=" + maskAnyString(accessToken) + "]";
+        return "AccessTokenBlacklistTask[accessToken=" + maskAnyString(accessToken) + "]";
     }
 }

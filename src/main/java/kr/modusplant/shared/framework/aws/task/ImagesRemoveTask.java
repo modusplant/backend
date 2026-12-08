@@ -1,4 +1,4 @@
-package kr.modusplant.shared.framework.aws.event;
+package kr.modusplant.shared.framework.aws.task;
 
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.framework.aws.exception.enums.AWSErrorCode;

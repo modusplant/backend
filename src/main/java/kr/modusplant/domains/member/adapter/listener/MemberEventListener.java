@@ -2,8 +2,8 @@ package kr.modusplant.domains.member.adapter.listener;
 
 import kr.modusplant.domains.member.adapter.helper.MemberValidationHelper;
 import kr.modusplant.domains.member.domain.event.CommentAbuseReportEvent;
-import kr.modusplant.domains.member.domain.event.CommentChooseCacheRemoveEvent;
-import kr.modusplant.domains.member.domain.event.CommentChooseCachesRemoveEvent;
+import kr.modusplant.domains.member.domain.event.CommentChooseRollbackEvent;
+import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
 import kr.modusplant.domains.member.domain.event.PostAbuseReportEvent;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentPath;
@@ -50,7 +50,7 @@ public class MemberEventListener {
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
-    public void removeChosenCommentCache(CommentChooseCacheRemoveEvent event) {
+    public void removeChosenCommentCache(CommentChooseRollbackEvent event) {
         try {
             activitySubjectPostCacheRepository.removeChooseCache(
                     ActivitySubjectCommentId.create(
@@ -63,7 +63,7 @@ public class MemberEventListener {
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void removeChosenCommentCaches(CommentChooseCachesRemoveEvent event) {
+    public void removeChosenCommentCaches(MemberWithdrawEvent event) {
         event.getChosenCommentPathsByPostUlid().forEach((postUlid, commentPath) -> {
             try {
                 activitySubjectPostCacheRepository.removeChooseCache(

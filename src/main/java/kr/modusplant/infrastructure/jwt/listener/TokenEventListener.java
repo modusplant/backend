@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.jwt.listener;
 
-import kr.modusplant.infrastructure.jwt.event.AccessTokenBlacklistEvent;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,9 +17,9 @@ public class TokenEventListener {
 
     @Async("jwtExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleAccessTokenBlacklist(AccessTokenBlacklistEvent event) {
+    public void handleAccessTokenBlacklist(AccessTokenBlacklistTask task) {
         try {
-            tokenService.blacklistAccessToken(event.getAccessToken());
+            tokenService.blacklistAccessToken(task.getAccessToken());
         } catch (Exception e) {
             log.error("[JWT] 접근 토큰 블랙리스팅 실패", e);
         }
