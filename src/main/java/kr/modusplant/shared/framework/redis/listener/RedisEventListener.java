@@ -20,16 +20,6 @@ public class RedisEventListener {
 
     @Async("redisExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handleRecentlyViewMemberRemove(MemberWithdrawEvent event) {
-        try {
-            stringRedisTemplate.unlink("recentlyView:member:%s:posts".formatted(event.getMemberId()));
-        } catch (Exception e) {
-            log.error("[Redis] 회원의 최근에 본 게시글 제거 실패 - memberId = {}", event.getMemberId(), e);
-        }
-    }
-
-    @Async("redisExecutor")
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMemberSearchHistoryRemove(MemberWithdrawEvent event) {
         try {
             stringRedisTemplate.unlink("searchHistory:member:%s".formatted(event.getMemberId()));

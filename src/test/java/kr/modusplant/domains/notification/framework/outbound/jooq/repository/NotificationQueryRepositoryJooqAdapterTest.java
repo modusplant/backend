@@ -155,7 +155,7 @@ class NotificationQueryRepositoryJooqAdapterTest {
         int size = 1;
         List<NotificationReadModel> firstPage = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember1.getUuid(), null, size);
 
-        String cursorUlid = firstPage.get(size - 1).ulid();
+        String cursorUlid = firstPage.getFirst().ulid();
 
         List<NotificationReadModel> secondPage = notificationQueryRepositoryJooqAdapter.findByStatusWithCursor(null, testMember1.getUuid(), cursorUlid, size);
 
@@ -174,6 +174,6 @@ class NotificationQueryRepositoryJooqAdapterTest {
 
         // then
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).ulid()).isEqualTo(testNotification4.getUlid());
+        assertThat(result.getFirst().ulid()).isEqualTo(testNotification4.getUlid());
     }
 }

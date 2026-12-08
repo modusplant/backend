@@ -77,6 +77,21 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
                 .remove(generateMemberPostsKey(memberUuid.toString()), postId.getValue());
     }
 
+    public void removeMemberFromAllPostView(UUID memberUuid) {
+        RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
+        byte[] rawMemberUuid = serializer.serialize(memberUuid.toString());
+        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
+        RedisUtils.consumeZSetValuesInBatch(stringRedisTemplate, memberPostsKey, postUlidList ->
+                stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+                    for (String postUlid : postUlidList) {
+                        connection.zSetCommands().zRem(
+                                serializer.serialize(generatePostViewersKey(postUlid)), rawMemberUuid);
+                    }
+                    return null;
+                }));
+        stringRedisTemplate.unlink(memberPostsKey);
+    }
+
     public void removePostsFromAllViewers(List<PostId> postIds) {
         RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
         for (PostId postId : postIds) {
