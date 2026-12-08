@@ -19,9 +19,9 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 # Resolving Target Areas
 
-- For each Target Class, match its path against `domains/$AREA_NAME/` (using the `account` sub-domain path mapping where
-  applicable) or `infrastructure/$AREA_NAME/` to resolve its `$AREA_NAME`; set `$AREA_KIND` to `domain` or `infra`
-  accordingly.
+- For each Target Class, match its path against `domains/$AREA_NAME/` or `infrastructure/$AREA_NAME/`, using the path
+  mappings of @CLAUDE.md's `Predefined Domain & Infrastructure Area Names` where applicable, to resolve its
+  `$AREA_NAME`; set `$AREA_KIND` to `domain` or `infra` accordingly.
 - Any Target Class whose path matches neither pattern is dropped from processing; report it by name as unmatched.
 - Group the remaining classes into one bucket per resolved `($AREA_NAME, $AREA_KIND)` pair. Process each bucket in turn
   as described below — batched per area, so the Area Test Rule and Test Conventions steps run once per bucket and cover

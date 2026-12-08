@@ -172,14 +172,14 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         Cursor<String> siblingOrderCursor = cursorOf(List.of(counterKey("ROOT")));
         given(stringRedisTemplate.scan(argThat(scanPattern(IDEMPOTENCY_SCAN_PATTERN)))).willReturn(idempotencyCursor);
         given(stringRedisTemplate.scan(argThat(scanPattern(SIBLING_ORDER_SCAN_PATTERN)))).willReturn(siblingOrderCursor);
-        List<List<String>> deletedBatches = recordDeletedBatches();
+        List<List<String>> unlinkedBatches = recordUnlinkedBatches();
 
         // when
         long result = repository.evictAllPathCaches();
 
         // then
         assertThat(result).isEqualTo(3L);
-        assertThat(deletedBatches).containsExactly(
+        assertThat(unlinkedBatches).containsExactly(
                 List.of(idempotencyKey("1"), idempotencyKey("1.2")),
                 List.of(counterKey("ROOT")));
         then(idempotencyCursor).should(times(1)).close();
@@ -197,14 +197,14 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         Cursor<String> siblingOrderCursor = cursorOf(List.of());
         given(stringRedisTemplate.scan(argThat(scanPattern(IDEMPOTENCY_SCAN_PATTERN)))).willReturn(idempotencyCursor);
         given(stringRedisTemplate.scan(argThat(scanPattern(SIBLING_ORDER_SCAN_PATTERN)))).willReturn(siblingOrderCursor);
-        List<List<String>> deletedBatches = recordDeletedBatches();
+        List<List<String>> unlinkedBatches = recordUnlinkedBatches();
 
         // when
         long result = repository.evictAllPathCaches();
 
         // then
         assertThat(result).isEqualTo(SCAN_BATCH_SIZE + 1L);
-        assertThat(deletedBatches).containsExactly(keys.subList(0, SCAN_BATCH_SIZE), keys.subList(SCAN_BATCH_SIZE, keys.size()));
+        assertThat(unlinkedBatches).containsExactly(keys.subList(0, SCAN_BATCH_SIZE), keys.subList(SCAN_BATCH_SIZE, keys.size()));
     }
 
     @Test
@@ -221,7 +221,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
         // then
         assertThat(result).isZero();
-        then(stringRedisTemplate).should(never()).delete(anyCollection());
+        then(stringRedisTemplate).should(never()).unlink(anyCollection());
     }
 
     @Test
@@ -251,14 +251,14 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         return scanOptions -> scanOptions != null && pattern.equals(scanOptions.getPattern());
     }
 
-    // 삭제 후 원본 목록이 비워지므로, 호출 시점의 키 목록을 복사하여 기록
-    private List<List<String>> recordDeletedBatches() {
-        List<List<String>> deletedBatches = new ArrayList<>();
-        given(stringRedisTemplate.delete(anyCollection())).willAnswer(invocation -> {
+    // 호출 시점의 키 목록을 복사하여 기록
+    private List<List<String>> recordUnlinkedBatches() {
+        List<List<String>> unlinkedBatches = new ArrayList<>();
+        given(stringRedisTemplate.unlink(anyCollection())).willAnswer(invocation -> {
             Collection<String> batch = invocation.getArgument(0);
-            deletedBatches.add(List.copyOf(batch));
+            unlinkedBatches.add(List.copyOf(batch));
             return (long) batch.size();
         });
-        return deletedBatches;
+        return unlinkedBatches;
     }
 }
