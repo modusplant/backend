@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
-import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID_ARRAY;
+import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -18,19 +19,26 @@ class MemberWithdrawEventTest {
     @DisplayName("create 테스트")
     class CreateTest {
         @Test
-        @DisplayName("빈 게시글 배열과 빈 채택 댓글 맵으로 MemberWithdrawEvent 반환")
-        void testCreate_givenEmptyCollections_willReturnMemberWithdrawEvent() {
+        @DisplayName("유효한 파라미터로 MemberWithdrawEvent 반환")
+        void testCreate_givenValidParameters_willReturnMemberWithdrawEvent() {
             // given
-            String[] publishedPostUlidArray = new String[]{};
-            Map<String, String> chosenPostUlidCommentPathMap = Map.of();
+            Map<String, String> chosenPostUlidCommentPathMap = Map.of(TEST_POST_ULID, TEST_COMMENT_PATH);
 
             // when
-            MemberWithdrawEvent event =
-                    MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, publishedPostUlidArray, chosenPostUlidCommentPathMap);
+            MemberWithdrawEvent event = MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, chosenPostUlidCommentPathMap);
 
             // then
             assertThat(event.getMemberId()).isEqualTo(MEMBER_BASIC_USER_UUID);
-            assertThat(event.getPublishedPostUlids()).isEmpty();
+            assertThat(event.getChosenCommentPathsByPostUlid()).isEqualTo(chosenPostUlidCommentPathMap);
+        }
+
+        @Test
+        @DisplayName("빈 채택 댓글 맵으로 MemberWithdrawEvent 반환")
+        void testCreate_givenEmptyChosenCommentMap_willReturnMemberWithdrawEvent() {
+            // given & when
+            MemberWithdrawEvent event = MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, Map.of());
+
+            // then
             assertThat(event.getChosenCommentPathsByPostUlid()).isEmpty();
         }
 
@@ -39,18 +47,7 @@ class MemberWithdrawEventTest {
         void testCreate_givenNullMemberId_willThrowException() {
             // given & when
             EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    MemberWithdrawEvent.create(null, TEST_POST_ULID_ARRAY, Map.of()));
-
-            // then
-            assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.EMPTY_VALUE);
-        }
-
-        @Test
-        @DisplayName("publishedPostUlids가 null일 때 예외 반환")
-        void testCreate_givenNullPublishedPostUlids_willThrowException() {
-            // given & when
-            EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, null, Map.of()));
+                    MemberWithdrawEvent.create(null, Map.of()));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.EMPTY_VALUE);
@@ -61,7 +58,7 @@ class MemberWithdrawEventTest {
         void testCreate_givenNullChosenCommentPathsByPostUlid_willThrowException() {
             // given & when
             EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, TEST_POST_ULID_ARRAY, null));
+                    MemberWithdrawEvent.create(MEMBER_BASIC_USER_UUID, null));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.EMPTY_VALUE);

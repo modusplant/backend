@@ -22,10 +22,10 @@ Exception assertions check `getErrorCode()` against `CommentErrorCode`.
 ## 3. Repository Test Policy
 
 - **jOOQ repository** (`framework/outbound/jooq/repository`): `unit-test (jOOQ MockConnection/MockDataProvider)`.
-  Evidence: `framework/outbound/jooq/repository/CommentJooqRepositoryTest.java`
+  Evidence: `framework/outbound/jooq/repository/CommentQueryRepositoryJooqAdapterTest.java`
 - **Redis repository** (`framework/outbound/redis`): `unit-test (mocked StringRedisTemplate)`, stubbing `setIfAbsent` /
   `increment` / `expire` and also asserting on the counter set value. Bulk eviction stubs `scan` with an iterator-backed
-  mocked `Cursor` per key pattern and records each `delete` batch as a copy at call time.
+  mocked `Cursor` per key pattern and records each `unlink` batch as a copy at call time.
 
 ---
 

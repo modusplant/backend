@@ -78,7 +78,9 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
 - Infrastructure areas: `advice`, `aop`, `config`, `file`, `jwt`, `monitor`, `normalization`, `security`,
-  `prohibitedword` (all under `infrastructure/<area>/`).
+  `prohibited-word` (all under `infrastructure/<area>/`).
+- Path mapping for the infrastructure area whose name differs from its directory name:
+  - `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions
 - **IDs**: Entity identifiers use UUID v4, ULID (via `ulid-creator`), or a DB-managed identity (serial) depending on the
