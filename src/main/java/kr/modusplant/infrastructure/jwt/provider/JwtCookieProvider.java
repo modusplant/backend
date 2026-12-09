@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
+import static kr.modusplant.infrastructure.jwt.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
 import static kr.modusplant.infrastructure.jwt.constant.CookieName.REFRESH_TOKEN_COOKIE_NAME;
 import static kr.modusplant.infrastructure.jwt.constant.CookieName.TEMP_TOKEN_COOKIE_NAME;
 
@@ -52,6 +53,28 @@ public class JwtCookieProvider {
                 .secure(true)
                 .path("/api/v1/auth")
                 .maxAge(0)      // 즉시 만료
+                .sameSite("Lax")
+                .build()
+                .toString();
+    }
+
+    public String generateEmailIdentityTokenCookieAsString(String emailIdentityToken) {
+        return ResponseCookie.from(EMAIL_IDENTITY_TOKEN_COOKIE_NAME, emailIdentityToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(TimeUnit.MINUTES.toSeconds(5)) // 이메일 인증 토큰의 유효 기간과 동일
+                .sameSite("Lax")
+                .build()
+                .toString();
+    }
+
+    public String deleteEmailIdentityTokenCookieAsString() {
+        return ResponseCookie.from(EMAIL_IDENTITY_TOKEN_COOKIE_NAME, "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0)
                 .sameSite("Lax")
                 .build()
                 .toString();
