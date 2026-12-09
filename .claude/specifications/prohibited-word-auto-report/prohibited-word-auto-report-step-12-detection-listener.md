@@ -29,8 +29,14 @@ ProhibitedWordHolder.detectProhibitedWord(event.matches())
  ├[isDisabled()]→ stop
  └[reportable or clean]→ continue
  ↓ in one transaction, if the target still exists
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
+AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
 ```
+
+### 3.2 Package Structure
+
+- `domains/member/adapter/listener/`
+  - `MemberEventListener` — existing; `reflectAutoAbuseReport` detects the matches of each inspected event and reflects
+    the detection through `AutoAbuseReportRepository` (§4.1)
 
 ### 3.3 Step-Specific Changes
 
@@ -38,10 +44,16 @@ AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseRe
 
 | Document | Section | Change |
 |---|---|---|
-| `documents/policy/prohibited-word-filtering-policy.md` | Header | `detectProhibitedWord`, which scores the matches that `inspectProhibitedWord` returns, joins the entry points |
-| `documents/policy/prohibited-word-filtering-policy.md` | §1 | Post title and body (published create and update) and comment content (register and update) are auto-reported by `MemberEventListener` |
-| `documents/policy/prohibited-word-filtering-policy.md` | New §2.4 Auto-Report | A target is auto-reported when its score reaches the threshold, with the score and properties stated in the policy's own sentences; the kill switch stops auto-reporting only, writing and deleting nothing, while masking and nickname rejection continue; the auto-report reflect rules, under which a clean re-edit removes the auto-report and auto-reports never count as human reports; nothing is blocked or given Hidden processing |
-| `documents/policy/prohibited-word-filtering-policy.md` | New §3.7 Auto-Report (`MemberEventListener`) | After-commit asynchronous handling in the `adminSemaphore` bulkhead, and a timed-out detection dropped without retry |
+| `documents/policy/prohibited-word-auto-report-policy.md` | Header | The inspected event handlers of `MemberEventListener`, which call `detectProhibitedWord`, join the flows it applies to, and the statements that no flow calls `detectProhibitedWord` and that no listener handles the inspected events are removed |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §3 Auto-Report Reflection, §3.1 Targets and Decision, before Glossary, which becomes §4 | Post title and body (published create and update) and comment content (register and update) are auto-reported when the detection of the write is reportable; a disabled detection writes and deletes nothing; the auto-report reflect rules, under which a clean re-edit removes the auto-report and auto-reports never count as human reports; nothing is blocked or given Hidden processing |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §3.2 Timing (`MemberEventListener`) | After-commit asynchronous handling in the `adminSemaphore` bulkhead, and a timed-out detection dropped without retry |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §4 Glossary | The terms §3 uses among **Auto-report**, **Dashboard row**, **Auto-only row**, **Auto marking, auto unmarking**, **Bulkhead**, and **Hidden processing** |
+
+**From step 09** (§3.3.2): The auto-report policy's header states that no flow calls `detectProhibitedWord`, and §1
+holds the score and the kill switch.
+
+**From step 11** (§3.3.1): The auto-report policy's header states that no listener handles the inspected events, §2
+holds the inspected event publishing, and §3 is its Glossary.
 
 ---
 
@@ -63,13 +75,14 @@ AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseRe
   the earlier auto-report. A missing target writes nothing and is logged.
 
 **From step 09** (§4.3): `detectProhibitedWord` scores the matches it gets, and returns
-`ProhibitedWordDetection.disabled()` while the kill switch is off.
+`ProhibitedWordDetectionResult.DISABLED` while the kill switch is off.
 
 **From step 10** (§3.3.1): The reflect rules drop a detection older than the stored auto-report, and a clean detection
 deletes the auto-report and an auto-only row.
 
-**From step 11** (§4.1): Each event carries the creation time taken at its publish site and `matches`, pooling a
-post's title and body, which is empty only for an update without matches.
+**From step 11** (§4.1, §4.4): Each event carries the creation time taken at its publish site and `matches`, one list
+per text (a post's title and body, or a comment's content), which are all empty only for an update without matches;
+`detectProhibitedWord` takes `matches` as it is.
 
 ---
 

@@ -50,7 +50,6 @@ public class MonitorServiceTest {
         @Test
         @DisplayName("false 입력 시 예외 반환")
         void testPerformBusinessLogic_givenFalse_willThrowException() {
-            // given & when & then
             assertThatThrownBy(() -> monitorService.performBusinessLogic(false))
                     .isInstanceOf(RuntimeException.class)
                     .hasMessageContaining("Exception occurred during the business logic execution");

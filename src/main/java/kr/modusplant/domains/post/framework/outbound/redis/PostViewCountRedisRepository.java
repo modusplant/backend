@@ -4,6 +4,7 @@ import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.usecase.port.repository.PostViewCountRepository;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -13,7 +14,6 @@ import org.springframework.stereotype.Repository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Repository
 @RequiredArgsConstructor
@@ -54,15 +54,9 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
     }
 
     public Map<String, Long> findAll() {
-        Set<String> keys = stringRedisTemplate.keys("viewCount:comm_post:*:view_count");
         Map<String, Long> result = new HashMap<>();
-        for (String key : keys) {
-            String count = stringRedisTemplate.opsForValue().get(key);
-            if (count == null) {
-                continue;
-            }
-            result.put(extractUlidFromKey(key), Long.valueOf(count));
-        }
+        RedisUtils.biConsumeKeysInBatch(stringRedisTemplate, KEY_FORMAT.formatted("*"),
+                (key, count) -> result.put(extractUlidFromKey(key), Long.valueOf(count)));
         return result;
     }
 

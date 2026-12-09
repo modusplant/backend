@@ -180,21 +180,6 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
     }
 
     @Test
-    @DisplayName("존재하지 않는 회원의 이메일 변경 시 예외 반환")
-    public void testModifyEmail_givenNotFoundMember_willThrowException() {
-        // given
-        given(readRepository.getMemberEmail(testNormalMemberId)).willReturn(null);
-
-        // when & then
-        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
-                () -> controller.modifyEmail(testNormalMemberId.getValue(), testEmailModificationRequest));
-
-        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
-        assertThat(exception.getErrorCode().getHttpStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
-        verify(updateRepository, never()).updateEmail(any(), any());
-    }
-
-    @Test
     @DisplayName("존재하지 않는 회원의 비밀번호 변경 시 예외 반환")
     public void testModifyPassword_givenNotFoundMember_willThrowException() {
         // given
@@ -225,6 +210,21 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
     }
 
     @Test
+    @DisplayName("일반 회원이 아닌 회원의 비밀번호 변경 시 예외 반환")
+    public void testModifyPassword_givenNonBasicAuthProvider_willThrowException() {
+        // given
+        given(readRepository.existsByMemberId(testNormalMemberId)).willReturn(true);
+        given(readRepository.getAuthProvider(testNormalMemberId)).willReturn(AuthProvider.BASIC_GOOGLE);
+
+        // when & then
+        InvalidValueException exception = assertThrows(InvalidValueException.class,
+                () -> controller.modifyPassword(testNormalMemberId.getValue(), testPasswordModificationRequest));
+
+        assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.MISMATCH_INPUT_TYPE);
+        verify(updateRepository, never()).updatePassword(any(), any());
+    }
+
+    @Test
     @DisplayName("회원의 이메일과 다른 현재 이메일로 이메일 변경 시 예외 반환")
     public void testModifyEmail_givenMismatchingCurrentEmail_willThrowException() {
         // given
@@ -246,6 +246,7 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
         PasswordModificationRequest request = testPasswordModificationRequest;
 
         given(readRepository.existsByMemberId(testNormalMemberId)).willReturn(true);
+        given(readRepository.getAuthProvider(testNormalMemberId)).willReturn(AuthProvider.BASIC);
         given(readRepository.getMemberPassword(testNormalMemberId)).willReturn(MEMBER_AUTH_BASIC_USER_PW);
         given(encoder.matches(request.currentPw(), MEMBER_AUTH_BASIC_USER_PW)).willReturn(true);
         doNothing().when(updateRepository).updatePassword(testNormalMemberId, Password.create(request.newPw()));

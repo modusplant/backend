@@ -31,7 +31,6 @@ class AgreedTermsTest implements AgreedTermsTestUtils {
     @Test
     @DisplayName("약관 버전 중 하나라도 null이면 EmptyValueException이 발생한다")
     void testCreate_givenNullVersion_willThrowEmptyValueException() {
-        // when & then
         assertThrows(EmptyValueException.class, () -> AgreedTerms.create(null, testAgreedPrivacyPolicy, testAgreedCommunityPolicy));
         assertThrows(EmptyValueException.class, () -> AgreedTerms.create(testAgreedTermsOfUse, null, testAgreedCommunityPolicy));
         assertThrows(EmptyValueException.class, () -> AgreedTerms.create(testAgreedTermsOfUse, testAgreedPrivacyPolicy, null));
@@ -75,7 +74,6 @@ class AgreedTermsTest implements AgreedTermsTestUtils {
     @Test
     @DisplayName("다른 클래스의 인스턴스와 비교 시 false를 반환한다")
     void useEqual_givenObjectOfDifferentClass_willReturnFalse() {
-        // when & then
         assertNotEquals(testAgreedTerms, testAgreedTermsOfUse);
     }
 

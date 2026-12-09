@@ -2,7 +2,6 @@ package kr.modusplant.domains.comment.domain.aggregate;
 
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.*;
-import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentAuthorId;
 import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -24,7 +23,7 @@ public class Comment {
         if(parentPostId == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_POST_ID, "postId"); }
         if(path == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_PATH, "path"); }
         if(replyToPath == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_REPLY_TO_COMMENT_PATH, "replyToPath"); }
-        if(commentAuthorId == null || commentAuthorId instanceof EmptyCommentAuthorId) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "commentAuthorId"); }
+        if(commentAuthorId == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "commentAuthorId"); }
         if(content == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_CONTENT, "content"); }
         return new Comment(parentPostId, path, replyToPath, commentAuthorId, content, CommentStatus.active());
     }
@@ -33,7 +32,7 @@ public class Comment {
         if(parentPostId == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_POST_ID, "postId"); }
         if(path == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_PATH, "path"); }
         if(replyToPath == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_REPLY_TO_COMMENT_PATH, "replyToPath"); }
-        if(commentAuthorId == null || commentAuthorId instanceof EmptyCommentAuthorId) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "commentAuthorId"); }
+        if(commentAuthorId == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "commentAuthorId"); }
         if(content == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_CONTENT, "content"); }
         if(status == null) { throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_STATUS, "status"); }
         return new Comment(parentPostId, path, replyToPath, commentAuthorId, content, status);

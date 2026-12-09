@@ -35,7 +35,11 @@ MemberAdminRestController (dashboard list, dismiss, approve)
 
 | Document | Section | Change |
 |---|---|---|
-| `documents/policy/prohibited-word-filtering-policy.md` | §2.4 | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter null on a row the detector has not marked; `firstReportedAt` and `lastReportedAt` are null on an auto-only row |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter null on a row the detector has not marked; `firstReportedAt` and `lastReportedAt` are null on an auto-only row |
+| `documents/policy/prohibited-word-auto-report-policy.md` | §4 Glossary | **Auto-only row** and **Dashboard row**, each when §3.1 does not already use it |
+
+**From step 12** (§3.3.1): The auto-report policy's §3 Auto-Report Reflection holds §3.1 Targets and Decision and §3.2
+Timing (`MemberEventListener`), and §4 is its Glossary.
 
 ---
 

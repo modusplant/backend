@@ -14,7 +14,6 @@ class VersionUtilsTest {
     @Test
     @DisplayName("유효한 숫자로 문자열 반환")
     void testCreateVersion_givenValidNumbers_willReturnString() {
-        // given & when & then
         assertThat(createVersion(1, 0, 0)).isEqualTo("v1.0.0");
         assertThat(createVersion(1, 10, 0)).isEqualTo("v1.10.0");
     }

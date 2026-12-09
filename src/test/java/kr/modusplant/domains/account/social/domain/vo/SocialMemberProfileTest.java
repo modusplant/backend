@@ -84,14 +84,12 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
     @Test
     @DisplayName("이메일 정보가 다른 프로필은 서로 다른 객체로 취급한다")
     void useEqual_givenDifferentEmail_willReturnFalse() {
-        // when & then
         assertNotEquals(testKakaoSocialMemberProfile, testKakaoSocialMemberProfileWithBasicEmail);
     }
 
     @Test
     @DisplayName("다른 클래스의 인스턴스와 비교 시 false를 반환한다")
     void useEqual_givenObjectOfDifferentClass_willReturnFalse() {
-        // when & then
         assertNotEquals(testKakaoSocialMemberProfile, testKakaoAccountId);
     }
 

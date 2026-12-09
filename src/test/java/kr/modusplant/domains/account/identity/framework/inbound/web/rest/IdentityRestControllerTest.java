@@ -42,7 +42,6 @@ public class IdentityRestControllerTest implements IdentityAuthResponseTestUtils
     @Test
     @DisplayName("본인이 아닌 회원의 인증 정보 조회 시 예외 반환")
     public void testGetAuthInfo_givenNonSelfCaller_willThrowException() {
-        // given & when & then
         NotAccessibleException exception = assertThrows(NotAccessibleException.class,
                 () -> restController.getAuthInfo(MEMBER_BASIC_USER_UUID, MEMBER_BASIC_ADMIN_UUID));
 

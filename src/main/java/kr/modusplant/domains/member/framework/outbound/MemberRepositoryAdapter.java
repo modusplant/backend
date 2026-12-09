@@ -18,11 +18,11 @@ import kr.modusplant.domains.member.usecase.port.repository.MemberRepository;
 import kr.modusplant.domains.post.framework.outbound.jooq.record.PostIsPublishedAndContentRecord;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
 import kr.modusplant.shared.enums.Role;
-import kr.modusplant.shared.framework.aws.event.ImagesRemoveTask;
+import kr.modusplant.shared.framework.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import kr.modusplant.shared.kernel.Nickname;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
@@ -97,7 +97,7 @@ public class MemberRepositoryAdapter implements MemberRepository {
         String opinion = opinionVO.getValue();
 
         List<PostIsPublishedAndContentRecord> posts = postJooqRepository.getPostIsPublishedAndContentsByMemberId(memberId);
-        String[] publishedPostUlids = posts.stream()
+        String[] publishedPostUlidArray = posts.stream()
                 .filter(PostIsPublishedAndContentRecord::isPublished)
                 .map(PostIsPublishedAndContentRecord::ulid)
                 .toArray(String[]::new);
@@ -124,28 +124,27 @@ public class MemberRepositoryAdapter implements MemberRepository {
             eventPublisher.publishEvent(ImagesRemoveTask.create(fileKeysToDelete));
         }
 
-        if (!ArrayUtils.isEmpty(publishedPostUlids)) {
-            eventPublisher.publishEvent(RecentlyViewPostRemoveEvent.create(publishedPostUlids));
-            eventPublisher.publishEvent(PostViewCountRemoveEvent.create(publishedPostUlids));
-        }
-        eventPublisher.publishEvent(RecentlyViewMemberRemoveEvent.create(memberId));
-        eventPublisher.publishEvent(MemberSearchHistoryRemoveEvent.create(memberId));
         Map<String, String> chosenPostUlidCommentPathMap =
                 activitySubjectCommentJooqRepository.getChosenCommentPathsByMemberId(memberId);
-        if (!chosenPostUlidCommentPathMap.isEmpty()) {
-            eventPublisher.publishEvent(CommentChooseCachesRemoveEvent.create(chosenPostUlidCommentPathMap));
+        eventPublisher.publishEvent(MemberWithdrawEvent.create(memberId, chosenPostUlidCommentPathMap));
+        for (int from = 0; from < publishedPostUlidArray.length; from += RedisUtils.KEY_BATCH_SIZE) {
+            eventPublisher.publishEvent(
+                    MemberWithdrawPublishedPostBatchEvent.create(
+                            Arrays.copyOfRange(
+                                    publishedPostUlidArray, from,
+                                    Math.min(from + RedisUtils.KEY_BATCH_SIZE, publishedPostUlidArray.length))));
         }
 
         // 게시글·댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 게시글·댓글 참조)
-        memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlids);
-        if (publishedPostUlids.length != 0) {
-            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(publishedPostUlids);
-            activitySubjectPostJooqRepository.archiveAllByPostUlids(publishedPostUlids);
+        memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
+        if (publishedPostUlidArray.length != 0) {
+            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(publishedPostUlidArray);
+            activitySubjectPostJooqRepository.archiveAllByPostUlids(publishedPostUlidArray);
         }
-        activitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids(memberId, publishedPostUlids);
-        activitySubjectCommentJooqRepository.archiveAllByMemberIdAndPostUlids(memberId, publishedPostUlids);
+        activitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
+        activitySubjectCommentJooqRepository.archiveAllByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
 
-        activitySubjectCommentJooqRepository.deleteAllByMemberIdAndPostUlids(memberId, publishedPostUlids);
+        activitySubjectCommentJooqRepository.deleteAllByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
         if (!posts.isEmpty()) {
             activitySubjectPostJooqRepository.deleteAllByMemberId(memberId);
         }

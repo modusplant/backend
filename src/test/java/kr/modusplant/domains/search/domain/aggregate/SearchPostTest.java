@@ -3,9 +3,7 @@ package kr.modusplant.domains.search.domain.aggregate;
 import kr.modusplant.domains.search.domain.entity.SearchPostOption;
 import kr.modusplant.domains.search.domain.enums.SearchPostSortCondition;
 import kr.modusplant.domains.search.domain.enums.SearchPostTarget;
-import kr.modusplant.domains.search.domain.vo.SearchKeywordSimilarity;
 import kr.modusplant.domains.search.domain.vo.SearchPostId;
-import kr.modusplant.domains.search.domain.vo.SearchPostImportance;
 import kr.modusplant.domains.search.domain.vo.SearchPostPublishedAt;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
@@ -22,7 +20,9 @@ import static kr.modusplant.domains.search.common.util.domain.vo.SearchKeywordTe
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostIdTestUtils.testSearchPostId;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostImportanceTestUtils.testSearchPostImportanceTitle;
 import static kr.modusplant.domains.search.common.util.domain.vo.SearchPostPublishedAtTestUtils.testSearchPostPublishedAt;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchKeywordSimilarityTestUtils.testEmptySearchKeywordSimilarity;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostIdTestUtils.testEmptySearchPostId;
+import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostImportanceTestUtils.testEmptySearchPostImportance;
 import static kr.modusplant.domains.search.common.util.domain.vo.nullobject.EmptySearchPostPublishedAtTestUtils.testEmptySearchPostPublishedAt;
 import static kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -73,7 +73,7 @@ class SearchPostTest {
         // given
         SearchPostOption searchPostOption = SearchPostOption.createRelevanceOption(
                 testSearchPostId, testSearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
         ReflectionTestUtils.setField(searchPostOption, "searchPostImportance", testSearchPostImportanceTitle);
 
         // when
@@ -91,7 +91,7 @@ class SearchPostTest {
         SearchPostOption searchPostOption = SearchPostOption.createRelevanceOption(
                 testSearchPostId, testSearchPostPublishedAt,
                 testSearchPostImportanceTitle, testSearchKeywordSimilarity1);
-        ReflectionTestUtils.setField(searchPostOption, "searchPostImportance", SearchPostImportance.empty());
+        ReflectionTestUtils.setField(searchPostOption, "searchPostImportance", testEmptySearchPostImportance);
 
         // when
         InvalidValueException exception = assertThrows(InvalidValueException.class, () ->
@@ -107,7 +107,7 @@ class SearchPostTest {
         // given
         SearchPostOption searchPostOption = SearchPostOption.createRelevanceOption(
                 testSearchPostId, testSearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
 
         // when
         SearchPost searchPost = SearchPost.create(searchPostOption, testSearchKeyword, testSearchPostTarget, SearchPostSortCondition.LATEST);
@@ -123,7 +123,7 @@ class SearchPostTest {
         // given
         SearchPostOption searchPostOption = SearchPostOption.createRelevanceOption(
                 testSearchPostId, testSearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
 
         // when
         InvalidValueException exception = assertThrows(InvalidValueException.class,
@@ -139,7 +139,7 @@ class SearchPostTest {
         // given
         SearchPostOption searchPostOption = SearchPostOption.createRelevanceOption(
                 testEmptySearchPostId, testEmptySearchPostPublishedAt,
-                SearchPostImportance.empty(), SearchKeywordSimilarity.createEmpty());
+                testEmptySearchPostImportance, testEmptySearchKeywordSimilarity);
 
         // when
         SearchPost searchPost = SearchPost.create(searchPostOption, testSearchKeyword, testSearchPostTarget, SearchPostSortCondition.RELEVANCE);
@@ -180,8 +180,8 @@ class SearchPostTest {
                 SearchPostOption.createRelevanceOption(
                         SearchPostId.create(TEST_POST_ULID),
                         SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                        SearchPostImportance.empty(),
-                        SearchKeywordSimilarity.createEmpty()),
+                        testEmptySearchPostImportance,
+                        testEmptySearchKeywordSimilarity),
                 testSearchKeyword, testSearchPostTarget, SearchPostSortCondition.LATEST);
 
         // when & then
@@ -203,8 +203,8 @@ class SearchPostTest {
                 SearchPostOption.createRelevanceOption(
                         SearchPostId.create(TEST_POST_ULID2),
                         SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                        SearchPostImportance.empty(),
-                        SearchKeywordSimilarity.createEmpty()),
+                        testEmptySearchPostImportance,
+                        testEmptySearchKeywordSimilarity),
                 testSearchKeyword, testSearchPostTarget, SearchPostSortCondition.LATEST);
 
         // when & then
@@ -225,8 +225,8 @@ class SearchPostTest {
                 SearchPostOption.createRelevanceOption(
                         SearchPostId.create(TEST_POST_ULID),
                         SearchPostPublishedAt.create(TEST_POST_PUBLISHED_AT),
-                        SearchPostImportance.empty(),
-                        SearchKeywordSimilarity.createEmpty()),
+                        testEmptySearchPostImportance,
+                        testEmptySearchKeywordSimilarity),
                 testSearchKeyword, testSearchPostTarget, SearchPostSortCondition.LATEST);
 
         // when & then

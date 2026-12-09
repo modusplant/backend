@@ -3,6 +3,7 @@ package kr.modusplant.infrastructure.security.handler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.infrastructure.jwt.dto.TokenPair;
@@ -12,6 +13,8 @@ import kr.modusplant.infrastructure.security.exception.AccountStateException;
 import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.persistence.constant.TableName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -19,6 +22,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -36,8 +42,16 @@ class WriteResponseLoginSuccessHandlerTest {
     private final TokenService tokenService = Mockito.mock(TokenService.class);
     private final JwtCookieProvider cookieProvider = Mockito.mock(JwtCookieProvider.class);
     private final ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-    private final WriteResponseLoginSuccessHandler handler =
-            new WriteResponseLoginSuccessHandler(memberRepository, tokenService, cookieProvider, objectMapper);
+    private final TransactionTemplate transactionTemplate = Mockito.mock(TransactionTemplate.class);
+    private final WriteResponseLoginSuccessHandler handler = new WriteResponseLoginSuccessHandler(
+            memberRepository, tokenService, cookieProvider, objectMapper, transactionTemplate);
+
+    @BeforeEach
+    @SuppressWarnings("unchecked")
+    void setUp() {
+        Mockito.doAnswer(invocation -> ((TransactionCallback<TokenPair>) invocation.getArgument(0))
+                .doInTransaction(Mockito.mock(TransactionStatus.class))).when(transactionTemplate).execute(any());
+    }
 
     @Test
     @DisplayName("기존 회원으로 토큰 발급 및 응답 작성 활동 수행")
@@ -57,7 +71,6 @@ class WriteResponseLoginSuccessHandlerTest {
                 .build();
         Authentication authentication = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         given(authentication.getPrincipal()).willReturn(userDetails);
-        given(memberRepository.existsByUuid(memberUuid)).willReturn(true);
         MemberEntity member = Mockito.mock(MemberEntity.class);
         given(memberRepository.findByUuid(memberUuid)).willReturn(Optional.of(member));
         given(tokenService.issueToken(any(), any(), any(), any()))
@@ -90,13 +103,14 @@ class WriteResponseLoginSuccessHandlerTest {
                 .build();
         Authentication authentication = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         given(authentication.getPrincipal()).willReturn(userDetails);
-        given(memberRepository.existsByUuid(memberUuid)).willReturn(true);
         MemberEntity member = Mockito.mock(MemberEntity.class);
         given(memberRepository.findByUuid(memberUuid)).willReturn(Optional.of(member));
 
         // when & then
         assertThatThrownBy(() -> handler.onAuthenticationSuccess(request, response, authentication))
                 .isInstanceOf(AccountStateException.class);
+        Mockito.verify(member, Mockito.never()).updateLoggedInAt(any());
+        Mockito.verify(memberRepository, Mockito.never()).save(any());
     }
 
     @Test
@@ -112,10 +126,12 @@ class WriteResponseLoginSuccessHandlerTest {
                 .build();
         Authentication authentication = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         given(authentication.getPrincipal()).willReturn(userDetails);
-        given(memberRepository.existsByUuid(memberUuid)).willReturn(false);
+        given(tokenService.issueToken(any(), any(), any(), any()))
+                .willThrow(new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER));
 
         // when & then
         assertThatThrownBy(() -> handler.onAuthenticationSuccess(request, response, authentication))
                 .isInstanceOf(NotFoundEntityException.class);
+        Mockito.verify(memberRepository, Mockito.never()).save(any());
     }
 }

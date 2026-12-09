@@ -23,7 +23,6 @@ class PrimaryCategoryIdTest implements PostTestUtils {
         @Test
         @DisplayName("null UUID일 때 예외 반환")
         void testCreate_givenNullParameter_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> PrimaryCategoryId.create(null));
         }
     }
@@ -35,7 +34,6 @@ class PrimaryCategoryIdTest implements PostTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testPrimaryCategoryId, testPrimaryCategoryId);
             assertEquals(testPrimaryCategoryId.hashCode(), testPrimaryCategoryId.hashCode());
         }
@@ -43,14 +41,12 @@ class PrimaryCategoryIdTest implements PostTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testPrimaryCategoryId,testPostId);
         }
 
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testPrimaryCategoryId, testPrimaryCategoryId2);
         }
 

@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -389,7 +390,7 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         postRepositoryJpaAdapter.deletePostRecentlyViewRecordByPostId(post.getPostId());
 
         // then
-        verify(postRecentlyViewRedisRepository).removePostFromAllMembers(testPostId);
+        verify(postRecentlyViewRedisRepository).removePostsFromAllViewers(List.of(testPostId));
     }
 
 }

@@ -67,6 +67,7 @@ public class NormalCredentialsTest implements NormalCredentialsTestUtils {
         // given
         NormalCredentials credentials = NormalCredentials.createWithString("jeho123@email.com", "myPassword123!");
 
+        // when & then
         assertNotEquals(testNormalCredentials, credentials);
     }
 }

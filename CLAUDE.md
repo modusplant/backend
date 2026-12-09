@@ -64,7 +64,6 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
  └ outbound/
   ├ jpa/ # JPA entities, mappers, Spring Data repos
   ├ jooq/ # jOOQ read repositories
-  ├ persistence/ # jpa/ and jooq/ grouped under one package (account domains)
   ├ redis/ # Redis-backed repositories
   └ scheduler/ # @Scheduled jobs
 ```
@@ -79,21 +78,17 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
 - Infrastructure areas: `advice`, `aop`, `config`, `file`, `jwt`, `monitor`, `normalization`, `security`,
-  `prohibitedword` (all under `infrastructure/<area>/`).
-
-### Technical Design Decisions
-- **JPA vs jOOQ**: JPA/Hibernate for simple DML and dirty-checking; jOOQ for bulk reads, aggregations, and complex joins
-  (eliminates N+1).
-- **jOOQ generated code**: Auto-generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq` package.
-  Never edit manually.
-- **Redis**: Used for multi-purpose caching (e.g. concurrency control) and JWT access-token blacklisting.
+  `prohibited-word` (all under `infrastructure/<area>/`).
+- Path mapping for the infrastructure area whose name differs from its directory name:
+  - `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions
 - **IDs**: Entity identifiers use UUID v4, ULID (via `ulid-creator`), or a DB-managed identity (serial) depending on the
   entity.
-- **Events**: Domain side effects (image removal, abuse-report dashboards, notifications) are decoupled via plain event
-  objects published through Spring's `ApplicationEventPublisher`, defined in each domain's `domain/event/`,
-  `infrastructure/<area>/event/`, and `shared/framework/<library>/event/`.
+- **Events and Tasks**: Side effects are decoupled via plain objects published through Spring's
+  `ApplicationEventPublisher`: event objects (e.g. abuse-report dashboards, notifications) in each domain's
+  `domain/event/`, `infrastructure/<area>/event/`, and `shared/framework/<library>/event/`, and task objects (e.g.
+  image removal, access-token blacklisting) in the matching `task/` directories.
 - **Regex constants**: Regular expressions live in `shared/constant/Regex` — `REGEX_*` for annotations and the
   precompiled `PATTERN_*` for method bodies. Add new expressions there instead of writing them inline. Flyway Java
   migrations under `db/migration` are the exception and keep their own inline patterns.
@@ -128,10 +123,12 @@ then drops that fact. Each level is the parent of each document of a lower level
 
 1. `CLAUDE.md`, `CLAUDE.local.md` — every other document.
 2. A term document under `.claude/documents/term/` — each document that uses its terms.
-3. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
+3. A policy document under `.claude/documents/policy/` whose `Applies to` area contains the areas of other policy
+   documents.
+4. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
    each document on the area its `Applies to` statement names, where the policy applies or the technology is
    implemented.
-4. Every other document; among the rules, all auto-attached by path glob, a baseline rule is the parent of each rule
+5. Every other document; among the rules, all auto-attached by path glob, a baseline rule is the parent of each rule
    whose every path glob it covers (e.g. `main-architecture-details.md` over `main-<kind>-<area>-details.md`,
    `claude-document-format-details.md` over `specification-document-details.md`).
 

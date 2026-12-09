@@ -10,6 +10,7 @@
 
       "Bash(rm -rf ./build/test-results/**)",
 
+      "Bash(git mv*)",
       "Bash(git status --porcelain*)",
       "Bash(git worktree*)",
 
@@ -52,6 +53,8 @@
       "Read(/.idea/**)",
       "Read(**/.settings/**)",
       "Read(/src/main/resources/application-secrets.yml)",
+
+      "Edit(/build/**)",
 
       "Edit(/src/main/resources/application-local.yml)",
       "Edit(/docker-compose.override.yml)",

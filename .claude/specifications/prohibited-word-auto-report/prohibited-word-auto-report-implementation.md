@@ -15,7 +15,7 @@ built on the existing `ProhibitedWordEngine`.
 |---|---|
 | Inspection targets | Published post title and body (create and update); comment content (register and update) |
 | Action | Flag for admin review only; nothing is blocked or given Hidden processing automatically |
-| Report decision | A text is auto-reported when the severity-weighted score of its matches reaches a configurable threshold; the auto-report follows the latest write, so a re-edit below the threshold removes it |
+| Report decision | A text is auto-reported when the severity-weighted score of its matches reaches a configurable threshold; the auto-report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
 | Masking | Post title and body of published posts and drafts (create and update) are masked |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto-report depends only on its target, never on human abuse reports: every flow that hard-deletes a post or comment deletes its auto-reports, and a soft-deleted comment keeps them |
@@ -36,19 +36,19 @@ PostController.createPost/updatePost ┐
 CommentController.register/updateContent ┴→ ProhibitedWordHolder.inspectProhibitedWord per text → ProhibitedWordInspection
  # the write saves the masked text in place of the submitted text
  ↓
-PostController / CommentController after the save, by the write's pooled matches
+PostController / CommentController after the save, by the matches of the write's texts
  ├[published post or comment, with matches or by an update]→ PostProhibitedWordMatchInspectedEvent /
- │ CommentProhibitedWordMatchInspectedEvent (pooled matches, possibly empty; createdAt)
+ │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty; createdAt)
  └[draft, or create or register without matches]→ stop
  ↓ @Async("memberDomainExecutor") @TransactionalEventListener(AFTER_COMMIT)
 MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
  ↓
 ProhibitedWordHolder.detectProhibitedWord(event's matches)
- ├[kill switch off]→ ProhibitedWordDetection.disabled() → stop
- └[kill switch on]→ ProhibitedWordDetection.of(matches, ProhibitedWordProperties)
+ ├[kill switch off]→ ProhibitedWordDetectionResult.DISABLED → stop
+ └[kill switch on]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoReportProperties)
    # score summed from the matched words' severities: reportable at or above the threshold, clean below it
  ↓ in one transaction, if the target still exists
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection, createdAt)
+AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
  └→ AutoAbuseReportRepositoryAdapter (reflect rules)
    ├[reportable]→ auto-report row written, dashboard row given auto marking
    └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
@@ -75,9 +75,15 @@ new.
 - `infrastructure/prohibitedword/`
   - `ProhibitedWordHolder` — existing; gains `inspectProhibitedWord`, which masks a text and returns its matches, and
     `detectProhibitedWord`, which scores matches
+  - `ProhibitedWordMatch` — existing; carries the keyword that matched
   - `ProhibitedWordInspection` — The result of one engine scan of a text: its masked text and its matches
-  - `ProhibitedWordProperties` — `app.moderation.prohibited-word` binding: kill switch, threshold, per-word cap
-  - `ProhibitedWordDetection` — The matches of one write, their score, and the auto-report decision
+  - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, score
+    limit
+  - `ProhibitedWordDetectionResult` — The matches of one write, their score, and the auto-report decision
+- `domains/post/adapter/controller/`
+  - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
+- `domains/member/adapter/listener/`
+  - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto-report
 - `domains/member/framework/outbound/`
   - `AutoAbuseReportRepositoryAdapter` — Applies the auto-report reflect rules
 
@@ -90,11 +96,18 @@ new.
 
 Every step's Claude document changes follow these rules:
 - Paths are relative to `.claude/`.
-- `documents/policy/prohibited-word-filtering-policy.md` holds the prohibited-word policy across domains, and states
-  every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences, without naming the rule
-  that covers it, because a parent document does not depend on its children.
-- The policy uses a term this implementation coins only after its Glossary section defines it, because a coined term
-  needs its own definition in every document that uses it.
+- Three policies hold the prohibited-word policy across domains:
+  - `documents/policy/prohibited-word-matching-policy.md` holds the dictionary and the matching that every other
+    prohibited-word flow acts on, and is the parent of the other two.
+  - `documents/policy/prohibited-word-filtering-policy.md` holds masking and nickname rejection.
+  - `documents/policy/prohibited-word-auto-report-policy.md` holds the score, the auto-report properties, the inspected
+    event publishing, the auto-report reflection, and its display on the dashboards.
+- A fact that both the filtering policy and the auto-report policy need, such as a dictionary entry rule, goes into the
+  matching policy, because neither of them can depend on the other.
+- Each policy states every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences,
+  without naming the rule that covers it, because a parent document does not depend on its children.
+- A policy uses a term this implementation coins only after its own Glossary section or the matching policy defines it,
+  because a coined term needs its own definition in every document that uses it.
 
 ---
 
@@ -104,7 +117,7 @@ Every step's Claude document changes follow these rules:
 |---|---|---|---|
 | 09 | `prohibited-word-auto-report-step-09-scoring-and-properties.md` | Matches returned by masking, score, threshold, and kill switch | — |
 | 10 | `prohibited-word-auto-report-step-10-auto-report-storage.md` | Auto-report tables, dashboard columns, entities, repository port and adapter | 09 |
-| 11 | `prohibited-word-auto-report-step-11-event-publish-sites.md` | Post masking, inspected events, and their publish sites | 09 |
+| 11 | `prohibited-word-auto-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | 09, 10 |
 | 12 | `prohibited-word-auto-report-step-12-detection-listener.md` | Handlers that detect and write | 09, 10, 11 |
 | 13 | `prohibited-word-auto-report-step-13-admin-read-model.md` | Dashboard read models | 10, 12 |
 | 14 | `prohibited-word-auto-report-step-14-data-deletion.md` | Auto-report rows in every deletion flow | 10, 12 |
@@ -127,17 +140,11 @@ Every step's Claude document changes follow these rules:
 
 ## 7. Glossary
 
-- **Engine**: `ProhibitedWordEngine`, which matches an original text against the dictionary
-- **Prohibited word**: A word that is masked, rejected in a nickname, and scored, stored in `prohibited_word`: a
-  profanity, a sexual term, or a non-verbal string such as an emoji
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
   an update
-- **Detection**: A `ProhibitedWordDetection`: the matches of one write, their score, and the auto-report decision
-- **Reportable detection, clean detection**: A detection whose score reaches the auto-report threshold, or one that is
-  neither reportable nor disabled
 - **Auto-report**: A report that the detector writes for admin review while the latest write of its target is
   reportable, stored apart from human abuse reports and never counted in them
 - **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the

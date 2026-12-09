@@ -46,7 +46,6 @@ public class AgreedTermVersionTest implements AgreedTermVersionTestUtils {
     @Test
     @DisplayName("다른 객체로 동등성 비교")
     void testEquals_givenDifferentObject_willReturnFalse() {
-        // given & when & then
         RuntimeException different = new RuntimeException();
         assertNotEquals(testAgreedTermsOfUse, different);
     }
@@ -54,7 +53,6 @@ public class AgreedTermVersionTest implements AgreedTermVersionTestUtils {
     @Test
     @DisplayName("동일하고 다른 프로퍼티를 지닌 객체로 동등성 비교")
     void testEquals_givenDifferentProperty_willReturnFalse() {
-        // given & when & then
         assertNotEquals(testAgreedTermsOfUse, testAgreedCommunityPolicy);
     }
 

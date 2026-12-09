@@ -42,7 +42,6 @@ class ActorTest {
         @Test
         @DisplayName("닉네임이 null일 때 예외 반환")
         void testFromUuidWithNickname_givenNullNickname_willThrowException() {
-            // given & when & then
             assertThrows(EmptyValueException.class, () ->
                     Actor.fromUuidWithNickname(TEST_NOTIFICATION_ACTOR_ID, null));
         }
@@ -50,7 +49,6 @@ class ActorTest {
         @Test
         @DisplayName("닉네임 패턴 위반 시 예외 반환")
         void testFromUuidWithNickname_givenInvalidNicknamePattern_willThrowException() {
-            // given & when & then
             assertThrows(InvalidValueException.class, () ->
                     Actor.fromUuidWithNickname(TEST_NOTIFICATION_ACTOR_ID, "@@@잘못된닉네임@@@"));
         }

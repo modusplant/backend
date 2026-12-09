@@ -62,7 +62,7 @@ class SearchRestControllerTest {
                         TEST_COMM_SECONDARY_CATEGORIES_ID,
                         TEST_POST_ULID,
                         TEST_POST_PUBLISHED_AT,
-                        SearchPostImportance.title().getValueIfNotEmpty(),
+                        SearchPostImportance.title().getValue(),
                         TEST_SEARCH_KEYWORD_SIMILARITY_1,
                         TEST_SEARCH_POST_SIZE,
                         testDefaultMemberUserDetailsBuilder.build()

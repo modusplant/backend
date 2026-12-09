@@ -62,7 +62,7 @@ this flow and is described narratively below for workflow completeness; its deta
     request carries the code obtained with the `SIGNOUT` intent, and `domains/member`'s `MemberSocialTranslator` first
     verifies through the social domain's `SocialIdentityRepository` that the account is a pure social account of the
     requested provider, then calls `SocialIdentityLinkController` to exchange the fresh code for a provider access
-    token. The token is revoked by the social domain's `SocialEventListener` on a `SocialAccessRevokeEvent` handled
+    token. The token is revoked by the social domain's `SocialEventListener` on a `SocialAccessRevokeTask` handled
     asynchronously after the withdrawal transaction commits; a revocation failure is logged only.
 
 ---
@@ -99,10 +99,9 @@ this flow and is described narratively below for workflow completeness; its deta
 | `redirect_uri` | RFC 6749 §3.1.2, §4.1.3 | The frontend derives it from the page origin (`{origin}/oauth/{provider}/callback`); the backend sends its configured `redirect_uri` on exchange and the provider enforces the match. The backend value is the `local-redirect-uri` override when the caller runs in local mode and the property is set, else `redirect-uri`; local mode is fixed per REST controller (`LocalSocialIdentityRestController` only, which the frontend targets via its `/api/v1/local/...` endpoints when `NEXT_PUBLIC_ENVIRONMENT=local`) or derived from the active `local` profile (`MemberSocialTranslator`) | Delegated to provider |
 | Scope | RFC 6749 §3.3, OIDC Core §3.1.2.1 | Set by the frontend and not enforced server-side. Google: `email profile` without the `openid` value OIDC requires, although the backend depends on an `id_token`. Kakao: no `scope` parameter, so ID-token issuance depends on OpenID Connect being activated for the Kakao app | Not conformant (Google) |
 | Authorization code grant | RFC 6749 §4.1 | Frontend obtains the authorization code; backend exchanges it server-side | Implemented |
-| Authorization error response | RFC 6749 §4.1.2.1 | The frontend callback page handles only `error=access_denied` (returns to login); other `error` values leave the page idle | Partially implemented |
 | Implicit grant | RFC 6749 §4.2 (legacy) | Not used; the flow is authorization-code only | Not applicable |
 | Token response | RFC 6749 §5.1 | Only `access_token` and `id_token` are mapped (`SocialToken`); `token_type`, `expires_in`, `refresh_token`, and `scope` are discarded | Partially implemented |
-| Token error response | RFC 6749 §5.2 | On HTTP 400/401/500, `error`/`error_description` are parsed (`OAuthErrorResponse`) and rethrown as `OAuthRequestFailException` | Implemented |
+| Token error response | RFC 6749 §5.2 | On HTTP 400/401/500, `error`/`error_description` are parsed (`OAuthErrorResponse`) and rethrown as `OAuthRequestFailException` by `GoogleAuthClient` and `KakaoAuthClient` | Implemented |
 | Provider refresh token | RFC 6749 §6 | Any provider refresh token in the token response is discarded; none is stored or used | Not implemented |
 | CSRF/replay protections (`state`, PKCE, `nonce`) | RFC 6749 §10.12, RFC 7636, OIDC Core §3.1.2.1 | The frontend's `state` is a Base64-encoded JSON intent (`LOGIN`, `LINK`, `UNLINK`, `UNLINK_AND_SIGNOUT`, `SIGNOUT`) used only to route the callback, with no signature, randomness, or stored-value check (an unparsable value falls back to `LOGIN`); PKCE and `nonce` are absent on both frontend and backend | Not implemented |
 | Bearer access-token usage | RFC 6750 §2.1 | The provider access token is sent as `Authorization: Bearer` only to the Kakao unlink API | Implemented (Kakao only) |

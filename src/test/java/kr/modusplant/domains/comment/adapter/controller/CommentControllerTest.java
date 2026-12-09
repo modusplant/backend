@@ -85,7 +85,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         // given
         CommentOfPostResponse response = Mockito.mock(CommentOfPostResponse.class);
         given(queryRepository.findByPost(ParentPostId.create(TEST_POST_ULID),
-                CommentAuthorId.fromNullableUuid(MEMBER_BASIC_USER_UUID)))
+                CommentViewerId.create(MEMBER_BASIC_USER_UUID)))
                 .willReturn(List.of(testCommentOfPostReadModel));
         given(mapper.toCommentOfPostResponse(testCommentOfPostReadModel)).willReturn(response);
 
@@ -102,7 +102,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     void testGatherByPost_V1_givenAnonymousViewer_willReturnResponse() {
         // given
         CommentOfPostResponse response = Mockito.mock(CommentOfPostResponse.class);
-        given(queryRepository.findByPost(ParentPostId.create(TEST_POST_ULID), CommentAuthorId.fromNullableUuid(null)))
+        given(queryRepository.findByPost(ParentPostId.create(TEST_POST_ULID), CommentViewerId.create(null)))
                 .willReturn(List.of(testCommentOfPostReadModel));
         given(mapper.toCommentOfPostResponse(testCommentOfPostReadModel)).willReturn(response);
 
@@ -117,7 +117,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     @DisplayName("댓글이 없는 게시글 조회 시 빈 응답 반환")
     void testGatherByPost_V1_givenPostWithNoComments_willReturnResponse() {
         // given
-        given(queryRepository.findByPost(any(ParentPostId.class), any(CommentAuthorId.class)))
+        given(queryRepository.findByPost(any(ParentPostId.class), any(CommentViewerId.class)))
                 .willReturn(Collections.emptyList());
 
         // when
@@ -184,7 +184,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         CommentOfPostResponse secondResponse = Mockito.mock(CommentOfPostResponse.class);
         CommentOfPostResponse thirdResponse = Mockito.mock(CommentOfPostResponse.class);
         given(queryRepository.findByPost(ParentPostId.create(TEST_POST_ULID), null, CommentPageSize.create(2),
-                CommentAuthorId.fromNullableUuid(MEMBER_BASIC_USER_UUID)))
+                CommentViewerId.create(MEMBER_BASIC_USER_UUID)))
                 .willReturn(List.of(firstReadModel, secondReadModel, thirdReadModel));
         given(mapper.toCommentOfPostResponse(firstReadModel)).willReturn(firstResponse);
         given(mapper.toCommentOfPostResponse(secondReadModel)).willReturn(secondResponse);
@@ -211,7 +211,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         CommentOfPostReadModel readModel = Mockito.mock(CommentOfPostReadModel.class);
         CommentOfPostResponse response = Mockito.mock(CommentOfPostResponse.class);
         given(queryRepository.findByPost(ParentPostId.create(TEST_POST_ULID), CommentPath.create("3"),
-                CommentPageSize.create(2), CommentAuthorId.fromNullableUuid(null)))
+                CommentPageSize.create(2), CommentViewerId.create(null)))
                 .willReturn(List.of(readModel));
         given(mapper.toCommentOfPostResponse(readModel)).willReturn(response);
         given(response.path()).willReturn("4");
@@ -232,7 +232,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     @DisplayName("댓글이 없는 게시글 커서 조회 시 CommentCursorPageResponse 반환")
     void testGatherByPost_V2_givenPostWithNoComments_willReturnCommentCursorPageResponse() {
         // given
-        given(queryRepository.findByPost(any(ParentPostId.class), any(), any(CommentPageSize.class), any(CommentAuthorId.class)))
+        given(queryRepository.findByPost(any(ParentPostId.class), any(), any(CommentPageSize.class), any(CommentViewerId.class)))
                 .willReturn(Collections.emptyList());
 
         // when

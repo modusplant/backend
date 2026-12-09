@@ -15,7 +15,7 @@ import java.util.function.IntPredicate;
 
 import static kr.modusplant.infrastructure.config.icu4j.Icu4jConfig.*;
 import static kr.modusplant.infrastructure.normalization.TextNormalizationCharacterMap.*;
-import static kr.modusplant.infrastructure.normalization.TextNormalizationHelper.*;
+import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.*;
 
 @Component
 public class TextNormalizer {

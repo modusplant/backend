@@ -2,8 +2,8 @@ package kr.modusplant.domains.member.adapter.listener;
 
 import kr.modusplant.domains.member.adapter.helper.MemberValidationHelper;
 import kr.modusplant.domains.member.common.util.domain.event.CommentAbuseReportEventTestUtils;
-import kr.modusplant.domains.member.common.util.domain.event.CommentChooseCacheRemoveEventTestUtils;
-import kr.modusplant.domains.member.common.util.domain.event.CommentChooseCachesRemoveEventTestUtils;
+import kr.modusplant.domains.member.common.util.domain.event.CommentChooseRollbackEventTestUtils;
+import kr.modusplant.domains.member.common.util.domain.event.MemberWithdrawEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.event.PostAbuseReportEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils;
 import kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils;
@@ -32,7 +32,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentAbuseReportEventTestUtils,
-        CommentChooseCacheRemoveEventTestUtils, CommentChooseCachesRemoveEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
+        CommentChooseRollbackEventTestUtils, MemberWithdrawEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
         ReportTimeTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
@@ -135,9 +135,9 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
 
     @Test
     @DisplayName("댓글 채택 캐시 제거 이벤트로 채택 캐시 제거 시 활동 수행")
-    void testRemoveChosenCommentCache_givenCommentChooseCacheRemoveEvent_willProcessAction() {
+    void testRemoveChosenCommentCache_givenCommentChooseRollbackEvent_willProcessAction() {
         // when
-        memberEventListener.removeChosenCommentCache(testCommentChooseCacheRemoveEvent);
+        memberEventListener.removeChosenCommentCache(testCommentChooseRollbackEvent);
 
         // then
         verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
@@ -151,14 +151,14 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
                 .removeChooseCache(testActivitySubjectCommentId);
 
         // when & then
-        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentChooseCacheRemoveEvent));
+        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentChooseRollbackEvent));
     }
 
     @Test
-    @DisplayName("댓글 채택 캐시 일괄 제거 이벤트로 채택 캐시 제거 시 활동 수행")
-    void testRemoveChosenCommentCaches_givenCommentChooseCachesRemoveEvent_willProcessAction() {
+    @DisplayName("회원 탈퇴 이벤트로 채택 캐시 일괄 제거 시 활동 수행")
+    void testRemoveChosenCommentCaches_givenMemberWithdrawEvent_willProcessAction() {
         // when
-        memberEventListener.removeChosenCommentCaches(testCommentChooseCachesRemoveEvent);
+        memberEventListener.removeChosenCommentCaches(testMemberWithdrawEvent);
 
         // then
         verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
@@ -172,6 +172,6 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
                 .removeChooseCache(testActivitySubjectCommentId);
 
         // when & then
-        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCaches(testCommentChooseCachesRemoveEvent));
+        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCaches(testMemberWithdrawEvent));
     }
 }

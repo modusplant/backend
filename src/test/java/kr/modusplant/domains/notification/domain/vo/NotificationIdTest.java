@@ -42,7 +42,6 @@ class NotificationIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("유효한 ULID로 NotificationId 반환")
         void testCreate_givenUlid_willReturnNotificationId() {
-            // then
             assertFalse(StringUtils.isBlank(testNotificationId.getValue()));
             assertFalse(testNotificationId.getValue().length() != 26);
             assertTrue(testNotificationId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
@@ -53,7 +52,6 @@ class NotificationIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("null이나 빈 ULID일 때 예외 반환")
         void testCreate_givenNullOrEmptyNotificationId_willThrowException() {
-            // when & then
             assertThrows(EmptyValueException.class, () -> NotificationId.create(null));
             assertThrows(EmptyValueException.class, () -> NotificationId.create(""));
             assertThrows(EmptyValueException.class, () -> NotificationId.create("   "));
@@ -62,7 +60,6 @@ class NotificationIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("유효하지 않은 ULID일 때 예외 반환")
         void testCreate_givenInvalidUlid_willThrowException() {
-            // when & then
             assertThrows(InvalidValueException.class, () -> NotificationId.create("01K59D7R5ZT51X9HVZXGK4A6W")); // 25자
             assertThrows(InvalidValueException.class, () -> NotificationId.create("01K59D7R5ZT51X9HVZXGK4A6W@")); // 유효하지 않은 문자 @포함
         }
@@ -75,7 +72,6 @@ class NotificationIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testNotificationId, testNotificationId);
             assertEquals(testNotificationId.hashCode(), testNotificationId.hashCode());
         }
@@ -83,14 +79,12 @@ class NotificationIdTest implements NotificationTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testNotificationId, testNotificationActionCommentAdded);
         }
 
         @Test
         @DisplayName("다른 프로퍼티 인스턴스로 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testNotificationId, NotificationId.generate());
         }
     }

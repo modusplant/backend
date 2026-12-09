@@ -34,26 +34,6 @@ public class DefaultUserDetails implements UserDetails {
     @Override
     public List<GrantedAuthority> getAuthorities() { return authorities; }
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-
     public static DefaultUserDetailsBuilder builder() { return new DefaultUserDetailsBuilder(); }
 
     public static class DefaultUserDetailsBuilder {
@@ -101,7 +81,7 @@ public class DefaultUserDetails implements UserDetails {
             return this;
         }
 
-        public DefaultUserDetailsBuilder email(List<GrantedAuthority> authorities) {
+        public DefaultUserDetailsBuilder authorities(List<GrantedAuthority> authorities) {
             this.authorities = authorities;
             return this;
         }

@@ -64,7 +64,7 @@ public class SearchPostController {
         );
 
         SearchResultListSize searchResultListSize = SearchResultListSize.create(record.size());
-        SearcherId searcherIdVO = SearcherId.fromUuid(record.memberId());
+        SearcherId searcherIdVO = SearcherId.create(record.memberId());
         int resultListSize = searchResultListSize.getValue();
         UUID searcherId = searcherIdVO.getValue();
         List<SearchPostReadModel> readModels;

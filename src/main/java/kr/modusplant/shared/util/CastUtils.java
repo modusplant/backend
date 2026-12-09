@@ -1,8 +1,12 @@
 package kr.modusplant.shared.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.List;
 
-public abstract class CastUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class CastUtils {
     public static List<String> downcastToStringList(Object object) {
         if (object instanceof List<?> list) {
             list.forEach(

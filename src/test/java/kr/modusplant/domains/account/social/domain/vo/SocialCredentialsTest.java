@@ -19,7 +19,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("유효한 provider와 providerId로 SocialCredentials를 생성한다")
     void testCreate_givenValidProviderAndProviderId_willReturnSocialCredentials() {
-        // when & then
         SocialCredentials kakaoCredentials = SocialCredentials.create(AuthProvider.KAKAO, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID);
         SocialCredentials googleCredentials = SocialCredentials.create(AuthProvider.GOOGLE, MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID);
 
@@ -35,7 +34,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("빈 provider와 providerId로 생성 시 예외 발생")
     void testCreate_givenNullProviderOrProviderId_willThrowException() {
-        // when & then
         EmptyValueException providerException = assertThrows(EmptyValueException.class, () -> SocialCredentials.create(null, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID));
         EmptyValueException providerIdException1 = assertThrows(EmptyValueException.class, () -> SocialCredentials.create(AuthProvider.KAKAO, null));
         EmptyValueException providerIdException2 = assertThrows(EmptyValueException.class, () -> SocialCredentials.create(AuthProvider.KAKAO, ""));
@@ -50,7 +48,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("BASIC provider로 생성 시 예외 발생")
     void testCreate_givenBasicProvider_willThrowException() {
-        // when & then
         InvalidValueException exception = assertThrows(InvalidValueException.class, () -> SocialCredentials.create(AuthProvider.BASIC, "12345"));
         assertThat(exception.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
     }
@@ -58,7 +55,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("유효하지 않은 길이의 providerId로 생성 시 예외 발생")
     void testCreate_givenInvalidProviderIdLength_willThrowException() {
-        // when & then
         InvalidValueException kakaoException = assertThrows(InvalidValueException.class, () -> SocialCredentials.create(AuthProvider.KAKAO, "123456789"));
         InvalidValueException googleException = assertThrows(InvalidValueException.class, () -> SocialCredentials.create(AuthProvider.GOOGLE, "12345678901234567890"));
         assertThat(kakaoException.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
@@ -123,7 +119,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("isKakao로 Kakao provider 확인")
     void testIsKakao_givenKakaoProvider_willReturnTrue() {
-        // when & then
         assertTrue(testKakaoSocialCredentials.isKakao());
         assertFalse(testGoogleSocialCredentials.isKakao());
         assertTrue(testBasicKakaoSocialCredentials.isKakao());
@@ -133,7 +128,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("isGoogle로 Google provider 확인")
     void testIsGoogle_givenGoogleProvider_willReturnTrue() {
-        // when & then
         assertTrue(testGoogleSocialCredentials.isGoogle());
         assertFalse(testKakaoSocialCredentials.isGoogle());
         assertTrue(testBasicGoogleSocialCredentials.isGoogle());
@@ -143,7 +137,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("isLinked로 연동된 provider 확인")
     void testIsLinked_givenLinkedProvider_willReturnTrue() {
-        // when & then
         assertTrue(testBasicKakaoSocialCredentials.isLinked());
         assertTrue(testBasicGoogleSocialCredentials.isLinked());
         assertFalse(testKakaoSocialCredentials.isLinked());
@@ -153,7 +146,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("isPureBasic으로 BASIC provider 확인")
     void testIsPureBasic_givenBasicProvider_willReturnTrue() {
-        // when & then
         assertTrue(testBasicSocialCredentials.isPureBasic());
         assertFalse(testKakaoSocialCredentials.isPureBasic());
         assertFalse(testGoogleSocialCredentials.isPureBasic());
@@ -164,7 +156,6 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
     @Test
     @DisplayName("isPureSocial로 Social provider 확인")
     void testIsPureSocial_givenSocialProvider_willReturnTrue() {
-        // when & then
         assertFalse(testBasicSocialCredentials.isPureSocial());
         assertTrue(testKakaoSocialCredentials.isPureSocial());
         assertTrue(testGoogleSocialCredentials.isPureSocial());

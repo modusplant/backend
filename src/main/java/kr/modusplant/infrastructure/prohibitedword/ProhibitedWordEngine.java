@@ -18,7 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationHelper.isAsciiLowerCaseLetter;
+import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.isAsciiLowerCaseLetter;
 import static kr.modusplant.infrastructure.normalization.TextNormalizationType.*;
 
 public final class ProhibitedWordEngine {
@@ -138,7 +138,8 @@ public final class ProhibitedWordEngine {
                             lightlyNormalizedView, asciiLowerCaseRuns, keywordMatchStart, keywordMatchEnd)) {
                         continue;
                     }
-                    ProhibitedWordMatch prohibitedWordMatch = new ProhibitedWordMatch(prohibitedWord, textNormalizationType,
+                    ProhibitedWordMatch prohibitedWordMatch = new ProhibitedWordMatch(prohibitedWord,
+                            keywordMatch.keyword(), textNormalizationType,
                             view.getOriginalStart(keywordMatchStart), view.getOriginalEnd(keywordMatchEnd - 1));
                     if (!overlapsSameWordWithKeptMatch(keptOriginalSpans, prohibitedWordMatch)) {
                         keptMatches.add(prohibitedWordMatch);

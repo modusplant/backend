@@ -29,7 +29,6 @@ class EmailTest implements EmailTestUtils {
     @Test
     @DisplayName("null이나 빈 문자열로 이메일 생성 시 예외 반환")
     void testCreate_givenEmptyEmail_willThrowException() {
-        // given & when & then
         EmptyValueException nullException = assertThrows(EmptyValueException.class, () -> Email.create(null));
         EmptyValueException emptyException = assertThrows(EmptyValueException.class, () -> Email.create(""));
         EmptyValueException blankException = assertThrows(EmptyValueException.class, () -> Email.create("   "));
@@ -41,7 +40,6 @@ class EmailTest implements EmailTestUtils {
     @Test
     @DisplayName("유효하지 않은 문자열로 이메일 생성 시 예외 반환")
     void testCreate_givenInvalidEmailFormat_willThrowException() {
-        // given & when & then
         InvalidValueException noLocalPartException = assertThrows(InvalidValueException.class, () -> Email.create("invalid-email"));
         InvalidValueException emptyLocalPartException = assertThrows(InvalidValueException.class, () -> Email.create("@example.com"));
         assertThat(noLocalPartException.getErrorCode()).isEqualTo(KernelErrorCode.INVALID_EMAIL_FORMAT);

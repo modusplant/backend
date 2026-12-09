@@ -2,7 +2,6 @@ package kr.modusplant.domains.comment.domain.vo;
 
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentAuthorIdTestUtils;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
-import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentAuthorId;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import org.junit.jupiter.api.DisplayName;
@@ -39,25 +38,6 @@ class CommentAuthorIdTest implements CommentAuthorIdTestUtils {
         assertEquals(CommentErrorCode.EMPTY_COMMENT_AUTHOR, result.getErrorCode());
     }
 
-    @Test
-    @DisplayName("null인 UUID로 null 허용 작성자 id 생성 시 EmptyCommentAuthorId 반환")
-    void testFromNullableUuid_givenNull_willReturnEmptyCommentAuthorId() {
-        // when
-        CommentAuthorId result = CommentAuthorId.fromNullableUuid(null);
-
-        // then
-        assertThat(result).isSameAs(EmptyCommentAuthorId.create());
-    }
-
-    @Test
-    @DisplayName("유효한 UUID로 null 허용 작성자 id 생성 시 CommentAuthorId 반환")
-    void testFromNullableUuid_givenValidUuid_willReturnCommentAuthorId() {
-        // when
-        CommentAuthorId result = CommentAuthorId.fromNullableUuid(MEMBER_BASIC_USER_UUID);
-
-        // then
-        assertThat(result).isEqualTo(testCommentAuthorId);
-    }
 
     @Test
     @DisplayName("유효한 문자열로 작성자 id 생성 시 CommentAuthorId 반환")

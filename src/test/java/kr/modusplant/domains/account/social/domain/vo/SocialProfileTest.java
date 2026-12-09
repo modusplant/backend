@@ -51,21 +51,18 @@ class SocialProfileTest implements SocialProfileTestUtils {
     @Test
     @DisplayName("다른 프로퍼티(닉네임)를 가진 인스턴스에 대한 equals 호출은 false를 반환한다")
     void useEqual_givenDifferentNickname_willReturnFalse() {
-        // when & then
         assertNotEquals(testKakaoSocialProfile, testKakaoSocialProfileWithBasicEmail);
     }
 
     @Test
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출은 false를 반환한다")
     void useEqual_givenObjectOfDifferentClass_willReturnFalse() {
-        // when & then
         assertNotEquals(testKakaoSocialProfile, testKakaoUserEmail);
     }
 
     @Test
     @DisplayName("null과 비교 시 false를 반환한다")
     void useEqual_givenNull_willReturnFalse() {
-        // when & then
         assertNotEquals(null, testKakaoSocialProfile);
     }
 

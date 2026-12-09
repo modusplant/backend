@@ -3,7 +3,6 @@ package kr.modusplant.infrastructure.security.handler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.infrastructure.jwt.dto.TokenPair;
@@ -15,14 +14,13 @@ import kr.modusplant.infrastructure.security.util.SecurityResponseUtils;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.enums.GeneralSuccessCode;
 import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.framework.jpa.exception.enums.EntityErrorCode;
-import kr.modusplant.shared.persistence.constant.TableName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -36,6 +34,7 @@ public class WriteResponseLoginSuccessHandler implements AuthenticationSuccessHa
     private final TokenService tokenService;
     private final JwtCookieProvider cookieProvider;
     private final ObjectMapper objectMapper;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -43,10 +42,14 @@ public class WriteResponseLoginSuccessHandler implements AuthenticationSuccessHa
                                         Authentication authentication) throws IOException {
         DefaultUserDetails currentMember = (DefaultUserDetails) authentication.getPrincipal();
 
-        updateMemberLoggedInAt(currentMember.getUuid());
+        Role currentMemberRole = getRole(currentMember);
 
-        TokenPair loginTokenPair = tokenService.issueToken(
-                currentMember.getUuid(), currentMember.getNickname(), currentMember.getEmail(), getRole(currentMember));
+        TokenPair loginTokenPair = transactionTemplate.execute(status -> {
+            TokenPair issuedTokenPair = tokenService.issueToken(
+                    currentMember.getUuid(), currentMember.getNickname(), currentMember.getEmail(), currentMemberRole);
+            updateMemberLoggedInAt(currentMember.getUuid());
+            return issuedTokenPair;
+        });
 
         SecurityResponseUtils.writeResponse(
                 response, GeneralSuccessCode.GENERIC_SUCCESS.getHttpStatus(),
@@ -71,12 +74,6 @@ public class WriteResponseLoginSuccessHandler implements AuthenticationSuccessHa
     }
 
     private void updateMemberLoggedInAt(UUID currentMemberUuid) {
-        if (currentMemberUuid == null) {
-            return;
-        }
-        if (!memberRepository.existsByUuid(currentMemberUuid)) {
-            throw new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER);
-        }
         MemberEntity memberEntity = memberRepository.findByUuid(currentMemberUuid).orElseThrow();
         memberEntity.updateLoggedInAt(LocalDateTime.now());
         memberRepository.save(memberEntity);

@@ -11,4 +11,8 @@ public interface PostRecentlyViewRepository {
     List<PostId> getRecentlyViewPostIds(UUID memberUuid, int page, int size);
 
     long getTotalRecentlyViewPosts(UUID memberUuid);
+
+    void removeMemberFromAllPostView(UUID memberUuid);
+
+    void removePostsFromAllViewers(List<PostId> postIds);
 }

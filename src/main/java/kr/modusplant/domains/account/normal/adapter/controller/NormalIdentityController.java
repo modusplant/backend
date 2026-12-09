@@ -83,9 +83,7 @@ public class NormalIdentityController {
     @Transactional
     public void modifyEmail(UUID memberUuid, EmailModificationRequest request) {
         Email storedEmail = readRepository.getMemberEmail(AccountId.create(memberUuid));
-        if (storedEmail == null) {
-            throw new NotFoundEntityException(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT, TableName.SITE_MEMBER_AUTH);
-        } else if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
+        if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if (!storedEmail.equals(Email.create(request.currentEmail()))) {
             throw new InvalidValueException(GeneralErrorCode.INVALID_INPUT, "currentEmail");
@@ -98,6 +96,8 @@ public class NormalIdentityController {
     public void modifyPassword(UUID memberUuid, PasswordModificationRequest request) {
         if(!readRepository.existsByMemberId(AccountId.create(memberUuid))) {
             throw new NotFoundEntityException(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT, TableName.SITE_MEMBER_AUTH);
+        } else if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
+            throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if(!isPasswordsMatch(AccountId.create(memberUuid), Password.create(request.currentPw()))) {
             throw new InvalidValueException(SecurityErrorCode.BAD_PASSWORD, request.currentPw());
         } else {

@@ -64,7 +64,8 @@ document names start with.
 6. Reference Documents: one table row per reference document, giving its name and what it holds; only when the
    implementation has one.
 7. Glossary: follows the **Glossary** rule of `CLAUDE.local.md`, except that every term that two or more documents of
-   the spec use is kept here instead of under `.claude/documents/term/`.
+   the spec use and that no document of a Claude document hierarchy defines is kept here instead of under
+   `.claude/documents/term/`.
 
 ### 4.2 Content Rules
 
@@ -101,7 +102,8 @@ document names start with.
      exists only when it holds one of these.
 4. Technical Details: subsections as the step needs.
 5. Other Implementation Requirements
-6. Glossary: only the terms that no other document of the spec uses, and only when the step document has one.
+6. Glossary: only the terms that no other document of the spec uses and that no document of a Claude document
+   hierarchy defines, and only when the step document has one.
 
 ### 5.2 Content Rules
 
@@ -118,6 +120,11 @@ document names start with.
   `**From step <NN>** (§<section>):` block that names the source section and gives only the gist the step needs.
 - When several steps change the same section of a document, each step's Claude Document Changes give only the part of
   the change that its own implementation needs, so each step's changes apply independently of the other steps.
+- When a step's code departs from what its Claude Document Changes write into a document under `.claude/documents/`,
+  and a later step resolves the departure, the step's Claude Document Changes also state the departure in that
+  document's `Known Issues` section, as an issue to be resolved later without naming the step. The section is the
+  document's last one, or the one right above its Glossary. The resolving step designs the code change that resolves
+  the departure, and its Claude Document Changes remove the entry, with the section when no entry is left.
 - The implementation document's content rules on left-out content, files outside the repository root, and
   abbreviations apply as well.
 

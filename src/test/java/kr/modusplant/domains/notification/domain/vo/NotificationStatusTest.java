@@ -33,7 +33,6 @@ class NotificationStatusTest implements NotificationTestUtils {
         @Test
         @DisplayName("statusType이 null일 때 예외 반환")
         void testCreate_givenNull_willThrowException() {
-            // when & then
             EmptyValueException exception = assertThrows(EmptyValueException.class,
                     () -> NotificationStatus.create(null));
 
@@ -78,7 +77,6 @@ class NotificationStatusTest implements NotificationTestUtils {
         @Test
         @DisplayName("같은 객체로 참 반환")
         void testEquals_givenSameObject_willReturnTrue() {
-            // when & then
             assertEquals(testNotificationStatusUnread, testNotificationStatusUnread);
             assertEquals(testNotificationStatusUnread.hashCode(), testNotificationStatusUnread.hashCode());
         }
@@ -86,14 +84,12 @@ class NotificationStatusTest implements NotificationTestUtils {
         @Test
         @DisplayName("다른 클래스 인스턴스로 거짓 반환")
         void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
-            // when & then
             assertNotEquals(testNotificationStatusUnread, testNotificationId);
         }
 
         @Test
         @DisplayName("다른 상태일 때 거짓 반환")
         void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-            // when & then
             assertNotEquals(testNotificationStatusUnread, NotificationStatus.read());
             assertNotEquals(testNotificationStatusRead, NotificationStatus.unread());
         }

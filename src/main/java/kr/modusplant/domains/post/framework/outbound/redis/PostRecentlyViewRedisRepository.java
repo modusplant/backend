@@ -2,48 +2,64 @@ package kr.modusplant.domains.post.framework.outbound.redis;
 
 import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.usecase.port.repository.PostRecentlyViewRepository;
+import kr.modusplant.shared.framework.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.Cursor;
-import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.stereotype.Repository;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Repository
 @RequiredArgsConstructor
 public class PostRecentlyViewRedisRepository implements PostRecentlyViewRepository {
-    private static final String KEY_FORMAT = "recentlyView:member:%s:posts";
-    private static final String KEY_PATTERN = "recentlyView:member:*:posts";
-    private static final int SCAN_BATCH_SIZE = 1000;
-    private static final long TTL_DAYS = 7;          // TTL 7일
+    // recentlyView:member:{uuid}:posts - 회원이 본 게시글 ULID와 조회 시각(초)
+    private static final String MEMBER_POSTS_KEY_FORMAT = "recentlyView:member:%s:posts";
+    // recentlyView:post:{ulid}:viewers - 게시글을 본 회원 UUID와 조회 시각(초)
+    private static final String POST_VIEWERS_KEY_FORMAT = "recentlyView:post:%s:viewers";
+    // 조회 기록은 마지막 조회 후 7일까지만 유효
+    private static final long RETENTION_SECONDS = Duration.ofDays(7).toSeconds();
+
+    // 두 키에 같은 조회 쌍을 함께 기록하고, 보존 기간이 지난 원소 정리와 TTL 갱신을 한 스크립트에서 실행
+    // KEYS[1]: 회원 키, KEYS[2]: 게시글 키, ARGV[1]: 게시글 ULID, ARGV[2]: 회원 UUID, ARGV[3]: 조회 시각, ARGV[4]: 보존 기간
+    private static final RedisScript<Long> RECORD_VIEW_SCRIPT = new DefaultRedisScript<>(
+            "local expireBefore = '(' .. (tonumber(ARGV[3]) - tonumber(ARGV[4])) "
+                    + "redis.call('ZADD', KEYS[1], ARGV[3], ARGV[1]) "
+                    + "redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', expireBefore) "
+                    + "redis.call('EXPIRE', KEYS[1], ARGV[4]) "
+                    + "redis.call('ZADD', KEYS[2], ARGV[3], ARGV[2]) "
+                    + "redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', expireBefore) "
+                    + "redis.call('EXPIRE', KEYS[2], ARGV[4]) "
+                    + "return 1",
+            Long.class
+    );
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    // 조회 기록 저장
     public void recordViewPost(UUID memberUuid, PostId postId) {
         if (memberUuid == null) {
             return;
         }
-        double score = System.currentTimeMillis() / 1000.0;
-        String key = generatedKey(memberUuid);
-
-        // 조회 기록 업데이트
-        stringRedisTemplate.opsForZSet().add(key,postId.getValue(),score);
-
-        // TTL 갱신
-        stringRedisTemplate.expire(key,TTL_DAYS, TimeUnit.DAYS);
+        stringRedisTemplate.execute(
+                RECORD_VIEW_SCRIPT,
+                List.of(generateMemberPostsKey(memberUuid.toString()), generatePostViewersKey(postId.getValue())),
+                postId.getValue(), memberUuid.toString(), String.valueOf(getCurrentSeconds()),
+                String.valueOf(RETENTION_SECONDS));
     }
 
     public List<PostId> getRecentlyViewPostIds(UUID memberUuid, int page, int size) {
         long offset = (long) page * size;
 
-        // reverseRange: 최신 순으로 조회 (score 높은 것부터)
-        Set<String> ulids = stringRedisTemplate.opsForZSet()
-                .reverseRange(generatedKey(memberUuid),offset,offset + size - 1);
+        // 보존 기간 안의 기록만 최신 순으로 조회 (score 높은 것부터)
+        Set<String> ulids = stringRedisTemplate.opsForZSet().reverseRangeByScore(
+                generateMemberPostsKey(memberUuid.toString()), getRetentionStartSeconds(), Double.POSITIVE_INFINITY,
+                offset, size);
 
         return ulids != null
                 ? ulids.stream().map(PostId::create).toList()
@@ -51,26 +67,61 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
     }
 
     public long getTotalRecentlyViewPosts(UUID memberUuid) {
-        Long totalCount = stringRedisTemplate.opsForZSet()
-                .zCard(generatedKey(memberUuid));
+        Long totalCount = stringRedisTemplate.opsForZSet().count(
+                generateMemberPostsKey(memberUuid.toString()), getRetentionStartSeconds(), Double.POSITIVE_INFINITY);
         return totalCount != null ? totalCount : 0;
     }
 
     public void removeViewPost(UUID memberUuid, PostId postId) {
         stringRedisTemplate.opsForZSet()
-                .remove(generatedKey(memberUuid), postId.getValue());
+                .remove(generateMemberPostsKey(memberUuid.toString()), postId.getValue());
     }
 
-    public void removePostFromAllMembers(PostId postId) {
-        ScanOptions scanOptions = ScanOptions.scanOptions().match(KEY_PATTERN).count(SCAN_BATCH_SIZE).build();
-        try (Cursor<String> cursor = stringRedisTemplate.scan(scanOptions)) {
-            while (cursor.hasNext()) {
-                stringRedisTemplate.opsForZSet().remove(cursor.next(), postId.getValue());
-            }
+    public void removeMemberFromAllPostView(UUID memberUuid) {
+        RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
+        byte[] rawMemberUuid = serializer.serialize(memberUuid.toString());
+        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
+        RedisUtils.consumeZSetValuesInBatch(stringRedisTemplate, memberPostsKey, postUlidList ->
+                stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+                    for (String postUlid : postUlidList) {
+                        connection.zSetCommands().zRem(
+                                serializer.serialize(generatePostViewersKey(postUlid)), rawMemberUuid);
+                    }
+                    return null;
+                }));
+        stringRedisTemplate.unlink(memberPostsKey);
+    }
+
+    public void removePostsFromAllViewers(List<PostId> postIds) {
+        RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
+        for (PostId postId : postIds) {
+            byte[] rawPostUlid = serializer.serialize(postId.getValue());
+            String postViewersKey = generatePostViewersKey(postId.getValue());
+            RedisUtils.consumeZSetValuesInBatch(stringRedisTemplate, postViewersKey, viewerUuidList ->
+                    stringRedisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+                        for (String viewerUuid : viewerUuidList) {
+                            connection.zSetCommands().zRem(
+                                    serializer.serialize(generateMemberPostsKey(viewerUuid)), rawPostUlid);
+                        }
+                        return null;
+                    }));
+            stringRedisTemplate.unlink(postViewersKey);
         }
     }
 
-    private String generatedKey(UUID memberUuid) {
-        return KEY_FORMAT.formatted(memberUuid);
+    private String generateMemberPostsKey(String memberUuid) {
+        return MEMBER_POSTS_KEY_FORMAT.formatted(memberUuid);
+    }
+
+    private String generatePostViewersKey(String postUlid) {
+        return POST_VIEWERS_KEY_FORMAT.formatted(postUlid);
+    }
+
+    private double getCurrentSeconds() {
+        return System.currentTimeMillis() / 1000.0;
+    }
+
+    private double getRetentionStartSeconds() {
+        return getCurrentSeconds() - RETENTION_SECONDS;
     }
 }

@@ -1,11 +1,9 @@
 package kr.modusplant.domains.comment.domain.vo;
 
-import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentAuthorId;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -18,7 +16,6 @@ import static kr.modusplant.domains.comment.domain.exception.enums.CommentErrorC
 import static kr.modusplant.shared.constant.Regex.PATTERN_UUID;
 
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class CommentAuthorId {
     private final UUID value;
@@ -26,13 +23,6 @@ public class CommentAuthorId {
     public static CommentAuthorId fromUuid(UUID uuid) {
         if (uuid == null) {
             throw new EmptyValueException(EMPTY_COMMENT_AUTHOR, "commentAuthorId");
-        }
-        return new CommentAuthorId(uuid);
-    }
-
-    public static CommentAuthorId fromNullableUuid(UUID uuid) {
-        if (uuid == null) {
-            return EmptyCommentAuthorId.create();
         }
         return new CommentAuthorId(uuid);
     }
