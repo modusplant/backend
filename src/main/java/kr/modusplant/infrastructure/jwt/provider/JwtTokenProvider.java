@@ -3,6 +3,7 @@ package kr.modusplant.infrastructure.jwt.provider;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import jakarta.annotation.PostConstruct;
 import kr.modusplant.infrastructure.jwt.claim.UploadTokenClaims;
@@ -78,11 +79,13 @@ public class JwtTokenProvider {
 
     private PrivateKey privateKey;
     private PublicKey publicKey;
+    private JwtParser jwtParser;
 
     @PostConstruct
     public void init() throws Exception {
         if (!keyStoreBase64.isBlank()) {
             loadKeysFromEncodedKeyStore();
+            jwtParser = createJwtParser();
             return;
         }
         Path keyStorePath = Paths.get(System.getProperty("user.home")).resolve(keyStoreFilename);
@@ -119,6 +122,17 @@ public class JwtTokenProvider {
         } catch (NoSuchAlgorithmException e) {
             throw new TokenKeyCreationException();
         }
+        jwtParser = createJwtParser();
+    }
+
+    // 서명·만료와 함께 발급 시 넣은 iss·aud를 검증하는 파서 생성
+    private JwtParser createJwtParser() {
+        return Jwts.parser()
+                .verifyWith(publicKey)
+                .requireIssuer(iss)
+                .requireAudience(aud)
+                .clockSkewSeconds(3) // iat / exp 에 대해서 3초의 오차 허용
+                .build();
     }
 
     // Base64로 인코딩된 키 스토어에서 키 로드
@@ -189,11 +203,7 @@ public class JwtTokenProvider {
     // 토큰 검증하기
     public boolean validateToken(String token) {
         try {
-            Jwts.parser()
-                    .verifyWith(publicKey)
-                    .clockSkewSeconds(3) // iat / exp 에 대해서 3초의 오차 허용
-                    .build()
-                    .parseSignedClaims(token);
+            jwtParser.parseSignedClaims(token);
             return true;
         } catch (ExpiredJwtException e) {
             return false;
@@ -205,12 +215,7 @@ public class JwtTokenProvider {
     // 토큰에서 정보 가져오기
     public Claims getClaimsFromToken(String token) {
         try {
-            return Jwts.parser()
-                    .verifyWith(publicKey)
-                    .clockSkewSeconds(3) // iat / exp 에 대해서 3초의 오차 허용
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
+            return jwtParser.parseSignedClaims(token).getPayload();
         } catch (JwtException e) {
             throw new InvalidTokenException();
         }
@@ -275,5 +280,4 @@ public class JwtTokenProvider {
 
         return new JcaX509CertificateConverter().getCertificate(builder.build(contentSigner));
     }
-
 }

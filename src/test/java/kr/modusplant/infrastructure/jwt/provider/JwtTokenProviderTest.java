@@ -1,5 +1,8 @@
 package kr.modusplant.infrastructure.jwt.provider;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtBuilder;
+import io.jsonwebtoken.Jwts;
 import kr.modusplant.infrastructure.jwt.claim.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyCreationException;
@@ -20,9 +23,11 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
+import java.util.Date;
 import java.util.Map;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
@@ -164,6 +169,135 @@ class JwtTokenProviderTest {
         KeyPair keyPair = keyGen.generateKeyPair();
         ReflectionTestUtils.setField(tokenProvider, "privateKey", keyPair.getPrivate());
         ReflectionTestUtils.setField(tokenProvider, "publicKey", keyPair.getPublic());
+        ReflectionTestUtils.setField(tokenProvider, "jwtParser",
+                ReflectionTestUtils.invokeMethod(tokenProvider, "createJwtParser"));
+    }
+
+    // provider의 개인 키로 서명하되 iss·aud만 임의로 정한 토큰 생성
+    private String signTokenWith(String issuer, String audience) {
+        JwtBuilder builder = Jwts.builder()
+                .subject(MEMBER_BASIC_USER_UUID.toString())
+                .expiration(new Date(System.currentTimeMillis() + 600_000L))
+                .signWith((PrivateKey) ReflectionTestUtils.getField(tokenProvider, "privateKey"));
+        if (issuer != null) {
+            builder.issuer(issuer);
+        }
+        if (audience != null) {
+            builder.audience().add(audience);
+        }
+        return builder.compact();
+    }
+
+    @Test
+    @DisplayName("유효한 토큰으로 true 반환")
+    void testValidateToken_givenValidToken_willReturnTrue() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when
+        boolean result = tokenProvider.validateToken(token);
+
+        // then
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    @DisplayName("만료된 토큰으로 false 반환")
+    void testValidateToken_givenExpiredToken_willReturnFalse() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateToken(MEMBER_BASIC_USER_UUID.toString(), Map.of(), -60_000L);
+
+        // when
+        boolean result = tokenProvider.validateToken(token);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("다른 issuer의 토큰으로 예외 반환")
+    void testValidateToken_givenForeignIssuer_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith("foreign-issuer", "test-audience");
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("다른 audience의 토큰으로 예외 반환")
+    void testValidateToken_givenForeignAudience_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith("test-issuer", "foreign-audience");
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("issuer와 audience가 없는 토큰으로 예외 반환")
+    void testValidateToken_givenMissingIssuerAndAudience_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith(null, null);
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("유효한 토큰으로 Claims 반환")
+    void testGetClaimsFromToken_givenValidToken_willReturnClaims() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when
+        Claims result = tokenProvider.getClaimsFromToken(token);
+
+        // then
+        assertThat(result.getSubject()).isEqualTo(MEMBER_BASIC_USER_UUID.toString());
+    }
+
+    @Test
+    @DisplayName("다른 issuer의 토큰으로 예외 반환")
+    void testGetClaimsFromToken_givenForeignIssuer_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith("foreign-issuer", "test-audience");
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("다른 audience의 토큰으로 예외 반환")
+    void testGetClaimsFromToken_givenForeignAudience_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith("test-issuer", "foreign-audience");
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
     }
 
     private Map<String, String> uploadClaims(String scope) {
