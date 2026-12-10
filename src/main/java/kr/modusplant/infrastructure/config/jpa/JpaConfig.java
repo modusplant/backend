@@ -12,8 +12,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
 
-import static kr.modusplant.shared.constant.Reference.NOTATION_ALL;
-
 @Configuration
 @EnableJpaAuditing
 public class JpaConfig {
@@ -23,7 +21,7 @@ public class JpaConfig {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource);
         em.setJpaVendorAdapter(jpaVendorAdapter());
-        em.setPackagesToScan(NOTATION_ALL);
+        em.setPackagesToScan("kr.modusplant");
         return em;
     }
 

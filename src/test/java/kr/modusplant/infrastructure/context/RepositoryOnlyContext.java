@@ -14,14 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.annotation.*;
 
-import static kr.modusplant.shared.constant.Reference.NOTATION_ALL;
-
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@EnableJpaRepositories(basePackages = NOTATION_ALL)
+@EnableJpaRepositories(basePackages = "kr.modusplant")
 @Transactional
 @Import({JpaConfig.class,
         RedisConfig.class,
