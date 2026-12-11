@@ -7,7 +7,7 @@ import kr.modusplant.domains.member.usecase.response.MemberProfilePrepareRespons
 import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithImagePath;
 import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithImageUrl;
 import kr.modusplant.domains.member.usecase.response.supers.MemberProfileResponse;
-import kr.modusplant.shared.framework.aws.service.AmazonS3Service;
+import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

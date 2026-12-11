@@ -4,8 +4,8 @@ import kr.modusplant.domains.account.identity.common.util.framework.outbound.jpa
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.shared.enums.AuthProvider;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.framework.jpa.exception.enums.EntityErrorCode;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Password;
 import org.junit.jupiter.api.DisplayName;

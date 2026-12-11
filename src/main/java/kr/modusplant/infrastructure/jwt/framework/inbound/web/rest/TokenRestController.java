@@ -8,7 +8,7 @@ import kr.modusplant.infrastructure.jwt.dto.TokenPair;
 import kr.modusplant.infrastructure.jwt.provider.JwtCookieProvider;
 import kr.modusplant.infrastructure.jwt.response.TokenResponse;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import static kr.modusplant.infrastructure.jwt.constant.CookieName.REFRESH_TOKEN_COOKIE_NAME;
+import static kr.modusplant.shared.constant.CookieName.REFRESH_TOKEN_COOKIE_NAME;
 
 @Tag(name="Token API", description = "JWT API")
 @RestController

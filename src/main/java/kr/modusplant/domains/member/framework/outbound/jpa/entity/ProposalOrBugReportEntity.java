@@ -16,8 +16,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.PROP_BUG_REP;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.PROP_BUG_REP;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

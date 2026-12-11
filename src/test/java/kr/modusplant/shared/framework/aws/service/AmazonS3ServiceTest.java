@@ -1,8 +1,9 @@
 package kr.modusplant.shared.framework.aws.service;
 
 import kr.modusplant.shared.exception.InvalidValueException;
-import kr.modusplant.shared.framework.aws.exception.NotFoundFileKeyOnS3Exception;
-import kr.modusplant.shared.framework.aws.exception.enums.AWSErrorCode;
+import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
+import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
+import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

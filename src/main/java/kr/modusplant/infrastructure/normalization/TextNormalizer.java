@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-import static kr.modusplant.infrastructure.config.icu4j.Icu4jConfig.*;
+import static kr.modusplant.infrastructure.config.Icu4jConfig.*;
 import static kr.modusplant.infrastructure.normalization.TextNormalizationCharacterMap.*;
 import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.*;
 

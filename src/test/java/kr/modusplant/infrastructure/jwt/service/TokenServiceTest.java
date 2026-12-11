@@ -17,7 +17,7 @@ import kr.modusplant.infrastructure.jwt.framework.outbound.jpa.repository.Refres
 import kr.modusplant.infrastructure.jwt.framework.outbound.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.shared.enums.Role;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

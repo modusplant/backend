@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.jwt.framework.outbound.redis;
 
-import kr.modusplant.shared.framework.redis.RedisHelper;
+import kr.modusplant.shared.library.redis.RedisHelper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

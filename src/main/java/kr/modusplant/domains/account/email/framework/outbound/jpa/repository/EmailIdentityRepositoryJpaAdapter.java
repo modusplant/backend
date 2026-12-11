@@ -4,11 +4,11 @@ import kr.modusplant.domains.account.email.usecase.port.repository.EmailIdentity
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.shared.enums.AuthProvider;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.framework.jpa.exception.enums.EntityErrorCode;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Password;
-import kr.modusplant.shared.persistence.constant.TableName;
+import kr.modusplant.shared.constant.TableName;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;

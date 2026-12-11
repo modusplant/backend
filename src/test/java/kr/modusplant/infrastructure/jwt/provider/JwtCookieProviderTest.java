@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.account.email.common.constant.EmailIdentityConstant.TEST_EMAIL_IDENTITY_TOKEN;
-import static kr.modusplant.infrastructure.jwt.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
+import static kr.modusplant.shared.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class JwtCookieProviderTest {

@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.file.common.util.entity;
 
-import kr.modusplant.infrastructure.file.persistence.jpa.entity.PendingFileEntity;
+import kr.modusplant.shared.library.aws.persistence.jpa.entity.PendingFileEntity;
 
 import static kr.modusplant.infrastructure.file.common.constant.PendingFileConstant.TEST_POST_CONTENT_FILE_KEY;
 import static kr.modusplant.infrastructure.file.common.constant.PendingFileConstant.TEST_POST_DOMAIN;

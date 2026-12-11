@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword.common.util;
 
-import kr.modusplant.infrastructure.config.icu4j.Icu4jConfig;
+import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.TextNormalizer;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoReportProperties;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordEngine;

@@ -5,7 +5,7 @@ import kr.modusplant.domains.account.email.common.util.usecase.request.EmailIden
 import kr.modusplant.domains.account.email.common.util.usecase.request.EmailValidationRequestTestUtils;
 import kr.modusplant.domains.account.email.common.util.usecase.request.InputValidationRequestTestUtils;
 import kr.modusplant.infrastructure.jwt.provider.JwtCookieProvider;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.UUID;
 
 import static kr.modusplant.domains.account.email.common.constant.EmailIdentityConstant.TEST_EMAIL_IDENTITY_TOKEN;
-import static kr.modusplant.infrastructure.jwt.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
+import static kr.modusplant.shared.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;

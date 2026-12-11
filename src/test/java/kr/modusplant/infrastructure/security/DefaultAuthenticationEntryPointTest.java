@@ -3,7 +3,7 @@ package kr.modusplant.infrastructure.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import kr.modusplant.infrastructure.security.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.exception.BannedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

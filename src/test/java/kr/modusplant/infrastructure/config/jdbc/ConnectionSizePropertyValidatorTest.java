@@ -2,6 +2,7 @@ package kr.modusplant.infrastructure.config.jdbc;
 
 import kr.modusplant.infrastructure.config.exception.ConfigurationException;
 import kr.modusplant.infrastructure.config.exception.enums.ConfigurationErrorCode;
+import kr.modusplant.shared.api.jdbc.validator.ConnectionSizePropertyValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

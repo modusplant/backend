@@ -1,7 +1,7 @@
 package kr.modusplant.shared.exception;
 
 import kr.modusplant.shared.exception.supers.ErrorCode;
-import kr.modusplant.shared.framework.jpa.exception.ExistsEntityException;
+import kr.modusplant.shared.library.jpa.exception.ExistsEntityException;
 
 /**
  * 클라이언트가 조회하려는 데이터가 이미 존재하는 경우에 발생하는 예외입니다.

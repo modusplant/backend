@@ -14,7 +14,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.util.Arrays;
 
 import static kr.modusplant.shared.constant.AsyncExecutorName.POST_DOMAIN_EXECUTOR;
-import static kr.modusplant.shared.constant.AsyncExecutorName.REDIS_EXECUTOR;
 
 @Component
 @RequiredArgsConstructor

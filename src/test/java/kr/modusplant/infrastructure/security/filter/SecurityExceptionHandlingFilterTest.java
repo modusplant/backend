@@ -5,7 +5,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.modusplant.infrastructure.security.DefaultAuthenticationEntryPoint;
-import kr.modusplant.infrastructure.security.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.exception.BannedException;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;

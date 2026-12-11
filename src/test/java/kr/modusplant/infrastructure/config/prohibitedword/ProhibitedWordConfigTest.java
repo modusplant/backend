@@ -1,8 +1,9 @@
 package kr.modusplant.infrastructure.config.prohibitedword;
 
-import kr.modusplant.infrastructure.config.icu4j.Icu4jConfig;
+import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.TextNormalizer;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWord;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordConfig;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordEngine;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +16,7 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.util.List;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableColumnName.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;

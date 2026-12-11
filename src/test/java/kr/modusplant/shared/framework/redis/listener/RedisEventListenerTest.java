@@ -1,5 +1,6 @@
 package kr.modusplant.shared.framework.redis.listener;
 
+import kr.modusplant.shared.library.redis.RedisEventListener;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

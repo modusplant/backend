@@ -9,8 +9,8 @@ import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashbo
 import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboardResponse;
-import kr.modusplant.shared.framework.jackson.holder.ObjectMapperHolder;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -39,7 +39,7 @@ import static kr.modusplant.domains.member.common.util.usecase.response.CommentA
 import static kr.modusplant.domains.member.common.util.usecase.response.PostAbuseDashboardResponseTestUtils.testPostAbuseReportDashboardResponseWithFalseHasNext;
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportDashboardResponseTestUtils.testProposalOrBugReportDashboardResponseWithFalseHasNext;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
-import static kr.modusplant.infrastructure.config.jackson.JacksonConfig.objectMapper;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willDoNothing;

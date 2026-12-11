@@ -16,9 +16,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.AUTH_MEMB_UUID;
-import static kr.modusplant.shared.persistence.constant.TableColumnName.CREATED_AT;
-import static kr.modusplant.shared.persistence.constant.TableName.PLANT_RECORD;
+import static kr.modusplant.shared.constant.TableColumnName.AUTH_MEMB_UUID;
+import static kr.modusplant.shared.constant.TableColumnName.CREATED_AT;
+import static kr.modusplant.shared.constant.TableName.PLANT_RECORD;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

@@ -15,8 +15,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.FCM_TOKEN;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.FCM_TOKEN;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

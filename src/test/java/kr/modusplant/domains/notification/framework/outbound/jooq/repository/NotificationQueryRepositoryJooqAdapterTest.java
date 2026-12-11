@@ -8,7 +8,7 @@ import kr.modusplant.domains.notification.usecase.record.NotificationReadModel;
 import kr.modusplant.domains.post.common.helper.PostTestDataHelper;
 import kr.modusplant.jooq.tables.records.CommNotificationRecord;
 import kr.modusplant.jooq.tables.records.SiteMemberRecord;
-import kr.modusplant.shared.framework.jpa.generator.UlidIdGenerator;
+import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -12,9 +12,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.CREATED_AT;
-import static kr.modusplant.shared.persistence.constant.TableColumnName.ORDER;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_PRI_CATE;
+import static kr.modusplant.shared.constant.TableColumnName.CREATED_AT;
+import static kr.modusplant.shared.constant.TableColumnName.ORDER;
+import static kr.modusplant.shared.constant.TableName.COMM_PRI_CATE;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

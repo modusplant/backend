@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import kr.modusplant.domains.account.identity.adapter.controller.IdentityController;
 import kr.modusplant.domains.account.identity.usecase.response.IdentityAuthResponse;
 import kr.modusplant.infrastructure.security.util.SecurityAssertionUtils;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

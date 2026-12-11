@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.security;
 
-import kr.modusplant.infrastructure.security.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.exception.AccountStateException;
 import kr.modusplant.infrastructure.security.exception.BadCredentialException;
 import kr.modusplant.infrastructure.security.exception.BannedException;

@@ -1,7 +1,7 @@
 package kr.modusplant.domains.post.framework.outbound.redis;
 
 import kr.modusplant.domains.post.common.util.domain.vo.PostIdTestUtils;
-import kr.modusplant.shared.framework.jpa.generator.UlidIdGenerator;
+import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

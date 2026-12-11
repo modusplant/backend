@@ -1,7 +1,7 @@
 package kr.modusplant.shared.exception;
 
 import kr.modusplant.shared.exception.supers.ErrorCode;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 
 /**
  * 클라이언트가 조회하려는 데이터가 존재하지 않는 경우에 발생하는 예외입니다.

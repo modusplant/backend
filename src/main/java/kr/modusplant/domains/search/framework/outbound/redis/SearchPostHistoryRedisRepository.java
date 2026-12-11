@@ -11,7 +11,7 @@ import org.springframework.util.StringUtils;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static kr.modusplant.shared.framework.redis.RedisKeys.generateRedisKeyWithEqualCase;
+import static kr.modusplant.shared.library.redis.RedisUtils.generateRedisKeyWithEqualCase;
 
 @Repository
 @RequiredArgsConstructor

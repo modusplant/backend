@@ -12,9 +12,9 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.POST_ULID;
-import static kr.modusplant.shared.persistence.constant.TableColumnName.VER_NUM;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_POST_ABUSE_REPORT_DASHBOARD;
+import static kr.modusplant.shared.constant.TableColumnName.POST_ULID;
+import static kr.modusplant.shared.constant.TableColumnName.VER_NUM;
+import static kr.modusplant.shared.constant.TableName.COMM_POST_ABUSE_REPORT_DASHBOARD;
 
 @Entity
 @Table(name = COMM_POST_ABUSE_REPORT_DASHBOARD)

@@ -1,8 +1,9 @@
 package kr.modusplant.infrastructure.file.persistence.jpa.repository;
 
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
+import kr.modusplant.shared.library.aws.persistence.jpa.repository.PendingFileJpaRepository;
 import kr.modusplant.infrastructure.file.common.util.entity.PendingFileEntityTestUtils;
-import kr.modusplant.infrastructure.file.persistence.jpa.entity.PendingFileEntity;
+import kr.modusplant.shared.library.aws.persistence.jpa.entity.PendingFileEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

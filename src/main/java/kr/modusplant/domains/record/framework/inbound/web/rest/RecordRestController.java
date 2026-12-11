@@ -10,7 +10,7 @@ import kr.modusplant.domains.record.usecase.request.RecordUploadUrlRequest;
 import kr.modusplant.domains.record.usecase.response.RecordCreateResponse;
 import kr.modusplant.domains.record.usecase.response.RecordUploadUrlResponse;
 import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-import static kr.modusplant.shared.persistence.constant.TableName.SITE_MEMBER_WITHDRAW;
+import static kr.modusplant.shared.constant.TableName.SITE_MEMBER_WITHDRAW;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

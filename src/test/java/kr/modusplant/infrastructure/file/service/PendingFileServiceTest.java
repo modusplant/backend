@@ -1,7 +1,8 @@
 package kr.modusplant.infrastructure.file.service;
 
-import kr.modusplant.infrastructure.file.persistence.jpa.entity.PendingFileEntity;
-import kr.modusplant.infrastructure.file.persistence.jpa.repository.PendingFileJpaRepository;
+import kr.modusplant.shared.library.aws.persistence.jpa.entity.PendingFileEntity;
+import kr.modusplant.shared.library.aws.persistence.jpa.repository.PendingFileJpaRepository;
+import kr.modusplant.shared.library.aws.service.PendingFileService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

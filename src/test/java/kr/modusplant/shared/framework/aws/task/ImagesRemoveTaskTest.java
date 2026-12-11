@@ -1,7 +1,8 @@
 package kr.modusplant.shared.framework.aws.task;
 
 import kr.modusplant.shared.exception.InvalidValueException;
-import kr.modusplant.shared.framework.aws.exception.enums.AWSErrorCode;
+import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
+import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

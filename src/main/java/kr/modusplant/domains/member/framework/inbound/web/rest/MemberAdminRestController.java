@@ -18,7 +18,7 @@ import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboardResponse;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.Range;

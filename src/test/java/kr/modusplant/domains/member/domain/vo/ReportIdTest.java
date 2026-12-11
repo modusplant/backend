@@ -3,7 +3,7 @@ package kr.modusplant.domains.member.domain.vo;
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
-import kr.modusplant.shared.framework.jpa.generator.UlidIdGenerator;
+import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.DisplayName;

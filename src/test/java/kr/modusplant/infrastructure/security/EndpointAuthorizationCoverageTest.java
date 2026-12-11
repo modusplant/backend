@@ -1,6 +1,5 @@
 package kr.modusplant.infrastructure.security;
 
-import kr.modusplant.infrastructure.security.config.SecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;

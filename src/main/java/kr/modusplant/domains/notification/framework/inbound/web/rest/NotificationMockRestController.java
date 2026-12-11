@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import kr.modusplant.domains.notification.adapter.controller.NotificationMockController;
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
 import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;

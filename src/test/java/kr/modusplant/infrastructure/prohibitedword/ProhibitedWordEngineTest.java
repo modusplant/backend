@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.config.exception.ConfigurationException;
 import kr.modusplant.infrastructure.config.exception.enums.ConfigurationErrorCode;
-import kr.modusplant.infrastructure.config.icu4j.Icu4jConfig;
+import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.TextNormalizer;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils;
 import kr.modusplant.shared.enums.ProhibitedWordType;
