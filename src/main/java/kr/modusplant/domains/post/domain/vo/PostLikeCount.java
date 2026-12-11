@@ -1,7 +1,7 @@
 package kr.modusplant.domains.post.domain.vo;
 
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ public class PostLikeCount {
 
     public static PostLikeCount create(int value) {
         if (value < 0) {
-            throw new InvalidValueException(PostErrorCode.INVALID_LIKE_COUNT);
+            throw new InvalidValueException(PostErrorCode.INVALID_LIKE_COUNT, "likeCount");
         }
         return new PostLikeCount(value);
     }

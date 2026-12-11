@@ -4,7 +4,6 @@ import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.*;
 import kr.modusplant.domains.post.domain.aggregate.Post;
 import kr.modusplant.domains.post.domain.exception.AuthorNotFoundException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.PostNotFoundException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.domains.post.domain.vo.PostId;
@@ -17,6 +16,7 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.supers.PostJpaMa
 import kr.modusplant.domains.post.framework.outbound.redis.PostRecentlyViewRedisRepository;
 import kr.modusplant.domains.post.framework.outbound.redis.PostViewCountRedisRepository;
 import kr.modusplant.domains.post.usecase.port.repository.PostRepository;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -44,12 +44,12 @@ public class PostRepositoryJpaAdapter implements PostRepository {
         // post : category id, title, content는 null일수도 있음
         MemberEntity authorEntity = authorJpaRepository.findByUuid(post.getPostAuthorId().getValue()).orElseThrow(AuthorNotFoundException::new);
         PrimaryCategoryEntity primaryCategoryEntity = post.getPrimaryCategoryId() != null
-                ? primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue()).orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID))
+                ? primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue()).orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID, "primaryCategoryId"))
                 : null;
         SecondaryCategoryEntity secondaryCategoryEntity = post.getSecondaryCategoryId() != null
                 ? secondaryCategoryJpaRepository.findById(post.getSecondaryCategoryId().getValue())
                     .filter(secondaryCategory -> secondaryCategory.getPrimaryCategory().equals(primaryCategoryEntity))
-                    .orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID))
+                    .orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID, "secondaryCategoryId"))
                 : null;
         postJpaRepository.save(
                 postJpaMapper.toPostEntity(post, authorEntity, primaryCategoryEntity,secondaryCategoryEntity,0L)
@@ -60,12 +60,12 @@ public class PostRepositoryJpaAdapter implements PostRepository {
     public void update(Post post) {
         PostEntity postEntity = postJpaRepository.findByUlid(post.getPostId().getValue()).orElseThrow(PostNotFoundException::new);
         PrimaryCategoryEntity primaryCategoryEntity = post.getPrimaryCategoryId() != null
-                ? primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue()).orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID))
+                ? primaryCategoryJpaRepository.findById(post.getPrimaryCategoryId().getValue()).orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID, "primaryCategoryId"))
                 : null;
         SecondaryCategoryEntity secondaryCategoryEntity = post.getSecondaryCategoryId() != null
                 ? secondaryCategoryJpaRepository.findById(post.getSecondaryCategoryId().getValue())
                     .filter(secondaryCategory -> secondaryCategory.getPrimaryCategory().equals(primaryCategoryEntity))
-                    .orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID))
+                    .orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID, "secondaryCategoryId"))
                 : null;
         postEntity.updatePrimaryCategory(primaryCategoryEntity);
         postEntity.updateSecondaryCategory(secondaryCategoryEntity);

@@ -2,7 +2,6 @@ package kr.modusplant.domains.account.social.adapter.controller;
 
 import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWithOtherProviderException;
-import kr.modusplant.domains.account.social.domain.exception.InvalidValueException;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.vo.*;
@@ -16,6 +15,7 @@ import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
+import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
 import kr.modusplant.shared.kernel.validator.NicknameValidator;
@@ -68,7 +68,7 @@ public class SocialIdentityController {
         if (existingMember.getSocialCredentials().getProviderId().equals(profile.getProviderId())) {
             return handleExistingSocialMember(existingMember.getAccountId());
         }
-        throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
+        throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
     }
 
     private LoginResult handleExistingSocialMember(AccountId accountId) {

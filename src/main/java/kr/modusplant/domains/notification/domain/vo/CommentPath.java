@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
-import kr.modusplant.domains.notification.domain.exception.InvalidValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,14 +27,14 @@ public class CommentPath {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH);
         }
         if (!source.matches("^\\d+(\\.\\d+)*$") || source.charAt(0) == '0' || source.contains(".0")) {
-            throw new InvalidValueException(NotificationErrorCode.INVALID_COMMENT_PATH);
+            throw new InvalidValueException(NotificationErrorCode.INVALID_COMMENT_PATH, "commentPath");
         }
     }
 
     public CommentPath extractParentPath() {
         int idx = path.lastIndexOf('.');
         if (idx == -1) {
-            throw new InvalidValueException(NotificationErrorCode.NOT_EXIST_PARENT_COMMENT);
+            throw new InvalidValueException(NotificationErrorCode.NOT_EXIST_PARENT_COMMENT, "commentPath");
         }
         return CommentPath.create(path.substring(0,idx));
     }

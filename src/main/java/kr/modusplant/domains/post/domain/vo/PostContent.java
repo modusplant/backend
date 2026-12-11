@@ -2,13 +2,15 @@ package kr.modusplant.domains.post.domain.vo;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+
+import java.util.List;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -24,7 +26,7 @@ public class PostContent {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_CONTENT,"게시글 제목이 비어 있습니다. ");
         }
         if (title.length() > MAX_TITLE_LENGTH) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_CONTENT,"게시글 제목이 유효하지 않습니다. ");
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_CONTENT, List.of("title"), "게시글 제목이 유효하지 않습니다. ");
         }
         if (content == null) {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_CONTENT,"게시글 내용이 비어 있습니다. ");
@@ -39,7 +41,7 @@ public class PostContent {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_CONTENT, "게시글 제목과 내용이 모두 비어 있습니다. ");
         }
         if (hasTitle && title.length() > MAX_TITLE_LENGTH) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_CONTENT,"게시글 제목이 유효하지 않습니다. ");
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_CONTENT, List.of("title"), "게시글 제목이 유효하지 않습니다. ");
         }
         return new PostContent(title, content,thumbnailPath);
     }

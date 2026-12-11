@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
-import kr.modusplant.domains.notification.domain.exception.InvalidValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,7 +27,7 @@ public class NotificationId {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ID);
         }
         if (StringUtils.isBlank(ulid) || ulid.length() != 26 || !PATTERN_ULID.matcher(ulid).matches()) {
-            throw new InvalidValueException(NotificationErrorCode.INVALID_NOTIFICATION_ID);
+            throw new InvalidValueException(NotificationErrorCode.INVALID_NOTIFICATION_ID, "notificationId");
         }
         return new NotificationId(ulid);
     }
