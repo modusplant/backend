@@ -12,13 +12,15 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Locale;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.SOCIAL_DOMAIN_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class SocialEventListener {
     private final SocialAuthClientFactory clientFactory;
 
-    @Async("socialDomainExecutor")
+    @Async(SOCIAL_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleSocialAccessRevoke(SocialAccessRevokeTask task) {
         try {

@@ -2,14 +2,17 @@ package kr.modusplant.infrastructure.config.async;
 
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.aop.interceptor.SimpleAsyncUncaughtExceptionHandler;
+import org.springframework.boot.autoconfigure.context.LifecycleProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.task.SimpleAsyncTaskExecutor;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 
-import java.util.concurrent.Executor;
+import java.util.Map;
+import java.util.concurrent.*;
+
+import static kr.modusplant.shared.constant.AsyncExecutorName.*;
 
 @Configuration
 @EnableAsync
@@ -18,13 +21,13 @@ public class AsyncConfig implements AsyncConfigurer {
     /* 기본 executor(executor 미지정 시) : 플랫폼 스레드 풀 */
     @Override
     public Executor getAsyncExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(10);
-        executor.setMaxPoolSize(20);
-        executor.setQueueCapacity(50);
-        executor.setThreadNamePrefix("async-");
-        executor.initialize();
-        return executor;
+        return asyncDefaultExecutor();
+    }
+
+    @Bean(name = ASYNC_DEFAULT_EXECUTOR)
+    public ExecutorService asyncDefaultExecutor() {
+        return new ThreadPoolExecutor(10, 20, 60, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(50), new CustomizableThreadFactory("async-"));
     }
 
     // 비동기 예외 처리
@@ -34,50 +37,64 @@ public class AsyncConfig implements AsyncConfigurer {
     }
 
     /* 회원 도메인 전용 executor : 가상 스레드 */
-    @Bean(name = "memberDomainExecutor")
-    public Executor memberDomainExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-domain-member-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean(name = MEMBER_DOMAIN_EXECUTOR)
+    public ExecutorService memberDomainExecutor() {
+        return createVirtualThreadExecutor("virtual-domain-member-");
+    }
+
+    /* 게시글 도메인 전용 executor : 가상 스레드 */
+    @Bean(name = POST_DOMAIN_EXECUTOR)
+    public ExecutorService postDomainExecutor() {
+        return createVirtualThreadExecutor("virtual-domain-post-");
     }
 
     /* 소셜 도메인 전용 executor : 가상 스레드 */
-    @Bean(name = "socialDomainExecutor")
-    public Executor socialDomainExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-domain-social-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean(name = SOCIAL_DOMAIN_EXECUTOR)
+    public ExecutorService socialDomainExecutor() {
+        return createVirtualThreadExecutor("virtual-domain-social-");
+    }
+
+    /* 알림 도메인 전용 executor : 가상 스레드 */
+    @Bean(name = NOTIFICATION_DOMAIN_EXECUTOR)
+    public ExecutorService notificationExecutor() {
+        return createVirtualThreadExecutor("virtual-notification-");
     }
 
     /* AWS 전용 executor : 가상 스레드 */
-    @Bean(name = "awsExecutor")
-    public Executor awsExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-aws-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean(name = AWS_EXECUTOR)
+    public ExecutorService awsExecutor() {
+        return createVirtualThreadExecutor("virtual-aws-");
     }
 
     /* Redis 전용 executor : 가상 스레드 */
-    @Bean(name = "redisExecutor")
-    public Executor redisExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-redis-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean(name = REDIS_EXECUTOR)
+    public ExecutorService redisExecutor() {
+        return createVirtualThreadExecutor("virtual-redis-");
     }
 
     /* JWT 전용 executor : 가상 스레드 */
-    @Bean(name = "jwtExecutor")
-    public Executor jwtExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-jwt-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean(name = JWT_EXECUTOR)
+    public ExecutorService jwtExecutor() {
+        return createVirtualThreadExecutor("virtual-jwt-");
     }
 
-    /* 알림 전용 executor : 가상 스레드 */
-    @Bean(name = "notificationExecutor")
-    public Executor notificationExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("virtual-notification-");
-        executor.setVirtualThreads(true);
-        return executor;
+    @Bean
+    public AsyncExecutorShutdownLifecycle asyncExecutorShutdownLifecycle(LifecycleProperties lifecycleProperties) {
+        return new AsyncExecutorShutdownLifecycle(
+                Map.of(
+                        ASYNC_DEFAULT_EXECUTOR, asyncDefaultExecutor(),
+                        MEMBER_DOMAIN_EXECUTOR, memberDomainExecutor(),
+                        POST_DOMAIN_EXECUTOR, postDomainExecutor(),
+                        SOCIAL_DOMAIN_EXECUTOR, socialDomainExecutor(),
+                        NOTIFICATION_DOMAIN_EXECUTOR, notificationExecutor(),
+                        AWS_EXECUTOR, awsExecutor(),
+                        REDIS_EXECUTOR, redisExecutor(),
+                        JWT_EXECUTOR, jwtExecutor()
+                ),
+                lifecycleProperties.getTimeoutPerShutdownPhase());
+    }
+
+    private ExecutorService createVirtualThreadExecutor(String threadNamePrefix) {
+        return Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name(threadNamePrefix, 1).factory());
     }
 }

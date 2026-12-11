@@ -10,13 +10,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.AWS_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class AwsEventListener {
     private final AmazonS3Service amazonS3Service;
 
-    @Async("awsExecutor")
+    @Async(AWS_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleImageRemove(ImageRemoveTask task) {
         try {
@@ -26,7 +28,7 @@ public class AwsEventListener {
         }
     }
 
-    @Async("awsExecutor")
+    @Async(AWS_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleImageRemove(ImagesRemoveTask task) {
         try {

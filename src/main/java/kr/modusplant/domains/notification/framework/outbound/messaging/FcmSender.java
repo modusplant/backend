@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.NOTIFICATION_DOMAIN_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -18,7 +20,7 @@ public class FcmSender {
     private final FirebaseMessaging firebaseMessaging;
     private final FcmTokenRepository fcmTokenRepository;
 
-    @Async("notificationExecutor")
+    @Async(NOTIFICATION_DOMAIN_EXECUTOR)
     public void sendAsync(Notification notification) {
         List<String> tokens = fcmTokenRepository.findTokensByRecipientId(notification.getRecipientId());
         if (tokens.isEmpty()) return;

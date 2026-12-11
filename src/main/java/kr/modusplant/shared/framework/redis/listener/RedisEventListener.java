@@ -12,13 +12,15 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Arrays;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.REDIS_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class RedisEventListener {
     private final StringRedisTemplate stringRedisTemplate;
 
-    @Async("redisExecutor")
+    @Async(REDIS_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMemberSearchHistoryRemove(MemberWithdrawEvent event) {
         try {
@@ -28,7 +30,7 @@ public class RedisEventListener {
         }
     }
 
-    @Async("redisExecutor")
+    @Async(REDIS_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handlePostViewCountRemove(MemberWithdrawPublishedPostBatchEvent event) {
         try {

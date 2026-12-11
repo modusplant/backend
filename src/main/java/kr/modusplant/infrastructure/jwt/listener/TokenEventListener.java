@@ -9,13 +9,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.JWT_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class TokenEventListener {
     private final TokenService tokenService;
 
-    @Async("jwtExecutor")
+    @Async(JWT_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleAccessTokenBlacklist(AccessTokenBlacklistTask task) {
         try {

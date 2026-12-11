@@ -13,13 +13,16 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Arrays;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.POST_DOMAIN_EXECUTOR;
+import static kr.modusplant.shared.constant.AsyncExecutorName.REDIS_EXECUTOR;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class PostEventListener {
     private final PostRecentlyViewRepository postRecentlyViewRepository;
 
-    @Async("redisExecutor")
+    @Async(POST_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void removeRecentlyViewedMemberRecords(MemberWithdrawEvent event) {
         try {
@@ -29,7 +32,7 @@ public class PostEventListener {
         }
     }
 
-    @Async("redisExecutor")
+    @Async(POST_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void removeRecentlyViewedPostRecords(MemberWithdrawPublishedPostBatchEvent event) {
         try {

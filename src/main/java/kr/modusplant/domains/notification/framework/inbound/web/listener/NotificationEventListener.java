@@ -16,6 +16,8 @@ import java.util.Arrays;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.NOTIFICATION_DOMAIN_EXECUTOR;
+
 @Component
 @Slf4j
 public class NotificationEventListener {
@@ -32,7 +34,7 @@ public class NotificationEventListener {
         this.notificationSemaphore = notificationSemaphore;
     }
 
-    @Async("notificationExecutor")
+    @Async(NOTIFICATION_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handlePostLikeNotification(PostLikeEvent event) {
         acquireAndProcess(
@@ -42,7 +44,7 @@ public class NotificationEventListener {
         );
     }
 
-    @Async("notificationExecutor")
+    @Async(NOTIFICATION_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleCommentLikeNotification(CommentLikeEvent event) {
         acquireAndProcess(
@@ -52,7 +54,7 @@ public class NotificationEventListener {
         );
     }
 
-    @Async("notificationExecutor")
+    @Async(NOTIFICATION_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleCommentNotification(CommentRegisterEvent event) {
         acquireAndProcess(
