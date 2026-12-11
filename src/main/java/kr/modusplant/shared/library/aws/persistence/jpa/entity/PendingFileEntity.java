@@ -29,7 +29,7 @@ public class PendingFileEntity {
     @Column(nullable = false, updatable = false)
     private String ulid;
 
-    @Column(name = "file_key", nullable = false, unique = true, length = 255)
+    @Column(name = "file_key", nullable = false, unique = true)
     private String fileKey;
 
     @Column(nullable = false, length = 50)

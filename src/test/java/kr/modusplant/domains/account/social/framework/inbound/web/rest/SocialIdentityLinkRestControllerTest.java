@@ -23,6 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 class SocialIdentityLinkRestControllerTest implements SocialAuthRequestTestUtils, SiteMemberUserDetailsTestUtils {
+    @SuppressWarnings("unused")
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private final SocialIdentityLinkController socialIdentityLinkController = mock(SocialIdentityLinkController.class);
     private final SocialIdentityLinkRestController socialIdentityLinkRestController = new SocialIdentityLinkRestController(socialIdentityLinkController);
