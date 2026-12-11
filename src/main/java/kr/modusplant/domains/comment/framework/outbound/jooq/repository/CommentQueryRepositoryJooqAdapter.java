@@ -1,11 +1,7 @@
 package kr.modusplant.domains.comment.framework.outbound.jooq.repository;
 
 import jakarta.annotation.Nullable;
-import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
-import kr.modusplant.domains.comment.domain.vo.CommentPageSize;
-import kr.modusplant.domains.comment.domain.vo.CommentPath;
-import kr.modusplant.domains.comment.domain.vo.CommentViewerId;
-import kr.modusplant.domains.comment.domain.vo.ParentPostId;
+import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentViewerId;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;

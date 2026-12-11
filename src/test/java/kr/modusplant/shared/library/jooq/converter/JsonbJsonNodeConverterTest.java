@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kr.modusplant.shared.library.jackson.JacksonConfig;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
-import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
 import org.jooq.JSONB;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

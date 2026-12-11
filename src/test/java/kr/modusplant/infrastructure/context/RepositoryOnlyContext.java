@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.context;
 
-import kr.modusplant.shared.library.aws.config.AmazonS3Config;
 import kr.modusplant.infrastructure.config.JpaConfig;
+import kr.modusplant.shared.library.aws.config.AmazonS3Config;
 import kr.modusplant.shared.library.redis.RedisConfig;
 import kr.modusplant.shared.library.redis.RedisHelper;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;

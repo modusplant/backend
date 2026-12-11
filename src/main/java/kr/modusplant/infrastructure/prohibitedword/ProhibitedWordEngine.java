@@ -18,8 +18,8 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.isAsciiLowerCaseLetter;
 import static kr.modusplant.infrastructure.normalization.TextNormalizationType.*;
+import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.isAsciiLowerCaseLetter;
 
 public final class ProhibitedWordEngine {
     private static final int MINIMUM_LINE_INITIAL_KEYWORD_CODE_POINT_COUNT = 2;

@@ -1,7 +1,6 @@
 package kr.modusplant.shared.library.jackson;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.exception.NotInitializedException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

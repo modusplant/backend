@@ -6,9 +6,9 @@ import kr.modusplant.domains.notification.usecase.port.repository.PostInfoReposi
 import kr.modusplant.domains.notification.usecase.record.NotificationPreview;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
+import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
-import kr.modusplant.shared.constant.TableName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

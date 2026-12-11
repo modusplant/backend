@@ -1,6 +1,5 @@
 package kr.modusplant.shared.library.aws;
 
-import kr.modusplant.shared.library.aws.AwsEventListener;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

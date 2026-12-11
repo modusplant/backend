@@ -1,8 +1,8 @@
 package kr.modusplant.shared.library.aws;
 
+import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import kr.modusplant.shared.library.aws.task.ImageRemoveTask;
 import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
-import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

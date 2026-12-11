@@ -1,9 +1,9 @@
 package kr.modusplant.domains.member.adapter.helper;
 
-import kr.modusplant.shared.library.aws.service.PendingFileService;
 import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
+import kr.modusplant.shared.library.aws.service.PendingFileService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

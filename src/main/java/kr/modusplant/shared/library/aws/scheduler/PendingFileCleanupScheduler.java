@@ -1,7 +1,7 @@
 package kr.modusplant.shared.library.aws.scheduler;
 
-import kr.modusplant.shared.library.aws.service.PendingFileService;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
+import kr.modusplant.shared.library.aws.service.PendingFileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

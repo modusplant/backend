@@ -1,6 +1,5 @@
 package kr.modusplant.shared.api.jdbc;
 
-import kr.modusplant.shared.api.jdbc.ThrottledConnection;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
