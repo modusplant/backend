@@ -89,9 +89,6 @@ Reflect rules of one detection that is not disabled, run in the caller's transac
 - A clean detection deletes the auto-report row, so an older reportable detection that finishes after it finds no row
   to compare with and is reflected; this gap is accepted with the other concurrency gaps of the flow.
 
-**From step 09** (§4.1, §4.4): `ProhibitedWordMatch.keyword` holds the keyword that matched, and the score counts the
-matches of one keyword and original span once.
-
 ---
 
 ## 4. Technical Details
@@ -119,10 +116,6 @@ matches of one keyword and original span once.
 - `AutoAbuseReportRepository` has one reflect operation per target, taking the target identifiers, a reportable or
   clean `ProhibitedWordDetectionResult`, and the detection time; the adapter compares that time with the stored
   `detected_at` to apply the first reflect rule.
-
-**From step 09** (§3.2, §4.1): `ProhibitedWordDetectionResult` holds the matches and their score, and exposes
-`isReportable()` and `isDisabled()`; the score stops summing once it reaches the score limit, so a stored score at or
-above the limit tells only that the sum reached it.
 
 ---
 
