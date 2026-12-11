@@ -4,6 +4,8 @@ import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
 import kr.modusplant.domains.member.domain.event.CommentLikeEvent;
 import kr.modusplant.domains.member.domain.event.PostLikeEvent;
 import kr.modusplant.domains.notification.adapter.controller.NotificationController;
+import kr.modusplant.domains.notification.domain.aggregate.Notification;
+import kr.modusplant.domains.notification.framework.outbound.messaging.FcmSender;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,8 +15,10 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 import static kr.modusplant.shared.constant.AsyncExecutorName.NOTIFICATION_DOMAIN_EXECUTOR;
 
@@ -24,14 +28,17 @@ public class NotificationEventListener {
 
     private final NotificationController notificationController;
     private final Semaphore notificationSemaphore;
+    private final FcmSender fcmSender;
 
     @Value("${app.semaphore.datasource.bulkhead.notification.timeout-ms}")
     private long timeoutMs;
 
     public NotificationEventListener(NotificationController notificationController,
-                                     @Qualifier("notificationSemaphore") Semaphore notificationSemaphore) {
+                                     @Qualifier("notificationSemaphore") Semaphore notificationSemaphore,
+                                     FcmSender fcmSender) {
         this.notificationController = notificationController;
         this.notificationSemaphore = notificationSemaphore;
+        this.fcmSender = fcmSender;
     }
 
     @Async(NOTIFICATION_DOMAIN_EXECUTOR)
@@ -64,7 +71,7 @@ public class NotificationEventListener {
         );
     }
 
-    private void acquireAndProcess(Runnable task, String errorMsg, Object... args) {
+    private void acquireAndProcess(Supplier<List<Notification>> task, String errorMsg, Object... args) {
         boolean acquired;
         try {
             acquired = notificationSemaphore.tryAcquire(timeoutMs, TimeUnit.MILLISECONDS);
@@ -74,20 +81,34 @@ public class NotificationEventListener {
             return;
         }
 
+        List<Notification> savedNotifications;
         try {
             if (!acquired) {
                 log.warn("[Notification] 벌크헤드 timeout 초과로 알림 스킵 - {}ms 초과", timeoutMs);
                 return;
             }
-            task.run();
+            savedNotifications = task.get();
         } catch (Exception e) {
-            Object[] newArgs = Arrays.copyOf(args, args.length + 1);
-            newArgs[args.length] = e;
-            log.error(errorMsg, newArgs);
+            logFailure(errorMsg, args, e);
+            return;
         } finally {
             if (acquired) {
                 notificationSemaphore.release();
             }
         }
+
+        for (Notification notification : savedNotifications) {
+            try {
+                fcmSender.send(notification);
+            } catch (Exception e) {
+                logFailure(errorMsg, args, e);
+            }
+        }
+    }
+
+    private void logFailure(String errorMsg, Object[] args, Exception e) {
+        Object[] newArgs = Arrays.copyOf(args, args.length + 1);
+        newArgs[args.length] = e;
+        log.error(errorMsg, newArgs);
     }
 }

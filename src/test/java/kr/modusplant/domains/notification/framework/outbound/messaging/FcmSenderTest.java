@@ -30,12 +30,12 @@ class FcmSenderTest implements NotificationTestUtils {
 
     @Test
     @DisplayName("토큰이 없으면 전송하지 않기")
-    void testSendAsync_givenNotificationWithoutToken_willNotSend() {
+    void testSend_givenNotificationWithoutToken_willNotSend() {
         // given
         given(fcmTokenRepository.findTokensByRecipientId(any())).willReturn(List.of());
 
         // when
-        fcmSender.sendAsync(createPostLikedUnreadNotification(LocalDateTime.now()));
+        fcmSender.send(createPostLikedUnreadNotification(LocalDateTime.now()));
 
         // then
         verifyNoInteractions(firebaseMessaging);
@@ -43,7 +43,7 @@ class FcmSenderTest implements NotificationTestUtils {
 
     @Test
     @DisplayName("만료된 토큰은 삭제")
-    void testSendAsync_givenNotificationWithExpiredToken_willDeleteToken() throws FirebaseMessagingException {
+    void testSend_givenNotificationWithExpiredToken_willDeleteToken() throws FirebaseMessagingException {
         // given
         String expiredToken = "expired_token";
         given(fcmTokenRepository.findTokensByRecipientId(any())).willReturn(List.of(expiredToken));
@@ -59,7 +59,7 @@ class FcmSenderTest implements NotificationTestUtils {
         given(firebaseMessaging.sendEachForMulticast(any())).willReturn(batchResponse);
 
         // when
-        fcmSender.sendAsync(createPostLikedUnreadNotification(LocalDateTime.now()));
+        fcmSender.send(createPostLikedUnreadNotification(LocalDateTime.now()));
 
         // then
         verify(fcmTokenRepository).deleteByToken(expiredToken);

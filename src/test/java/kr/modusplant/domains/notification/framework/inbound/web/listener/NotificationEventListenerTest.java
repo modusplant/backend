@@ -4,15 +4,21 @@ import kr.modusplant.domains.comment.common.util.domain.event.CommentNotificatio
 import kr.modusplant.domains.member.common.util.domain.event.CommentLikeNotificationEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.event.PostLikeNotificationEventTestUtils;
 import kr.modusplant.domains.notification.adapter.controller.NotificationController;
+import kr.modusplant.domains.notification.common.util.domain.aggregate.NotificationTestUtils;
+import kr.modusplant.domains.notification.domain.aggregate.Notification;
+import kr.modusplant.domains.notification.framework.outbound.messaging.FcmSender;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
@@ -21,12 +27,15 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class NotificationEventListenerTest implements PostLikeNotificationEventTestUtils, CommentLikeNotificationEventTestUtils, CommentNotificationEventTestUtils {
+class NotificationEventListenerTest implements PostLikeNotificationEventTestUtils, CommentLikeNotificationEventTestUtils, CommentNotificationEventTestUtils, NotificationTestUtils {
     @Mock
     private NotificationController notificationController;
 
     @Mock
     private Semaphore notificationSemaphore;
+
+    @Mock
+    private FcmSender fcmSender;
 
     @InjectMocks
     private NotificationEventListener notificationEventListener;
@@ -37,10 +46,12 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
     }
 
     @Test
-    @DisplayName("게시글 좋아요 이벤트 수신 시 컨트롤러의 생성 메서드를 호출한다")
-    void handlePostLikeNotification_shouldCallController() throws InterruptedException {
+    @DisplayName("게시글 좋아요 이벤트 수신 시 컨트롤러가 저장한 알림을 FCM으로 전송한다")
+    void handlePostLikeNotification_shouldSendSavedNotifications() throws InterruptedException {
         // given
+        Notification notification = createPostLikedUnreadNotification(LocalDateTime.now());
         given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
+        given(notificationController.createPostLikeNotification(testPostLikeEvent)).willReturn(List.of(notification));
 
         // when
         notificationEventListener.handlePostLikeNotification(testPostLikeEvent);
@@ -48,13 +59,16 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
         // then
         verify(notificationController, times(1)).createPostLikeNotification(testPostLikeEvent);
         verify(notificationSemaphore, times(1)).release();
+        verify(fcmSender, times(1)).send(notification);
     }
 
     @Test
-    @DisplayName("댓글 좋아요 이벤트 수신 시 컨트롤러의 생성 메서드를 호출한다")
-    void handleCommentLikeNotification_shouldCallController() throws InterruptedException {
+    @DisplayName("댓글 좋아요 이벤트 수신 시 컨트롤러가 저장한 알림을 FCM으로 전송한다")
+    void handleCommentLikeNotification_shouldSendSavedNotifications() throws InterruptedException {
         // given
+        Notification notification = createCommentLikedUnreadNotification(LocalDateTime.now());
         given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
+        given(notificationController.createCommentLikeNotification(testCommentLikeEvent)).willReturn(List.of(notification));
 
         // when
         notificationEventListener.handleCommentLikeNotification(testCommentLikeEvent);
@@ -62,13 +76,16 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
         // then
         verify(notificationController, times(1)).createCommentLikeNotification(testCommentLikeEvent);
         verify(notificationSemaphore, times(1)).release();
+        verify(fcmSender, times(1)).send(notification);
     }
 
     @Test
-    @DisplayName("댓글 추가 이벤트 수신 시 컨트롤러의 생성 메서드를 호출한다")
-    void handleCommentNotification_shouldCallController() throws InterruptedException {
+    @DisplayName("댓글 추가 이벤트 수신 시 컨트롤러가 저장한 알림을 FCM으로 전송한다")
+    void handleCommentNotification_shouldSendSavedNotifications() throws InterruptedException {
         // given
+        Notification notification = createCommentAddedUnreadNotification(LocalDateTime.now());
         given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
+        given(notificationController.createCommentNotification(testCommentRegisterEvent)).willReturn(List.of(notification));
 
         // when
         notificationEventListener.handleCommentNotification(testCommentRegisterEvent);
@@ -76,6 +93,7 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
         // then
         verify(notificationController, times(1)).createCommentNotification(testCommentRegisterEvent);
         verify(notificationSemaphore, times(1)).release();
+        verify(fcmSender, times(1)).send(notification);
     }
 
     @Test
@@ -90,6 +108,7 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
         // then
         verify(notificationController, never()).createPostLikeNotification(any());
         verify(notificationSemaphore, never()).release();
+        verify(fcmSender, never()).send(any());
     }
 
     @Test
@@ -97,7 +116,7 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
     void handlePostLikeNotification_whenException_shouldStillRelease() throws InterruptedException {
         // given
         given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
-        doThrow(new RuntimeException("Fail")).when(notificationController).createPostLikeNotification(any());
+        given(notificationController.createPostLikeNotification(any())).willThrow(new RuntimeException("Fail"));
 
         // when
         assertDoesNotThrow(() -> notificationEventListener.handlePostLikeNotification(testPostLikeEvent));
@@ -105,6 +124,7 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
         // then
         verify(notificationController, times(1)).createPostLikeNotification(any());
         verify(notificationSemaphore, times(1)).release();
+        verify(fcmSender, never()).send(any());
     }
 
     @Test
@@ -118,5 +138,41 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
 
         // then
         verify(notificationController, never()).createPostLikeNotification(any());
+    }
+
+    @Test
+    @DisplayName("FCM 전송은 세마포어 반환 후 수행한다")
+    void handlePostLikeNotification_shouldSendAfterRelease() throws InterruptedException {
+        // given
+        Notification notification = createPostLikedUnreadNotification(LocalDateTime.now());
+        given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
+        given(notificationController.createPostLikeNotification(testPostLikeEvent)).willReturn(List.of(notification));
+
+        // when
+        notificationEventListener.handlePostLikeNotification(testPostLikeEvent);
+
+        // then
+        InOrder inOrder = inOrder(notificationSemaphore, fcmSender);
+        inOrder.verify(notificationSemaphore).release();
+        inOrder.verify(fcmSender).send(notification);
+    }
+
+    @Test
+    @DisplayName("한 알림의 FCM 전송이 실패해도 나머지 알림을 전송한다")
+    void handleCommentNotification_whenSendFails_shouldSendRemaining() throws InterruptedException {
+        // given
+        Notification replyNotification = createCommentReplyAddedUnreadNotification(LocalDateTime.now());
+        Notification commentNotification = createCommentAddedUnreadNotification(LocalDateTime.now());
+        given(notificationSemaphore.tryAcquire(anyLong(), any(TimeUnit.class))).willReturn(true);
+        given(notificationController.createCommentNotification(testCommentRegisterEvent))
+                .willReturn(List.of(replyNotification, commentNotification));
+        doThrow(new RuntimeException("Fail")).when(fcmSender).send(same(replyNotification));
+
+        // when
+        assertDoesNotThrow(() -> notificationEventListener.handleCommentNotification(testCommentRegisterEvent));
+
+        // then
+        verify(fcmSender, times(1)).send(same(replyNotification));
+        verify(fcmSender, times(1)).send(same(commentNotification));
     }
 }
