@@ -20,7 +20,6 @@ public enum SecurityErrorCode implements ErrorCode {
     ACCESS_DENIED(HttpStatus.FORBIDDEN.value(), "access_denied", "접근이 거부되었습니다"),
     BANNED(HttpStatus.UNAUTHORIZED.value(), "banned", "밴 처리 된 계정입니다"),
     DELETED(HttpStatus.UNAUTHORIZED.value(), "deleted", "삭제된 계정입니다"),
-    DISABLED_BY_LINKING(HttpStatus.UNAUTHORIZED.value(), "disabled_by_linking", "계정 연동으로 인해 비활성화된 계정입니다"),
     INACTIVE(HttpStatus.UNAUTHORIZED.value(), "inactive", "비활성화된 계정입니다"),
 
     EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED.value(), "expired_token", "인증 요건이 만료되었습니다"),
