@@ -18,7 +18,7 @@ paths:
   - "src/main/resources/db/migration/data/seed/V7.1.4__Delete_duplicate_plant.sql"
   - "src/main/resources/db/migration/data/seed/V7.2.1__Insert_plant_variety_addition.sql"
   - "src/main/resources/db/migration/data/seed/V7.2.2__Correct_plant_variety_addition_code.sql"
-  - "src/main/java/kr/modusplant/infrastructure/config/cache/CacheConfig.java"
+  - "src/main/java/kr/modusplant/infrastructure/config/CacheConfig.java"
 ---
 
 # Plant Dictionary Data Conventions
@@ -120,7 +120,7 @@ the two codes.
 - Category `order` values are unique, and a new category takes the next value after the current maximum.
 - Plant-name search reads the distinct union of `plant.korean_name`, `plant_variety.variety_name`, and
   `plant_variety_addition.variety_name`, loaded on first use into a single-entry Caffeine cache by
-  `infrastructure/config/cache/CacheConfig.java`.
+  `infrastructure/config/CacheConfig.java`.
 
 ---
 

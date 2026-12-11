@@ -168,7 +168,7 @@ domain-local exception extending the shared `BusinessException`.
 
 ## 4. Endpoint–`SecurityConfig` Sync
 
-`infrastructure/security/config/SecurityConfig` matches endpoints by hard-coded URL patterns, so it is updated in the
+`infrastructure/security/SecurityConfig` matches endpoints by hard-coded URL patterns, so it is updated in the
 same change as the endpoint:
 
 - **New endpoint:** a permit-all endpoint is registered under its `HttpMethod` in `SecurityConfig.PUBLIC_ENDPOINTS`

@@ -101,10 +101,10 @@ framework-plumbing segments such as `framework/outbound/jpa` or `models` may be 
 | `domains/[DOMAIN]/[SUB_PATH]/[ClassName].java` | `domains/[DOMAIN]` | `domains/[DOMAIN]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 | `infrastructure/[AREA]/[SUB_PATH]/[ClassName].java` | `infrastructure/[AREA]` | `infrastructure/[AREA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 | `shared/[AREA]/[SUB_PATH]/[ClassName].java` | `shared/[AREA]` | `shared/[AREA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
-| `shared/framework/[LIB]/[SUB_PATH]/[ClassName].java` | `shared/framework/[LIB]` | `shared/framework/[LIB]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
+| `shared/library/[LIB]/[SUB_PATH]/[ClassName].java` | `shared/library/[LIB]` | `shared/library/[LIB]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 
 The area root is the first package level that owns a `common/` folder: one segment under `domains/` and
-`infrastructure/`; one under `shared/`, except `shared/framework/[LIB]`. Shared parameter constants follow the same
+`infrastructure/`; one under `shared/`, except `shared/library/[LIB]`. Shared parameter constants follow the same
 mapping into `.../common/constant/`.
 
 ### Common Constraints for TestUtils

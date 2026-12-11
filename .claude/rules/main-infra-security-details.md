@@ -52,8 +52,7 @@ paths:
 **Exception**:
 - All extend `BusinessAuthenticationException`, so the login failure handler can tell a business failure from any other
   `AuthenticationException` (§3.2)
-- Naming describes the specific business condition (`Banned*`, `Inactive*`, `DisabledByLinking*`, `BadCredential*`,
-  `AccountState*`)
+- Naming describes the specific business condition (`Banned*`, `Inactive*`, `BadCredential*`, `AccountState*`)
 
 ---
 
