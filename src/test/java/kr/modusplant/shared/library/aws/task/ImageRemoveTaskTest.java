@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:src/test/java/kr/modusplant/shared/library/aws/task/ImageRemoveTaskTest.java
 package kr.modusplant.shared.library.aws.task;
+========
+package kr.modusplant.shared.framework.aws.task;
+>>>>>>>> develop:src/test/java/kr/modusplant/shared/framework/aws/task/ImageRemoveTaskTest.java
 
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
