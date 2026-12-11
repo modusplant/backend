@@ -1,6 +1,5 @@
 package kr.modusplant.shared.library.jpa.generator;
 
-import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

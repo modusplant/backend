@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.jwt.listener;
 
-import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -1,8 +1,8 @@
 package kr.modusplant.domains.account.social.framework.inbound.web.rest;
 
 import kr.modusplant.domains.account.social.adapter.controller.SocialIdentityLinkAdminController;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jackson.DataResponse;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.jwt.listener;
 
-import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
+import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

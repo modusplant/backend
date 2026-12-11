@@ -9,8 +9,8 @@ import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashbo
 import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboardResponse;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jackson.DataResponse;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

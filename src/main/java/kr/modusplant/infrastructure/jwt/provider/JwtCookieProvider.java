@@ -8,9 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
-import static kr.modusplant.shared.constant.CookieName.EMAIL_IDENTITY_TOKEN_COOKIE_NAME;
-import static kr.modusplant.shared.constant.CookieName.REFRESH_TOKEN_COOKIE_NAME;
-import static kr.modusplant.shared.constant.CookieName.TEMP_TOKEN_COOKIE_NAME;
+import static kr.modusplant.shared.constant.CookieName.*;
 
 
 /**

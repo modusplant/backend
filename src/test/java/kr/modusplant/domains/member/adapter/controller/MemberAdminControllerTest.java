@@ -20,10 +20,10 @@ import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboard
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboardResponse;
 import kr.modusplant.shared.exception.ExistsValueException;
+import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
-import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;

@@ -5,11 +5,11 @@ import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdenti
 import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.jooq.tables.SiteMember;
 import kr.modusplant.jooq.tables.SiteMemberAuth;
+import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.AuthProvider;
-import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
-import kr.modusplant.shared.constant.TableName;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
