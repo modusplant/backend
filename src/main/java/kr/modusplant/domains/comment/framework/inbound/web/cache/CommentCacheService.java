@@ -12,8 +12,8 @@ import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.framework.jpa.exception.enums.EntityErrorCode;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,8 +27,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static kr.modusplant.shared.http.utils.ParseHttpHeaderUtils.parseIfModifiedSince;
-import static kr.modusplant.shared.http.utils.ParseHttpHeaderUtils.parseIfNoneMatch;
+import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfModifiedSince;
+import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfNoneMatch;
 
 @Service
 @Transactional

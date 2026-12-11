@@ -15,7 +15,7 @@ built on the existing `ProhibitedWordEngine`.
 |---|---|
 | Inspection targets | Published post title and body (create and update); comment content (register and update) |
 | Action | Flag for admin review only; nothing is blocked or given Hidden processing automatically |
-| Report decision | A text is auto-reported when the severity-weighted score of its matches reaches a configurable threshold; the auto-report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
+| Report decision | The auto-report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
 | Masking | Post title and body of published posts and drafts (create and update) are masked |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto-report depends only on its target, never on human abuse reports: every flow that hard-deletes a post or comment deletes its auto-reports, and a soft-deleted comment keeps them |
@@ -73,13 +73,9 @@ Packages are relative to `src/main/java/kr/modusplant/`. Classes marked `existin
 new.
 
 - `infrastructure/prohibitedword/`
-  - `ProhibitedWordHolder` — existing; gains `inspectProhibitedWord`, which masks a text and returns its matches, and
-    `detectProhibitedWord`, which scores matches
-  - `ProhibitedWordMatch` — existing; carries the keyword that matched
-  - `ProhibitedWordInspection` — The result of one engine scan of a text: its masked text and its matches
-  - `ProhibitedWordAutoReportProperties` — `app.prohibited-word.auto-report` binding: kill switch, threshold, score
-    limit
-  - `ProhibitedWordDetectionResult` — The matches of one write, their score, and the auto-report decision
+  - `ProhibitedWordHolder` — existing; detects the matches of a write's texts, one list per text
+  - `ProhibitedWordDetectionResult` — existing; counts each text's occurrences on their own, so the same keyword at
+    the same span of two texts counts twice
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
@@ -115,10 +111,9 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 09 | `prohibited-word-auto-report-step-09-scoring-and-properties.md` | Matches returned by masking, score, threshold, and kill switch | — |
-| 10 | `prohibited-word-auto-report-step-10-auto-report-storage.md` | Auto-report tables, dashboard columns, entities, repository port and adapter | 09 |
-| 11 | `prohibited-word-auto-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | 09, 10 |
-| 12 | `prohibited-word-auto-report-step-12-detection-listener.md` | Handlers that detect and write | 09, 10, 11 |
+| 10 | `prohibited-word-auto-report-step-10-auto-report-storage.md` | Auto-report tables, dashboard columns, entities, repository port and adapter | — |
+| 11 | `prohibited-word-auto-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | 10 |
+| 12 | `prohibited-word-auto-report-step-12-detection-listener.md` | Handlers that detect and write | 10, 11 |
 | 13 | `prohibited-word-auto-report-step-13-admin-read-model.md` | Dashboard read models | 10, 12 |
 | 14 | `prohibited-word-auto-report-step-14-data-deletion.md` | Auto-report rows in every deletion flow | 10, 12 |
 

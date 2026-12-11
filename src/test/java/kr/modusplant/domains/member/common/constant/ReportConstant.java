@@ -3,7 +3,7 @@ package kr.modusplant.domains.member.common.constant;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kr.modusplant.shared.framework.jooq.converter.JsonbJsonNodeConverter;
+import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jooq.JSONB;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
-import static kr.modusplant.infrastructure.config.jackson.JacksonConfig.objectMapper;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReportConstant {

@@ -7,9 +7,9 @@ import kr.modusplant.domains.notification.domain.vo.CommentPath;
 import kr.modusplant.domains.notification.domain.vo.PostId;
 import kr.modusplant.domains.notification.usecase.port.repository.CommentInfoRepository;
 import kr.modusplant.domains.notification.usecase.record.NotificationPreview;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.framework.jpa.exception.enums.EntityErrorCode;
-import kr.modusplant.shared.persistence.constant.TableName;
+import kr.modusplant.shared.constant.TableName;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

@@ -8,9 +8,9 @@ import kr.modusplant.domains.notification.framework.outbound.jpa.entity.FcmToken
 import kr.modusplant.domains.notification.framework.outbound.jpa.mapper.supers.FcmTokenJpaMapper;
 import kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers.FcmTokenJpaRepository;
 import kr.modusplant.domains.notification.usecase.port.repository.FcmTokenRepository;
+import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.Platform;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.persistence.constant.TableName;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

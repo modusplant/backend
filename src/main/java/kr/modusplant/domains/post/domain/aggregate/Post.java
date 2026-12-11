@@ -1,9 +1,9 @@
 package kr.modusplant.domains.post.domain.aggregate;
 
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.domains.post.domain.vo.*;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -75,7 +75,7 @@ public class Post {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_STATUS);
         }
         if(this.status.isPublished() && postStatus.isDraft()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS, "status");
         }
         this.postAuthorId = postAuthorId;
         this.primaryCategoryId = primaryCategoryId;
@@ -92,7 +92,7 @@ public class Post {
         } else if (postContent == null) {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_CONTENT);
         } else if (this.status.isPublished()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS, "status");
         }
         this.postAuthorId = postAuthorId;
         this.primaryCategoryId = primaryCategoryId;
@@ -115,7 +115,7 @@ public class Post {
     /* 상태 전이 */
     public void publish() {
         if (this.status.isPublished()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS, "status");
         }
         if (this.primaryCategoryId == null || this.secondaryCategoryId == null) {
             throw new EmptyValueException(PostErrorCode.EMPTY_CATEGORY_ID);
@@ -128,14 +128,14 @@ public class Post {
 
     public void like() {
         if (this.status.isDraft()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS, "status");
         }
         this.postLikeCount = this.postLikeCount.increment();
     }
 
     public void unlike() {
         if (this.status.isDraft()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_STATUS, "status");
         }
         this.postLikeCount = postLikeCount.decrement();
     }

@@ -56,6 +56,11 @@ spring:
       enabled: true
       max-file-size: 20MB             # 파일 최대 크기: 10MB, 동영상 최대 크기: 20MB
       max-request-size: 220MB         # 파일 최대 개수: 10개, 동영상 최대 개수: 5개
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 5s  # Tomcat 대기(10s) + 비동기 실행기 대기(10s) + 스케줄러 대기(5s) < 컨테이너 정지 유예(30s)
 
 # Apache HttpClient
 http-client:

@@ -43,7 +43,7 @@ packages:
 | `domains` | Domain modules — each with its own layered sub-structure |
 | `infrastructure` | Cross-cutting concerns: AOP logging, security, JWT, Swagger, async config |
 | `shared` | Global objects: kernel VOs (`Email`, `Nickname`, `Password`), constants, Spring events, exceptions, ULID generator |
-| `shared.framework` | Shared external library wiring (jOOQ, Spring Data, Redis) |
+| `shared.library` | Shared external library wiring (AWS, FFmpeg, Jackson, jOOQ, JPA, Redis) |
 
 ### Domain Internal Structure
 
@@ -52,7 +52,7 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
 ```
 [domain]/
 ├ adapter/ # Orchestration controllers (inbound use-case calls, NO framework deps;
-│# `shared.framework` belongs to `shared` first, so depending on it is allowed),
+│# `shared.library` belongs to `shared` first, so depending on it is allowed),
 │# plus mapper port implementations, precondition helpers, event listeners, translators
 ├ domain/ # Pure business logic: aggregates, entities, VOs, events, validation
 ├ usecase/ # Ports (interfaces), request/response DTOs, records, read models
@@ -77,8 +77,8 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   - `email-identity` → `domains/account/email/`
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
-- Infrastructure areas: `advice`, `aop`, `config`, `file`, `jwt`, `monitor`, `normalization`, `security`,
-  `prohibited-word` (all under `infrastructure/<area>/`).
+- Infrastructure areas: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`,
+  `trace`, `web`, `prohibited-word` (all under `infrastructure/<area>/`).
 - Path mapping for the infrastructure area whose name differs from its directory name:
   - `prohibited-word` → `infrastructure/prohibitedword/`
 
@@ -87,7 +87,7 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   entity.
 - **Events and Tasks**: Side effects are decoupled via plain objects published through Spring's
   `ApplicationEventPublisher`: event objects (e.g. abuse-report dashboards, notifications) in each domain's
-  `domain/event/`, `infrastructure/<area>/event/`, and `shared/framework/<library>/event/`, and task objects (e.g.
+  `domain/event/`, `infrastructure/<area>/event/`, and `shared/library/<library>/event/`, and task objects (e.g.
   image removal, access-token blacklisting) in the matching `task/` directories.
 - **Regex constants**: Regular expressions live in `shared/constant/Regex` — `REGEX_*` for annotations and the
   precompiled `PATTERN_*` for method bodies. Add new expressions there instead of writing them inline. Flyway Java

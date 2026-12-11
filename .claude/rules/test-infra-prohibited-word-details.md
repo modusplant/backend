@@ -1,7 +1,6 @@
 ---
 paths:
   - "src/test/java/kr/modusplant/infrastructure/prohibitedword/**"
-  - "src/test/java/kr/modusplant/infrastructure/config/prohibitedword/**"
 ---
 
 # Prohibited Word Infrastructure Test Conventions

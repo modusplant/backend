@@ -16,9 +16,9 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.LAST_MODIFIED_AT;
-import static kr.modusplant.shared.persistence.constant.TableColumnName.VER_NUM;
-import static kr.modusplant.shared.persistence.constant.TableName.SITE_MEMBER_AUTH;
+import static kr.modusplant.shared.constant.TableColumnName.LAST_MODIFIED_AT;
+import static kr.modusplant.shared.constant.TableColumnName.VER_NUM;
+import static kr.modusplant.shared.constant.TableName.SITE_MEMBER_AUTH;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

@@ -21,7 +21,7 @@ import kr.modusplant.domains.post.usecase.request.PostRequest;
 import kr.modusplant.domains.post.usecase.response.*;
 import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
 import kr.modusplant.infrastructure.security.util.SecurityAssertionUtils;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.http.HttpHeaders;

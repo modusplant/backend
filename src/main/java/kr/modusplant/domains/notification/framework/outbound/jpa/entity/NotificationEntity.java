@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
 import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
-import kr.modusplant.shared.framework.jpa.generator.UlidGenerator;
+import kr.modusplant.shared.library.jpa.generator.UlidGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,8 +15,8 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_NOTIFICATION;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.COMM_NOTIFICATION;
 
 @Entity
 @Table(name = COMM_NOTIFICATION)

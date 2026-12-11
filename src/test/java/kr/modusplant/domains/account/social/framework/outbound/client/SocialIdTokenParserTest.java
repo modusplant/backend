@@ -2,9 +2,10 @@ package kr.modusplant.domains.account.social.framework.outbound.client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kr.modusplant.domains.account.social.domain.exception.InvalidValueException;
+import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.framework.outbound.client.dto.IdTokenInfo;
+import kr.modusplant.shared.exception.InvalidValueException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -81,7 +82,18 @@ class SocialIdTokenParserTest {
 
         // when & then
         assertThatThrownBy(() -> socialIdTokenParser.parse(invalidIdToken, SocialProvider.KAKAO))
-                .isInstanceOf(InvalidValueException.class);
+                .isInstanceOf(InvalidValueException.class)
+                .hasCauseInstanceOf(ArrayIndexOutOfBoundsException.class);
+    }
+
+    @Test
+    @DisplayName("null id_token 파싱 시 예외 반환")
+    void testParse_givenNullIdToken_willThrowException() {
+        assertThatThrownBy(() -> socialIdTokenParser.parse(null, SocialProvider.GOOGLE))
+                .isInstanceOf(InvalidValueException.class)
+                .hasCauseInstanceOf(NullPointerException.class)
+                .extracting("errorCode")
+                .isEqualTo(SocialIdentityErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
 

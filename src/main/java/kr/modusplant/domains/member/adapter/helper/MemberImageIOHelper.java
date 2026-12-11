@@ -3,9 +3,9 @@ package kr.modusplant.domains.member.adapter.helper;
 import kr.modusplant.domains.member.domain.entity.MemberProfileImage;
 import kr.modusplant.domains.member.domain.vo.MemberProfileImagePath;
 import kr.modusplant.domains.member.domain.vo.ReportImagePath;
-import kr.modusplant.infrastructure.file.service.PendingFileService;
-import kr.modusplant.shared.framework.aws.exception.NotFoundFileKeyOnS3Exception;
-import kr.modusplant.shared.framework.aws.service.AmazonS3Service;
+import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
+import kr.modusplant.shared.library.aws.service.AmazonS3Service;
+import kr.modusplant.shared.library.aws.service.PendingFileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

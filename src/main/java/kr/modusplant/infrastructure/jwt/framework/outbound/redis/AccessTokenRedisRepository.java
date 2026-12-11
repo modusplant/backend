@@ -1,12 +1,12 @@
 package kr.modusplant.infrastructure.jwt.framework.outbound.redis;
 
-import kr.modusplant.shared.framework.redis.RedisHelper;
+import kr.modusplant.shared.library.redis.RedisHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.Duration;
 
-import static kr.modusplant.shared.framework.redis.RedisKeys.generateRedisKeyWithEqualCase;
+import static kr.modusplant.shared.library.redis.RedisUtils.generateRedisKeyWithEqualCase;
 import static kr.modusplant.shared.util.EncryptUtils.encryptWithSha256;
 
 @Repository

@@ -79,9 +79,6 @@ AutoAbuseReportRepositoryAdapter → matched words counted by text and span
 | `documents/policy/prohibited-word-auto-report-policy.md` | New §2.2 Post (`PostController`) | After the save, a published create with matches and every published update publish `PostProhibitedWordMatchInspectedEvent` with the matches of the title and the body, one list per text, possibly none, while a published create without matches and drafts publish nothing |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §3 Glossary | **Inspected event**, **Published post, draft** |
 
-**From step 09** (§3.3.2): The auto-report policy's header states that no flow calls `detectProhibitedWord`, §1 holds
-the detection, §2 Known Issues holds only the merge of matches across texts, and §3 is its Glossary.
-
 ---
 
 ## 4. Technical Details
@@ -100,9 +97,6 @@ the detection, §2 Known Issues holds only the merge of matches across texts, an
   which an update without matches carries, and validates the identifiers and the creation time.
 - The creation time is taken at the publish site, because handlers run asynchronously and can finish out of order, so
   step 12 dates each detection by its write, not by its handling.
-
-**From step 09** (§4.3): `inspectProhibitedWord` returns the masked text and every match of one text, and the matches
-of a post's title and body share one score and one score limit.
 
 ### 4.2 Post Publish Sites
 
@@ -135,9 +129,6 @@ of a post's title and body share one score and one score limit.
   body would otherwise count once.
 - `AutoAbuseReportRepositoryAdapter` counts a keyword's occurrences as its distinct (text index, original span) pairs,
   so the count agrees with the score.
-
-**From step 09** (§4.1): The score adds the largest severity of each (keyword, original span) group, which the step
-extends with the text's index.
 
 **From step 10** (§3.3.1): `matched_words` holds one (keyword, count) per keyword, the count being the keyword's
 distinct original spans.

@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
-import kr.modusplant.domains.notification.domain.exception.InvalidValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,7 @@ public class RecipientId {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_RECIPIENT_ID);
         }
         if (!PATTERN_UUID.matcher(value).matches()) {
-            throw new InvalidValueException(NotificationErrorCode.INVALID_RECIPIENT_ID);
+            throw new InvalidValueException(NotificationErrorCode.INVALID_RECIPIENT_ID, "recipientId");
         }
         return new RecipientId(UUID.fromString(value));
     }

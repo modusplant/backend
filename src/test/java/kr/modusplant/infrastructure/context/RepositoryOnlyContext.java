@@ -1,9 +1,9 @@
 package kr.modusplant.infrastructure.context;
 
-import kr.modusplant.infrastructure.config.aws.S3Config;
-import kr.modusplant.infrastructure.config.jpa.JpaConfig;
-import kr.modusplant.infrastructure.config.redis.RedisConfig;
-import kr.modusplant.shared.framework.redis.RedisHelper;
+import kr.modusplant.infrastructure.config.JpaConfig;
+import kr.modusplant.shared.library.aws.config.AmazonS3Config;
+import kr.modusplant.shared.library.redis.RedisConfig;
+import kr.modusplant.shared.library.redis.RedisHelper;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
@@ -14,18 +14,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.annotation.*;
 
-import static kr.modusplant.shared.constant.Reference.NOTATION_ALL;
-
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@EnableJpaRepositories(basePackages = NOTATION_ALL)
+@EnableJpaRepositories(basePackages = "kr.modusplant")
 @Transactional
 @Import({JpaConfig.class,
         RedisConfig.class,
-        S3Config.class,
+        AmazonS3Config.class,
         RedisHelper.class})
 @ComponentScan(
         basePackageClasses = RedisHelper.class,

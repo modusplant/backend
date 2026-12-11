@@ -16,14 +16,14 @@ import kr.modusplant.domains.account.social.usecase.response.SocialLoginResponse
 import kr.modusplant.infrastructure.jwt.dto.TokenPair;
 import kr.modusplant.infrastructure.jwt.provider.JwtCookieProvider;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static kr.modusplant.infrastructure.jwt.constant.CookieName.TEMP_TOKEN_COOKIE_NAME;
+import static kr.modusplant.shared.constant.CookieName.TEMP_TOKEN_COOKIE_NAME;
 
 
 @Tag(name = "소셜 계정 API", description = "소셜 로그인을 다루는 API입니다.")

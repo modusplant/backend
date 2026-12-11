@@ -16,8 +16,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_COMMENT;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.COMM_COMMENT;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
@@ -207,4 +207,4 @@ public class CommentEntity {
             );
         }
     }
-}
+}

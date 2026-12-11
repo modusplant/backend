@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref_type }}
   cancel-in-progress: false
 
+env:
+  CONTAINER_STOP_TIMEOUT_SECONDS: 30
+
 jobs:
   # 1. TEST: dev용 application.yml + Gradle test
   test:
@@ -250,6 +253,7 @@ jobs:
           BACKEND_LOGPATH: ${{ env.MODUSPLANT_BACKEND_LOGPATH }}
           DOCKER_LOGPATH: ${{ env.MODUSPLANT_DOCKER_LOGPATH }}
           IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          CONTAINER_STOP_TIMEOUT_SECONDS: ${{ env.CONTAINER_STOP_TIMEOUT_SECONDS }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           IMAGE="${IMAGE_NAME}:${GITHUB_SHA}"
@@ -263,11 +267,10 @@ jobs:
             -o ServerAliveCountMax=20 \
             -o ConnectTimeout=60 \
             ec2-user@"${EC2_INSTANCE_IP}" \
-            "IMAGE=${IMAGE} GHCR_PAT=${GHCR_PAT} BACKEND_LOGPATH=${BACKEND_LOGPATH} DOCKER_LOGPATH=${DOCKER_LOGPATH} GITHUB_REPOSITORY_OWNER=${GITHUB_REPOSITORY_OWNER} bash -s" <<'EOF'
+            "IMAGE=${IMAGE} GHCR_PAT=${GHCR_PAT} BACKEND_LOGPATH=${BACKEND_LOGPATH} DOCKER_LOGPATH=${DOCKER_LOGPATH} CONTAINER_STOP_TIMEOUT_SECONDS=${CONTAINER_STOP_TIMEOUT_SECONDS} GITHUB_REPOSITORY_OWNER=${GITHUB_REPOSITORY_OWNER} bash -s" <<'EOF'
           set -euo pipefail
-          
+
           ENV_FILE="/opt/modusplant/.env.prod"
-          CONTAINER_STOP_TIMEOUT_SECONDS=30
 
           trap 'rm -f "${ENV_FILE}"' EXIT
 
@@ -501,6 +504,7 @@ jobs:
           BACKEND_LOGPATH: ${{ env.MODUSPLANT_BACKEND_LOGPATH }}
           DOCKER_LOGPATH: ${{ env.MODUSPLANT_DOCKER_LOGPATH }}
           IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          CONTAINER_STOP_TIMEOUT_SECONDS: ${{ env.CONTAINER_STOP_TIMEOUT_SECONDS }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           IMAGE="${IMAGE_NAME}:${GITHUB_SHA}"
@@ -514,13 +518,12 @@ jobs:
             -o ServerAliveCountMax=20 \
             -o ConnectTimeout=60 \
             donghyeok@"${DEV_SERVER_IP}" \
-            "IMAGE=${IMAGE} GHCR_PAT=${GHCR_PAT} BACKEND_LOGPATH=${BACKEND_LOGPATH} DOCKER_LOGPATH=${DOCKER_LOGPATH} GITHUB_REPOSITORY_OWNER=${GITHUB_REPOSITORY_OWNER} bash -s" <<'EOF'
+            "IMAGE=${IMAGE} GHCR_PAT=${GHCR_PAT} BACKEND_LOGPATH=${BACKEND_LOGPATH} DOCKER_LOGPATH=${DOCKER_LOGPATH} CONTAINER_STOP_TIMEOUT_SECONDS=${CONTAINER_STOP_TIMEOUT_SECONDS} GITHUB_REPOSITORY_OWNER=${GITHUB_REPOSITORY_OWNER} bash -s" <<'EOF'
           set -euo pipefail
 
           export PATH="/usr/local/bin:$PATH"
           
           ENV_FILE="/Users/donghyeok/workspace/modus-plant/modusplant-backend/.env.dev"
-          CONTAINER_STOP_TIMEOUT_SECONDS=30
 
           rollback() {
             echo "[Dev Server] Roll back to previous container..."

@@ -8,16 +8,16 @@ import kr.modusplant.domains.account.email.usecase.port.repository.EmailIdentity
 import kr.modusplant.domains.account.email.usecase.request.EmailIdentityRequest;
 import kr.modusplant.domains.account.email.usecase.request.EmailValidationRequest;
 import kr.modusplant.domains.account.email.usecase.request.InputValidationRequest;
+import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.supers.ErrorCode;
-import kr.modusplant.shared.framework.jpa.exception.ExistsEntityException;
-import kr.modusplant.shared.framework.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.framework.redis.RedisHelper;
-import kr.modusplant.shared.framework.redis.RedisKeys;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Password;
-import kr.modusplant.shared.persistence.constant.TableName;
+import kr.modusplant.shared.library.jpa.exception.ExistsEntityException;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.redis.RedisHelper;
+import kr.modusplant.shared.library.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -59,11 +59,11 @@ public class EmailIdentityController {
 
         String verificationCode = tokenHelper.generateVerifyCode();
         apiGateway.execute(request.email(), verificationCode, EmailType.AUTHENTICATION_CODE_EMAIL);
-        return tokenHelper.generateAuthCodeAccessToken(email, verificationCode);
+        return tokenHelper.generateAuthCodeToken(email, verificationCode);
     }
 
-    public void verifyAuthCodeEmail(EmailValidationRequest request, String accessToken) {
-        tokenHelper.validateAuthCodeAccessToken(request, accessToken);
+    public void verifyAuthCodeEmail(EmailValidationRequest request, String emailIdentityToken) {
+        tokenHelper.validateAuthCodeToken(request, emailIdentityToken);
     }
 
     public void sendResetPasswordEmail(EmailIdentityRequest request) {
@@ -75,7 +75,7 @@ public class EmailIdentityController {
 
         UUID uuid = UUID.randomUUID();
         String stringUuid = String.valueOf(uuid);
-        String redisKey = RedisKeys.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, stringUuid);
+        String redisKey = RedisUtils.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, stringUuid);
         redisHelper.setString(redisKey, email, Duration.ofMinutes(5));
 
         apiGateway.execute(email, stringUuid, EmailType.RESET_PASSWORD_EMAIL);
@@ -88,18 +88,18 @@ public class EmailIdentityController {
      */
     public String verifyResetPasswordEmail(UUID uuid) {
         String stringUuid = String.valueOf(uuid);
-        String redisKey = RedisKeys.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, stringUuid);
+        String redisKey = RedisUtils.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, stringUuid);
         String storedEmail = redisHelper.getString(redisKey)
                 .orElseThrow(() -> new InvalidValueException(EmailIdentityErrorCode.INVALID_EMAIL_VERIFY_LINK, "redisKey"));
-        return tokenHelper.generateResetPasswordAccessToken(storedEmail, stringUuid, RESET_PASSWORD_INPUT);
+        return tokenHelper.generateResetPasswordToken(storedEmail, stringUuid, RESET_PASSWORD_INPUT);
     }
 
-    public void verifyResetPasswordInput(InputValidationRequest request, String accessToken) {
-        tokenHelper.validateResetPasswordInputAccessToken(accessToken);
-        String email = tokenHelper.getClaims(accessToken).get("email", String.class);
-        String uuid = tokenHelper.getClaims(accessToken).get("uuid", String.class);
+    public void verifyResetPasswordInput(InputValidationRequest request, String emailIdentityToken) {
+        tokenHelper.validateResetPasswordInputToken(emailIdentityToken);
+        String email = tokenHelper.getClaims(emailIdentityToken).get("email", String.class);
+        String uuid = tokenHelper.getClaims(emailIdentityToken).get("uuid", String.class);
         String password = request.password();
         repository.updatePassword(Email.create(email), Password.create(password));
-        redisHelper.delete(RedisKeys.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, uuid));
+        redisHelper.delete(RedisUtils.generateRedisKeyWithLowerCase(RESET_PASSWORD_PREFIX, uuid));
     }
 }

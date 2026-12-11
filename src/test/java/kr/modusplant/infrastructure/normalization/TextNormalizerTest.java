@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.normalization;
 
-import kr.modusplant.infrastructure.config.icu4j.Icu4jConfig;
+import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.view.LightlyNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.supers.TextNormalizedView;
 import org.junit.jupiter.api.DisplayName;

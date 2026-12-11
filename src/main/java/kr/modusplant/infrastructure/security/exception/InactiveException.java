@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.security.exception;
 
-import kr.modusplant.infrastructure.security.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import lombok.Getter;
 
 @Getter

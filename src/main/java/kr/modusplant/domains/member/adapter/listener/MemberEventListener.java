@@ -24,6 +24,8 @@ import java.util.Arrays;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+import static kr.modusplant.shared.constant.AsyncExecutorName.MEMBER_DOMAIN_EXECUTOR;
+
 @SuppressWarnings("LoggingSimilarMessage")
 @Component
 @Slf4j
@@ -77,7 +79,7 @@ public class MemberEventListener {
         });
     }
 
-    @Async("memberDomainExecutor")
+    @Async(MEMBER_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void reflectReportDashboard(PostAbuseReportEvent event) {
         acquireAndProcess(
@@ -93,7 +95,7 @@ public class MemberEventListener {
         );
     }
 
-    @Async("memberDomainExecutor")
+    @Async(MEMBER_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void reflectReportDashboard(CommentAbuseReportEvent event) {
         acquireAndProcess(

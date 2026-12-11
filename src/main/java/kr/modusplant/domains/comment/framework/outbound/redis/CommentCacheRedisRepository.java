@@ -5,7 +5,7 @@ import kr.modusplant.domains.comment.domain.vo.CommentPath;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentCacheRepository;
 import kr.modusplant.shared.exception.ConnectionFailedException;
-import kr.modusplant.shared.framework.redis.RedisUtils;
+import kr.modusplant.shared.library.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;

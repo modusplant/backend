@@ -12,8 +12,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_SECO_CATE;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.COMM_SECO_CATE;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

@@ -1,8 +1,8 @@
 package kr.modusplant.domains.post.domain.vo;
 
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,7 @@ public class PostAuthorId {
             throw new EmptyValueException(PostErrorCode.EMPTY_AUTHOR_ID);
         }
         if (!PATTERN_UUID.matcher(value).matches()) {
-            throw new InvalidValueException(PostErrorCode.INVALID_AUTHOR_ID);
+            throw new InvalidValueException(PostErrorCode.INVALID_AUTHOR_ID, "authorId");
         }
         return new PostAuthorId(UUID.fromString(value));
     }

@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
-import kr.modusplant.domains.notification.domain.exception.InvalidValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,7 @@ public class Actor {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR_ID);
         }
         if (!PATTERN_UUID.matcher(value).matches()) {
-            throw new InvalidValueException(NotificationErrorCode.INVALID_ACTOR_ID);
+            throw new InvalidValueException(NotificationErrorCode.INVALID_ACTOR_ID, "actorId");
         }
         validateNickname(nickname);
         return new Actor(UUID.fromString(value), nickname);
@@ -45,7 +45,7 @@ public class Actor {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR_NICKNAME);
         }
         if (!PATTERN_NICKNAME.matcher(nickname).matches()) {
-            throw new InvalidValueException(NotificationErrorCode.INVALID_ACTOR_NICKNAME);
+            throw new InvalidValueException(NotificationErrorCode.INVALID_ACTOR_NICKNAME, "nickname");
         }
     }
 

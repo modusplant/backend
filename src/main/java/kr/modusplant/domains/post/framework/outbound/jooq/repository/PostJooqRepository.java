@@ -1,7 +1,7 @@
 package kr.modusplant.domains.post.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.post.framework.outbound.jooq.record.PostIsPublishedAndContentRecord;
-import kr.modusplant.shared.framework.jooq.converter.JsonbJsonNodeConverter;
+import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;

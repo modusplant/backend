@@ -10,7 +10,7 @@ import kr.modusplant.domains.term.usecase.request.SiteMemberTermCreateRequest;
 import kr.modusplant.domains.term.usecase.request.SiteMemberTermUpdateRequest;
 import kr.modusplant.domains.term.usecase.response.SiteMemberTermResponse;
 import kr.modusplant.infrastructure.security.util.SecurityAssertionUtils;
-import kr.modusplant.shared.framework.jackson.http.response.DataResponse;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

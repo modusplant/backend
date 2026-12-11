@@ -2,7 +2,7 @@ package kr.modusplant.domains.post.framework.outbound.redis;
 
 import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.usecase.port.repository.PostRecentlyViewRepository;
-import kr.modusplant.shared.framework.redis.RedisUtils;
+import kr.modusplant.shared.library.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;

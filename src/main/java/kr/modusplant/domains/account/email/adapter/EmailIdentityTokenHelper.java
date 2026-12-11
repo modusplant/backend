@@ -15,9 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
 import static kr.modusplant.infrastructure.jwt.enums.TokenScope.*;
 import static kr.modusplant.shared.util.CastUtils.downcastToStringList;
@@ -33,11 +33,12 @@ public class EmailIdentityTokenHelper {
 
     private final String SCOPE = "scope";
     private final String VERIFY_CODE = "verifyCode";
+    private final SecureRandom secureRandom;
 
     /**
      *  이메일 인증 관련 JWT 토큰 메소드
      */
-    public String generateAuthCodeAccessToken(String email, String verifyCode) {
+    public String generateAuthCodeToken(String email, String verifyCode) {
         // 만료 시간 설정 (5분 뒤)
         Date now = new Date();
         Date expirationDate = new Date(now.getTime() + 5 * 60 * 1000);
@@ -58,12 +59,12 @@ public class EmailIdentityTokenHelper {
     }
 
     // TODO : Spring Security 적용 후 필터에서 쿠키 검증 로직 추가된 후 테스트 필요
-    public void validateAuthCodeAccessToken(EmailValidationRequest verifyEmailRequest, String jwtToken) {
+    public void validateAuthCodeToken(EmailValidationRequest verifyEmailRequest, String emailIdentityToken) {
         String verifyCode = verifyEmailRequest.verifyCode();
         String email = verifyEmailRequest.email();
 
         try {
-            Claims claims = getClaims(jwtToken);
+            Claims claims = getClaims(emailIdentityToken);
 
             // JWT 범위 검증
             List<String> scope = downcastToStringList(claims.get(SCOPE));
@@ -88,7 +89,7 @@ public class EmailIdentityTokenHelper {
         }
     }
 
-    public String generateResetPasswordAccessToken(String email, String uuid, TokenScope scope) {
+    public String generateResetPasswordToken(String email, String uuid, TokenScope scope) {
         // 만료 시간 설정 (5분 뒤)
         Date now = new Date();
         Date expirationDate = new Date(now.getTime() + 5 * 60 * 1000);
@@ -109,9 +110,9 @@ public class EmailIdentityTokenHelper {
     }
 
     // TODO : Spring Security 적용 후 필터에서 쿠키 검증 로직 추가된 후 테스트 필요
-    public void validateResetPasswordEmailAccessToken(String email, String jwtToken) {
+    public void validateResetPasswordEmailToken(String email, String emailIdentityToken) {
         try {
-            Claims claims = getClaims(jwtToken);
+            Claims claims = getClaims(emailIdentityToken);
 
             // JWT 범위 검증
             List<String> scope = downcastToStringList(claims.get(SCOPE));
@@ -131,9 +132,9 @@ public class EmailIdentityTokenHelper {
     }
 
     // TODO : Spring Security 적용 후 필터에서 쿠키 검증 로직 추가된 후 테스트 필요
-    public void validateResetPasswordInputAccessToken(String jwtToken) {
+    public void validateResetPasswordInputToken(String emailIdentityToken) {
         try {
-            Claims claims = getClaims(jwtToken);
+            Claims claims = getClaims(emailIdentityToken);
 
             // JWT 범위 검증
             List<String> scope = downcastToStringList(claims.get(SCOPE));
@@ -147,22 +148,20 @@ public class EmailIdentityTokenHelper {
         }
     }
 
-    public Claims getClaims(String jwtToken) {
+    public Claims getClaims(String emailIdentityToken) {
         // JWT 토큰 파싱
         return Jwts.parser()
                 .verifyWith(Keys.hmacShaKeyFor(MAIL_API_JWT_SECRET_KEY.getBytes()))
                 .build()
-                .parseSignedClaims(jwtToken)
+                .parseSignedClaims(emailIdentityToken)
                 .getPayload();
     }
 
     public String generateVerifyCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        Random random = new Random();
-
         StringBuilder code = new StringBuilder();
         for (int i = 0; i < 6; i++) {
-            int index = random.nextInt(characters.length());
+            int index = secureRandom.nextInt(characters.length());
             code.append(characters.charAt(index));
         }
         return code.toString();

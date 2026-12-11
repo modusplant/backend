@@ -12,8 +12,8 @@ import org.hibernate.annotations.UuidGenerator;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.MEMB_UUID;
-import static kr.modusplant.shared.persistence.constant.TableColumnName.REFRESH_TOKEN;
+import static kr.modusplant.shared.constant.TableColumnName.MEMB_UUID;
+import static kr.modusplant.shared.constant.TableColumnName.REFRESH_TOKEN;
 
 @Entity
 @Table(name = REFRESH_TOKEN)

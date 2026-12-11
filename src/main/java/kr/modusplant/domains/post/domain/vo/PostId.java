@@ -1,8 +1,8 @@
 package kr.modusplant.domains.post.domain.vo;
 
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,7 +27,7 @@ public class PostId {
             throw new EmptyValueException(PostErrorCode.EMPTY_POST_ID);
         }
         if (!isValidUlid(ulid)) {
-            throw new InvalidValueException(PostErrorCode.INVALID_POST_ID);
+            throw new InvalidValueException(PostErrorCode.INVALID_POST_ID, "postId");
         }
         return new PostId(ulid);
     }

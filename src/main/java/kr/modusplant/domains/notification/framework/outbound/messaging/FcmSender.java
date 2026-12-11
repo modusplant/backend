@@ -6,7 +6,6 @@ import kr.modusplant.domains.notification.domain.vo.NotificationAction;
 import kr.modusplant.domains.notification.usecase.port.repository.FcmTokenRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,8 +17,7 @@ public class FcmSender {
     private final FirebaseMessaging firebaseMessaging;
     private final FcmTokenRepository fcmTokenRepository;
 
-    @Async("notificationExecutor")
-    public void sendAsync(Notification notification) {
+    public void send(Notification notification) {
         List<String> tokens = fcmTokenRepository.findTokensByRecipientId(notification.getRecipientId());
         if (tokens.isEmpty()) return;
 

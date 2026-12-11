@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import java.util.Objects;
 import java.util.UUID;
 
-import static kr.modusplant.infrastructure.security.enums.SecurityErrorCode.AUTHORIZATION_FAILED;
+import static kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode.AUTHORIZATION_FAILED;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SecurityAssertionUtils {

@@ -1,8 +1,8 @@
 package kr.modusplant.domains.post.domain.vo;
 
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
-import kr.modusplant.domains.post.domain.exception.InvalidValueException;
 import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
+import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,7 +24,7 @@ public class SecondaryCategory {
         }  else if (StringUtils.isBlank(categoryName)) {
             throw new EmptyValueException(PostErrorCode.EMPTY_CATEGORY_NAME);
         } else if (categoryOrder < 0) {
-            throw new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ORDER);
+            throw new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ORDER, "categoryOrder");
         }
         return new SecondaryCategory(id, primaryCategoryId, categoryName, categoryOrder);
     }

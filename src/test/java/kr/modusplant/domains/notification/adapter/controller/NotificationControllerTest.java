@@ -7,7 +7,7 @@ import kr.modusplant.domains.notification.adapter.mapper.NotificationMapperImpl;
 import kr.modusplant.domains.notification.common.util.domain.aggregate.NotificationTestUtils;
 import kr.modusplant.domains.notification.common.util.usecase.record.NotificationReadModelTestUtils;
 import kr.modusplant.domains.notification.common.util.usecase.response.NotificationResponseTestUtils;
-import kr.modusplant.domains.notification.framework.outbound.messaging.FcmSender;
+import kr.modusplant.domains.notification.domain.aggregate.Notification;
 import kr.modusplant.domains.notification.usecase.port.mapper.NotificationMapper;
 import kr.modusplant.domains.notification.usecase.port.repository.*;
 import kr.modusplant.domains.notification.usecase.record.NotificationPreview;
@@ -36,9 +36,8 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
     private final PostInfoRepository postInfoRepository = Mockito.mock(PostInfoRepository.class);
     private final CommentInfoRepository commentInfoRepository = Mockito.mock(CommentInfoRepository.class);
     private final MemberInfoRepository memberInfoRepository = Mockito.mock(MemberInfoRepository.class);
-    private final FcmSender fcmSender = Mockito.mock(FcmSender.class);
     private final NotificationController notificationController = new NotificationController(
-            notificationMapper, notificationRepository, notificationQueryRepository, postInfoRepository, commentInfoRepository, memberInfoRepository, fcmSender
+            notificationMapper, notificationRepository, notificationQueryRepository, postInfoRepository, commentInfoRepository, memberInfoRepository
     );
 
     @Nested
@@ -108,7 +107,7 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
     class CreateNotificationTests {
 
         @Test
-        @DisplayName("타인 좋아요 시 알림 저장 및 FCM 전송 활동 수행")
+        @DisplayName("타인 좋아요 시 저장한 알림 반환")
         void testCreatePostLikeNotification_givenOtherUserLike_willProcessAction() {
             // given
             NotificationPreview preview = new NotificationPreview(TEST_NOTIFICATION_RECIPIENT_ID, "게시글 제목");
@@ -118,11 +117,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createPostLikeNotification(testPostLikeEvent);
+            List<Notification> savedNotifications = notificationController.createPostLikeNotification(testPostLikeEvent);
 
             // then
             verify(notificationRepository, times(1)).saveWithLimit(any(), eq(50));
-            verify(fcmSender, times(1)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(1);
         }
 
         @Test
@@ -134,11 +133,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(postInfoRepository.getNotificationPreviewByPostId(any())).willReturn(preview);
 
             // when
-            notificationController.createPostLikeNotification(testPostLikeEvent);
+            List<Notification> savedNotifications = notificationController.createPostLikeNotification(testPostLikeEvent);
 
             // then
             verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
-            verify(fcmSender, never()).sendAsync(any());
+            assertThat(savedNotifications).isEmpty();
         }
 
         @Test
@@ -150,15 +149,15 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(postInfoRepository.getNotificationPreviewByPostId(any())).willReturn(preview);
 
             // when
-            notificationController.createPostLikeNotification(testPostLikeEvent);
+            List<Notification> savedNotifications = notificationController.createPostLikeNotification(testPostLikeEvent);
 
             // then
             verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
-            verify(fcmSender, never()).sendAsync(any());
+            assertThat(savedNotifications).isEmpty();
         }
 
         @Test
-        @DisplayName("타인 댓글 좋아요 시 알림 저장 및 FCM 전송 활동 수행")
+        @DisplayName("타인 댓글 좋아요 시 저장한 알림 반환")
         void testCreateCommentLikeNotification_givenOtherUserLike_willProcessAction() {
             // given
             NotificationPreview preview = new NotificationPreview(TEST_NOTIFICATION_RECIPIENT_ID, "댓글 내용 프리뷰");
@@ -168,11 +167,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createCommentLikeNotification(testCommentLikeEvent);
+            List<Notification> savedNotifications = notificationController.createCommentLikeNotification(testCommentLikeEvent);
 
             // then
             verify(notificationRepository, times(1)).saveWithLimit(any(), eq(50));
-            verify(fcmSender, times(1)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(1);
         }
 
         @Test
@@ -184,11 +183,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(commentInfoRepository.getNotificationPreviewByPostIdAndCommentPath(any(), any())).willReturn(preview);
 
             // when
-            notificationController.createCommentLikeNotification(testCommentLikeEvent);
+            List<Notification> savedNotifications = notificationController.createCommentLikeNotification(testCommentLikeEvent);
 
             // then
             verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
-            verify(fcmSender, never()).sendAsync(any());
+            assertThat(savedNotifications).isEmpty();
         }
 
         @Test
@@ -200,14 +199,15 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(commentInfoRepository.getNotificationPreviewByPostIdAndCommentPath(any(), any())).willReturn(preview);
 
             // when
-            notificationController.createCommentLikeNotification(testCommentLikeEvent);
+            List<Notification> savedNotifications = notificationController.createCommentLikeNotification(testCommentLikeEvent);
 
             // then
             verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
+            assertThat(savedNotifications).isEmpty();
         }
 
         @Test
-        @DisplayName("일반 댓글 시 게시글 작성자 알림 전송 활동 수행")
+        @DisplayName("일반 댓글 시 저장한 게시글 작성자 알림 반환")
         void testCreateCommentNotification_givenNormalComment_willProcessAction() {
             // given
             given(memberInfoRepository.getNicknameByUuid(testCommentRegisterEvent.getAuthorId())).willReturn("ActorName");
@@ -215,11 +215,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createCommentNotification(testCommentRegisterEvent);
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentRegisterEvent);
 
             // then
             verify(notificationRepository, times(1)).saveWithLimit(any(), eq(50));
-            verify(fcmSender, times(1)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(1);
         }
 
         @Test
@@ -232,16 +232,16 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(postInfoRepository.getAuthorIdByPostId(any())).willReturn(sameMember);
 
             // when
-            notificationController.createCommentNotification(testCommentRegisterEvent);
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentRegisterEvent);
 
             // then
-            // 알림 저장 및 전송이 일어나지 않아야 함
+            // 알림 저장이 일어나지 않아야 함
             verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
-            verify(fcmSender, never()).sendAsync(any());
+            assertThat(savedNotifications).isEmpty();
         }
 
         @Test
-        @DisplayName("대댓글 시 상위 댓글·게시글 작성자 알림 전송 활동 수행")
+        @DisplayName("대댓글 시 저장한 상위 댓글·게시글 작성자 알림 반환")
         void testCreateCommentNotification_givenReplyToOther_willProcessAction() {
             // given
             UUID postAuthorId = UUID.randomUUID();
@@ -253,15 +253,15 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createCommentNotification(testCommentReplyNotificationEvent);
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentReplyNotificationEvent);
 
             // then
             verify(notificationRepository, times(2)).saveWithLimit(any(), eq(50));
-            verify(fcmSender, times(2)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(2);
         }
 
         @Test
-        @DisplayName("게시글 작성자가 상위 댓글 작성자일 때 알림 1회 전송 활동 수행")
+        @DisplayName("게시글 작성자가 상위 댓글 작성자일 때 저장한 알림 1개 반환")
         void testCreateCommentNotification_givenPostAuthorIsParentAuthor_willProcessAction() {
             // given
             given(memberInfoRepository.getNicknameByUuid(testCommentReplyNotificationEvent.getAuthorId())).willReturn("ActorName");
@@ -270,11 +270,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createCommentNotification(testCommentReplyNotificationEvent);
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentReplyNotificationEvent);
 
             // then
             verify(notificationRepository, times(1)).saveWithLimit(any(), eq(50));
-            verify(fcmSender, times(1)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(1);
         }
 
         @Test
@@ -289,11 +289,11 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
             given(notificationRepository.saveWithLimit(any(), anyInt())).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
-            notificationController.createCommentNotification(testCommentReplyNotificationEvent);
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentReplyNotificationEvent);
 
             // then
             verify(notificationRepository, times(1)).saveWithLimit(any(), anyInt());
-            verify(fcmSender, times(1)).sendAsync(any());
+            assertThat(savedNotifications).hasSize(1);
         }
     }
 

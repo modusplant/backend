@@ -3,7 +3,7 @@ package kr.modusplant.domains.post.framework.outbound.jpa.entity;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
-import kr.modusplant.shared.framework.jpa.generator.UlidGenerator;
+import kr.modusplant.shared.library.jpa.generator.UlidGenerator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,8 +19,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-import static kr.modusplant.shared.persistence.constant.TableColumnName.*;
-import static kr.modusplant.shared.persistence.constant.TableName.COMM_POST;
+import static kr.modusplant.shared.constant.TableColumnName.*;
+import static kr.modusplant.shared.constant.TableName.COMM_POST;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)

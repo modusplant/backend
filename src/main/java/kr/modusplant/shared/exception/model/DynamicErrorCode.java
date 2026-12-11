@@ -7,8 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public class DynamicErrorCode implements ErrorCode{
-
+public class DynamicErrorCode implements ErrorCode {
     private final int httpStatus;
     private final String code;
     private final String message;

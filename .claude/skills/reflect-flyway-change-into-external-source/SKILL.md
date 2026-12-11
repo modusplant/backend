@@ -78,11 +78,11 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 ## Entity Changes
 
 - The table is the one in `@Table(name = ...)`, resolving constants through
-  `src/main/java/kr/modusplant/shared/persistence/constant/TableName.java`.
+  `src/main/java/kr/modusplant/shared/constant/TableName.java`.
 - An entity default is a field's `@CreatedDate` / `@LastModifiedDate`, its assignment in the `@PrePersist` method
   (literal as written, e.g. `0L`, `USER`), its initializer, or its `@Builder.Default` value. Its column is the one in
   `@Column(name = ...)`, resolving constants through
-  `src/main/java/kr/modusplant/shared/persistence/constant/TableColumnName.java`, or the snake_case field name.
+  `src/main/java/kr/modusplant/shared/constant/TableColumnName.java`, or the snake_case field name.
 - The required change is every entity default added, changed, or removed in the file's diff against the base used in
   Target Sources (every entity default for an added file), applied to the Defaults Section. An entity default wins over
   a DB default for the same column.
