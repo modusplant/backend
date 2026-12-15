@@ -68,7 +68,7 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   └ scheduler/ # @Scheduled jobs
 ```
 
-### Predefined Domain & Infrastructure Area Names
+### Predefined Domain & Infra Names
 
 - Domains: `email-identity`, `identity`, `normal-identity`, `social-identity` (all part of the larger `account` domain),
   `comment`, `member`, `notification`, `post`, `record`, `search`, `term`.
@@ -77,9 +77,9 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   - `email-identity` → `domains/account/email/`
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
-- Infrastructure areas: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`,
-  `trace`, `web`, `prohibited-word` (all under `infrastructure/<area>/`).
-- Path mapping for the infrastructure area whose name differs from its directory name:
+- Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `trace`, `web`,
+  `prohibited-word` (all under `infrastructure/<area>/`).
+- Path mapping for the infra whose name differs from its directory name:
   - `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions

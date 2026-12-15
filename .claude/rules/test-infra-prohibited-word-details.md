@@ -3,7 +3,7 @@ paths:
   - "src/test/java/kr/modusplant/infrastructure/prohibitedword/**"
 ---
 
-# Prohibited Word Infrastructure Test Conventions
+# Prohibited Word Infra Test Conventions
 
 ## Parent Document
 
