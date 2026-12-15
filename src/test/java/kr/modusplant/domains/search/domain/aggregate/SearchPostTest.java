@@ -64,7 +64,7 @@ class SearchPostTest {
                 () -> SearchPost.create(testSearchPostOption, testSearchKeyword, testSearchPostTarget, null));
 
         // then
-        assertThat(sortConditionException.getErrorCode()).isEqualTo(EMPTY_SEARCH_KEYWORD_SIMILARITY);
+        assertThat(sortConditionException.getErrorCode()).isEqualTo(EMPTY_SEARCH_POST_SORT_CONDITION);
     }
 
     @Test

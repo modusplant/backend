@@ -35,7 +35,7 @@ public class SearchPost {
         } else if (searchPostTarget == null) {
             throw new EmptyValueException(EMPTY_SEARCH_POST_TARGET, "searchPostTarget");
         } else if (searchPostSortCondition == null) {
-            throw new EmptyValueException(EMPTY_SEARCH_KEYWORD_SIMILARITY, "searchPostSortCondition");
+            throw new EmptyValueException(EMPTY_SEARCH_POST_SORT_CONDITION, "searchPostSortCondition");
         } else if (searchPostSortCondition.equals(SearchPostSortCondition.LATEST)) {
             if (!searchPostOption.getSearchPostImportance().isEmpty() ||
                     !searchPostOption.getSearchKeywordSimilarity().isEmpty()) {
