@@ -6,14 +6,17 @@ Expands `prohibited-word-auto-report-implementation.md`.
 
 Creates the persistence for auto-reports and the auto-detection marker on the dashboards, with the member-domain port
 that step 12 writes through. It is separate from detection so that the schema, entities, and reflect rules can be tested
-without the event flow.
+without the inspected events that start a detection (implementation document §3.1), which steps 11 and 12 publish and
+handle.
 
 ---
 
 ## 2. Scope
 
-- **Report decision**, the auto-report following the latest write: the reflect rules (§3.3.1) overwrite the auto-report
-  on each reportable detection, delete it on a clean one, and drop a detection older than the stored one.
+- **Report decision**, the auto-report following the latest write: a reportable detection writes the auto-report,
+  overwriting the stored one if there is one, and a clean detection deletes the stored one if there is one; when the
+  stored auto-report has a later detection time than the incoming detection, reportable or clean, the incoming
+  detection is dropped and changes nothing (§3.3.1).
 
 ---
 
@@ -22,19 +25,24 @@ without the event flow.
 ### 3.1 Component Flow
 
 ```
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
- └→ AutoAbuseReportRepositoryAdapter (reflect rules, caller's transaction)
-   ├→ Post/CommentAutoAbuseReportJpaRepository → Post/CommentAutoAbuseReportEntity
+AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result, detection time)
+ └→ AutoReportRepositoryJpaAdapter (reflect rules, caller's transaction)
+   ├→ Post/CommentAutoReportJpaRepository → Post/CommentAutoReportEntity
    │ (score, MatchedWordEntityRecord list, detectedAt); deleted on a clean detection
    └→ Post/CommentAbuseReportDashboardEntity → auto marking or unmarking (isAutoDetected, autoDetectedAt);
      an auto-only row deleted on a clean detection
+ReportDashboardRepositoryAdapter.reflectPostAbuseReport / reflectCommentAbuseReport (abuse report)
+ └→ Post/CommentAbuseReportDashboardEntity → reportCount, firstReportedAt when null, lastReportedAt
 ```
 
 ### 3.2 Package Structure
 
 - `domains/member/framework/outbound/`
-  - `AutoAbuseReportRepositoryAdapter` — implements `AutoAbuseReportRepository` with the auto-report and dashboard
-    Jakarta Persistence API (JPA) repositories, in the caller's transaction (§4.2)
+  - `ReportDashboardRepositoryAdapter` — existing; an abuse report also sets `firstReportedAt` on a row without one
+    (§4.1)
+- `domains/member/framework/outbound/jpa/repository/`
+  - `AutoReportRepositoryJpaAdapter` — implements `AutoReportRepository` with the auto-report and dashboard Jakarta
+    Persistence API (JPA) repositories, in the caller's transaction (§4.2)
 
 ### 3.3 Step-Specific Changes
 
@@ -45,7 +53,7 @@ AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseRe
 next free versions after `V7.5.8`.
 
 New tables (one row per target while its latest write is reportable, overwritten by each reportable detection and
-deleted by a clean one, dated by the event's `createdAt`):
+deleted by a clean one, dated by the detection time):
 
 | Table | Key | Columns |
 |---|---|---|
@@ -61,33 +69,38 @@ Dashboard changes (`comm_post_abuse_report_dashboard`, `comm_comment_abuse_repor
 | Column | Purpose |
 |---|---|
 | `is_auto_detected boolean` | Whether the latest detection of the target is reportable |
-| `auto_detected_at timestamp` (nullable) | Time of the latest reportable detection, null exactly when `is_auto_detected` is false |
-| `first_reported_at`, `last_reported_at` (existing) | Become nullable; human report times only, null on an auto-only row |
+| `auto_detected_at timestamp` (nullable) | Detection time of the latest reportable detection, null exactly when `is_auto_detected` is false |
+| `first_reported_at`, `last_reported_at` (existing) | Become nullable; abuse report times only, null on an auto-only row |
 
 `is_auto_detected` is added as nullable, backfilled with `UPDATE ... SET is_auto_detected = false`, then set to
-`NOT NULL`, with no `DEFAULT`. `first_reported_at` and `last_reported_at` drop `NOT NULL`, so the detector never writes
-a human report field.
-
-Auto-reports are kept apart from human reports: the detector writes only the auto-report table, `is_auto_detected`,
-and `auto_detected_at`, and never changes `report_count`, `first_reported_at`, or `last_reported_at`. The dashboard row
-and its status stay shared, so an admin reviews one row per target.
+`NOT NULL`, with no `DEFAULT`. `first_reported_at` and `last_reported_at` drop `NOT NULL`, so that an auto-only row
+can leave both null.
 
 Reflect rules of one detection that is not disabled, run in the caller's transaction:
 
-| Detection | Stored state | Write |
-|---|---|---|
-| Any | Auto-report row detected later than the incoming detection | Nothing, because the handlers finish out of order and an older edit must not overwrite a newer one |
-| Reportable | Any other auto-report state | The auto-report row is inserted or overwritten |
-| Reportable | No dashboard row | Inserted with `report_count = 0`, `UNCHECKED`, null `first_reported_at` / `last_reported_at`, `is_auto_detected = true`, and `auto_detected_at` at the detection time; a later human report increments `report_count` as it does today and also sets `first_reported_at` |
-| Reportable | Dashboard row in `UNCHECKED` | Marked auto-detected; the human report fields unchanged |
-| Reportable | Dashboard row in `DISMISSED` or `BLINDED` | Marked auto-detected; the status stays, because no policy defines re-reporting edited content, so the admin's decision stands |
-| Clean | No auto-report row | Nothing |
-| Clean | Auto-report row | Deleted |
-| Clean | Dashboard row with `report_count = 0` | Deleted, in any status, because nothing is left to review |
-| Clean | Dashboard row with `report_count > 0` | Unmarked: `is_auto_detected = false`, `auto_detected_at = null`; the status and the human report fields unchanged |
+| Detection | Stored state | Auto-report row | Dashboard row |
+|---|---|---|---|
+| Any | Auto-report row with a later detection time than the incoming detection | Unchanged, because the asynchronous detection handlers of step 12 can finish out of order and an older edit must not overwrite a newer one | Unchanged |
+| Reportable | No dashboard row | Inserted | Inserted with `report_count = 0`, `UNCHECKED`, null `first_reported_at` / `last_reported_at`, and auto marking |
+| Reportable | Dashboard row in `UNCHECKED` | Inserted or overwritten | Auto marking; the status and the abuse report fields unchanged |
+| Reportable | Dashboard row in `DISMISSED` or `BLINDED` | Inserted or overwritten | Auto marking; the abuse report fields unchanged, and the status too, because only an admin's dismiss or approve changes it (§3.3.2) |
+| Clean | No auto-report row | None to delete | Unchanged |
+| Clean | Auto-report row, and dashboard row with `report_count = 0` | Deleted | Deleted, in any status, because nothing is left to review |
+| Clean | Auto-report row, and dashboard row with `report_count > 0` | Deleted | Auto unmarking; the status and the abuse report fields unchanged |
 
+- The first row of the table takes precedence over the others, and the others exclude each other.
 - A clean detection deletes the auto-report row, so an older reportable detection that finishes after it finds no row
-  to compare with and is reflected; this gap is accepted with the other concurrency gaps of the flow.
+  to compare with and is reflected; this gap is accepted.
+- Every auto-only row has an auto-report row, because a reportable detection writes both and a clean one deletes both.
+
+#### 3.3.2 Claude Document Changes
+
+| Document | Section | Change |
+|---|---|---|
+| `documents/policy/abuse-report-policy.md` | New document, header | Defines how reported posts and comments are collected on the abuse-report dashboards and how an admin's decision on them holds; applies to every flow that reports a post or comment for admin review, by an abuse report or an auto-report, from the write or report that starts it to the admin's review, and states that no flow writes an auto-report |
+| `documents/policy/abuse-report-policy.md` | New §1 Dashboard Rows | One dashboard row per target collects its abuse reports and its auto-report, so an admin reviews one row per target; a dashboard row is based on abuse reports, so by default a new row stands for its first abuse report: it is inserted in `UNCHECKED` with `report_count = 1`, both report times, and no auto marking, and each later abuse report increments `report_count` and sets `last_reported_at`; an auto-report is stored apart from abuse reports and never changes `report_count`, `first_reported_at`, or `last_reported_at` of an existing row; an auto-only row is the exception to the default, inserted in `UNCHECKED` with an explicit `report_count = 0`, null report times, and auto marking, and its first abuse report also sets `first_reported_at` |
+| `documents/policy/abuse-report-policy.md` | New §2 Admin Decision | Only an admin's dismiss (`DISMISSED`) or approve (`BLINDED`) changes the status of a dashboard row; a later abuse report, edit of the target, auto marking, or auto unmarking never changes it |
+| `documents/policy/abuse-report-policy.md` | New §3 Glossary | **Abuse report**, **Dashboard row**, **Auto-report**, **Auto-only row**, **Detection time**, **Auto marking, auto unmarking** |
 
 ---
 
@@ -97,25 +110,25 @@ Reflect rules of one detection that is not disabled, run in the caller's transac
 
 - `PostAbuseReportDashboardEntity` and `CommentAbuseReportDashboardEntity` default `reportCount` to 1 and `status` to
   `UNCHECKED` in `prePersist`, so the adapter sets `reportCount = 0` explicitly on an auto-only row.
-- `prePersist` defaults `isAutoDetected` to `false`, so the human-report path of
-  `ReportDashboardRepository.reflectPostAbuseReport` and `reflectCommentAbuseReport` keeps working unchanged.
+- `prePersist` defaults `isAutoDetected` to `false`, so the abuse-report path of
+  `ReportDashboardRepository.reflectPostAbuseReport` and `reflectCommentAbuseReport` inserts a row without setting it.
+- Only the abuse-report path writes `firstReportedAt` and `lastReportedAt`; `AutoReportRepositoryJpaAdapter` leaves both
+  null on an auto-only row and unchanged on an existing row.
 - The auto marking and the auto unmarking each set `isAutoDetected` and `autoDetectedAt` together, so `autoDetectedAt`
   is null exactly when `isAutoDetected` is false.
 - `ReportDashboardRepositoryAdapter.reflectPostAbuseReport` and `reflectCommentAbuseReport` set `firstReportedAt` on an
   existing row whose `firstReportedAt` is null, next to the existing `report_count` increment and `lastReportedAt`
-  update, so the first human report of an auto-only row is dated like that of a new row.
-- Both entities carry `@Version`, and `getETagSource()` is built from that version, so an auto marking or unmarking
-  changes the entity tag (ETag) that the admin's next dismiss or approve must match, and a deleted auto-only row makes
-  them fail as not found.
+  update, so the first abuse report of an auto-only row is dated like that of a new row.
+- A dismiss or approve of a deleted auto-only row fails as not found, as for any missing row.
 
 ### 4.2 Auto-Report Entities and Port
 
 - Each auto-report entity overwrites its score, matched words, and detection time in place, so one row per target
   holds the result of the latest reportable detection.
-- `CommentAutoAbuseReportEntity` is keyed by `CommentAutoAbuseReportCompositeKey` (`post_ulid`, `path`).
-- `AutoAbuseReportRepository` has one reflect operation per target, taking the target identifiers, a reportable or
-  clean `ProhibitedWordDetectionResult`, and the detection time; the adapter compares that time with the stored
-  `detected_at` to apply the first reflect rule.
+- `CommentAutoReportEntity` is keyed by `CommentAutoReportCompositeKey` (`post_ulid`, `path`).
+- `AutoReportRepository` has one operation per target, `autoReportPostAbuse` and `autoReportCommentAbuse`, taking the
+  target identifiers, a reportable or clean `ProhibitedWordDetectionResult`, and the detection time; the adapter
+  compares that time with the stored `detected_at` to apply the first reflect rule.
 
 ---
 
@@ -123,3 +136,10 @@ Reflect rules of one detection that is not disabled, run in the caller's transac
 
 - When the step is done, `V7.5.9` and `V7.5.10` apply locally, no `is_auto_detected` is null, and `first_reported_at`
   and `last_reported_at` are nullable.
+
+---
+
+## 6. Glossary
+
+- **Abuse report fields**: The `report_count`, `first_reported_at`, and `last_reported_at` of a dashboard row, which
+  only an abuse report changes on an existing row
