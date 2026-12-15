@@ -4,7 +4,7 @@ import kr.modusplant.domains.member.adapter.controller.MemberController;
 import kr.modusplant.domains.member.common.util.domain.aggregate.MemberTestUtils;
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.inbound.web.cache.record.MemberCacheValidationResult;
-import kr.modusplant.domains.member.framework.inbound.web.cache.service.MemberCacheValidationService;
+import kr.modusplant.domains.member.framework.inbound.web.cache.service.MemberCacheService;
 import kr.modusplant.domains.member.usecase.response.*;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
@@ -68,8 +68,8 @@ class MemberRestControllerTest implements MemberTestUtils {
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private final PasswordEncoder passwordEncoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     private final MemberController memberController = Mockito.mock(MemberController.class);
-    private final MemberCacheValidationService memberCacheValidationService = Mockito.mock(MemberCacheValidationService.class);
-    private final MemberRestController memberRestController = new MemberRestController(memberController, memberCacheValidationService);
+    private final MemberCacheService memberCacheService = Mockito.mock(MemberCacheService.class);
+    private final MemberRestController memberRestController = new MemberRestController(memberController, memberCacheService);
 
     @Test
     @DisplayName("checkExistedMemberNickname으로 응답 반환")
@@ -98,7 +98,7 @@ class MemberRestControllerTest implements MemberTestUtils {
 
         
         MemberCacheValidationResult cacheValidationResult = new MemberCacheValidationResult(entityTag, now, true);
-        given(memberCacheValidationService.getMemberCacheValidationResult(
+        given(memberCacheService.getMemberCacheValidationResult(
                 ifNoneMatch,
                 ifModifiedSince,
                 MEMBER_BASIC_USER_UUID
@@ -125,7 +125,7 @@ class MemberRestControllerTest implements MemberTestUtils {
         String ifModifiedSince = now.atZone(ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.RFC_1123_DATE_TIME);
 
         MemberCacheValidationResult cacheValidationResult = new MemberCacheValidationResult(entityTag, now, false);
-        given(memberCacheValidationService.getMemberCacheValidationResult(
+        given(memberCacheService.getMemberCacheValidationResult(
                 ifNoneMatch,
                 ifModifiedSince,
                 MEMBER_BASIC_USER_UUID

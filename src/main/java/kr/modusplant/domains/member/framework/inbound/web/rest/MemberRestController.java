@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import kr.modusplant.domains.member.adapter.controller.MemberController;
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.inbound.web.cache.record.MemberCacheValidationResult;
-import kr.modusplant.domains.member.framework.inbound.web.cache.service.MemberCacheValidationService;
+import kr.modusplant.domains.member.framework.inbound.web.cache.service.MemberCacheService;
 import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.request.MemberWithdrawRequest;
 import kr.modusplant.domains.member.usecase.response.*;
@@ -48,7 +48,7 @@ import static kr.modusplant.shared.constant.Regex.*;
 @Slf4j
 public class MemberRestController {
     private final MemberController memberController;
-    private final MemberCacheValidationService memberCacheValidationService;
+    private final MemberCacheService memberCacheService;
 
     @Operation(summary = "회원 닉네임 중복 확인 API", description = "이미 등록된 닉네임이 있는지 조회합니다.")
     @GetMapping(value = "/v1/members/check/nickname/{nickname}")
@@ -97,7 +97,7 @@ public class MemberRestController {
             @AuthenticationPrincipal(expression = "uuid")
             UUID memberId) throws IOException {
         MemberCacheValidationResult cacheValidationResult =
-                memberCacheValidationService.getMemberCacheValidationResult(ifNoneMatch, ifModifiedSince, memberId);
+                memberCacheService.getMemberCacheValidationResult(ifNoneMatch, ifModifiedSince, memberId);
         if (cacheValidationResult.isCacheUsable()) {
             return ResponseEntity
                     .status(HttpStatus.NOT_MODIFIED)
