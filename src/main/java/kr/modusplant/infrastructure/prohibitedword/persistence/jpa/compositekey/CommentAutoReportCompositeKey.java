@@ -1,4 +1,4 @@
-package kr.modusplant.domains.member.framework.outbound.jpa.compositekey;
+package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

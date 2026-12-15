@@ -59,8 +59,6 @@ public enum MemberErrorCode implements ErrorCode {
     NOT_ACCESSIBLE_POST_LIKE(HttpStatus.BAD_REQUEST.value(), "not_accessible_post_like", "대상 게시글에 대한 좋아요 기능을 이용할 수 없습니다. "),
     NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE(HttpStatus.BAD_REQUEST.value(), "not_accessible_post_report_for_abuse", "대상 게시글에 대한 신고 기능을 이용할 수 없습니다. "),
 
-    NOT_ALLOWED_AUTO_REPORT(HttpStatus.INTERNAL_SERVER_ERROR.value(), "not_allowed_auto_report", "비활성화된 탐지 결과로는 자동 보고를 할 수 없습니다. "),
-
     NOT_FOUND_ACTIVITY_SUBJECT_POST_ID(HttpStatus.NOT_FOUND.value(), "not_found_activity_subject_post_id", "대상 게시글 아이디를 찾을 수 없습니다. "),
     NOT_FOUND_ACTIVITY_SUBJECT_COMMENT_ID(HttpStatus.NOT_FOUND.value(), "not_found_activity_subject_comment_id", "대상 댓글 아이디를 찾을 수 없습니다. "),
     NOT_FOUND_MEMBER(HttpStatus.NOT_FOUND.value(), "not_found_member", "회원을 찾을 수 없습니다. "),

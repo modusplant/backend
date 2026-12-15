@@ -18,6 +18,7 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
   `maskProhibitedWord` implements
 - `.claude/documents/policy/prohibited-word-auto-report-policy.md` — the score (§1.1) and the kill switch (§1.2) that
   `ProhibitedWordDetectionResult` and `ProhibitedWordAutoReportProperties` implement
+- `.claude/documents/policy/abuse-report-policy.md` — the auto-report and dashboard row terms (§3)
 
 ---
 
@@ -28,6 +29,7 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 - `ProhibitedWordHolder` — entry point of the engine for masking, inspection, detection, and the nickname prohibited
   word check
 - `ProhibitedWordDetectionResult` — the score, outcome, and time of one detection
+- `AutoReportJpaStore` — reflects one detection in the auto-report and the dashboard row of its target
 
 ---
 

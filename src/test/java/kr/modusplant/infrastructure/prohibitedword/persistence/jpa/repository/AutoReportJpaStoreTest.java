@@ -1,15 +1,16 @@
-package kr.modusplant.domains.member.framework.outbound.jpa.repository;
+package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
-import kr.modusplant.domains.member.domain.exception.NotAllowedAutoReportException;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
-import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAutoReportCompositeKey;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.*;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.record.MatchedWordEntityRecord;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
@@ -17,6 +18,11 @@ import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepos
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordDetectionResultTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.exception.NotAllowedAutoReportException;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoReportCompositeKey;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.record.MatchedWordEntityRecord;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,14 +36,14 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
-import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_ALLOWED_AUTO_REPORT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
+import static kr.modusplant.infrastructure.prohibitedword.exception.enums.ProhibitedWordErrorCode.NOT_ALLOWED_AUTO_REPORT;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @RepositoryOnlyContext
-class AutoReportRepositoryJpaAdapterTest implements PostAbuseReportDashboardEntityTestUtils,
+class AutoReportJpaStoreTest implements PostAbuseReportDashboardEntityTestUtils,
         CommentAbuseReportDashboardEntityTestUtils, ProhibitedWordDetectionResultTestUtils {
     @SuppressWarnings("unused")
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
@@ -45,21 +51,21 @@ class AutoReportRepositoryJpaAdapterTest implements PostAbuseReportDashboardEnti
     private final TestEntityManager entityManager;
     private final PrimaryCategoryJpaRepository primaryCategoryJpaRepository;
     private final SecondaryCategoryJpaRepository secondaryCategoryJpaRepository;
-    private final AutoReportRepositoryJpaAdapter autoReportRepositoryJpaAdapter;
+    private final AutoReportJpaStore autoReportJpaStore;
 
     @Autowired
-    AutoReportRepositoryJpaAdapterTest(TestEntityManager entityManager,
-                                       PrimaryCategoryJpaRepository primaryCategoryJpaRepository,
-                                       SecondaryCategoryJpaRepository secondaryCategoryJpaRepository,
-                                       PostJpaRepository postJpaRepository,
-                                       PostAutoReportJpaRepository postAutoReportJpaRepository,
-                                       CommentAutoReportJpaRepository commentAutoReportJpaRepository,
-                                       PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository,
-                                       CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository) {
+    AutoReportJpaStoreTest(TestEntityManager entityManager,
+                           PrimaryCategoryJpaRepository primaryCategoryJpaRepository,
+                           SecondaryCategoryJpaRepository secondaryCategoryJpaRepository,
+                           PostJpaRepository postJpaRepository,
+                           PostAutoReportJpaRepository postAutoReportJpaRepository,
+                           CommentAutoReportJpaRepository commentAutoReportJpaRepository,
+                           PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository,
+                           CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository) {
         this.entityManager = entityManager;
         this.primaryCategoryJpaRepository = primaryCategoryJpaRepository;
         this.secondaryCategoryJpaRepository = secondaryCategoryJpaRepository;
-        this.autoReportRepositoryJpaAdapter = new AutoReportRepositoryJpaAdapter(
+        this.autoReportJpaStore = new AutoReportJpaStore(
                 postJpaRepository, postAutoReportJpaRepository, commentAutoReportJpaRepository,
                 postAbuseReportDashboardJpaRepository, commentAbuseReportDashboardJpaRepository);
     }
@@ -241,7 +247,7 @@ class AutoReportRepositoryJpaAdapterTest implements PostAbuseReportDashboardEnti
         }
 
         private void autoReportPostAbuse(ActivitySubjectPostId postId, ProhibitedWordDetectionResult detectionResult) {
-            autoReportRepositoryJpaAdapter.autoReportPostAbuse(postId, detectionResult);
+            autoReportJpaStore.autoReportPostAbuse(postId, detectionResult);
             entityManager.flush();
             entityManager.clear();
         }
@@ -443,7 +449,7 @@ class AutoReportRepositoryJpaAdapterTest implements PostAbuseReportDashboardEnti
         }
 
         private void autoReportCommentAbuse(ActivitySubjectCommentId commentId, ProhibitedWordDetectionResult detectionResult) {
-            autoReportRepositoryJpaAdapter.autoReportCommentAbuse(commentId, detectionResult);
+            autoReportJpaStore.autoReportCommentAbuse(commentId, detectionResult);
             entityManager.flush();
             entityManager.clear();
         }
