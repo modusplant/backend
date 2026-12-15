@@ -29,6 +29,8 @@ public final class ReportConstant {
     public static final LocalDateTime TEST_REPORT_BLINDED_AT = LocalDateTime.of(2026, 5, 1, 12, 0);
     public static final LocalDateTime TEST_REPORT_CHECKED_AT = LocalDateTime.of(2026, 5, 1, 0, 0);
     public static final LocalDateTime TEST_REPORT_CREATED_AT = LocalDateTime.of(2026, 4, 30, 0, 0);
+    public static final LocalDateTime TEST_REPORT_DETECTED_AT = LocalDateTime.of(2026, 4, 30, 6, 0);
+    public static final LocalDateTime TEST_REPORT_LATER_DETECTED_AT = LocalDateTime.of(2026, 4, 30, 12, 0);
     public static final String TEST_REPORT_IMAGE_FILE_NAME_1_PNG = "image_0.png";
     public static final String TEST_REPORT_IMAGE_FILE_NAME_1_JPG = "image_0.jpg";
     public static final String TEST_REPORT_IMAGE_FILE_NAME_2_PNG = "image_1.png";

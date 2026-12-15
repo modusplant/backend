@@ -35,4 +35,14 @@ public interface CommentAbuseReportDashboardEntityTestUtils {
                 .firstReportedAt(TEST_REPORT_CREATED_AT)
                 .lastReportedAt(TEST_REPORT_BLINDED_AT);
     }
+
+    default CommentAbuseReportDashboardEntityBuilder createCommentAbuseReportDashboardAutoOnlyEntityBuilder() {
+        return CommentAbuseReportDashboardEntity.builder()
+                .postUlid(TEST_POST_ULID)
+                .path(TEST_COMMENT_PATH)
+                .reportCount(0)
+                .status(AbuseReportStatus.UNCHECKED)
+                .isAutoDetected(true)
+                .autoDetectedAt(TEST_REPORT_DETECTED_AT);
+    }
 }

@@ -1,6 +1,7 @@
 package kr.modusplant.domains.member.framework.outbound;
 
 import kr.modusplant.domains.member.common.util.domain.aggregate.ProposalOrBugReportTestUtils;
+import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportEntityTestUtils;
@@ -11,10 +12,12 @@ import kr.modusplant.domains.member.domain.vo.ReportPageSize;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.CommentAbuseReportDashboardJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.PostAbuseReportDashboardJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.ProposalOrBugReportDashboardJooqRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportJpaRepository;
+import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
@@ -26,9 +29,14 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Optional;
 
+import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_CREATED_AT;
+import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_DISMISSED_AT;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
+import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils.testActivitySubjectPostId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUtils.testReportId;
+import static kr.modusplant.domains.member.common.util.domain.vo.ReportTimeTestUtils.testReportTime;
+import static kr.modusplant.domains.member.common.util.usecase.model.read.CommentAbuseReportDashboardReadModelTestUtils.testCommentAbuseReportDashboardReadModel;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.PostAbuseReportDashboardReadModelTestUtils.testPostAbuseReportDashboardReadModel;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.PostAbuseReportDashboardReadModelTestUtils.testPostAbuseReportDashboardReadModelList;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.ProposalOrBugReportDashboardReadModelTestUtils.testProposalOrBugReportDashboardCheckedReadModel;
@@ -43,7 +51,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, CommentAbuseReportEntityTestUtils,
-        ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils, PostAbuseReportDashboardEntityTestUtils {
+        ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils, PostAbuseReportDashboardEntityTestUtils,
+        CommentAbuseReportDashboardEntityTestUtils {
     @SuppressWarnings("unused")
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
 
@@ -148,6 +157,8 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
         // then
         verify(postAbuseReportDashboardJpaRepository, times(1)).saveAndFlush(any());
         verify(postAbuseReportDashboardJooqRepository, times(1)).getReadModelByPostId(TEST_POST_ULID);
+        assertThat(uncheckedEntity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(uncheckedEntity.getStatusChangedAt()).isNotNull();
         assertThat(readModel).isEqualTo(testPostAbuseReportDashboardReadModel);
     }
 
@@ -181,6 +192,8 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
         // then
         verify(postAbuseReportDashboardJpaRepository, times(1)).saveAndFlush(any());
         verify(postAbuseReportDashboardJooqRepository, times(1)).getReadModelByPostId(TEST_POST_ULID);
+        assertThat(uncheckedEntity.getStatus()).isEqualTo(AbuseReportStatus.BLINDED);
+        assertThat(uncheckedEntity.getStatusChangedAt()).isNotNull();
         assertThat(readModel).isEqualTo(testPostAbuseReportDashboardReadModel);
     }
 
@@ -239,5 +252,115 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
 
         // then
         assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("자동 전용 행이 존재할 때 reflectPostAbuseReport로 활동 수행")
+    void testReflectPostAbuseReport_givenAutoOnlyEntity_willProcessAction() {
+        // given
+        PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardAutoOnlyEntityBuilder().build();
+        given(postAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.reflectPostAbuseReport(testActivitySubjectPostId, testReportTime);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository, times(1)).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(testReportTime.getValue());
+        assertThat(entity.getLastReportedAt()).isEqualTo(testReportTime.getValue());
+    }
+
+    @Test
+    @DisplayName("신고된 엔티티가 존재할 때 reflectPostAbuseReport로 활동 수행")
+    void testReflectPostAbuseReport_givenReportedEntity_willProcessAction() {
+        // given
+        PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).build();
+        given(postAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.reflectPostAbuseReport(testActivitySubjectPostId, testReportTime);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository, times(1)).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(2);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(testReportTime.getValue());
+    }
+
+    @Test
+    @DisplayName("자동 전용 행이 존재할 때 reflectCommentAbuseReport로 활동 수행")
+    void testReflectCommentAbuseReport_givenAutoOnlyEntity_willProcessAction() {
+        // given
+        CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardAutoOnlyEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.reflectCommentAbuseReport(testActivitySubjectCommentId, testReportTime);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository, times(1)).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(testReportTime.getValue());
+        assertThat(entity.getLastReportedAt()).isEqualTo(testReportTime.getValue());
+    }
+
+    @Test
+    @DisplayName("신고된 엔티티가 존재할 때 reflectCommentAbuseReport로 활동 수행")
+    void testReflectCommentAbuseReport_givenReportedEntity_willProcessAction() {
+        // given
+        CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.reflectCommentAbuseReport(testActivitySubjectCommentId, testReportTime);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository, times(1)).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(2);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(testReportTime.getValue());
+    }
+
+    @Test
+    @DisplayName("엔티티가 존재할 때 dismissCommentAbuseReport로 반려 수행 후 읽기 모델 반환")
+    void testDismissCommentAbuseReport_givenFoundEntity_willDismissAndReturnReadModel() {
+        // given
+        CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(uncheckedEntity));
+        given(commentAbuseReportDashboardJooqRepository.getReadModelByPostUlidAndPath(any(), any())).willReturn(testCommentAbuseReportDashboardReadModel);
+
+        // when
+        CommentAbuseReportDashboardReadModel readModel = reportDashboardRepositoryAdapter.dismissCommentAbuseReport(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository, times(1)).saveAndFlush(uncheckedEntity);
+        assertThat(uncheckedEntity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(uncheckedEntity.getStatusChangedAt()).isNotNull();
+        assertThat(readModel).isEqualTo(testCommentAbuseReportDashboardReadModel);
+    }
+
+    @Test
+    @DisplayName("엔티티가 존재할 때 approveCommentAbuseReport로 수리 수행 후 읽기 모델 반환")
+    void testApproveCommentAbuseReport_givenFoundEntity_willApproveAndReturnReadModel() {
+        // given
+        CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(uncheckedEntity));
+        given(commentAbuseReportDashboardJooqRepository.getReadModelByPostUlidAndPath(any(), any())).willReturn(testCommentAbuseReportDashboardReadModel);
+
+        // when
+        CommentAbuseReportDashboardReadModel readModel = reportDashboardRepositoryAdapter.approveCommentAbuseReport(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository, times(1)).saveAndFlush(uncheckedEntity);
+        assertThat(uncheckedEntity.getStatus()).isEqualTo(AbuseReportStatus.BLINDED);
+        assertThat(uncheckedEntity.getStatusChangedAt()).isNotNull();
+        assertThat(readModel).isEqualTo(testCommentAbuseReportDashboardReadModel);
     }
 }

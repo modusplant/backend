@@ -9,12 +9,14 @@ public final class TableName {
     public static final String COMM_COMMENT = "comm_comment";
     public static final String COMM_COMMENT_ABUSE_REPORT_DASHBOARD = "comm_comment_abuse_report_dashboard";
     public static final String COMM_COMMENT_ABU_REP = "comm_comment_abu_rep";
+    public static final String COMM_COMMENT_AUTO_ABU_REP = "comm_comment_auto_abu_rep";
     public static final String COMM_COMMENT_LIKE = "comm_comment_like";
     public static final String COMM_NOTIFICATION = "comm_notification";
     public static final String COMM_POST = "comm_post";
     public static final String COMM_POST_ABUSE_REPORT_DASHBOARD = "comm_post_abuse_report_dashboard";
     public static final String COMM_POST_ABU_REP = "comm_post_abu_rep";
     public static final String COMM_POST_ARCHIVE = "comm_post_archive";
+    public static final String COMM_POST_AUTO_ABU_REP = "comm_post_auto_abu_rep";
     public static final String COMM_POST_BOOKMARK = "comm_post_bookmark";
     public static final String COMM_POST_LIKE = "comm_post_like";
     public static final String COMM_PRI_CATE = "comm_pri_cate";

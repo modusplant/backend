@@ -152,6 +152,7 @@ class ProhibitedWordHolderTest {
 
         // then
         assertThat(result).isSameAs(ProhibitedWordDetectionResult.DISABLED);
+        assertThat(result.getDetectedAt()).isNull();
     }
 
     @Test

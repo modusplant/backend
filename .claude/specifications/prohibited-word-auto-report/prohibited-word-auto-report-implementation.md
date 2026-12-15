@@ -38,7 +38,7 @@ CommentController.register/updateContent ┴→ ProhibitedWordHolder.inspectProh
  ↓
 PostController / CommentController after the save, by the matches of the write's texts
  ├[published post or comment, with matches or by an update]→ PostProhibitedWordMatchInspectedEvent /
- │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty; createdAt)
+ │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty)
  └[draft, or create or register without matches]→ stop
  ↓ @Async("memberDomainExecutor") @TransactionalEventListener(AFTER_COMMIT)
 MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
@@ -46,9 +46,10 @@ MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
 ProhibitedWordHolder.detectProhibitedWord(event's matches)
  ├[kill switch off]→ ProhibitedWordDetectionResult.DISABLED → stop
  └[kill switch on]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoReportProperties)
-   # score summed from the matched words' severities: reportable at or above the threshold, clean below it
+   # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
+   # dated by the detection time
  ↓ in one transaction, if the target still exists
-AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result, detection time)
+AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result)
  └→ AutoReportRepositoryJpaAdapter (reflect rules)
    ├[reportable]→ auto-report row written, dashboard row given auto marking
    └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
@@ -150,9 +151,9 @@ Every step's Claude document changes follow these rules:
   admin reviews per target
 - **Auto-only row**: A dashboard row without abuse reports: `report_count = 0`, null `first_reported_at` and
   `last_reported_at`
-- **Detection time**: The `createdAt` of an inspected event, taken at its publish site right after the write's save,
-  which dates a detection by its write rather than by its asynchronous handling; the auto-report's `detected_at` and
-  the dashboard row's `auto_detected_at` hold it
+- **Detection time**: The `detectedAt` of a `ProhibitedWordDetectionResult`, the time at which `of` creates the result
+  in the asynchronous handling, later than the write's save; the auto-report's `detected_at` and the dashboard row's
+  `auto_detected_at` hold it
 - **Auto marking, auto unmarking**: Setting `isAutoDetected` to true and `autoDetectedAt` to the detection time on a
   dashboard row, or `isAutoDetected` to false and `autoDetectedAt` to null
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared
