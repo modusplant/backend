@@ -4,8 +4,8 @@ import kr.modusplant.domains.account.social.adapter.controller.SocialIdentityLin
 import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.SocialActionRequiredException;
+import kr.modusplant.domains.account.social.domain.exception.UnsupportedSocialProviderException;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
-import kr.modusplant.domains.account.social.framework.outbound.exception.UnsupportedSocialProviderException;
 import kr.modusplant.domains.account.social.usecase.port.repository.SocialIdentityRepository;
 import kr.modusplant.domains.account.social.usecase.record.SocialUserInfo;
 import org.junit.jupiter.api.DisplayName;

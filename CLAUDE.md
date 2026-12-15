@@ -45,29 +45,6 @@ packages:
 | `shared` | Global objects: kernel VOs (`Email`, `Nickname`, `Password`), constants, Spring events, exceptions, ULID generator |
 | `shared.library` | Shared external library wiring (AWS, FFmpeg, Jackson, jOOQ, JPA, Redis) |
 
-### Domain Internal Structure
-
-Every domain under `domains/` follows this four-layer layout — dependency flows inward only:
-
-```
-[domain]/
-├ adapter/ # Orchestration controllers (inbound use-case calls, NO framework deps;
-│# `shared.library` belongs to `shared` first, so depending on it is allowed),
-│# plus mapper port implementations, precondition helpers, event listeners, translators
-├ domain/ # Pure business logic: aggregates, entities, VOs, events, validation
-├ usecase/ # Ports (interfaces), request/response DTOs, records, read models
-└ framework/ # Technical implementations
- ├ inbound/
- │└ web/
- │ ├ rest/ # Actual @RestController classes
- │ └ cache/ # Conditional-GET (ETag / Last-Modified) evaluation
- └ outbound/
-  ├ jpa/ # JPA entities, mappers, Spring Data repos
-  ├ jooq/ # jOOQ read repositories
-  ├ redis/ # Redis-backed repositories
-  └ scheduler/ # @Scheduled jobs
-```
-
 ### Predefined Domain & Infra Names
 
 - Domains: `email-identity`, `identity`, `normal-identity`, `social-identity` (all part of the larger `account` domain),

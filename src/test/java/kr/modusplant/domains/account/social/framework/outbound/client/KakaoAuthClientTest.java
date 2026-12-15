@@ -1,9 +1,9 @@
 package kr.modusplant.domains.account.social.framework.outbound.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import kr.modusplant.domains.account.social.domain.exception.OAuthRequestFailException;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.framework.outbound.client.dto.IdTokenInfo;
-import kr.modusplant.domains.account.social.framework.outbound.exception.OAuthRequestFailException;
 import kr.modusplant.domains.account.social.usecase.record.SocialUserInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
