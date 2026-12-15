@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/infrastructure/monitor/**"
 ---
 
-# Monitor Infrastructure Conventions
+# Monitor Infra Conventions
 
 ## 1. Purpose
 

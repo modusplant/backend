@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/infrastructure/prohibitedword/**"
 ---
 
-# Prohibited Word Infrastructure Conventions
+# Prohibited Word Infra Conventions
 
 The original text is the text that `ProhibitedWordEngine.match` checks.
 
