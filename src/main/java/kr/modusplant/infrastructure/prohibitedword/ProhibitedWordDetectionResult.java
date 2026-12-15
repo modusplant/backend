@@ -26,7 +26,7 @@ public final class ProhibitedWordDetectionResult {
     }
 
     public static ProhibitedWordDetectionResult of(List<ProhibitedWordMatch> matches,
-                                             ProhibitedWordAutoReportProperties properties) {
+                                             ProhibitedWordAutoAbuseReportProperties properties) {
         Map<MatchedOccurrence, Integer> occurrenceSeverityMap = new LinkedHashMap<>();
         for (ProhibitedWordMatch match : matches) {
             occurrenceSeverityMap.merge(

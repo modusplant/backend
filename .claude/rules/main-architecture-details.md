@@ -190,7 +190,8 @@ onto a Lombok constructor) or the constructor derives a field from its parameter
 ## 2. Error Codes
 
 Every `*ErrorCode` enum is `@Getter @RequiredArgsConstructor` and implements `ErrorCode` with three fields:
-`httpStatus(int)`, taken from `HttpStatus.*.value()`, `code(String)`, `message(String)`.
+`httpStatus(int)`, taken from `HttpStatus.*.value()`, `code(String)`, `message(String)`. The `message` ends with neither
+a period nor whitespace (e.g. `게시글을 찾을 수 없습니다`).
 
 A domain failure that no shared kernel exception (`shared/exception/`) fits (e.g. a soft-deleted reply target) throws a
 domain-local exception extending the shared `BusinessException`.

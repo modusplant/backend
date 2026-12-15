@@ -20,7 +20,7 @@ Exception assertions check `getErrorCode()` against `ProhibitedWordErrorCode`.
 ## 2. Pure Unit Test Path Exceptions
 
 - `persistence/jpa/repository`: uses `@RepositoryOnlyContext`, necessary to verify DB interaction. Evidence:
-  `AutoReportJpaStoreTest`.
+  `AutoAbuseReportJpaStoreTest`.
 
 ---
 
@@ -39,4 +39,4 @@ mocks `JdbcTemplate` with rows of both tables and builds the engine with the sam
 - **Group A (fields):** package root (`ProhibitedWord`, `ProhibitedWordMatch`)
 - **Group B (methods):** `ProhibitedWordDetectionResult`, because each test sets its own detection time
 - `ProhibitedWordHolderTestUtils` gives a test that needs real matching or detection a working `ProhibitedWordHolder`,
-  with auto-report enabled, without a DB.
+  with auto abuse reporting enabled, without a DB.

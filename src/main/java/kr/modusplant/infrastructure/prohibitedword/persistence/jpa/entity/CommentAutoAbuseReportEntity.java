@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity;
 
 import jakarta.persistence.*;
-import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoReportCompositeKey;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.record.MatchedWordEntityRecord;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,11 +21,11 @@ import static kr.modusplant.shared.constant.TableName.COMM_COMMENT_AUTO_ABU_REP;
 
 @Entity
 @Table(name = COMM_COMMENT_AUTO_ABU_REP)
-@IdClass(CommentAutoReportCompositeKey.class)
+@IdClass(CommentAutoAbuseReportCompositeKey.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @ToString
-public class CommentAutoReportEntity {
+public class CommentAutoAbuseReportEntity {
     @Id
     @Column(name = POST_ULID, nullable = false, length = 26)
     private String postUlid;
@@ -55,7 +55,7 @@ public class CommentAutoReportEntity {
     public boolean equals(Object object) {
         if (this == object) return true;
 
-        if (!(object instanceof CommentAutoReportEntity that)) return false;
+        if (!(object instanceof CommentAutoAbuseReportEntity that)) return false;
 
         return new EqualsBuilder()
                 .append(getPostUlid(), that.getPostUlid())
@@ -71,7 +71,7 @@ public class CommentAutoReportEntity {
                 .toHashCode();
     }
 
-    private CommentAutoReportEntity(String postUlid, String path, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    private CommentAutoAbuseReportEntity(String postUlid, String path, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
         this.postUlid = postUlid;
         this.path = path;
         this.score = score;
@@ -79,44 +79,44 @@ public class CommentAutoReportEntity {
         this.detectedAt = detectedAt;
     }
 
-    public static CommentAutoReportEntityBuilder builder() {
-        return new CommentAutoReportEntityBuilder();
+    public static CommentAutoAbuseReportEntityBuilder builder() {
+        return new CommentAutoAbuseReportEntityBuilder();
     }
 
-    public static final class CommentAutoReportEntityBuilder {
+    public static final class CommentAutoAbuseReportEntityBuilder {
         private String postUlid;
         private String path;
         private Integer score;
         private List<MatchedWordEntityRecord> matchedWords;
         private LocalDateTime detectedAt;
 
-        public CommentAutoReportEntityBuilder postUlid(final String postUlid) {
+        public CommentAutoAbuseReportEntityBuilder postUlid(final String postUlid) {
             this.postUlid = postUlid;
             return this;
         }
 
-        public CommentAutoReportEntityBuilder path(final String path) {
+        public CommentAutoAbuseReportEntityBuilder path(final String path) {
             this.path = path;
             return this;
         }
 
-        public CommentAutoReportEntityBuilder score(final Integer score) {
+        public CommentAutoAbuseReportEntityBuilder score(final Integer score) {
             this.score = score;
             return this;
         }
 
-        public CommentAutoReportEntityBuilder matchedWords(final List<MatchedWordEntityRecord> matchedWords) {
+        public CommentAutoAbuseReportEntityBuilder matchedWords(final List<MatchedWordEntityRecord> matchedWords) {
             this.matchedWords = matchedWords;
             return this;
         }
 
-        public CommentAutoReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
+        public CommentAutoAbuseReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
             this.detectedAt = detectedAt;
             return this;
         }
 
-        public CommentAutoReportEntity build() {
-            return new CommentAutoReportEntity(this.postUlid, this.path, this.score, this.matchedWords, this.detectedAt);
+        public CommentAutoAbuseReportEntity build() {
+            return new CommentAutoAbuseReportEntity(this.postUlid, this.path, this.score, this.matchedWords, this.detectedAt);
         }
     }
 }

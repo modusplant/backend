@@ -73,7 +73,7 @@ http-client:
 # Application
 app:
   prohibited-word:
-    auto-report:
+    auto-abuse-report:
       threshold: 3
       score-limit: 30
       enabled: true

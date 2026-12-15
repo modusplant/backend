@@ -14,7 +14,7 @@ import static kr.modusplant.infrastructure.prohibitedword.common.util.Prohibited
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ProhibitedWordDetectionResultTest {
-    private final ProhibitedWordAutoReportProperties properties = new ProhibitedWordAutoReportProperties(true, 3, 5);
+    private final ProhibitedWordAutoAbuseReportProperties properties = new ProhibitedWordAutoAbuseReportProperties(true, 3, 5);
 
     @Test
     @DisplayName("임계값 미만 점수로 ProhibitedWordDetectionResult 반환")

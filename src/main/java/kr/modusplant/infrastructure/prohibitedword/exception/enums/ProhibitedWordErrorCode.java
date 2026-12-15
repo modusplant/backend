@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum ProhibitedWordErrorCode implements ErrorCode {
-    NOT_ALLOWED_AUTO_REPORT(HttpStatus.INTERNAL_SERVER_ERROR.value(), "not_allowed_auto_report", "비활성화된 탐지 결과로는 자동 보고를 할 수 없습니다. "),
+    NOT_ALLOWED_AUTO_ABUSE_REPORT(HttpStatus.INTERNAL_SERVER_ERROR.value(), "not_allowed_auto_abuse_report", "비활성화된 탐지 결과로는 자동 신고를 할 수 없습니다"),
     ;
 
     private final int httpStatus;

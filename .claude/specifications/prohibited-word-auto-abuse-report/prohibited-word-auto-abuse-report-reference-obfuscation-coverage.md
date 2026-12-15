@@ -1,10 +1,10 @@
-# Prohibited Word Auto-Report Reference: Obfuscation Coverage
+# Prohibited Word Auto Abuse Report Reference: Obfuscation Coverage
 
 Taxonomy of the text-obfuscation techniques used to evade a profanity dictionary, and how the prohibited-word engine
-handles each one. "Implementation §" refers to `prohibited-word-auto-report-implementation.md`, "auto-report policy §"
-to `.claude/documents/policy/prohibited-word-auto-report-policy.md`, which defines the score, "Normalization §" to
-`.claude/rules/main-infra-normalization-details.md`, which defines the views, and "prohibited-word §" to
-`.claude/rules/main-infra-prohibited-word-details.md`, which defines the match rules, and "policy §" to
+handles each one. "Implementation §" refers to `prohibited-word-auto-abuse-report-implementation.md`, "auto abuse
+report policy §" to `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`, which defines the score,
+"Normalization §" to `.claude/rules/main-infra-normalization-details.md`, which defines the views, and "prohibited-word
+§" to `.claude/rules/main-infra-prohibited-word-details.md`, which defines the match rules, and "policy §" to
 `.claude/documents/policy/prohibited-word-matching-policy.md`, which defines the dictionary entry rules. Each technique
 has an obfuscation (OB) ID.
 
@@ -98,7 +98,7 @@ seed migration.
 | OB-17 | Latin leetspeak | `s1bal`, `$ibal`, `5hit` | Reading a digit or symbol as a Latin letter depends on context and misreads normal text (`as5`, `mp3`); a form that spreads is entered as OB-35 |
 | OB-24 | English written as its Dubeolsik keystroke jamo | `ㅇㅑㅊㅏ` | The keystroke normalized view covers only Korean typed on the Dubeolsik layout (prohibited-word §2) |
 | OB-36 | Splitting across messages | comment 1 `시`, comment 2 `발` | Needs per-member history; the detector is stateless |
-| OB-37 | Splitting between title and body | title ends `시`, body starts `발` | Title and body are scanned separately (auto-report policy §1.1) |
+| OB-37 | Splitting between title and body | title ends `시`, body starts `발` | Title and body are scanned separately (auto abuse report policy §1.1) |
 | OB-38 | Reversed or scrambled order | `발시` | Rare, and a reversed view matches normal words; a form that spreads is entered as OB-35 |
 | OB-39 | Mixed romanization and Hangul | `시bal` | Combinations multiply per word; neither a view nor entries cover them at a reasonable cost |
 | OB-40 | Semantic insults | euphemism, sarcasm, insults without a profanity | Needs a context-aware classifier, which the cost limit of implementation §2 excludes by allowing no machine learning runtime |
