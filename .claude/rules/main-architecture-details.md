@@ -103,6 +103,12 @@ Each pattern applies wherever the area has that layer.
 **Composite Key** (`framework/outbound/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
 `@IdClass` entity
 
+**Entity Record** (`framework/outbound/jpa/entity/record/`) — `*EntityRecord` Java record holding the value of one JSON
+column of a JPA entity, or one element of a JSON array column:
+- The entity field mapping the column carries `@JdbcTypeCode(SqlTypes.JSON)` and holds the record or a `List` of it
+- Carries raw types only, so the JSON stored in the column holds no domain VO
+- Used only by JPA entities and the repository adapters that build them
+
 **JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
 and writes through Hibernate dirty checking
 

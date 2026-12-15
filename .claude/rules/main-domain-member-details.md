@@ -74,9 +74,6 @@ paths:
   `@RequestMapping` carries no version, each `@GetMapping`/`@PostMapping`/etc. embeds its own `/v{n}/` path segment, and
   the method name takes a matching `_v{n}` suffix (e.g. `fooBar_v1`, `fooBar_v2`)
 
-**JPA Entity**:
-- JSON column: `@JdbcTypeCode(SqlTypes.JSON)` + dedicated record in `entity/record/`
-
 **JPA Repository**:
 - `supers/` holds base repository interfaces shared across multiple JPA repositories in this domain
 
