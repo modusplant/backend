@@ -21,7 +21,7 @@ in response to user content, so it is kept apart from the pieces it joins.
 ### 3.1 Component Flow
 
 ```
-Post/CommentProhibitedWordMatchInspectedEvent (matches, possibly empty; createdAt)
+Post/CommentProhibitedWordMatchInspectedEvent (matches, possibly empty)
  ↓ @Async("memberDomainExecutor") @TransactionalEventListener(AFTER_COMMIT)
 MemberEventListener.reflectAutoAbuseReport(event), one overload per event, inside acquireAndProcess
  ↓
@@ -29,7 +29,7 @@ ProhibitedWordHolder.detectProhibitedWord(event.matches())
  ├[isDisabled()]→ stop
  └[reportable or clean]→ continue
  ↓ in one transaction, if the target still exists
-AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result, detection time)
+AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result)
 ```
 
 ### 3.2 Package Structure
@@ -47,7 +47,7 @@ AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detec
 | `documents/policy/prohibited-word-auto-report-policy.md` | Header | The inspected event handlers of `MemberEventListener`, which call `detectProhibitedWord`, join the flows it applies to, and the statements that no flow calls `detectProhibitedWord` and that no listener handles the inspected events are removed |
 | `documents/policy/abuse-report-policy.md` | Header | The statement that no flow writes an auto-report is removed |
 | `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/policy/abuse-report-policy.md` joins for the separation of auto-reports from abuse reports (§1), the admin decision that the reflection keeps (§2), and the dashboard and auto-report terms (§3) |
-| `documents/policy/prohibited-word-auto-report-policy.md` | New §3 Auto-Report Reflection, §3.1 Targets and Decision, before Glossary, which becomes §4 | Post title and body (published create and update) and comment content (register and update) are auto-reported when the detection of the write is reportable; a disabled detection writes and deletes nothing; the auto-report reflect rules, under which a clean re-edit removes the auto-report, dated by the detection time, the time of the write rather than of its handling; nothing is blocked or given Hidden processing |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §3 Auto-Report Reflection, §3.1 Targets and Decision, before Glossary, which becomes §4 | Post title and body (published create and update) and comment content (register and update) are auto-reported when the detection of the write is reportable; a disabled detection writes and deletes nothing; the auto-report reflect rules, under which a clean re-edit removes the auto-report, dated by the detection time; nothing is blocked or given Hidden processing |
 | `documents/policy/prohibited-word-auto-report-policy.md` | New §3.2 Timing (`MemberEventListener`) | After-commit asynchronous handling in the `adminSemaphore` bulkhead, and a timed-out detection dropped without retry |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §4 Glossary | The terms §3 uses among **Bulkhead** and **Hidden processing** |
 
@@ -73,16 +73,15 @@ holds the inspected event publishing, and §3 is its Glossary.
 - An event with empty matches is detected like any other rather than reflected as clean directly, so the kill switch
   stops it too.
 - Detection runs before any transaction, so a disabled detection stops without opening one.
-- A reportable or clean detection is dated by its detection time, the event's creation time, so a late-handled event
-  keeps the time of its write. A clean detection is reflected too, so that a re-edit below the threshold or without
-  matches removes the earlier auto-report. A missing target writes nothing and is logged.
+- A clean detection is reflected too, so that a re-edit below the threshold or without matches removes the earlier
+  auto-report. A missing target writes nothing and is logged.
 
-**From step 10** (§3.3.1): The reflect rules drop a detection older than the stored auto-report, and a clean detection
-deletes the auto-report and an auto-only row.
+**From step 10** (§3.3.1, §4.2): The detection result carries its detection time. The reflect rules drop a detection
+with an earlier detection time than the stored auto-report, and a clean detection deletes the auto-report and an
+auto-only row.
 
-**From step 11** (§4.1, §4.4): Each event carries the creation time taken at its publish site and `matches`, one list
-per text (a post's title and body, or a comment's content), which are all empty only for an update without matches;
-`detectProhibitedWord` takes `matches` as it is.
+**From step 11** (§4.1, §4.4): Each event carries `matches`, one list per text (a post's title and body, or a comment's
+content), which are all empty only for an update without matches; `detectProhibitedWord` takes `matches` as it is.
 
 ---
 

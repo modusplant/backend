@@ -35,13 +35,13 @@ PostController.createPost/updatePost (method-level @Transactional)
  │ → build the post from the masked texts; keep the matches of each text as its own list
  ├→ postRepository.save(post) → PostId # PostRepositoryJpaAdapter
  └→ publish decision by isPublished and the matches of both texts
-  ├[isPublished, with matches or by updatePost]→ PostProhibitedWordMatchInspectedEvent.create(postUlid, matches,
-  │ createdAt) → ApplicationEventPublisher # matches: [title's, body's]
+  ├[isPublished, with matches or by updatePost]→ PostProhibitedWordMatchInspectedEvent.create(postUlid, matches)
+  │ → ApplicationEventPublisher # matches: [title's, body's]
   └[draft, or createPost without matches]→ stop
 CommentController.register/updateContent (class-level @Transactional)
  ├→ ProhibitedWordHolder.inspectProhibitedWord(content) → save the masked content
  └→ publish decision by the matches
-  ├[matches, or updateContent]→ CommentProhibitedWordMatchInspectedEvent.create(postUlid, path, matches, createdAt)
+  ├[matches, or updateContent]→ CommentProhibitedWordMatchInspectedEvent.create(postUlid, path, matches)
   │ → ApplicationEventPublisher
   └[register without matches]→ stop
  ↓ after commit
@@ -87,17 +87,14 @@ AutoReportRepositoryJpaAdapter → matched words counted by text and span
 
 | Event | Fields | Published by |
 |---|---|---|
-| `PostProhibitedWordMatchInspectedEvent` | `postUlid`, `matches`, `createdAt` | A published create whose title and body have one or more matches, and every published update |
-| `CommentProhibitedWordMatchInspectedEvent` | `postUlid`, `path`, `matches`, `createdAt` | A register whose content has one or more matches, and every content update |
+| `PostProhibitedWordMatchInspectedEvent` | `postUlid`, `matches` | A published create whose title and body have one or more matches, and every published update |
+| `CommentProhibitedWordMatchInspectedEvent` | `postUlid`, `path`, `matches` | A register whose content has one or more matches, and every content update |
 
 - The events sit in `infrastructure/prohibitedword/event/` rather than in a domain's `domain/event/`, because they
   carry `ProhibitedWordMatch`, and the domain layer depends on no infrastructure class.
 - `matches` is a `List<List<ProhibitedWordMatch>>` holding, per text, the matches that `inspectProhibitedWord` returns:
   the title's and the body's for a post, the content's for a comment. `create(...)` accepts lists that are all empty,
-  which an update without matches carries, and validates the identifiers and the creation time.
-- The creation time, the detection time, is taken at the publish site right after the save, because handlers run
-  asynchronously and can finish out of order, so step 12 dates each detection, and with it `detected_at` and
-  `auto_detected_at`, by its write, not by its handling.
+  which an update without matches carries, and validates the identifiers.
 
 ### 4.2 Post Publish Sites
 

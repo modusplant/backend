@@ -35,7 +35,7 @@ MemberAdminRestController (dashboard list, dismiss, approve)
 
 | Document | Section | Change |
 |---|---|---|
-| `documents/policy/prohibited-word-auto-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter the detection time of the latest reportable detection, null on a row without auto marking; `firstReportedAt` and `lastReportedAt` are null on an auto-only row |
+| `documents/policy/prohibited-word-auto-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter the detection time of the latest reportable detection, null on a row without auto marking; `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row |
 
 **From step 12** (§3.3.1): The auto-report policy names the abuse-report policy, which defines the dashboard terms, as
 a parent. Its §3 Auto-Report Reflection holds §3.1 Targets and Decision and §3.2 Timing (`MemberEventListener`), and
@@ -54,8 +54,9 @@ a parent. Its §3 Auto-Report Reflection holds §3.1 Targets and Decision and §
   dismiss and approve endpoints of `MemberAdminRestController` return a single read model, so every response gains the
   fields without a change of its own.
 - `autoDetectedAt` is null on a row without auto marking; an auto-only row has `reportCount` 0, null
-  `firstReportedAt` and `lastReportedAt`, `isAutoDetected` true, and `autoDetectedAt` set.
-- `firstReportedAt` and `lastReportedAt` become nullable in the responses.
+  `firstReportedAt`, `lastReportedAt`, and `displayTimestamp`, `isAutoDetected` true, and `autoDetectedAt` set.
+- `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` become nullable in the responses; `displayTimestamp` is
+  selected from `last_reported_at`, so it is null whenever `lastReportedAt` is.
 - An `isAutoDetected` filter is not part of this design.
 
 **From step 10** (§3.3.1): Both dashboard tables gain `is_auto_detected` and `auto_detected_at`, the latter null
@@ -65,5 +66,5 @@ exactly when the former is false, and `first_reported_at` and `last_reported_at`
 
 ## 5. Other Implementation Requirements
 
-- When the step is done, an auto-only row from step 12 is listed locally with `reportCount` 0, null `firstReportedAt`
-  and `lastReportedAt`, `isAutoDetected` true, and `autoDetectedAt` set.
+- When the step is done, an auto-only row from step 12 is listed locally with `reportCount` 0, null `firstReportedAt`,
+  `lastReportedAt`, and `displayTimestamp`, `isAutoDetected` true, and `autoDetectedAt` set.

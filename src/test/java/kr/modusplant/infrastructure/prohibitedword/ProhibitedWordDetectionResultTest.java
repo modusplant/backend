@@ -2,7 +2,10 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static kr.modusplant.infrastructure.normalization.TextNormalizationType.LIGHT;
@@ -89,5 +92,22 @@ class ProhibitedWordDetectionResultTest {
         // then
         assertThat(result.getScore()).isZero();
         assertThat(result.isReportable()).isFalse();
+    }
+
+    @Test
+    @DisplayName("고정된 현재 시각으로 ProhibitedWordDetectionResult 반환")
+    void testOf_givenFixedCurrentTime_willReturnProhibitedWordDetectionResult() {
+        // given
+        LocalDateTime currentTime = LocalDateTime.of(2026, 4, 30, 6, 0);
+
+        // when
+        ProhibitedWordDetectionResult result;
+        try (MockedStatic<LocalDateTime> mockedTime = Mockito.mockStatic(LocalDateTime.class)) {
+            mockedTime.when(LocalDateTime::now).thenReturn(currentTime);
+            result = ProhibitedWordDetectionResult.of(List.of(), properties);
+        }
+
+        // then
+        assertThat(result.getDetectedAt()).isEqualTo(currentTime);
     }
 }
