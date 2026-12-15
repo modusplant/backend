@@ -18,7 +18,7 @@ built on the existing `ProhibitedWordEngine`.
 | Report decision | The auto-report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
 | Masking | Post title and body of published posts and drafts (create and update) are masked |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
-| Data deletion | An auto-report depends only on its target, never on human abuse reports: every flow that hard-deletes a post or comment deletes its auto-reports, and a soft-deleted comment keeps them |
+| Data deletion | An auto-report depends only on its target, never on abuse reports: every flow that hard-deletes a post or comment deletes its auto-reports, and a soft-deleted comment keeps them |
 | Cost | No new container, no external application programming interface (API), no machine learning (ML) runtime, and no new library |
 
 Non-goals: profile introduction auto-reporting, admin notifications.
@@ -48,8 +48,8 @@ ProhibitedWordHolder.detectProhibitedWord(event's matches)
  └[kill switch on]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoReportProperties)
    # score summed from the matched words' severities: reportable at or above the threshold, clean below it
  ↓ in one transaction, if the target still exists
-AutoAbuseReportRepository.reflectPostAutoAbuseReport / reflectCommentAutoAbuseReport (target, detection result, createdAt)
- └→ AutoAbuseReportRepositoryAdapter (reflect rules)
+AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result, detection time)
+ └→ AutoReportRepositoryJpaAdapter (reflect rules)
    ├[reportable]→ auto-report row written, dashboard row given auto marking
    └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
 ```
@@ -80,8 +80,8 @@ new.
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
   - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto-report
-- `domains/member/framework/outbound/`
-  - `AutoAbuseReportRepositoryAdapter` — Applies the auto-report reflect rules
+- `domains/member/framework/outbound/jpa/repository/`
+  - `AutoReportRepositoryJpaAdapter` — Applies the auto-report reflect rules
 
 - The member domain owns abuse reports and dashboards today, so it also owns auto-reports. The post and comment domains
   only publish events, as they already do for `CommentRegisterEvent`.
@@ -98,12 +98,15 @@ Every step's Claude document changes follow these rules:
   - `documents/policy/prohibited-word-filtering-policy.md` holds masking and nickname rejection.
   - `documents/policy/prohibited-word-auto-report-policy.md` holds the score, the auto-report properties, the inspected
     event publishing, the auto-report reflection, and its display on the dashboards.
+- `documents/policy/abuse-report-policy.md` holds the dashboard rows, the separation of auto-reports from abuse reports,
+  and the admin decision. It applies to every flow that reports a post or comment for admin review, which contains every
+  flow of the auto-report policy, so it is a parent of that policy.
 - A fact that both the filtering policy and the auto-report policy need, such as a dictionary entry rule, goes into the
   matching policy, because neither of them can depend on the other.
 - Each policy states every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences,
   without naming the rule that covers it, because a parent document does not depend on its children.
-- A policy uses a term this implementation coins only after its own Glossary section or the matching policy defines it,
-  because a coined term needs its own definition in every document that uses it.
+- A policy uses a term this implementation coins only after its own Glossary section or a parent policy defines it,
+  because a reader cannot find the definition of a coined term anywhere else.
 
 ---
 
@@ -140,12 +143,16 @@ Every step's Claude document changes follow these rules:
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
   an update
+- **Abuse report**: A report that a member submits on a post or comment for admin review
 - **Auto-report**: A report that the detector writes for admin review while the latest write of its target is
-  reportable, stored apart from human abuse reports and never counted in them
+  reportable, stored apart from abuse reports and never counted in them
 - **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
   admin reviews per target
-- **Auto-only row**: A dashboard row without human reports: `report_count = 0`, null `first_reported_at` and
+- **Auto-only row**: A dashboard row without abuse reports: `report_count = 0`, null `first_reported_at` and
   `last_reported_at`
+- **Detection time**: The `createdAt` of an inspected event, taken at its publish site right after the write's save,
+  which dates a detection by its write rather than by its asynchronous handling; the auto-report's `detected_at` and
+  the dashboard row's `auto_detected_at` hold it
 - **Auto marking, auto unmarking**: Setting `isAutoDetected` to true and `autoDetectedAt` to the detection time on a
   dashboard row, or `isAutoDetected` to false and `autoDetectedAt` to null
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared

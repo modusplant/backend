@@ -25,7 +25,7 @@ document.
 ```
 PostController.deletePost / PostAdminEventListener.deletePost
  └→ PostRepository.deletePostAbuseReportByPostId, deletePostAbuseReportDashboardByPostId, and the auto-report deletion
-   └→ PostRepositoryJpaAdapter → member domain's repositories (PostAutoAbuseReportJpaRepository included)
+   └→ PostRepositoryJpaAdapter → member domain's repositories (PostAutoReportJpaRepository included)
 Member withdrawal
  ├→ step 3: ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids
  │ └→ one dsl.batch: post abuse reports, dashboards, and comm_post_auto_abu_rep
@@ -62,7 +62,7 @@ Member withdrawal
 - In withdrawal, the auto-report tables join the existing `dsl.batch` deletes of
   `ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids` and
   `ActivitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids`, with the same conditions as the
-  human abuse-report tables, so the rows of other members' targets are kept.
+  abuse-report tables, so the rows of other members' targets are kept.
 - Draft deletion deletes no auto-report, because drafts are never inspected.
 - Withdrawal step 9 (rows keyed by the member) is unaffected, because the auto-report tables have no member column.
 
