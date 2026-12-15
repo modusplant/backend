@@ -9,6 +9,9 @@ paths:
 
 Each pattern applies wherever the area has that layer.
 
+**Dependency Direction** — among the domain layers, ordered `framework/` → `adapter/` → `usecase/` → `domain/`, a class
+depends only on classes of its own layer or a later one, whether in its own domain or another.
+
 **Infra Root Placement** — in an infra, the only class of a layer may sit directly in `infrastructure/<area>/` instead
 of its layer's directory, if its name is the area name plus the suffix of its kind (e.g. `<Area>RestController`).
 
@@ -66,10 +69,16 @@ An infra has no `usecase/` layer.
 
 ### 1.3 adapter/
 
-An infra has no `adapter/` layer.
+An infra has no `adapter/` layer. The layer may depend on `shared.library`, because it belongs to `shared`.
 
 **Controller** (`adapter/controller/`) — `@Service`:
 - Receives usecase inputs, converts them to domain VOs, calls the repository ports, and returns the results
+
+**Helper** (`adapter/helper/`) — `@Component`:
+- `*ValidationHelper`: precondition checks through the repository ports
+- `*IOHelper`: external I/O (e.g. S3)
+
+**Event Listener** (`adapter/listener/`) — `@Component`
 
 **Mapper** (`adapter/mapper/`) — `@Component`; implements the mapper port
 
@@ -152,6 +161,8 @@ through a `StringRedisTemplate`:
 - Redis serves multi-purpose caching (e.g. concurrency control) and the JWT access-token blacklist
 - A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in
   fixed-size batches
+
+**Scheduler** (`framework/outbound/scheduler/`) — `@Component`; runs `@Scheduled` jobs
 
 **Supertypes** — a class in a `framework/` or `persistence/` directory is used directly, without an interface in the
 same directory that exists only to be its supertype
