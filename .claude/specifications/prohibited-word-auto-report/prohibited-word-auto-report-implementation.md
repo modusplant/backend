@@ -49,10 +49,9 @@ ProhibitedWordHolder.detectProhibitedWord(event's matches)
    # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
    # dated by the detection time
  ↓ in one transaction, if the target still exists
-AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result)
- └→ AutoReportRepositoryJpaAdapter (reflect rules)
-   ├[reportable]→ auto-report row written, dashboard row given auto marking
-   └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
+AutoReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, detection result) # reflect rules
+ ├[reportable]→ auto-report row written, dashboard row given auto marking
+ └[clean]→ auto-report row deleted, dashboard row given auto unmarking or deleted if auto-only
 ```
 
 - Detection runs after the write commits, so the write path gains no latency and a detection failure never rolls back a
@@ -77,15 +76,16 @@ new.
   - `ProhibitedWordHolder` — existing; detects the matches of a write's texts, one list per text
   - `ProhibitedWordDetectionResult` — existing; counts each text's occurrences on their own, so the same keyword at
     the same span of two texts counts twice
+- `infrastructure/prohibitedword/persistence/jpa/repository/`
+  - `AutoReportJpaStore` — Applies the auto-report reflect rules
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
   - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto-report
-- `domains/member/framework/outbound/jpa/repository/`
-  - `AutoReportRepositoryJpaAdapter` — Applies the auto-report reflect rules
 
-- The member domain owns abuse reports and dashboards today, so it also owns auto-reports. The post and comment domains
-  only publish events, as they already do for `CommentRegisterEvent`.
+- `infrastructure/prohibitedword/` owns auto-reports, because the server writes them by policy, not a member by an
+  activity. The member domain owns the dashboards, which also collect the abuse reports of members. The post and comment
+  domains only publish events, as they already do for `CommentRegisterEvent`.
 
 ### 3.3 Implementation-Wide Changes
 
@@ -115,7 +115,7 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 10 | `prohibited-word-auto-report-step-10-auto-report-storage.md` | Auto-report tables, dashboard columns, entities, repository port and adapter | — |
+| 10 | `prohibited-word-auto-report-step-10-auto-report-storage.md` | Auto-report tables, dashboard columns, entities, and Jakarta Persistence API (JPA) store | — |
 | 11 | `prohibited-word-auto-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | 10 |
 | 12 | `prohibited-word-auto-report-step-12-detection-listener.md` | Handlers that detect and write | 10, 11 |
 | 13 | `prohibited-word-auto-report-step-13-admin-read-model.md` | Dashboard read models | 10, 12 |

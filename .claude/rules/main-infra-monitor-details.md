@@ -19,5 +19,5 @@ or a health check of Redis or Amazon S3, so that error monitoring can be verifie
 - The Redis helper check writes keys with and without a TTL through `RedisHelper`, wrapping any failure.
 - The Amazon S3 health check sends `HeadBucket` for the bucket and logs the latency, wrapping any failure.
 
-**`MonitorController`**:
+**`MonitorRestController`**:
 - The `monitor-error-controller` endpoint fails in the controller itself, without calling `MonitorService`.

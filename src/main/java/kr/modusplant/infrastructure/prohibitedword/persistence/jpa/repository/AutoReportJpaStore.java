@@ -1,19 +1,20 @@
-package kr.modusplant.domains.member.framework.outbound.jpa.repository;
+package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository;
 
-import kr.modusplant.domains.member.domain.exception.NotAllowedAutoReportException;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
-import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAutoReportCompositeKey;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAutoReportEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAutoReportEntity;
-import kr.modusplant.domains.member.framework.outbound.jpa.entity.record.MatchedWordEntityRecord;
-import kr.modusplant.domains.member.usecase.port.repository.AutoReportRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
+import kr.modusplant.infrastructure.prohibitedword.exception.NotAllowedAutoReportException;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoReportCompositeKey;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.record.MatchedWordEntityRecord;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -27,14 +28,13 @@ import static kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode.N
 
 @Repository
 @RequiredArgsConstructor
-public class AutoReportRepositoryJpaAdapter implements AutoReportRepository {
+public class AutoReportJpaStore {
     private final PostJpaRepository postJpaRepository;
     private final PostAutoReportJpaRepository postAutoReportJpaRepository;
     private final CommentAutoReportJpaRepository commentAutoReportJpaRepository;
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
-    @Override
     public void autoReportPostAbuse(ActivitySubjectPostId postId, ProhibitedWordDetectionResult detectionResult) {
         if (detectionResult.isDisabled()) {
             throw new NotAllowedAutoReportException();
@@ -56,7 +56,6 @@ public class AutoReportRepositoryJpaAdapter implements AutoReportRepository {
         }
     }
 
-    @Override
     public void autoReportCommentAbuse(ActivitySubjectCommentId commentId, ProhibitedWordDetectionResult detectionResult) {
         if (detectionResult.isDisabled()) {
             throw new NotAllowedAutoReportException();

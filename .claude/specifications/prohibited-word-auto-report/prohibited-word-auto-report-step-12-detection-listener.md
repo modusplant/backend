@@ -11,7 +11,7 @@ in response to user content, so it is kept apart from the pieces it joins.
 
 ## 2. Scope
 
-- **Action**: `MemberEventListener` writes only through `AutoReportRepository`, so a detection changes the
+- **Action**: `MemberEventListener` writes only through `AutoReportJpaStore`, so a detection changes the
   auto-report and the auto-detection marker of the dashboard row, and never the post, the comment, or their visibility.
 
 ---
@@ -29,14 +29,14 @@ ProhibitedWordHolder.detectProhibitedWord(event.matches())
  ├[isDisabled()]→ stop
  └[reportable or clean]→ continue
  ↓ in one transaction, if the target still exists
-AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detection result)
+AutoReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, detection result)
 ```
 
 ### 3.2 Package Structure
 
 - `domains/member/adapter/listener/`
   - `MemberEventListener` — existing; `reflectAutoAbuseReport` detects the matches of each inspected event and reflects
-    the detection through `AutoReportRepository` (§4.1)
+    the detection through `AutoReportJpaStore` (§4.1)
 
 ### 3.3 Step-Specific Changes
 
@@ -46,14 +46,15 @@ AutoReportRepository.autoReportPostAbuse / autoReportCommentAbuse (target, detec
 |---|---|---|
 | `documents/policy/prohibited-word-auto-report-policy.md` | Header | The inspected event handlers of `MemberEventListener`, which call `detectProhibitedWord`, join the flows it applies to, and the statements that no flow calls `detectProhibitedWord` and that no listener handles the inspected events are removed |
 | `documents/policy/abuse-report-policy.md` | Header | The statement that no flow writes an auto-report is removed |
-| `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/policy/abuse-report-policy.md` joins for the separation of auto-reports from abuse reports (§1), the admin decision that the reflection keeps (§2), and the dashboard and auto-report terms (§3) |
+| `documents/policy/prohibited-word-auto-report-policy.md` | Parent Document | `.claude/documents/policy/abuse-report-policy.md` joins for the separation of auto-reports from abuse reports (§1), the admin decision that the reflection keeps except on an auto-only row it deletes (§2), and the dashboard and auto-report terms (§3) |
 | `documents/policy/prohibited-word-auto-report-policy.md` | New §3 Auto-Report Reflection, §3.1 Targets and Decision, before Glossary, which becomes §4 | Post title and body (published create and update) and comment content (register and update) are auto-reported when the detection of the write is reportable; a disabled detection writes and deletes nothing; the auto-report reflect rules, under which a clean re-edit removes the auto-report, dated by the detection time; nothing is blocked or given Hidden processing |
 | `documents/policy/prohibited-word-auto-report-policy.md` | New §3.2 Timing (`MemberEventListener`) | After-commit asynchronous handling in the `adminSemaphore` bulkhead, and a timed-out detection dropped without retry |
 | `documents/policy/prohibited-word-auto-report-policy.md` | §4 Glossary | The terms §3 uses among **Bulkhead** and **Hidden processing** |
 
 **From step 10** (§3.3.2): The new abuse-report policy holds the separation of auto-reports from abuse reports (§1), the
-admin decision that no auto marking or unmarking changes (§2), and the dashboard and auto-report terms (§3), and its
-header states that no flow writes an auto-report.
+admin decision that no auto marking or unmarking changes and that is lost only when an auto-only row is deleted with its
+auto-report (§2), and the dashboard and auto-report terms (§3), and its header states that no flow writes an
+auto-report.
 
 **From step 11** (§3.3.1): The auto-report policy's header states that no listener handles the inspected events, §2
 holds the inspected event publishing, and §3 is its Glossary.
@@ -65,7 +66,7 @@ holds the inspected event publishing, and §3 is its Glossary.
 ### 4.1 Handlers
 
 - `MemberEventListener` declares its constructor explicitly, so the new dependencies (`ProhibitedWordHolder`,
-  `AutoReportRepository`, the post and comment existence checks) are added to it by hand.
+  `AutoReportJpaStore`, the post and comment existence checks) are added to it by hand.
 - The `adminSemaphore` timeout of `acquireAndProcess` is `app.semaphore.datasource.bulkhead.admin.timeout-ms`, and
   `acquireAndProcess` logs a task failure.
 - The overloads follow the existing `reflectReportDashboard(PostAbuseReportEvent)` and

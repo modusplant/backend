@@ -9,6 +9,10 @@ paths:
 
 Each pattern applies wherever the area has that layer.
 
+**Infrastructure Root Placement** — in an infrastructure area, the only class of a layer may sit directly in
+`infrastructure/<area>/` instead of its layer's directory, if its name is the area name plus the suffix of its kind
+(e.g. `<Area>RestController`).
+
 ### 1.1 domain/
 
 **Aggregate** (`domain/aggregate/`):
@@ -66,10 +70,22 @@ Each pattern applies wherever the area has that layer.
 
 **Translator** (`adapter/translator/`) — `@Component`; abstracts calls to external systems
 
-### 1.4 framework/
+### 1.4 framework/ and persistence/
 
-**REST Controller** (`framework/inbound/web/rest/`) — `@RestController @RequiredArgsConstructor @Validated`:
-- HTTP concerns only (request parsing, validation, response serialization); delegates to the adapter Controller
+**Persistence Root** — the directory that holds the persistence classes of a domain, an infrastructure area, or a
+library under `shared/library/`, written as `<persistence-root>` in the paths below:
+
+| Area | `<persistence-root>` |
+|---|---|
+| Domain | `framework/outbound` |
+| Infrastructure area with `framework/inbound/` | `framework/outbound` |
+| Infrastructure area without `framework/inbound/` | `persistence` |
+| Library under `shared/library/` | `persistence` |
+
+**REST Controller** (`framework/inbound/web/rest/`) — `@RestController @RequiredArgsConstructor`:
+- `@Validated` is required when a method parameter carries a Bean Validation constraint or `@Valid`
+- HTTP concerns only (request parsing, validation, response serialization); delegates to the adapter Controller in a
+  domain, and to a `@Service` class of its area in an infrastructure area, which has no `adapter/` layer
 - Response bodies are built with `DataResponse`, except a 304 response (headers only)
 - An endpoint whose path carries a member UUID calls `SecurityAssertionUtils.requireSelf(callerUuid, memberUuid)` before
   delegating, so a caller can reach only their own member resource
@@ -90,7 +106,7 @@ Each pattern applies wherever the area has that layer.
 - Queries through the jOOQ classes generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq`
   package
 
-**JPA Entity** (`framework/outbound/jpa/entity/`) —
+**JPA Entity** (`<persistence-root>/jpa/entity/`) —
 `@Entity @Table @NoArgsConstructor(access = AccessLevel.PROTECTED) @Getter`:
 - Table name from a `TableName` constant
 - Auditing timestamp columns via `@CreatedDate` / `@LastModifiedDate`; an entity with either carries
@@ -100,20 +116,20 @@ Each pattern applies wherever the area has that layer.
 - An entity with more than 4 fields has a manual static nested builder
 - `equals`/`hashCode` via Apache Commons `EqualsBuilder`/`HashCodeBuilder`
 
-**Composite Key** (`framework/outbound/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
+**Composite Key** (`<persistence-root>/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
 `@IdClass` entity
 
-**Entity Record** (`framework/outbound/jpa/entity/record/`) — `*EntityRecord` Java record holding the value of one JSON
+**Entity Record** (`<persistence-root>/jpa/entity/record/`) — `*EntityRecord` Java record holding the value of one JSON
 column of a JPA entity, or one element of a JSON array column:
 - The entity field mapping the column carries `@JdbcTypeCode(SqlTypes.JSON)` and holds the record or a `List` of it
 - Carries raw types only, so the JSON stored in the column holds no domain VO
-- Used only by JPA entities and the repository adapters that build them
+- Used only by JPA entities and the repository adapters or JPA stores that build them
 
-**JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
+**JPA Repository** (`<persistence-root>/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
 and writes through Hibernate dirty checking
 
-**Repository Adapter** (`framework/outbound/`) — `@Repository @RequiredArgsConstructor`; implements usecase repository
-ports directly, in one of three kinds by what it is built over:
+**Repository Adapter** (`framework/outbound/`, domains only) — `@Repository @RequiredArgsConstructor`; implements
+usecase repository ports directly, in one of three kinds by what it is built over:
 - `*RepositoryAdapter` (`framework/outbound/`): combines JPA and jOOQ repositories
 - **JPA Repository Adapter**: `*RepositoryJpaAdapter` (`framework/outbound/jpa/repository/`), over the injected Spring
   Data JPA repositories (other domains' included) and JPA mappers
@@ -121,14 +137,20 @@ ports directly, in one of three kinds by what it is built over:
 - A lookup that must return a value throws an exception when the row is absent; a state check runs only after the row's
   existence is verified, so it always returns a boolean
 
-**Redis Repository** (`framework/outbound/redis/`) — in a domain, implements a usecase cache port, storing its entries
+**JPA Store** (`<persistence-root>/jpa/repository/`, infrastructure areas only) —
+`@Repository @RequiredArgsConstructor`; `*JpaStore` class that combines the injected Spring Data JPA repositories
+(domains' included) into the persistence operations of its area:
+- Implements no repository port, because an infrastructure area has no `usecase/` layer; its callers depend on it
+  directly
+
+**Redis Repository** (`<persistence-root>/redis/`) — in a domain, implements a usecase cache port, storing its entries
 through a `StringRedisTemplate`:
 - Redis serves multi-purpose caching (e.g. concurrency control) and the JWT access-token blacklist
 - A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in
   fixed-size batches
 
-**Supertypes** — a class in a `framework/` directory is used directly, without an interface in the same directory that
-exists only to be its supertype
+**Supertypes** — a class in a `framework/` or `persistence/` directory is used directly, without an interface in the
+same directory that exists only to be its supertype
 
 ### 1.5 Every Layer
 

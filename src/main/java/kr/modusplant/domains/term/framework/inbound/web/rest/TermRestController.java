@@ -8,7 +8,6 @@ import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,11 +18,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/terms")
 @RequiredArgsConstructor
-@Validated
 public class TermRestController {
     private final TermController termController;
 
-    @Operation(summary = "약관 목록조회 API", description = "세가지 약관 목록을 조회합니다.(이용약관, 개인정보처리방침, 광고성 정보)")
+    @Operation(summary = "약관 목록 조회 API", description = "세 가지 약관 목록을 조회합니다(이용약관, 개인정보처리방침, 광고성 정보).")
     @GetMapping
     public ResponseEntity<DataResponse<List<TermResponse>>> getTermList() {
         return ResponseEntity.status(HttpStatus.OK).body(

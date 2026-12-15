@@ -124,7 +124,15 @@ Every other related row is removed only by an explicit delete in the flow that o
 
 ---
 
-## 5. Glossary
+## 5. Known Issues
+
+- No deletion flow deletes the prohibited-word auto-report rows (`comm_post_auto_abu_rep`,
+  `comm_comment_auto_abu_rep`) of the posts and comments it hard-deletes, so such a row outlives its target. This is to
+  be resolved later.
+
+---
+
+## 6. Glossary
 
 - **Comments in scope**: in a member withdrawal, the member's comments plus every comment in the member's published
   posts.

@@ -25,7 +25,8 @@ document.
 ```
 PostController.deletePost / PostAdminEventListener.deletePost
  └→ PostRepository.deletePostAbuseReportByPostId, deletePostAbuseReportDashboardByPostId, and the auto-report deletion
-   └→ PostRepositoryJpaAdapter → member domain's repositories (PostAutoReportJpaRepository included)
+   └→ PostRepositoryJpaAdapter → member domain's repositories, and PostAutoReportJpaRepository of
+     infrastructure/prohibitedword
 Member withdrawal
  ├→ step 3: ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids
  │ └→ one dsl.batch: post abuse reports, dashboards, and comm_post_auto_abu_rep
@@ -41,6 +42,10 @@ Member withdrawal
 |---|---|---|
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §2.2 | The auto-reports are listed with the abuse reports |
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §2.3 | The auto-reports are named in post deletion and withdrawal steps 3 and 4; comment abuse-report approval keeps them |
+| `documents/policy/soft-and-hard-data-deletion-policy.md` | §5 Known Issues | The auto-report entry is removed, with the section when no entry is left, after which Glossary becomes §5 |
+
+**From step 10** (§3.3.2): The data-deletion policy's §5 Known Issues states that no deletion flow deletes the
+auto-report rows of the posts and comments it hard-deletes.
 
 ---
 
@@ -57,8 +62,8 @@ Member withdrawal
 | Member withdrawal step 4 | Add the in-scope comments' auto-reports |
 
 - The new `PostRepository` operation sits next to `deletePostAbuseReportByPostId` and is called at the same sites;
-  `PostRepositoryJpaAdapter` implements it with the member domain's Jakarta Persistence API (JPA) repositories, as it
-  does for the abuse reports.
+  `PostRepositoryJpaAdapter` implements it with `PostAutoReportJpaRepository`, a Jakarta Persistence API (JPA)
+  repository of `infrastructure/prohibitedword/`.
 - In withdrawal, the auto-report tables join the existing `dsl.batch` deletes of
   `ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids` and
   `ActivitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids`, with the same conditions as the

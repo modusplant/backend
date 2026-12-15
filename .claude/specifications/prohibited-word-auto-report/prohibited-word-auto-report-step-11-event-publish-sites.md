@@ -21,7 +21,7 @@ detection call. An event without a listener is a no-op, so this step can merge b
   published or draft, with `inspectProhibitedWord` before building the post (§4.2).
 - **Report decision**, the texts of one write scored together: `detectProhibitedWord` and
   `ProhibitedWordDetectionResult` take the matches of each text as their own list and count an occurrence per text,
-  and `AutoReportRepositoryJpaAdapter` counts matched words per text (§4.4).
+  and `AutoReportJpaStore` counts matched words per text (§4.4).
 
 ---
 
@@ -48,7 +48,7 @@ CommentController.register/updateContent (class-level @Transactional)
 AFTER_COMMIT listeners (none until step 12)
 ProhibitedWordHolder.detectProhibitedWord(matches per text)
  └[enabled = true]→ ProhibitedWordDetectionResult.of(matches per text, properties) # grouped by text, keyword, span
-AutoReportRepositoryJpaAdapter → matched words counted by text and span
+AutoReportJpaStore → matched words counted by text and span
 ```
 
 ### 3.2 Package Structure
@@ -56,8 +56,8 @@ AutoReportRepositoryJpaAdapter → matched words counted by text and span
 - `infrastructure/prohibitedword/`
   - `ProhibitedWordHolder` — existing; `detectProhibitedWord` takes the matches of each text as its own list (§4.4)
   - `ProhibitedWordDetectionResult` — existing; `of` groups the matches by text as well as by keyword and span (§4.4)
-- `domains/member/framework/outbound/jpa/repository/`
-  - `AutoReportRepositoryJpaAdapter` — existing; counts a keyword's occurrences by text and span (§4.4)
+- `infrastructure/prohibitedword/persistence/jpa/repository/`
+  - `AutoReportJpaStore` — existing; counts a keyword's occurrences by text and span (§4.4)
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks `title` and `contentText` with `inspectProhibitedWord`, and publishes
     `PostProhibitedWordMatchInspectedEvent` after the save (§4.2)
@@ -125,7 +125,7 @@ AutoReportRepositoryJpaAdapter → matched words counted by text and span
   text, and the result holds the matches in that form. `of` groups by the text's index as well as by keyword and
   original span, because each text's original spans start at 0 and the same keyword at the same span of a title and a
   body would otherwise count once.
-- `AutoReportRepositoryJpaAdapter` counts a keyword's occurrences as its distinct (text index, original span) pairs,
+- `AutoReportJpaStore` counts a keyword's occurrences as its distinct (text index, original span) pairs,
   so the count agrees with the score.
 
 **From step 10** (§3.3.1): `matched_words` holds one (keyword, count) per keyword, the count being the keyword's
