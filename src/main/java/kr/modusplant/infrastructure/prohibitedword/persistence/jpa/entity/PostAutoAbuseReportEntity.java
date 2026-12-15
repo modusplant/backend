@@ -22,7 +22,7 @@ import static kr.modusplant.shared.constant.TableName.COMM_POST_AUTO_ABU_REP;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @ToString
-public class PostAutoReportEntity {
+public class PostAutoAbuseReportEntity {
     @Id
     @Column(name = POST_ULID, nullable = false, length = 26)
     private String postUlid;
@@ -48,7 +48,7 @@ public class PostAutoReportEntity {
     public boolean equals(Object object) {
         if (this == object) return true;
 
-        if (!(object instanceof PostAutoReportEntity that)) return false;
+        if (!(object instanceof PostAutoAbuseReportEntity that)) return false;
 
         return new EqualsBuilder()
                 .append(getPostUlid(), that.getPostUlid())
@@ -62,45 +62,45 @@ public class PostAutoReportEntity {
                 .toHashCode();
     }
 
-    private PostAutoReportEntity(String postUlid, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    private PostAutoAbuseReportEntity(String postUlid, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
         this.postUlid = postUlid;
         this.score = score;
         this.matchedWords = matchedWords;
         this.detectedAt = detectedAt;
     }
 
-    public static PostAutoReportEntityBuilder builder() {
-        return new PostAutoReportEntityBuilder();
+    public static PostAutoAbuseReportEntityBuilder builder() {
+        return new PostAutoAbuseReportEntityBuilder();
     }
 
-    public static final class PostAutoReportEntityBuilder {
+    public static final class PostAutoAbuseReportEntityBuilder {
         private String postUlid;
         private Integer score;
         private List<MatchedWordEntityRecord> matchedWords;
         private LocalDateTime detectedAt;
 
-        public PostAutoReportEntityBuilder postUlid(final String postUlid) {
+        public PostAutoAbuseReportEntityBuilder postUlid(final String postUlid) {
             this.postUlid = postUlid;
             return this;
         }
 
-        public PostAutoReportEntityBuilder score(final Integer score) {
+        public PostAutoAbuseReportEntityBuilder score(final Integer score) {
             this.score = score;
             return this;
         }
 
-        public PostAutoReportEntityBuilder matchedWords(final List<MatchedWordEntityRecord> matchedWords) {
+        public PostAutoAbuseReportEntityBuilder matchedWords(final List<MatchedWordEntityRecord> matchedWords) {
             this.matchedWords = matchedWords;
             return this;
         }
 
-        public PostAutoReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
+        public PostAutoAbuseReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
             this.detectedAt = detectedAt;
             return this;
         }
 
-        public PostAutoReportEntity build() {
-            return new PostAutoReportEntity(this.postUlid, this.score, this.matchedWords, this.detectedAt);
+        public PostAutoAbuseReportEntity build() {
+            return new PostAutoAbuseReportEntity(this.postUlid, this.score, this.matchedWords, this.detectedAt);
         }
     }
 }

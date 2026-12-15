@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword.common.util;
 
 import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.TextNormalizer;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoReportProperties;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordEngine;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 
@@ -16,6 +16,6 @@ public interface ProhibitedWordHolderTestUtils extends ProhibitedWordTestUtils {
         ProhibitedWordEngine prohibitedWordEngine = ProhibitedWordEngine.create(textNormalizer,
                 List.of(testProhibitedWord, testLeadingConsonantProhibitedWord, testEnglishProhibitedWord, testMildProhibitedWord),
                 List.of());
-        return new ProhibitedWordHolder(prohibitedWordEngine, new ProhibitedWordAutoReportProperties(true, 3, 30));
+        return new ProhibitedWordHolder(prohibitedWordEngine, new ProhibitedWordAutoAbuseReportProperties(true, 3, 30));
     }
 }

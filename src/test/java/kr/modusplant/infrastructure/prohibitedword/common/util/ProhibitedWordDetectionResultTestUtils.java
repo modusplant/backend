@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword.common.util;
 
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoReportProperties;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
 import org.mockito.MockedStatic;
@@ -36,7 +36,7 @@ public interface ProhibitedWordDetectionResultTestUtils extends ProhibitedWordTe
     private static ProhibitedWordDetectionResult createProhibitedWordDetectionResult(List<ProhibitedWordMatch> matches, LocalDateTime detectedAt) {
         try (MockedStatic<LocalDateTime> mockedTime = Mockito.mockStatic(LocalDateTime.class)) {
             mockedTime.when(LocalDateTime::now).thenReturn(detectedAt);
-            return ProhibitedWordDetectionResult.of(matches, new ProhibitedWordAutoReportProperties(true, 3, 30));
+            return ProhibitedWordDetectionResult.of(matches, new ProhibitedWordAutoAbuseReportProperties(true, 3, 30));
         }
     }
 }

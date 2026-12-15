@@ -12,7 +12,7 @@ import java.io.Serializable;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor(force = true, access = AccessLevel.PROTECTED)
-public class CommentAutoReportCompositeKey implements Serializable {
+public class CommentAutoAbuseReportCompositeKey implements Serializable {
     private final String postUlid;
     private final String path;
 
@@ -20,7 +20,7 @@ public class CommentAutoReportCompositeKey implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
 
-        if (!(o instanceof CommentAutoReportCompositeKey that)) return false;
+        if (!(o instanceof CommentAutoAbuseReportCompositeKey that)) return false;
 
         return new EqualsBuilder()
                 .append(getPostUlid(), that.getPostUlid())
