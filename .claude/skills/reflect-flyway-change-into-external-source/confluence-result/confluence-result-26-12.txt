@@ -1,0 +1,6 @@
+2026-12-15T23:40:43+09:00	V7.5.9__Create_auto_abuse_report_tables.sql	post
+2026-12-15T23:40:43+09:00	V7.5.9__Create_auto_abuse_report_tables.sql	user-activity
+2026-12-15T23:40:43+09:00	V7.5.10__Add_auto_detection_columns_to_abuse_report_dashboard.sql	admin-activity
+2026-12-15T23:40:43+09:00	V7.5.11__Add_status_changed_at_to_abuse_report_dashboard.sql	admin-activity
+2026-12-15T23:40:43+09:00	PostAbuseReportDashboardEntity.java	admin-activity
+2026-12-15T23:40:43+09:00	CommentAbuseReportDashboardEntity.java	admin-activity
