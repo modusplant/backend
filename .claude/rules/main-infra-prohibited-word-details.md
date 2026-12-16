@@ -17,7 +17,7 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
   `maskProhibitedWord` implements
 - `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the score (§1.1) that
-  `ProhibitedWordScorer` implements, and the kill switch (§1.2), reflection (§3), and inspected event term (§4) of
+  `ProhibitedWordAnalyzer` implements, and the kill switch (§1.2), reflection (§3), and inspected event term (§4) of
   `ProhibitedWordAutoAbuseReportEventListener`
 - `.claude/documents/policy/abuse-report-policy.md` — the auto abuse report and dashboard row terms (§3)
 
@@ -27,12 +27,12 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 
 - `ProhibitedWordEngine` — per-view tries over the keywords of prohibited words and allowed words; returns the
   keyword matches that §4 and §5 keep
-- `ProhibitedWordScorer` — scores the matches of one detection and decides whether the detection is reportable
-- `ProhibitedWordHolder` — entry point of the engine and the scorer for masking, inspection, detection, and the nickname
-  prohibited word check
-- `ProhibitedWordAutoAbuseReportEventListener` — detects the matches of an inspected event and reflects the detection
+- `ProhibitedWordAnalyzer` — scores the matches of one write and decides whether the analysis is reportable
+- `ProhibitedWordHolder` — entry point of the engine and the analyzer for masking, inspection, analysis, and the
+  nickname prohibited word check
+- `ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and reflects the analysis
   through `AutoAbuseReportJpaStore`
-- `AutoAbuseReportJpaStore` — reflects one detection in the auto abuse report and the dashboard row of its target
+- `AutoAbuseReportJpaStore` — reflects one analysis in the auto abuse report and the dashboard row of its target
 
 ---
 
@@ -87,10 +87,10 @@ point (ICU4J `UScript.HANGUL`) gives `HANGUL`; otherwise any Latin code point gi
 - `inspectProhibitedWord` masks the text as `maskProhibitedWord` does and keeps the matches, both from one `match` call;
   a `null` or blank text gives itself and no matches.
 
-**`ProhibitedWordScorer`**:
-- `score` groups the matches by text, keyword, and original span, keeping each group's largest severity, then sums those
-  severities in match order until the sum reaches the score limit and caps the score at the score limit. It dates the
-  result by the time at which it creates the result.
+**`ProhibitedWordAnalyzer`**:
+- `analyze` groups the matches by text, keyword, and original span, keeping each group's largest severity, then sums
+  those severities in match order until the sum reaches the score limit and caps the score at the score limit. It dates
+  the result by the time at which it creates the result.
 
 ---
 

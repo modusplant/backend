@@ -1,9 +1,9 @@
 # Prohibited Word Auto Abuse Report Policy
 
-Policy that defines how the matches of user input are scored and decided for auto abuse reporting, which writes
+Policy that defines how the matches of user input are analyzed for auto abuse reporting, which writes
 publish them, and how the decision is reflected in auto abuse reports.
 
-Applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`
+Applies to every flow that reaches the `analyzeProhibitedWord` method of `ProhibitedWordHolder`
 (`infrastructure/prohibitedword/ProhibitedWordHolder`), which the inspected event handlers of
 `ProhibitedWordAutoAbuseReportEventListener` call, and to the writes of `CommentController` and `PostController` that
 publish an inspected event.
@@ -21,12 +21,12 @@ publish an inspected event.
 
 ---
 
-## 1. Detection
+## 1. Analysis
 
 ### 1.1 Score
 
 - The score adds, in match order, the largest severity among the matches that share one keyword and one span of the
-  original text, and stops once the sum reaches the score limit. A detection is reportable when its score reaches the
+  original text, and stops once the sum reaches the score limit. An analysis is reportable when its score reaches the
   threshold.
 - One occurrence counts once however many prohibited words share its keyword. Matches that share one keyword and one
   span count once only within one text, so the texts of one write never merge an occurrence.
@@ -37,18 +37,18 @@ publish an inspected event.
 
 | Property | Initial value | Meaning |
 |---|---|---|
-| `app.prohibited-word.auto-abuse-report.threshold` | `3` | Minimum score of a reportable detection |
+| `app.prohibited-word.auto-abuse-report.threshold` | `3` | Minimum score of a reportable analysis |
 | `app.prohibited-word.auto-abuse-report.score-limit` | `30` | Score at which summing stops, so a text with very many matches is not summed to the end |
-| `app.prohibited-word.auto-abuse-report.enabled` | `true` | Kill switch of detection |
+| `app.prohibited-word.auto-abuse-report.enabled` | `true` | Kill switch of analysis |
 
 ### 1.2 Kill Switch
 
 - With `enabled = false`, `ProhibitedWordAutoAbuseReportEventListener` is not registered, so an inspected event has no
-  handler: no detection runs, and no auto abuse report or dashboard row is written or deleted. The engine keeps
-  matching for every flow other than detection, and the writes keep publishing inspected events.
+  handler: no analysis runs, and no auto abuse report or dashboard row is written or deleted. The engine keeps
+  matching for every flow other than analysis, and the writes keep publishing inspected events.
 - The property is read at application startup, so a change takes effect after a restart.
 - A missing property, a threshold or score limit below 1, or a score limit below the threshold fails application
-  startup, because each would turn detection off silently or make every detection reportable or none.
+  startup, because each would turn analysis off silently or make every analysis reportable or none.
 
 ---
 
@@ -72,28 +72,28 @@ published create without matches and every write of a draft publish nothing.
 ### 3.1 Targets and Decision
 
 The title and body of a published post, on create and update, and the content of a comment, on register and update, get
-an auto abuse report when the detection of the write is reportable. Nothing is blocked or given Hidden processing.
+an auto abuse report when the analysis of the write is reportable. Nothing is blocked or given Hidden processing.
 
-A detection is reflected by its outcome and its detection time:
+An analysis is reflected by its outcome and its analysis time:
 
-| Detection | Reflection |
+| Analysis | Reflection |
 |---|---|
-| With an earlier detection time than the stored auto abuse report | Dropped |
+| With an earlier analysis time than the stored auto abuse report | Dropped |
 | Reportable | Writes or overwrites the auto abuse report and gives the dashboard row auto marking, inserting an auto-only row when the target has no dashboard row |
 | Clean, such as that of a clean re-edit | Deletes the stored auto abuse report, if any, and with it the auto-only row, or gives a dashboard row with abuse reports auto unmarking |
 
 Two gaps of these rules are accepted:
-- An earlier reportable detection written after a clean one is reflected, because the clean one left no auto abuse
+- An earlier reportable analysis written after a clean one is reflected, because the clean one left no auto abuse
   report to compare with.
-- An older write detected after a newer one overwrites the newer one's result until the next write of the target,
-  because the detection time follows the order of detection, not of the writes.
+- An older write analyzed after a newer one overwrites the newer one's result until the next write of the target,
+  because the analysis time follows the order of analysis, not of the writes.
 
 ### 3.2 Timing (`ProhibitedWordAutoAbuseReportEventListener`)
 
-- An inspected event is handled asynchronously after the write commits, so a detection neither delays nor rolls back the
+- An inspected event is handled asynchronously after the write commits, so an analysis neither delays nor rolls back the
   write.
 - The handling runs inside the `adminSemaphore` bulkhead, which the dashboard reflection of abuse reports shares. A
-  detection that times out or is interrupted while waiting for the bulkhead is dropped with an error log and not
+  analysis that times out or is interrupted while waiting for the bulkhead is dropped with an error log and not
   retried.
 - A target that no longer exists gets no auto abuse report.
 
@@ -101,13 +101,13 @@ Two gaps of these rules are accepted:
 
 ## 4. Glossary
 
-- **Detection**: The process that decides by the score of its matches whether one write gets an auto abuse report
-- **Score limit**: The score at which summing a detection's severities stops
+- **Analysis**: The process that decides by the score of its matches whether one write gets an auto abuse report
+- **Score limit**: The score at which summing an analysis's severities stops
   (`app.prohibited-word.auto-abuse-report.score-limit`)
-- **Reportable detection, clean detection**: A detection whose score reaches the threshold, or one whose score stays
+- **Reportable analysis, clean analysis**: An analysis whose score reaches the threshold, or one whose score stays
   below it
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
-  carries the matches of a write, possibly none, to detection
+  carries the matches of a write, possibly none, to analysis
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared

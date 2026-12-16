@@ -43,37 +43,37 @@ ProhibitedWordAutoAbuseReportEventListener # registered only while the kill swit
  ├[not registered]→ stop
  └[registered]→ reflectAutoAbuseReport per event, inside the adminSemaphore bulkhead
  ↓
-ProhibitedWordHolder.detectProhibitedWord(event's matches) → ProhibitedWordDetectionResult
+ProhibitedWordHolder.analyzeProhibitedWord(event's matches) → ProhibitedWordAnalysisResult
  # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
- # dated by the detection time
+ # dated by the analysis time
  ↓ in one transaction, if the target still exists
-AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, detection result) # reflect rules
+AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, analysis result) # reflect rules
  ├[reportable]→ auto abuse report row written, dashboard row given auto marking
  └[clean]→ auto abuse report row deleted, dashboard row given auto unmarking or deleted if auto-only
 ```
 
-- Detection runs after the write commits, so the write path gains no latency and a detection failure never rolls back a
+- Analysis runs after the write commits, so the write path gains no latency and an analysis failure never rolls back a
   user's post or comment.
-- The engine matches each text once: the matches that masking finds travel in the event, so detection only scores them
+- The engine matches each text once: the matches that masking finds travel in the event, so analysis only scores them
   and never rescans the text.
-- One inspected event per target type carries the write's matches, empty or not, because detection treats a score
-  below the threshold and no matches alike as clean, and a clean detection lets a re-edit remove the earlier auto
+- One inspected event per target type carries the write's matches, empty or not, because analysis treats a score
+  below the threshold and no matches alike as clean, and a clean analysis lets a re-edit remove the earlier auto
   abuse report. A create or register without matches publishes nothing, because its target holds no auto abuse report
   yet.
 - The handlers share the `adminSemaphore` bulkhead and its timeout with the dashboard reflection of abuse reports. In
   every profile the connection sizes of the API and the bulkheads add up to the allowed connection size, so a bulkhead
   of their own would take connections from the others.
-  A detection skipped by a bulkhead timeout is dropped with an error log and not retried, the same as every other task
+  An analysis skipped by a bulkhead timeout is dropped with an error log and not retried, the same as every other task
   behind that bulkhead.
 
 ### 3.2 Package Structure
 
 Packages are relative to `src/main/java/kr/modusplant/`, and every listed class is new.
 
-- `infrastructure/prohibitedword/` owns auto abuse reports from detection to storage, because the server writes them by
+- `infrastructure/prohibitedword/` owns auto abuse reports from analysis to storage, because the server writes them by
   policy, not a member by an activity. The member domain owns the dashboards, which also collect the abuse reports of
   members. The post and comment domains only publish events, as they already do for `CommentRegisterEvent`.
-  - `listener/ProhibitedWordAutoAbuseReportEventListener` — detects the matches of an inspected event and
+  - `listener/ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and
     reflects the auto abuse report
 
 ### 3.3 Implementation-Wide Changes
@@ -104,7 +104,7 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 12 | `prohibited-word-auto-abuse-report-step-12-detection-listener.md` | Handlers that detect and write | — |
+| 12 | `prohibited-word-auto-abuse-report-step-12-analysis-listener.md` | Handlers that analyze and write | — |
 | 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | 12 |
 | 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | 12 |
 
@@ -126,7 +126,7 @@ Every step's Claude document changes follow these rules:
 
 ## 7. Glossary
 
-The abuse report, auto abuse report, dashboard row, auto-only row, detection time, auto marking, and auto unmarking
+The abuse report, auto abuse report, dashboard row, auto-only row, analysis time, auto marking, and auto unmarking
 terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, inspected
 event, bulkhead, and Hidden processing terms in the Glossary of
 `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.

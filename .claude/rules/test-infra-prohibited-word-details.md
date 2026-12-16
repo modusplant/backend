@@ -33,6 +33,6 @@ mocks `JdbcTemplate` with rows of both tables and builds the engine with the sam
 - **Shared constant paths:** `domains/member/common/constant`, `domains/post/common/constant`,
   `domains/comment/common/constant`
 - **Group A (fields):** `model` (`ProhibitedWord`, `ProhibitedWordMatch`), `event`
-- **Group B (methods):** `model` (`ProhibitedWordDetectionResult`), because each test sets its own detection time
-- `ProhibitedWordHolderTestUtils` gives a test that needs real matching or detection a working `ProhibitedWordHolder`
+- **Group B (methods):** `model` (`ProhibitedWordAnalysisResult`), because each test sets its own analysis time
+- `ProhibitedWordHolderTestUtils` gives a test that needs real matching or analysis a working `ProhibitedWordHolder`
   without a DB.

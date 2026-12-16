@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +22,7 @@ class ProhibitedWordHolderTest {
     private final ProhibitedWordHolder prohibitedWordHolder = ProhibitedWordHolderTestUtils.createProhibitedWordHolder();
     private final ProhibitedWordEngine prohibitedWordEngine = mock(ProhibitedWordEngine.class);
     private final ProhibitedWordHolder engineMockedHolder = new ProhibitedWordHolder(
-            prohibitedWordEngine, mock(ProhibitedWordScorer.class));
+            prohibitedWordEngine, mock(ProhibitedWordAnalyzer.class));
 
     @Test
     @DisplayName("구분 문자가 끼어든 금지된 말 포함 문자열로 문자열 반환")
@@ -308,10 +308,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("일치로 ProhibitedWordDetectionResult 반환")
-    void testDetectProhibitedWord_givenMatches_willReturnProhibitedWordDetectionResult() {
+    @DisplayName("일치로 ProhibitedWordAnalysisResult 반환")
+    void testAnalyzeProhibitedWord_givenMatches_willReturnProhibitedWordAnalysisResult() {
         // given & when
-        ProhibitedWordDetectionResult result = prohibitedWordHolder.detectProhibitedWord(List.of(List.of(testProhibitedWordMatch)));
+        ProhibitedWordAnalysisResult result = prohibitedWordHolder.analyzeProhibitedWord(List.of(List.of(testProhibitedWordMatch)));
 
         // then
         assertThat(result.score()).isEqualTo(2);

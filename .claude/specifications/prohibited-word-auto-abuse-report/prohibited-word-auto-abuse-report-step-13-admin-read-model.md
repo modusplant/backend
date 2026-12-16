@@ -5,7 +5,7 @@ Expands `prohibited-word-auto-abuse-report-implementation.md`.
 ## 1. Purpose
 
 Exposes the auto-detection marker on the admin abuse-report dashboards, so an admin can tell auto-detected rows apart
-and see the detection time of the latest reportable detection. It is separate from storage because it changes only the
+and see the analysis time of the latest reportable analysis. It is separate from storage because it changes only the
 responses of the admin application programming interface (API), not the stored data.
 
 ---
@@ -35,7 +35,7 @@ MemberAdminRestController (dashboard list, dismiss, approve)
 
 | Document | Section | Change |
 |---|---|---|
-| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter the detection time of the latest reportable detection, null on a row without auto marking; `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter the analysis time of the latest reportable analysis, null on a row without auto marking; `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row |
 
 **From step 12** (§3.3.1): The auto abuse report policy names the abuse-report policy, which defines the dashboard
 terms, as a parent. Its §3 Auto Abuse Report Reflection holds §3.1 Targets and Decision and §3.2 Timing

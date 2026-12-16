@@ -97,7 +97,7 @@ seed migration.
 | OB-15 | Hangul look-alikes | `ㅂㅕo신`, `人l발`, `^ㅣ발` | Reading a digit, symbol, or other letter as a jamo depends on context and misreads normal text; a form that spreads is entered as OB-35 |
 | OB-17 | Latin leetspeak | `s1bal`, `$ibal`, `5hit` | Reading a digit or symbol as a Latin letter depends on context and misreads normal text (`as5`, `mp3`); a form that spreads is entered as OB-35 |
 | OB-24 | English written as its Dubeolsik keystroke jamo | `ㅇㅑㅊㅏ` | The keystroke normalized view covers only Korean typed on the Dubeolsik layout (prohibited-word §2) |
-| OB-36 | Splitting across messages | comment 1 `시`, comment 2 `발` | Needs per-member history; the detector is stateless |
+| OB-36 | Splitting across messages | comment 1 `시`, comment 2 `발` | Needs per-member history; the analyzer is stateless |
 | OB-37 | Splitting between title and body | title ends `시`, body starts `발` | Title and body are scanned separately (auto abuse report policy §1.1) |
 | OB-38 | Reversed or scrambled order | `발시` | Rare, and a reversed view matches normal words; a form that spreads is entered as OB-35 |
 | OB-39 | Mixed romanization and Hangul | `시bal` | Combinations multiply per word; neither a view nor entries cover them at a reasonable cost |

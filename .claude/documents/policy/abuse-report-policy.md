@@ -41,11 +41,11 @@ the write or report that starts it to the admin's review.
   abuse report
 - **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
   admin reviews per target
-- **Auto abuse report**: A report that the prohibited-word detection writes for admin review while the latest write of
+- **Auto abuse report**: A report that the prohibited-word analysis writes for admin review while the latest write of
   its target contains prohibited words severe enough to report, stored in `comm_post_auto_abu_rep` or
   `comm_comment_auto_abu_rep`
 - **Auto-only row**: A dashboard row without abuse reports, which only an auto abuse report put on the dashboard
-- **Detection time**: The time at which a prohibited-word detection produces its result, which is later than the save of
+- **Analysis time**: The time at which a prohibited-word analysis produces its result, which is later than the save of
   the write it inspects
-- **Auto marking, auto unmarking**: Setting `is_auto_detected` to true and `auto_detected_at` to the detection time on a
+- **Auto marking, auto unmarking**: Setting `is_auto_detected` to true and `auto_detected_at` to the analysis time on a
   dashboard row, or `is_auto_detected` to false and `auto_detected_at` to null

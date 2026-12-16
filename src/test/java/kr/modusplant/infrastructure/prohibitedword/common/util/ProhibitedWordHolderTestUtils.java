@@ -6,7 +6,7 @@ import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedW
 import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordEngine;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordScorer;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAnalyzer;
 
 import java.util.List;
 
@@ -19,6 +19,6 @@ public interface ProhibitedWordHolderTestUtils extends ProhibitedWordTestUtils {
                 List.of(testProhibitedWord, testLeadingConsonantProhibitedWord, testEnglishProhibitedWord, testMildProhibitedWord),
                 List.of());
         return new ProhibitedWordHolder(prohibitedWordEngine,
-                new ProhibitedWordScorer(new ProhibitedWordAutoAbuseReportProperties(true, 3, 30)));
+                new ProhibitedWordAnalyzer(new ProhibitedWordAutoAbuseReportProperties(true, 3, 30)));
     }
 }

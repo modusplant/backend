@@ -34,14 +34,14 @@ public class PostAutoAbuseReportEntity {
     @Column(name = "matched_words", nullable = false)
     private List<MatchedWordEntityRecord> matchedWords;
 
-    @Column(name = "detected_at", nullable = false)
-    private LocalDateTime detectedAt;
+    @Column(name = "analyzed_at", nullable = false)
+    private LocalDateTime analyzedAt;
 
-    public void overwriteDetectionFields(
-            Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    public void overwriteAnalysisFields(
+            Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime analyzedAt) {
         this.score = score;
         this.matchedWords = matchedWords;
-        this.detectedAt = detectedAt;
+        this.analyzedAt = analyzedAt;
     }
 
     @Override
@@ -62,11 +62,11 @@ public class PostAutoAbuseReportEntity {
                 .toHashCode();
     }
 
-    private PostAutoAbuseReportEntity(String postUlid, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    private PostAutoAbuseReportEntity(String postUlid, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime analyzedAt) {
         this.postUlid = postUlid;
         this.score = score;
         this.matchedWords = matchedWords;
-        this.detectedAt = detectedAt;
+        this.analyzedAt = analyzedAt;
     }
 
     public static PostAutoAbuseReportEntityBuilder builder() {
@@ -77,7 +77,7 @@ public class PostAutoAbuseReportEntity {
         private String postUlid;
         private Integer score;
         private List<MatchedWordEntityRecord> matchedWords;
-        private LocalDateTime detectedAt;
+        private LocalDateTime analyzedAt;
 
         public PostAutoAbuseReportEntityBuilder postUlid(final String postUlid) {
             this.postUlid = postUlid;
@@ -94,13 +94,13 @@ public class PostAutoAbuseReportEntity {
             return this;
         }
 
-        public PostAutoAbuseReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
-            this.detectedAt = detectedAt;
+        public PostAutoAbuseReportEntityBuilder analyzedAt(final LocalDateTime analyzedAt) {
+            this.analyzedAt = analyzedAt;
             return this;
         }
 
         public PostAutoAbuseReportEntity build() {
-            return new PostAutoAbuseReportEntity(this.postUlid, this.score, this.matchedWords, this.detectedAt);
+            return new PostAutoAbuseReportEntity(this.postUlid, this.score, this.matchedWords, this.analyzedAt);
         }
     }
 }

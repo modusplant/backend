@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.normalization.enums.TextNormalizationType;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.kernel.inspector.ProhibitedWordInspector;
@@ -20,7 +20,7 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
     private static final int MAXIMUM_MASK_LENGTH = 3;
 
     private final ProhibitedWordEngine prohibitedWordEngine;
-    private final ProhibitedWordScorer prohibitedWordScorer;
+    private final ProhibitedWordAnalyzer prohibitedWordAnalyzer;
 
     @Override
     public boolean containsProhibitedWord(String text) {
@@ -42,8 +42,8 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
         return new ProhibitedWordInspection(mask(text, prohibitedWordMatches), prohibitedWordMatches);
     }
 
-    public ProhibitedWordDetectionResult detectProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
-        return prohibitedWordScorer.score(prohibitedWordMatchesPerText);
+    public ProhibitedWordAnalysisResult analyzeProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
+        return prohibitedWordAnalyzer.analyze(prohibitedWordMatchesPerText);
     }
 
     private static String mask(String text, List<ProhibitedWordMatch> prohibitedWordMatches) {

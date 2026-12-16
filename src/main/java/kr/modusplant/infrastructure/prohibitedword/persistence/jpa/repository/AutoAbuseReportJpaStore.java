@@ -6,7 +6,7 @@ import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseRepor
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
@@ -32,35 +32,35 @@ public class AutoAbuseReportJpaStore {
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
-    public void autoReportPostAbuse(String postUlid, ProhibitedWordDetectionResult detectionResult) {
-        LocalDateTime detectedAt = detectionResult.detectedAt();
+    public void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult) {
+        LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postUlid);
-        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
+        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getAnalyzedAt().isAfter(analyzedAt)) {
             return;
         }
-        if (detectionResult.isReportable()) {
+        if (analysisResult.isReportable()) {
             PostAutoAbuseReportEntity postAutoAbuseReportEntity = optionalAutoAbuseReportEntity
                     .orElseGet(() -> PostAutoAbuseReportEntity.builder().postUlid(postUlid).build());
-            savePostAutoAbuseReport(postAutoAbuseReportEntity, detectionResult, detectedAt);
-            markPostDashboard(postUlid, detectedAt);
+            savePostAutoAbuseReport(postAutoAbuseReportEntity, analysisResult, analyzedAt);
+            markPostDashboard(postUlid, analyzedAt);
         } else if (optionalAutoAbuseReportEntity.isPresent()) {
             postAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeletePostDashboard(postUlid);
         }
     }
 
-    public void autoReportCommentAbuse(String postUlid, String path, ProhibitedWordDetectionResult detectionResult) {
-        LocalDateTime detectedAt = detectionResult.detectedAt();
+    public void autoReportCommentAbuse(String postUlid, String path, ProhibitedWordAnalysisResult analysisResult) {
+        LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
                 commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));
-        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
+        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getAnalyzedAt().isAfter(analyzedAt)) {
             return;
         }
-        if (detectionResult.isReportable()) {
+        if (analysisResult.isReportable()) {
             CommentAutoAbuseReportEntity commentAutoAbuseReportEntity = optionalAutoAbuseReportEntity
                     .orElseGet(() -> CommentAutoAbuseReportEntity.builder().postUlid(postUlid).path(path).build());
-            saveCommentAutoAbuseReport(commentAutoAbuseReportEntity, detectionResult, detectedAt);
-            markCommentDashboard(postUlid, path, detectedAt);
+            saveCommentAutoAbuseReport(commentAutoAbuseReportEntity, analysisResult, analyzedAt);
+            markCommentDashboard(postUlid, path, analyzedAt);
         } else if (optionalAutoAbuseReportEntity.isPresent()) {
             commentAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeleteCommentDashboard(postUlid, path);
@@ -68,31 +68,31 @@ public class AutoAbuseReportJpaStore {
     }
 
     private void savePostAutoAbuseReport(PostAutoAbuseReportEntity postAutoAbuseReportEntity,
-                                         ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.matches());
-        postAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.score(), matchedWords, detectedAt);
+                                         ProhibitedWordAnalysisResult analysisResult, LocalDateTime analyzedAt) {
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(analysisResult.matches());
+        postAutoAbuseReportEntity.overwriteAnalysisFields(analysisResult.score(), matchedWords, analyzedAt);
         postAutoAbuseReportJpaRepository.save(postAutoAbuseReportEntity);
     }
 
     private void saveCommentAutoAbuseReport(CommentAutoAbuseReportEntity commentAutoAbuseReportEntity,
-                                            ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.matches());
-        commentAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.score(), matchedWords, detectedAt);
+                                            ProhibitedWordAnalysisResult analysisResult, LocalDateTime analyzedAt) {
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(analysisResult.matches());
+        commentAutoAbuseReportEntity.overwriteAnalysisFields(analysisResult.score(), matchedWords, analyzedAt);
         commentAutoAbuseReportJpaRepository.save(commentAutoAbuseReportEntity);
     }
 
-    private void markPostDashboard(String postUlid, LocalDateTime detectedAt) {
+    private void markPostDashboard(String postUlid, LocalDateTime analyzedAt) {
         PostAbuseReportDashboardEntity dashboardEntity = postAbuseReportDashboardJpaRepository.findById(postUlid)
                 .orElseGet(() -> PostAbuseReportDashboardEntity.builder()
                         .post(postJpaRepository.findByUlid(postUlid)
                                 .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST, "post")))
                         .reportCount(0)
                         .build());
-        dashboardEntity.markAsAutoDetected(detectedAt);
+        dashboardEntity.markAsAutoDetected(analyzedAt);
         postAbuseReportDashboardJpaRepository.save(dashboardEntity);
     }
 
-    private void markCommentDashboard(String postUlid, String path, LocalDateTime detectedAt) {
+    private void markCommentDashboard(String postUlid, String path, LocalDateTime analyzedAt) {
         CommentAbuseReportDashboardEntity dashboardEntity = commentAbuseReportDashboardJpaRepository
                 .findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
                 .orElseGet(() -> CommentAbuseReportDashboardEntity.builder()
@@ -100,7 +100,7 @@ public class AutoAbuseReportJpaStore {
                         .path(path)
                         .reportCount(0)
                         .build());
-        dashboardEntity.markAsAutoDetected(detectedAt);
+        dashboardEntity.markAsAutoDetected(analyzedAt);
         commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
     }
 

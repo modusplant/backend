@@ -5,8 +5,8 @@ import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepos
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.event.CommentProhibitedWordMatchInspectedEventTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.common.util.event.PostProhibitedWordMatchInspectedEventTestUtils;
-import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordDetectionResultTestUtils;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordAnalysisResultTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
-import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_DETECTED_AT;
+import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_ANALYZED_AT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +34,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWordMatchInspectedEventTestUtils,
-        CommentProhibitedWordMatchInspectedEventTestUtils, ProhibitedWordDetectionResultTestUtils {
+        CommentProhibitedWordMatchInspectedEventTestUtils, ProhibitedWordAnalysisResultTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
     @SuppressWarnings("unused")
@@ -61,10 +61,10 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
             .withPropertyValues("app.semaphore.datasource.bulkhead.admin.timeout-ms=" + TIMEOUT_MS)
             .withUserConfiguration(ProhibitedWordAutoAbuseReportEventListener.class);
 
-    private final ProhibitedWordDetectionResult reportableDetectionResult =
-            createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT);
-    private final ProhibitedWordDetectionResult cleanDetectionResult =
-            createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT);
+    private final ProhibitedWordAnalysisResult reportableAnalysisResult =
+            createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT);
+    private final ProhibitedWordAnalysisResult cleanAnalysisResult =
+            createCleanProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT);
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -94,33 +94,33 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     }
 
     @Test
-    @DisplayName("신고 대상으로 탐지된 게시글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
+    @DisplayName("신고 대상으로 분석된 게시글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenReportablePostEvent_willProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(testPostProhibitedWordMatchInspectedEvent.getMatches()))
-                .willReturn(reportableDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(testPostProhibitedWordMatchInspectedEvent.getMatches()))
+                .willReturn(reportableAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(true);
 
         // when
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testPostProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, reportableDetectionResult);
+        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, reportableAnalysisResult);
         verify(adminSemaphore).release();
     }
 
     @Test
-    @DisplayName("정상으로 탐지된 게시글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
+    @DisplayName("정상으로 분석된 게시글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenCleanPostEvent_willProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(any())).willReturn(cleanDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(cleanAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(true);
 
         // when
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testPostProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, cleanDetectionResult);
+        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, cleanAnalysisResult);
         verify(adminSemaphore).release();
     }
 
@@ -128,7 +128,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     @DisplayName("존재하지 않는 게시글의 이벤트로 reflectAutoAbuseReport 호출 시 활동 미수행")
     void testReflectAutoAbuseReport_givenNotFoundPostEvent_willNotProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(any())).willReturn(reportableDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(reportableAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(false);
 
         // when
@@ -140,33 +140,33 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     }
 
     @Test
-    @DisplayName("신고 대상으로 탐지된 댓글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
+    @DisplayName("신고 대상으로 분석된 댓글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenReportableCommentEvent_willProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(testCommentProhibitedWordMatchInspectedEvent.getMatches()))
-                .willReturn(reportableDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(testCommentProhibitedWordMatchInspectedEvent.getMatches()))
+                .willReturn(reportableAnalysisResult);
         given(commentJpaRepository.existsByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(true);
 
         // when
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testCommentProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, reportableDetectionResult);
+        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, reportableAnalysisResult);
         verify(adminSemaphore).release();
     }
 
     @Test
-    @DisplayName("정상으로 탐지된 댓글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
+    @DisplayName("정상으로 분석된 댓글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenCleanCommentEvent_willProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(any())).willReturn(cleanDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(cleanAnalysisResult);
         given(commentJpaRepository.existsByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(true);
 
         // when
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testCommentProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, cleanDetectionResult);
+        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, cleanAnalysisResult);
         verify(adminSemaphore).release();
     }
 
@@ -174,7 +174,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     @DisplayName("존재하지 않는 댓글의 이벤트로 reflectAutoAbuseReport 호출 시 활동 미수행")
     void testReflectAutoAbuseReport_givenNotFoundCommentEvent_willNotProcessAction() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(any())).willReturn(reportableDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(reportableAnalysisResult);
         given(commentJpaRepository.existsByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(false);
 
         // when
@@ -218,7 +218,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     @DisplayName("자동 신고 반영 중 예외 발생 시 reflectAutoAbuseReport 호출로 세마포어 반환")
     void testReflectAutoAbuseReport_givenException_willReleaseSemaphore() {
         // given
-        given(prohibitedWordHolder.detectProhibitedWord(any())).willReturn(reportableDetectionResult);
+        given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(reportableAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(true);
         doThrow(new RuntimeException("Fail")).when(autoAbuseReportJpaStore).autoReportPostAbuse(any(), any());
 

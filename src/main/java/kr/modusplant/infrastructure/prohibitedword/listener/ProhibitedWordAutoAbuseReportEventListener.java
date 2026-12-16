@@ -5,7 +5,7 @@ import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepos
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -59,13 +59,13 @@ public class ProhibitedWordAutoAbuseReportEventListener {
         acquireAndProcess(
                 adminSemaphore, timeoutMs,
                 () -> {
-                    ProhibitedWordDetectionResult detectionResult = prohibitedWordHolder.detectProhibitedWord(event.getMatches());
+                    ProhibitedWordAnalysisResult analysisResult = prohibitedWordHolder.analyzeProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {
                         if (!postJpaRepository.existsByUlid(event.getPostUlid())) {
                             log.warn("[Prohibited Word] 게시글이 없어 자동 신고 반영 스킵 - postUlid = {}", event.getPostUlid());
                             return;
                         }
-                        autoAbuseReportJpaStore.autoReportPostAbuse(event.getPostUlid(), detectionResult);
+                        autoAbuseReportJpaStore.autoReportPostAbuse(event.getPostUlid(), analysisResult);
                     });
                 },
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
@@ -80,14 +80,14 @@ public class ProhibitedWordAutoAbuseReportEventListener {
         acquireAndProcess(
                 adminSemaphore, timeoutMs,
                 () -> {
-                    ProhibitedWordDetectionResult detectionResult = prohibitedWordHolder.detectProhibitedWord(event.getMatches());
+                    ProhibitedWordAnalysisResult analysisResult = prohibitedWordHolder.analyzeProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {
                         if (!commentJpaRepository.existsByPostUlidAndPath(event.getPostUlid(), event.getPath())) {
                             log.warn("[Prohibited Word] 댓글이 없어 자동 신고 반영 스킵 - postUlid = {}, path = {}",
                                     event.getPostUlid(), event.getPath());
                             return;
                         }
-                        autoAbuseReportJpaStore.autoReportCommentAbuse(event.getPostUlid(), event.getPath(), detectionResult);
+                        autoAbuseReportJpaStore.autoReportCommentAbuse(event.getPostUlid(), event.getPath(), analysisResult);
                     });
                 },
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
