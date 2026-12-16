@@ -12,6 +12,7 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 ## Parent Document
 
 - `.claude/documents/term/text-normalization-term.md` — the original text, view, and token terms (§1)
+- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the auto abuse report and dashboard row terms (§1)
 - `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary (§1) and the matching (§2) that
   `ProhibitedWordEngine` implements, and the word's text in a view and keyword terms (§3)
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
@@ -19,7 +20,6 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 - `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the score (§1.1) that
   `ProhibitedWordAnalyzer` implements, and the kill switch (§1.2), reflection (§3), and inspected event term (§4) of
   `ProhibitedWordAutoAbuseReportEventListener`
-- `.claude/documents/policy/abuse-report-policy.md` — the auto abuse report and dashboard row terms (§3)
 
 ---
 

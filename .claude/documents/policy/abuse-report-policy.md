@@ -8,6 +8,13 @@ the write or report that starts it to the admin's review.
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report, auto abuse report, dashboard row,
+  auto-only row, auto marking, and auto unmarking terms (§1)
+
+---
+
 ## 1. Dashboard Rows
 
 - One dashboard row per target, a post or comment, collects its abuse reports and its auto abuse report, so an admin
@@ -32,20 +39,3 @@ the write or report that starts it to the admin's review.
   nothing is left to review.
 - Each dismiss or approve also sets `status_changed_at` to its own time. It is null on a row with no recorded status
   change.
-
----
-
-## 3. Glossary
-
-- **Abuse report**: A report that a member submits on a post or comment for admin review, as distinct from an auto
-  abuse report
-- **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
-  admin reviews per target
-- **Auto abuse report**: A report that the prohibited-word analysis writes for admin review while the latest write of
-  its target contains prohibited words severe enough to report, stored in `comm_post_auto_abu_rep` or
-  `comm_comment_auto_abu_rep`
-- **Auto-only row**: A dashboard row without abuse reports, which only an auto abuse report put on the dashboard
-- **Analysis time**: The time at which a prohibited-word analysis produces its result, which is later than the save of
-  the write it inspects
-- **Auto marking, auto unmarking**: Setting `is_auto_detected` to true and `auto_detected_at` to the analysis time on a
-  dashboard row, or `is_auto_detected` to false and `auto_detected_at` to null

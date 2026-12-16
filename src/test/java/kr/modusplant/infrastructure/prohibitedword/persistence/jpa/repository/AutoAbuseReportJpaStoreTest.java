@@ -45,6 +45,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
     private final TestEntityManager entityManager;
     private final PrimaryCategoryJpaRepository primaryCategoryJpaRepository;
     private final SecondaryCategoryJpaRepository secondaryCategoryJpaRepository;
+    private final PostAutoAbuseReportJpaRepository postAutoAbuseReportJpaRepository;
     private final AutoAbuseReportJpaStore autoAbuseReportJpaStore;
 
     @Autowired
@@ -59,6 +60,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         this.entityManager = entityManager;
         this.primaryCategoryJpaRepository = primaryCategoryJpaRepository;
         this.secondaryCategoryJpaRepository = secondaryCategoryJpaRepository;
+        this.postAutoAbuseReportJpaRepository = postAutoAbuseReportJpaRepository;
         this.autoAbuseReportJpaStore = new AutoAbuseReportJpaStore(
                 postJpaRepository, postAutoAbuseReportJpaRepository, commentAutoAbuseReportJpaRepository,
                 postAbuseReportDashboardJpaRepository, commentAbuseReportDashboardJpaRepository);
@@ -233,6 +235,21 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertReportedFieldsUnchanged(dashboard, status);
             assertThat(dashboard.getIsAutoDetected()).isFalse();
             assertThat(dashboard.getAutoDetectedAt()).isNull();
+        }
+
+        @Test
+        @DisplayName("자동 신고가 있을 때 deleteByPostUlid 호출 시 활동 수행")
+        void testDeleteByPostUlid_givenAutoAbuseReport_willProcessAction() {
+            // given
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
+
+            // when
+            postAutoAbuseReportJpaRepository.deleteByPostUlid(postUlid);
+            entityManager.flush();
+            entityManager.clear();
+
+            // then
+            assertThat(findAutoAbuseReport()).isNull();
         }
 
         private void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult) {

@@ -13,11 +13,12 @@ publish an inspected event, and to the post and comment abuse-report dashboard r
 ## Parent Document
 
 - `.claude/documents/term/text-normalization-term.md` — the original text term (§1)
+- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report, analysis time, auto abuse report,
+  auto marking, auto unmarking, auto-only row, and dashboard row terms (§1)
 - `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches
   that the score counts, the line-initial ones included (§2), and the prohibited word and keyword terms (§3)
-- `.claude/documents/policy/abuse-report-policy.md` — the separation of auto abuse reports from abuse reports (§1), the
-  admin decision that the reflection keeps except on an auto-only row it deletes (§2), and the dashboard and auto abuse
-  report terms (§3)
+- `.claude/documents/policy/abuse-report-policy.md` — the separation of auto abuse reports from abuse reports (§1), and
+  the admin decision that the reflection keeps except on an auto-only row it deletes (§2)
 
 ---
 

@@ -82,7 +82,7 @@ Every step's Claude document changes follow these rules:
   into the matching policy, because neither of them can depend on the other.
 - Each policy states every implementation fact of `infrastructure/prohibitedword/` it needs in its own sentences,
   without naming the rule that covers it, because a parent document does not depend on its children.
-- A policy uses a term this implementation coins only after its own Glossary section or a parent policy defines it,
+- A policy uses a term this implementation coins only after its own Glossary section or a parent document defines it,
   because a reader cannot find the definition of a coined term anywhere else.
 
 ---
@@ -112,8 +112,9 @@ Every step's Claude document changes follow these rules:
 ## 7. Glossary
 
 The abuse report, auto abuse report, dashboard row, auto-only row, analysis time, auto marking, and auto unmarking
-terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, inspected
-event, and bulkhead terms in the Glossary of `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
+terms are defined in `.claude/documents/term/prohibited-word-abuse-report-term.md` §1, and the published post, draft,
+inspected event, and bulkhead terms in the Glossary of
+`.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
 
 - **Withdrawal step**: One numbered step of the member withdrawal flow in the data-deletion policy
 - **OB ID**: The ID of an evasion technique in `prohibited-word-auto-abuse-report-reference-obfuscation-coverage.md`

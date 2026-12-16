@@ -8,6 +8,12 @@ and Redis keys removed in the same flow, and to the cascade rules declared at th
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report and auto abuse report terms (§1)
+
+---
+
 ## 1. Delete Types
 
 | Data | Delete type | Effect |
@@ -127,7 +133,5 @@ Every other related row is removed only by an explicit delete in the flow that o
 
 ## 5. Glossary
 
-- **Auto abuse report**: A report that the prohibited-word analysis writes on a post or comment, stored in
-  `comm_post_auto_abu_rep` or `comm_comment_auto_abu_rep`
 - **Comments in scope**: in a member withdrawal, the member's comments plus every comment in the member's published
   posts.
