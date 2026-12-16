@@ -154,6 +154,23 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
+    @DisplayName("겹친 이모지 키워드로 문자열 반환")
+    void testMaskProhibitedWord_givenOverlappingEmojiKeywords_willReturnString() {
+        // given
+        String text = "🖕🖕 네";
+        given(prohibitedWordEngine.match(text)).willReturn(List.of(
+                new ProhibitedWordMatch(testProhibitedWord, "🖕🖕", LIGHT, 0, 4),
+                new ProhibitedWordMatch(testMildProhibitedWord, "🖕", LIGHT, 0, 2),
+                new ProhibitedWordMatch(testMildProhibitedWord, "🖕", LIGHT, 2, 4)));
+
+        // when
+        String result = engineMockedHolder.maskProhibitedWord(text);
+
+        // then
+        assertThat(result).isEqualTo("** 네");
+    }
+
+    @Test
     @DisplayName("키워드보다 짧은 원문 구간으로 문자열 반환")
     void testMaskProhibitedWord_givenSpanShorterThanKeyword_willReturnString() {
         // given
