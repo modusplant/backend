@@ -211,7 +211,9 @@ A library under `shared/library/` keeps its persistence classes in its own `pers
 patterns.
 
 **Model** (`model/`) — a class that only carries data between classes, such as a record, a request or response body, or
-an authentication principal
+an authentication principal:
+- May have query methods, which return a value derived only from the data the class carries, without changing any state
+  (e.g. whether a text it carries contains a specific character)
 
 **JPA Store** (`persistence/jpa/repository/`) — `@Repository @RequiredArgsConstructor`; `*JpaStore` class that combines
 the injected Spring Data JPA repositories (domains' included) into the persistence operations of its area:
