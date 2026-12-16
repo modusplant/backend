@@ -13,8 +13,6 @@ built on the existing `ProhibitedWordEngine`.
 
 | Item | Decision |
 |---|---|
-| Action | Flag for admin review only; nothing is blocked or given Hidden processing automatically |
-| Report decision | The auto abuse report follows the latest write, so a re-edit below the threshold removes it |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto abuse report depends only on its target, never on abuse reports: every flow that hard-deletes a post or comment deletes its auto abuse reports, and a soft-deleted comment keeps them |
 | Cost | No new container, no external application programming interface (API), no machine learning (ML) runtime, and no new library |
@@ -66,16 +64,6 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, an
   An analysis skipped by a bulkhead timeout is dropped with an error log and not retried, the same as every other task
   behind that bulkhead.
 
-### 3.2 Package Structure
-
-Packages are relative to `src/main/java/kr/modusplant/`, and every listed class is new.
-
-- `infrastructure/prohibitedword/` owns auto abuse reports from analysis to storage, because the server writes them by
-  policy, not a member by an activity. The member domain owns the dashboards, which also collect the abuse reports of
-  members. The post and comment domains only publish events, as they already do for `CommentRegisterEvent`.
-  - `listener/ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and
-    reflects the auto abuse report
-
 ### 3.3 Implementation-Wide Changes
 
 #### 3.3.1 Claude Document Changes
@@ -104,9 +92,8 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 12 | `prohibited-word-auto-abuse-report-step-12-analysis-listener.md` | Handlers that analyze and write | — |
-| 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | 12 |
-| 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | 12 |
+| 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | — |
+| 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | — |
 
 ---
 
@@ -128,8 +115,7 @@ Every step's Claude document changes follow these rules:
 
 The abuse report, auto abuse report, dashboard row, auto-only row, analysis time, auto marking, and auto unmarking
 terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, inspected
-event, bulkhead, and Hidden processing terms in the Glossary of
-`.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
+event, and bulkhead terms in the Glossary of `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
 
 - **Withdrawal step**: One numbered step of the member withdrawal flow in the data-deletion policy
 - **OB ID**: The ID of an evasion technique in `prohibited-word-auto-abuse-report-reference-obfuscation-coverage.md`
