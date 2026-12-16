@@ -100,6 +100,9 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
                                     new NotFoundEntityException(
                                             NOT_FOUND_POST_ABUSE_REPORT_DASHBOARD, "postAbuseReportDashboard"));
             dashboardEntity.increaseReportCount();
+            if (dashboardEntity.getFirstReportedAt() == null) {
+                dashboardEntity.updateFirstReportedAt(reportTime);
+            }
             dashboardEntity.updateLastReportedAt(reportTime);
             postAbuseReportDashboardJpaRepository.save(dashboardEntity);
         }
@@ -178,6 +181,9 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
                                     new NotFoundEntityException(
                                             NOT_FOUND_COMMENT_ABUSE_REPORT_DASHBOARD, "commentAbuseReportDashboard"));
             dashboardEntity.increaseReportCount();
+            if (dashboardEntity.getFirstReportedAt() == null) {
+                dashboardEntity.updateFirstReportedAt(reportTime);
+            }
             dashboardEntity.updateLastReportedAt(reportTime);
             commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
         }

@@ -38,11 +38,20 @@ public class PostAbuseReportDashboardEntity {
     @Enumerated(EnumType.STRING)
     private AbuseReportStatus status;
 
-    @Column(name = "first_reported_at", nullable = false)
+    @Column(name = "status_changed_at")
+    private LocalDateTime statusChangedAt;
+
+    @Column(name = "first_reported_at")
     private LocalDateTime firstReportedAt;
 
-    @Column(name = "last_reported_at", nullable = false)
+    @Column(name = "last_reported_at")
     private LocalDateTime lastReportedAt;
+
+    @Column(name = "is_auto_detected", nullable = false)
+    private Boolean isAutoDetected;
+
+    @Column(name = "auto_detected_at")
+    private LocalDateTime autoDetectedAt;
 
     @Version
     @Column(name = VER_NUM, nullable = false)
@@ -59,10 +68,26 @@ public class PostAbuseReportDashboardEntity {
 
     public void dismiss() {
         this.status = AbuseReportStatus.DISMISSED;
+        this.statusChangedAt = LocalDateTime.now();
     }
 
     public void approve() {
         this.status = AbuseReportStatus.BLINDED;
+        this.statusChangedAt = LocalDateTime.now();
+    }
+
+    public void markAsAutoDetected(LocalDateTime autoDetectedAt) {
+        this.isAutoDetected = true;
+        this.autoDetectedAt = autoDetectedAt;
+    }
+
+    public void unmarkAsAutoDetected() {
+        this.isAutoDetected = false;
+        this.autoDetectedAt = null;
+    }
+
+    public void updateFirstReportedAt(LocalDateTime firstReportedAt) {
+        this.firstReportedAt = firstReportedAt;
     }
 
     public void updateLastReportedAt(LocalDateTime lastReportedAt) {
@@ -76,6 +101,9 @@ public class PostAbuseReportDashboardEntity {
         }
         if (this.status == null) {
             this.status = AbuseReportStatus.UNCHECKED;
+        }
+        if (this.isAutoDetected == null) {
+            this.isAutoDetected = false;
         }
     }
 
@@ -95,12 +123,15 @@ public class PostAbuseReportDashboardEntity {
         return new HashCodeBuilder(17, 37).append(getPostUlid()).toHashCode();
     }
 
-    private PostAbuseReportDashboardEntity(PostEntity post, Integer reportCount, AbuseReportStatus status, LocalDateTime firstReportedAt, LocalDateTime lastReportedAt) {
+    private PostAbuseReportDashboardEntity(PostEntity post, Integer reportCount, AbuseReportStatus status, LocalDateTime statusChangedAt, LocalDateTime firstReportedAt, LocalDateTime lastReportedAt, Boolean isAutoDetected, LocalDateTime autoDetectedAt) {
         this.post = post;
         this.reportCount = reportCount;
         this.status = status;
+        this.statusChangedAt = statusChangedAt;
         this.firstReportedAt = firstReportedAt;
         this.lastReportedAt = lastReportedAt;
+        this.isAutoDetected = isAutoDetected;
+        this.autoDetectedAt = autoDetectedAt;
     }
 
     public static PostAbuseReportDashboardEntityBuilder builder() {
@@ -111,8 +142,11 @@ public class PostAbuseReportDashboardEntity {
         private PostEntity post;
         private Integer reportCount;
         private AbuseReportStatus status;
+        private LocalDateTime statusChangedAt;
         private LocalDateTime firstReportedAt;
         private LocalDateTime lastReportedAt;
+        private Boolean isAutoDetected;
+        private LocalDateTime autoDetectedAt;
 
         public PostAbuseReportDashboardEntityBuilder post(final PostEntity post) {
             this.post = post;
@@ -126,6 +160,11 @@ public class PostAbuseReportDashboardEntity {
 
         public PostAbuseReportDashboardEntityBuilder status(final AbuseReportStatus status) {
             this.status = status;
+            return this;
+        }
+
+        public PostAbuseReportDashboardEntityBuilder statusChangedAt(final LocalDateTime statusChangedAt) {
+            this.statusChangedAt = statusChangedAt;
             return this;
         }
 
@@ -143,13 +182,26 @@ public class PostAbuseReportDashboardEntity {
             this.post = dashboard.getPost();
             this.reportCount = dashboard.getReportCount();
             this.status = dashboard.getStatus();
+            this.statusChangedAt = dashboard.getStatusChangedAt();
             this.firstReportedAt = dashboard.getFirstReportedAt();
             this.lastReportedAt = dashboard.getLastReportedAt();
+            this.isAutoDetected = dashboard.getIsAutoDetected();
+            this.autoDetectedAt = dashboard.getAutoDetectedAt();
+            return this;
+        }
+
+        public PostAbuseReportDashboardEntityBuilder isAutoDetected(final Boolean isAutoDetected) {
+            this.isAutoDetected = isAutoDetected;
+            return this;
+        }
+
+        public PostAbuseReportDashboardEntityBuilder autoDetectedAt(final LocalDateTime autoDetectedAt) {
+            this.autoDetectedAt = autoDetectedAt;
             return this;
         }
 
         public PostAbuseReportDashboardEntity build() {
-            return new PostAbuseReportDashboardEntity(this.post, this.reportCount, this.status, this.firstReportedAt, this.lastReportedAt);
+            return new PostAbuseReportDashboardEntity(this.post, this.reportCount, this.status, this.statusChangedAt, this.firstReportedAt, this.lastReportedAt, this.isAutoDetected, this.autoDetectedAt);
         }
     }
 }

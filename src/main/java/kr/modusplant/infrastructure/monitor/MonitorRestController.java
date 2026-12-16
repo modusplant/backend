@@ -3,8 +3,11 @@ package kr.modusplant.infrastructure.monitor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 @SecurityRequirement(name = HttpHeaders.AUTHORIZATION)
-public class MonitorController {
+public class MonitorRestController {
 
     private final MonitorService monitorService;
 
@@ -25,8 +28,9 @@ public class MonitorController {
             description = "비즈니스 로직을 정상적으로 실행합니다."
     )
     @GetMapping("/monitor-success")
-    public String monitorSuccess() {
-        return monitorService.performBusinessLogic(true); // 정상 흐름
+    public ResponseEntity<DataResponse<String>> monitorSuccess() {
+        return ResponseEntity.status(HttpStatus.OK).body(
+                DataResponse.ok(monitorService.performBusinessLogic(true))); // 정상 흐름
     }
 
     @Operation(
@@ -52,8 +56,9 @@ public class MonitorController {
             description = "Redis 서버로 PING 명령을 보냅니다."
     )
     @GetMapping("/monitor-redis-health")
-    public String monitorRedis() {
-        return monitorService.monitorRedis();
+    public ResponseEntity<DataResponse<String>> monitorRedis() {
+        return ResponseEntity.status(HttpStatus.OK).body(
+                DataResponse.ok(monitorService.monitorRedis()));
     }
 
     @Operation(
@@ -61,8 +66,9 @@ public class MonitorController {
             description = "Redis 저장소에 RedisHelper를 사용하여 저장합니다."
     )
     @GetMapping("/monitor-redis")
-    public String monitorRedisHelper() {
-        return monitorService.monitorRedisHelper();
+    public ResponseEntity<DataResponse<String>> monitorRedisHelper() {
+        return ResponseEntity.status(HttpStatus.OK).body(
+                DataResponse.ok(monitorService.monitorRedisHelper()));
     }
 
     @Operation(
@@ -70,7 +76,8 @@ public class MonitorController {
             description = "Amazon S3의 헬스 체크 엔드포인트로 요청을 보냅니다."
     )
     @GetMapping("/monitor-amazon-s3-health")
-    public String monitorAmazonS3() {
-        return monitorService.monitorAmazonS3();
+    public ResponseEntity<DataResponse<String>> monitorAmazonS3() {
+        return ResponseEntity.status(HttpStatus.OK).body(
+                DataResponse.ok(monitorService.monitorAmazonS3()));
     }
 }

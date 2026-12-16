@@ -7,8 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 @Validated
-@ConfigurationProperties(prefix = "app.prohibited-word.auto-report")
-public record ProhibitedWordAutoReportProperties(
+@ConfigurationProperties(prefix = "app.prohibited-word.auto-abuse-report")
+public record ProhibitedWordAutoAbuseReportProperties(
         @NotNull Boolean enabled,
         @NotNull @Positive Integer threshold,
         @NotNull @Positive Integer scoreLimit

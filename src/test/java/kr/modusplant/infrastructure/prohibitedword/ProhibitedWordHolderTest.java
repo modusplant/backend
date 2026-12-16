@@ -145,13 +145,14 @@ class ProhibitedWordHolderTest {
     void testDetectProhibitedWord_givenDisabledProperties_willReturnProhibitedWordDetectionResult() {
         // given
         ProhibitedWordHolder disabledHolder = new ProhibitedWordHolder(
-                mock(ProhibitedWordEngine.class), new ProhibitedWordAutoReportProperties(false, 3, 30));
+                mock(ProhibitedWordEngine.class), new ProhibitedWordAutoAbuseReportProperties(false, 3, 30));
 
         // when
         ProhibitedWordDetectionResult result = disabledHolder.detectProhibitedWord(List.of(testProhibitedWordMatch));
 
         // then
         assertThat(result).isSameAs(ProhibitedWordDetectionResult.DISABLED);
+        assertThat(result.getDetectedAt()).isNull();
     }
 
     @Test

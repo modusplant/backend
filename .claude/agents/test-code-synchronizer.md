@@ -1,6 +1,6 @@
 ---
 name: test-code-synchronizer
-description: Create, modify, and delete tests for every domain and infrastructure area touched by the current unpushed changes, batched per area (e.g. `comment`, `member`, `search` for domains; `security`, `jwt`, `config` for infrastructure areas).
+description: Create, modify, and delete tests for every domain and infra touched by the current unpushed changes, batched per area (e.g. `comment`, `member`, `search` for domains; `security`, `jwt`, `config` for infras).
 model: sonnet
 ---
 
@@ -20,7 +20,7 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 # Resolving Target Areas
 
 - For each Target Class, match its path against `domains/$AREA_NAME/` or `infrastructure/$AREA_NAME/`, using the path
-  mappings of @CLAUDE.md's `Predefined Domain & Infrastructure Area Names` where applicable, to resolve its
+  mappings of @CLAUDE.md's `Predefined Domain & Infra Names` where applicable, to resolve its
   `$AREA_NAME`; set `$AREA_KIND` to `domain` or `infra` accordingly.
 - Any Target Class whose path matches neither pattern is dropped from processing; report it by name as unmatched.
 - Group the remaining classes into one bucket per resolved `($AREA_NAME, $AREA_KIND)` pair. Process each bucket in turn

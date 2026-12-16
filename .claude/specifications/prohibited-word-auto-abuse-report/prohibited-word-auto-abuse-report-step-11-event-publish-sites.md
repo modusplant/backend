@@ -1,6 +1,6 @@
 # Step 11: Inspected Events and Publish Sites
 
-Expands `prohibited-word-auto-report-implementation.md`.
+Expands `prohibited-word-auto-abuse-report-implementation.md`.
 
 ## 1. Purpose
 
@@ -21,7 +21,7 @@ detection call. An event without a listener is a no-op, so this step can merge b
   published or draft, with `inspectProhibitedWord` before building the post (§4.2).
 - **Report decision**, the texts of one write scored together: `detectProhibitedWord` and
   `ProhibitedWordDetectionResult` take the matches of each text as their own list and count an occurrence per text,
-  and `AutoAbuseReportRepositoryAdapter` counts matched words per text (§4.4).
+  and `AutoAbuseReportJpaStore` counts matched words per text (§4.4).
 
 ---
 
@@ -35,20 +35,20 @@ PostController.createPost/updatePost (method-level @Transactional)
  │ → build the post from the masked texts; keep the matches of each text as its own list
  ├→ postRepository.save(post) → PostId # PostRepositoryJpaAdapter
  └→ publish decision by isPublished and the matches of both texts
-  ├[isPublished, with matches or by updatePost]→ PostProhibitedWordMatchInspectedEvent.create(postUlid, matches,
-  │ createdAt) → ApplicationEventPublisher # matches: [title's, body's]
+  ├[isPublished, with matches or by updatePost]→ PostProhibitedWordMatchInspectedEvent.create(postUlid, matches)
+  │ → ApplicationEventPublisher # matches: [title's, body's]
   └[draft, or createPost without matches]→ stop
 CommentController.register/updateContent (class-level @Transactional)
  ├→ ProhibitedWordHolder.inspectProhibitedWord(content) → save the masked content
  └→ publish decision by the matches
-  ├[matches, or updateContent]→ CommentProhibitedWordMatchInspectedEvent.create(postUlid, path, matches, createdAt)
+  ├[matches, or updateContent]→ CommentProhibitedWordMatchInspectedEvent.create(postUlid, path, matches)
   │ → ApplicationEventPublisher
   └[register without matches]→ stop
  ↓ after commit
 AFTER_COMMIT listeners (none until step 12)
 ProhibitedWordHolder.detectProhibitedWord(matches per text)
  └[enabled = true]→ ProhibitedWordDetectionResult.of(matches per text, properties) # grouped by text, keyword, span
-AutoAbuseReportRepositoryAdapter → matched words counted by text and span
+AutoAbuseReportJpaStore → matched words counted by text and span
 ```
 
 ### 3.2 Package Structure
@@ -56,8 +56,8 @@ AutoAbuseReportRepositoryAdapter → matched words counted by text and span
 - `infrastructure/prohibitedword/`
   - `ProhibitedWordHolder` — existing; `detectProhibitedWord` takes the matches of each text as its own list (§4.4)
   - `ProhibitedWordDetectionResult` — existing; `of` groups the matches by text as well as by keyword and span (§4.4)
-- `domains/member/framework/outbound/`
-  - `AutoAbuseReportRepositoryAdapter` — existing; counts a keyword's occurrences by text and span (§4.4)
+- `infrastructure/prohibitedword/persistence/jpa/repository/`
+  - `AutoAbuseReportJpaStore` — existing; counts a keyword's occurrences by text and span (§4.4)
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks `title` and `contentText` with `inspectProhibitedWord`, and publishes
     `PostProhibitedWordMatchInspectedEvent` after the save (§4.2)
@@ -72,12 +72,12 @@ AutoAbuseReportRepositoryAdapter → matched words counted by text and span
 | `documents/policy/prohibited-word-filtering-policy.md` | Header | `inspectProhibitedWord`, which masks as `maskProhibitedWord` does and also returns the matches, joins `maskProhibitedWord` and `NicknameValidator` as an entry point |
 | `documents/policy/prohibited-word-filtering-policy.md` | §3.1 | Register and content update mask the content with `inspectProhibitedWord` |
 | `documents/policy/prohibited-word-filtering-policy.md` | New §3.5 Post (`PostController`), before Stored Nicknames, which becomes §3.6 | Create and update mask the title and body with `inspectProhibitedWord` before the save |
-| `documents/policy/prohibited-word-auto-report-policy.md` | Header | The inspected event publish sites of `CommentController` and `PostController` join the flows it applies to, and the header states that no listener handles the inspected events, beside the statement that no flow calls `detectProhibitedWord` |
-| `documents/policy/prohibited-word-auto-report-policy.md` | §1.1 Score | Matches that share one keyword and one span count once only within one text, so the texts of one write never merge an occurrence |
-| `documents/policy/prohibited-word-auto-report-policy.md` | §2 Known Issues | Removed, since its only entry, the merge of matches across texts, is resolved |
-| `documents/policy/prohibited-word-auto-report-policy.md` | New §2 Inspected Event Publishing, §2.1 Comment (`CommentController`), in place of Known Issues | After the save, a register or content update with matches and a content update without matches publish `CommentProhibitedWordMatchInspectedEvent` with the matches, possibly none, and a register without matches publishes nothing |
-| `documents/policy/prohibited-word-auto-report-policy.md` | New §2.2 Post (`PostController`) | After the save, a published create with matches and every published update publish `PostProhibitedWordMatchInspectedEvent` with the matches of the title and the body, one list per text, possibly none, while a published create without matches and drafts publish nothing |
-| `documents/policy/prohibited-word-auto-report-policy.md` | §3 Glossary | **Inspected event**, **Published post, draft** |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | Header | The inspected event publish sites of `CommentController` and `PostController` join the flows it applies to, and the header states that no listener handles the inspected events, beside the statement that no flow calls `detectProhibitedWord` |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | §1.1 Score | Matches that share one keyword and one span count once only within one text, so the texts of one write never merge an occurrence |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | §2 Known Issues | Removed, since its only entry, the merge of matches across texts, is resolved |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §2 Inspected Event Publishing, §2.1 Comment (`CommentController`), in place of Known Issues | After the save, a register or content update with matches and a content update without matches publish `CommentProhibitedWordMatchInspectedEvent` with the matches, possibly none, and a register without matches publishes nothing |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §2.2 Post (`PostController`) | After the save, a published create with matches and every published update publish `PostProhibitedWordMatchInspectedEvent` with the matches of the title and the body, one list per text, possibly none, while a published create without matches and drafts publish nothing |
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | §3 Glossary | **Inspected event**, **Published post, draft** |
 
 ---
 
@@ -87,16 +87,14 @@ AutoAbuseReportRepositoryAdapter → matched words counted by text and span
 
 | Event | Fields | Published by |
 |---|---|---|
-| `PostProhibitedWordMatchInspectedEvent` | `postUlid`, `matches`, `createdAt` | A published create whose title and body have one or more matches, and every published update |
-| `CommentProhibitedWordMatchInspectedEvent` | `postUlid`, `path`, `matches`, `createdAt` | A register whose content has one or more matches, and every content update |
+| `PostProhibitedWordMatchInspectedEvent` | `postUlid`, `matches` | A published create whose title and body have one or more matches, and every published update |
+| `CommentProhibitedWordMatchInspectedEvent` | `postUlid`, `path`, `matches` | A register whose content has one or more matches, and every content update |
 
 - The events sit in `infrastructure/prohibitedword/event/` rather than in a domain's `domain/event/`, because they
   carry `ProhibitedWordMatch`, and the domain layer depends on no infrastructure class.
 - `matches` is a `List<List<ProhibitedWordMatch>>` holding, per text, the matches that `inspectProhibitedWord` returns:
   the title's and the body's for a post, the content's for a comment. `create(...)` accepts lists that are all empty,
-  which an update without matches carries, and validates the identifiers and the creation time.
-- The creation time is taken at the publish site, because handlers run asynchronously and can finish out of order, so
-  step 12 dates each detection by its write, not by its handling.
+  which an update without matches carries, and validates the identifiers.
 
 ### 4.2 Post Publish Sites
 
@@ -127,7 +125,7 @@ AutoAbuseReportRepositoryAdapter → matched words counted by text and span
   text, and the result holds the matches in that form. `of` groups by the text's index as well as by keyword and
   original span, because each text's original spans start at 0 and the same keyword at the same span of a title and a
   body would otherwise count once.
-- `AutoAbuseReportRepositoryAdapter` counts a keyword's occurrences as its distinct (text index, original span) pairs,
+- `AutoAbuseReportJpaStore` counts a keyword's occurrences as its distinct (text index, original span) pairs,
   so the count agrees with the score.
 
 **From step 10** (§3.3.1): `matched_words` holds one (keyword, count) per keyword, the count being the keyword's

@@ -1,6 +1,6 @@
-# Prohibited Word Auto-Report Policy
+# Prohibited Word Auto Abuse Report Policy
 
-Policy that defines how the matches of user input are scored and decided for auto-reporting.
+Policy that defines how the matches of user input are scored and decided for auto abuse reporting.
 
 Applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`
 (`infrastructure/prohibitedword/ProhibitedWordHolder`). No flow calls `detectProhibitedWord`.
@@ -30,9 +30,9 @@ Applies to every flow that reaches the `detectProhibitedWord` method of `Prohibi
 
 | Property | Initial value | Meaning |
 |---|---|---|
-| `app.prohibited-word.auto-report.threshold` | `3` | Minimum score of a reportable detection |
-| `app.prohibited-word.auto-report.score-limit` | `30` | Score at which summing stops, so a text with very many matches is not summed to the end |
-| `app.prohibited-word.auto-report.enabled` | `true` | Kill switch of detection |
+| `app.prohibited-word.auto-abuse-report.threshold` | `3` | Minimum score of a reportable detection |
+| `app.prohibited-word.auto-abuse-report.score-limit` | `30` | Score at which summing stops, so a text with very many matches is not summed to the end |
+| `app.prohibited-word.auto-abuse-report.enabled` | `true` | Kill switch of detection |
 
 ### 1.2 Kill Switch
 
@@ -53,9 +53,9 @@ Applies to every flow that reaches the `detectProhibitedWord` method of `Prohibi
 
 ## 3. Glossary
 
-- **Detection**: The process that decides whether to auto-report one write by the score of its matches
+- **Detection**: The process that decides by the score of its matches whether one write gets an auto abuse report
 - **Score limit**: The score at which summing a detection's severities stops
-  (`app.prohibited-word.auto-report.score-limit`)
+  (`app.prohibited-word.auto-abuse-report.score-limit`)
 - **Reportable detection, clean detection**: A detection whose score reaches the threshold, or one that is neither
   reportable nor disabled
 - **Disabled detection**: The detection of every write while the kill switch is off, which decides nothing

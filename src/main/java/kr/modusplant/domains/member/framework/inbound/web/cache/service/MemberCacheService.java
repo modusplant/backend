@@ -23,12 +23,12 @@ import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfNone
 @Service
 @Transactional(readOnly = true)
 @Slf4j
-public class MemberCacheValidationService {
+public class MemberCacheService {
     private final MemberProfileJpaRepository memberProfileJpaRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public MemberCacheValidationService(MemberProfileJpaRepository memberProfileJpaRepository,
-                                        @Qualifier("pbkdf2PasswordEncoder") PasswordEncoder passwordEncoder) {
+    public MemberCacheService(MemberProfileJpaRepository memberProfileJpaRepository,
+                              @Qualifier("pbkdf2PasswordEncoder") PasswordEncoder passwordEncoder) {
         this.memberProfileJpaRepository = memberProfileJpaRepository;
         this.passwordEncoder = passwordEncoder;
     }

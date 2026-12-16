@@ -45,30 +45,7 @@ packages:
 | `shared` | Global objects: kernel VOs (`Email`, `Nickname`, `Password`), constants, Spring events, exceptions, ULID generator |
 | `shared.library` | Shared external library wiring (AWS, FFmpeg, Jackson, jOOQ, JPA, Redis) |
 
-### Domain Internal Structure
-
-Every domain under `domains/` follows this four-layer layout — dependency flows inward only:
-
-```
-[domain]/
-├ adapter/ # Orchestration controllers (inbound use-case calls, NO framework deps;
-│# `shared.library` belongs to `shared` first, so depending on it is allowed),
-│# plus mapper port implementations, precondition helpers, event listeners, translators
-├ domain/ # Pure business logic: aggregates, entities, VOs, events, validation
-├ usecase/ # Ports (interfaces), request/response DTOs, records, read models
-└ framework/ # Technical implementations
- ├ inbound/
- │└ web/
- │ ├ rest/ # Actual @RestController classes
- │ └ cache/ # Conditional-GET (ETag / Last-Modified) evaluation
- └ outbound/
-  ├ jpa/ # JPA entities, mappers, Spring Data repos
-  ├ jooq/ # jOOQ read repositories
-  ├ redis/ # Redis-backed repositories
-  └ scheduler/ # @Scheduled jobs
-```
-
-### Predefined Domain & Infrastructure Area Names
+### Predefined Domain & Infra Names
 
 - Domains: `email-identity`, `identity`, `normal-identity`, `social-identity` (all part of the larger `account` domain),
   `comment`, `member`, `notification`, `post`, `record`, `search`, `term`.
@@ -77,9 +54,9 @@ Every domain under `domains/` follows this four-layer layout — dependency flow
   - `email-identity` → `domains/account/email/`
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
-- Infrastructure areas: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`,
-  `trace`, `web`, `prohibited-word` (all under `infrastructure/<area>/`).
-- Path mapping for the infrastructure area whose name differs from its directory name:
+- Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `trace`, `web`,
+  `prohibited-word` (all under `infrastructure/<area>/`).
+- Path mapping for the infra whose name differs from its directory name:
   - `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions

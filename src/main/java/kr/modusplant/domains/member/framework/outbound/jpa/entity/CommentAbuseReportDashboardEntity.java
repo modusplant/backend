@@ -37,11 +37,20 @@ public class CommentAbuseReportDashboardEntity {
     @Enumerated(EnumType.STRING)
     private AbuseReportStatus status;
 
-    @Column(name = "first_reported_at", nullable = false)
+    @Column(name = "status_changed_at")
+    private LocalDateTime statusChangedAt;
+
+    @Column(name = "first_reported_at")
     private LocalDateTime firstReportedAt;
 
-    @Column(name = "last_reported_at", nullable = false)
+    @Column(name = "last_reported_at")
     private LocalDateTime lastReportedAt;
+
+    @Column(name = "is_auto_detected", nullable = false)
+    private Boolean isAutoDetected;
+
+    @Column(name = "auto_detected_at")
+    private LocalDateTime autoDetectedAt;
 
     @Version
     @Column(name = VER_NUM, nullable = false)
@@ -58,10 +67,26 @@ public class CommentAbuseReportDashboardEntity {
 
     public void dismiss() {
         this.status = AbuseReportStatus.DISMISSED;
+        this.statusChangedAt = LocalDateTime.now();
     }
 
     public void approve() {
         this.status = AbuseReportStatus.BLINDED;
+        this.statusChangedAt = LocalDateTime.now();
+    }
+
+    public void markAsAutoDetected(LocalDateTime autoDetectedAt) {
+        this.isAutoDetected = true;
+        this.autoDetectedAt = autoDetectedAt;
+    }
+
+    public void unmarkAsAutoDetected() {
+        this.isAutoDetected = false;
+        this.autoDetectedAt = null;
+    }
+
+    public void updateFirstReportedAt(LocalDateTime firstReportedAt) {
+        this.firstReportedAt = firstReportedAt;
     }
 
     public void updateLastReportedAt(LocalDateTime lastReportedAt) {
@@ -75,6 +100,9 @@ public class CommentAbuseReportDashboardEntity {
         }
         if (this.status == null) {
             this.status = AbuseReportStatus.UNCHECKED;
+        }
+        if (this.isAutoDetected == null) {
+            this.isAutoDetected = false;
         }
     }
 
@@ -100,14 +128,18 @@ public class CommentAbuseReportDashboardEntity {
 
     private CommentAbuseReportDashboardEntity(
             String postUlid, String path,
-            Integer reportCount, AbuseReportStatus status,
-            LocalDateTime firstReportedAt, LocalDateTime lastReportedAt) {
+            Integer reportCount, AbuseReportStatus status, LocalDateTime statusChangedAt,
+            LocalDateTime firstReportedAt, LocalDateTime lastReportedAt,
+            Boolean isAutoDetected, LocalDateTime autoDetectedAt) {
         this.postUlid = postUlid;
         this.path = path;
         this.reportCount = reportCount;
         this.status = status;
+        this.statusChangedAt = statusChangedAt;
         this.firstReportedAt = firstReportedAt;
         this.lastReportedAt = lastReportedAt;
+        this.isAutoDetected = isAutoDetected;
+        this.autoDetectedAt = autoDetectedAt;
     }
 
     public static CommentAbuseReportDashboardEntityBuilder builder() {
@@ -119,8 +151,11 @@ public class CommentAbuseReportDashboardEntity {
         private String path;
         private Integer reportCount;
         private AbuseReportStatus status;
+        private LocalDateTime statusChangedAt;
         private LocalDateTime firstReportedAt;
         private LocalDateTime lastReportedAt;
+        private Boolean isAutoDetected;
+        private LocalDateTime autoDetectedAt;
 
         public CommentAbuseReportDashboardEntityBuilder postUlid(final String postUlid) {
             this.postUlid = postUlid;
@@ -142,6 +177,11 @@ public class CommentAbuseReportDashboardEntity {
             return this;
         }
 
+        public CommentAbuseReportDashboardEntityBuilder statusChangedAt(final LocalDateTime statusChangedAt) {
+            this.statusChangedAt = statusChangedAt;
+            return this;
+        }
+
         public CommentAbuseReportDashboardEntityBuilder firstReportedAt(final LocalDateTime firstReportedAt) {
             this.firstReportedAt = firstReportedAt;
             return this;
@@ -152,8 +192,18 @@ public class CommentAbuseReportDashboardEntity {
             return this;
         }
 
+        public CommentAbuseReportDashboardEntityBuilder isAutoDetected(final Boolean isAutoDetected) {
+            this.isAutoDetected = isAutoDetected;
+            return this;
+        }
+
+        public CommentAbuseReportDashboardEntityBuilder autoDetectedAt(final LocalDateTime autoDetectedAt) {
+            this.autoDetectedAt = autoDetectedAt;
+            return this;
+        }
+
         public CommentAbuseReportDashboardEntity build() {
-            return new CommentAbuseReportDashboardEntity(this.postUlid, this.path, this.reportCount, this.status, this.firstReportedAt, this.lastReportedAt);
+            return new CommentAbuseReportDashboardEntity(this.postUlid, this.path, this.reportCount, this.status, this.statusChangedAt, this.firstReportedAt, this.lastReportedAt, this.isAutoDetected, this.autoDetectedAt);
         }
     }
 }

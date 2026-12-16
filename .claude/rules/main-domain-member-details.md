@@ -22,7 +22,6 @@ paths:
   report
 - `MemberController`, `MemberAdminController` — adapter controllers for member use cases and for the admin report
   dashboards
-- `MemberValidationHelper` — precondition checks
 - `MemberImageIOHelper` — storage I/O of profile and report images (upload URL issuing, deletion, existence checks)
 - `MemberEventListener` — removes chosen-comment caches and reflects abuse reports into the report dashboards
 - `MemberSocialTranslator` — calls the social login providers (access token, account deletability)
@@ -52,11 +51,9 @@ paths:
 - Member-facing logic: `*Controller`; admin-only logic: `*AdminController`
 
 **Helper**:
-- `*ValidationHelper`: DB-backed pre-condition checks via repository ports
-- `*IOHelper`: external I/O operations (S3 upload/delete, etc.); a presigned-URL issuance method also registers the
-  returned file key as pending via the global `PendingFileService`
-- `*IOHelper` may also expose an S3-backed validation (e.g. `validateIfImageExistsInStorage`), complementing the
-  DB-backed checks in `*ValidationHelper`
+- A presigned-URL issuance method of an `*IOHelper` also registers the file key as pending via the global
+  `PendingFileService`
+- An `*IOHelper` may also expose an S3-backed validation (e.g. `validateIfImageExistsInStorage`)
 
 **Listener**:
 - Applies a Semaphore bulkhead when concurrency control is needed
@@ -73,9 +70,6 @@ paths:
 - Multiple API versions of one operation coexist as separate methods on the same controller: the class-level
   `@RequestMapping` carries no version, each `@GetMapping`/`@PostMapping`/etc. embeds its own `/v{n}/` path segment, and
   the method name takes a matching `_v{n}` suffix (e.g. `fooBar_v1`, `fooBar_v2`)
-
-**JPA Entity**:
-- JSON column: `@JdbcTypeCode(SqlTypes.JSON)` + dedicated record in `entity/record/`
 
 **JPA Repository**:
 - `supers/` holds base repository interfaces shared across multiple JPA repositories in this domain

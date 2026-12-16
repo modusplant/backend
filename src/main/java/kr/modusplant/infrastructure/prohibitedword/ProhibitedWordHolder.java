@@ -13,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProhibitedWordHolder implements ProhibitedWordInspector {
     private final ProhibitedWordEngine prohibitedWordEngine;
-    private final ProhibitedWordAutoReportProperties prohibitedWordAutoReportProperties;
+    private final ProhibitedWordAutoAbuseReportProperties prohibitedWordAutoAbuseReportProperties;
 
     @Override
     public boolean containsProhibitedWord(String text) {
@@ -36,10 +36,10 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
     }
 
     public ProhibitedWordDetectionResult detectProhibitedWord(List<ProhibitedWordMatch> prohibitedWordMatches) {
-        if (!prohibitedWordAutoReportProperties.enabled()) {
+        if (!prohibitedWordAutoAbuseReportProperties.enabled()) {
             return ProhibitedWordDetectionResult.DISABLED;
         }
-        return ProhibitedWordDetectionResult.of(prohibitedWordMatches, prohibitedWordAutoReportProperties);
+        return ProhibitedWordDetectionResult.of(prohibitedWordMatches, prohibitedWordAutoAbuseReportProperties);
     }
 
     private static String mask(String text, List<ProhibitedWordMatch> prohibitedWordMatches) {

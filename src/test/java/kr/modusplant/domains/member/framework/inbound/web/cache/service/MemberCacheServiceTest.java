@@ -29,10 +29,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @Slf4j
-class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberProfileEntityTestUtils {
+class MemberCacheServiceTest implements MemberEntityTestUtils, MemberProfileEntityTestUtils {
     private final MemberProfileJpaRepository memberProfileJpaRepository = Mockito.mock(MemberProfileJpaRepository.class);
     private final PasswordEncoder passwordEncoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
-    private final MemberCacheValidationService memberCacheValidationService = new MemberCacheValidationService(memberProfileJpaRepository, passwordEncoder);
+    private final MemberCacheService memberCacheService = new MemberCacheService(memberProfileJpaRepository, passwordEncoder);
 
     private final UUID id = UUID.randomUUID();
 
@@ -54,7 +54,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         // when
         NotFoundEntityException exception = assertThrows(
                 NotFoundEntityException.class,
-                () -> memberCacheValidationService.getMemberCacheValidationResult(
+                () -> memberCacheService.getMemberCacheValidationResult(
                         String.format("\"%s\"", passwordEncoder.encode(UUID.randomUUID() + "-0")),
                         ZonedDateTime.now().format(DateTimeFormatter.RFC_1123_DATE_TIME),
                         id));
@@ -70,7 +70,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         givenMemberProfileEntity(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 null, ZonedDateTime.now().format(DateTimeFormatter.RFC_1123_DATE_TIME), id);
 
         // then
@@ -84,7 +84,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         MemberProfileEntity memberProfileEntity = givenMemberProfileEntity(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 String.format("\"%s\"", passwordEncoder.encode(memberProfileEntity.getUuid() + "-99")),
                 ZonedDateTime.now().format(DateTimeFormatter.RFC_1123_DATE_TIME),
                 id);
@@ -100,7 +100,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         MemberProfileEntity memberProfileEntity = givenMemberProfileEntity(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 String.format("\"%s\"", passwordEncoder.encode(memberProfileEntity.getETagSource())),
                 null,
                 id);
@@ -116,7 +116,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         MemberProfileEntity memberProfileEntity = givenMemberProfileEntity(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 String.format("\"%s\"", passwordEncoder.encode(memberProfileEntity.getETagSource())),
                 ZonedDateTime.of(memberProfileEntity.getLastModifiedAtAsTruncatedToSeconds(),
                         ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.RFC_1123_DATE_TIME),
@@ -133,7 +133,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         MemberProfileEntity memberProfileEntity = givenMemberProfileEntity(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 String.format("\"%s\"", passwordEncoder.encode(memberProfileEntity.getETagSource())),
                 ZonedDateTime.of(memberProfileEntity.getLastModifiedAtAsTruncatedToSeconds().plusMinutes(5),
                         ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.RFC_1123_DATE_TIME),
@@ -150,7 +150,7 @@ class MemberCacheValidationServiceTest implements MemberEntityTestUtils, MemberP
         MemberProfileEntity memberProfileEntity = givenMemberProfileEntity(LocalDateTime.now());
 
         // when
-        MemberCacheValidationResult result = memberCacheValidationService.getMemberCacheValidationResult(
+        MemberCacheValidationResult result = memberCacheService.getMemberCacheValidationResult(
                 String.format("\"%s\"", passwordEncoder.encode(memberProfileEntity.getETagSource())),
                 ZonedDateTime.of(memberProfileEntity.getLastModifiedAtAsTruncatedToSeconds().minusMinutes(5),
                         ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.RFC_1123_DATE_TIME),

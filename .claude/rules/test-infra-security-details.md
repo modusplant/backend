@@ -3,7 +3,7 @@ paths:
   - "src/test/java/kr/modusplant/infrastructure/security/**"
 ---
 
-# Security Infrastructure Test Conventions
+# Security Infra Test Conventions
 
 ## 1. Exception Assertions
 

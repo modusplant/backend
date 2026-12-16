@@ -28,4 +28,12 @@ public interface PostAbuseReportDashboardEntityTestUtils extends PostEntityTestU
                 .firstReportedAt(TEST_REPORT_CREATED_AT)
                 .lastReportedAt(TEST_REPORT_BLINDED_AT);
     }
+
+    default PostAbuseReportDashboardEntityBuilder createPostAbuseReportDashboardAutoOnlyEntityBuilder() {
+        return PostAbuseReportDashboardEntity.builder()
+                .reportCount(0)
+                .status(AbuseReportStatus.UNCHECKED)
+                .isAutoDetected(true)
+                .autoDetectedAt(TEST_REPORT_DETECTED_AT);
+    }
 }
