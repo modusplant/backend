@@ -1,4 +1,4 @@
-package kr.modusplant.infrastructure.config;
+package kr.modusplant.infrastructure.semaphore;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.concurrent.Semaphore;
 
 @Configuration
-public class BulkheadConfig {
+public class SemaphoreConfig {
 
     @Value("${app.semaphore.datasource.bulkhead.notification.connection-size}")
     private int notificationBulkheadSize;

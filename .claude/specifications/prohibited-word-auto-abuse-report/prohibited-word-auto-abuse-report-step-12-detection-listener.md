@@ -26,7 +26,7 @@ Post/CommentProhibitedWordMatchInspectedEvent (matches, possibly empty)
  ↓ @Async("prohibitedWordExecutor") @TransactionalEventListener(AFTER_COMMIT)
 ProhibitedWordAutoAbuseReportEventListener # registered only with app.prohibited-word.auto-abuse-report.enabled = true
  ├[not registered]→ stop
- └[registered]→ reflectAutoAbuseReport(event), one overload per event, inside acquireAndProcess
+ └[registered]→ reflectAutoAbuseReport(event), one overload per event, inside SemaphoreUtils.acquireAndProcess
  ↓
 ProhibitedWordHolder.detectProhibitedWord(event.matches()) → ProhibitedWordDetectionResult
  ↓ in one transaction, if the target still exists
@@ -59,17 +59,19 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target ide
 
 ### 4.1 Handlers
 
-- `ProhibitedWordAutoAbuseReportEventListener` depends on the `adminSemaphore` bean, `ProhibitedWordHolder`,
-  `AutoAbuseReportJpaStore`, `PostJpaRepository`, `CommentJpaRepository`, and `TransactionTemplate`.
+- `ProhibitedWordAutoAbuseReportEventListener` depends on `ProhibitedWordHolder`, `AutoAbuseReportJpaStore`,
+  `PostJpaRepository`, `CommentJpaRepository`, and `TransactionTemplate`, and gets the `adminSemaphore` bean from the
+  static accessor of `SemaphoreHolder`.
 - `@ConditionalOnProperty` registers the listener only with `app.prohibited-word.auto-abuse-report.enabled = true`, so
   with the kill switch off no event takes a permit of the bulkhead. `ProhibitedWordAutoAbuseReportProperties` still
   requires the property, so a missing one fails application startup instead of dropping the listener silently.
 - `prohibitedWordExecutor` is a new virtual thread executor, because each infra with an asynchronous listener has its
   own: `AsyncExecutorName` gains its name, and `AsyncConfig` gains its bean and its entry in
   `asyncExecutorShutdownLifecycle`, without which shutdown does not wait for running detections.
-- `acquireAndProcess` is a private method of the listener, as in `NotificationEventListener`: it waits for the semaphore
-  up to `app.semaphore.datasource.bulkhead.admin.timeout-ms`, logs a timeout as a warning and a task failure as an
-  error, and releases the semaphore only when it was acquired.
+- Each handler runs its task through `SemaphoreUtils.acquireAndProcess`, passing the semaphore, the timeout
+  `app.semaphore.datasource.bulkhead.admin.timeout-ms`, and its own logger and log messages. The method waits for the
+  semaphore up to the timeout, logs a timeout or an interrupt as a warning and a task failure as an error, and releases
+  the semaphore only when it was acquired.
 - `PostJpaRepository.existsByUlid` and `CommentJpaRepository.existsByPostUlidAndPath` check that the target still
   exists, in the transaction of the reflection.
 - `AutoAbuseReportJpaStore` takes the post ULID, and the path for a comment, as the strings the event carries, because

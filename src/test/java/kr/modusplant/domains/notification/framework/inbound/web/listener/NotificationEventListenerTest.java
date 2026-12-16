@@ -7,6 +7,7 @@ import kr.modusplant.domains.notification.adapter.controller.NotificationControl
 import kr.modusplant.domains.notification.common.util.domain.aggregate.NotificationTestUtils;
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
 import kr.modusplant.domains.notification.framework.outbound.messaging.FcmSender;
+import kr.modusplant.infrastructure.semaphore.SemaphoreHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,7 @@ class NotificationEventListenerTest implements PostLikeNotificationEventTestUtil
 
     @BeforeEach
     void setUp() {
+        new SemaphoreHolder(notificationSemaphore, mock(Semaphore.class));
         ReflectionTestUtils.setField(notificationEventListener, "timeoutMs", 1000L);
     }
 

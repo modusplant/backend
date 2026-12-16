@@ -35,6 +35,8 @@ parameters.
 **Class Name Suffixes**:
 - `*ErrorCode`: an error code enum (§4)
 - `*Event`: an event of the event-driven architecture; its publisher does not know its consumers
+- `*Holder`: a Spring bean that holds other beans and is the entry point to them; it also exposes a held bean through a
+  static accessor when static code, which cannot receive a bean by injection, needs that bean
 - `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
 - `*Utils`: a static-only class providing a set of static methods, holding no state
 

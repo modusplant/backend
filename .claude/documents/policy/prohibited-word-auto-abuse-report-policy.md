@@ -93,7 +93,8 @@ Two gaps of these rules are accepted:
 - An inspected event is handled asynchronously after the write commits, so a detection neither delays nor rolls back the
   write.
 - The handling runs inside the `adminSemaphore` bulkhead, which the dashboard reflection of abuse reports shares. A
-  detection that times out waiting for the bulkhead is dropped with a warning log and not retried.
+  detection that times out or is interrupted while waiting for the bulkhead is dropped with an error log and not
+  retried.
 - A target that no longer exists gets no auto abuse report.
 
 ---
