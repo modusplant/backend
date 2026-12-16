@@ -1,11 +1,12 @@
 # Prohibited Word Auto Abuse Report Policy
 
-Policy that defines how the matches of user input are scored and decided for auto abuse reporting, and which writes
-publish them.
+Policy that defines how the matches of user input are scored and decided for auto abuse reporting, which writes
+publish them, and how the decision is reflected in auto abuse reports.
 
 Applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`
-(`infrastructure/prohibitedword/ProhibitedWordHolder`), and to the writes of `CommentController` and `PostController`
-that publish an inspected event. No flow calls `detectProhibitedWord`, and no listener handles the inspected events.
+(`infrastructure/prohibitedword/ProhibitedWordHolder`), which the inspected event handlers of
+`ProhibitedWordEventListener` call, and to the writes of `CommentController` and `PostController` that publish an
+inspected event.
 
 ---
 
@@ -14,6 +15,9 @@ that publish an inspected event. No flow calls `detectProhibitedWord`, and no li
 - `.claude/documents/term/text-normalization-term.md` — the original text term (§1)
 - `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary with its severities (§1), the matches
   that the score counts, the line-initial ones included (§2), and the prohibited word and keyword terms (§3)
+- `.claude/documents/policy/abuse-report-policy.md` — the separation of auto abuse reports from abuse reports (§1), the
+  admin decision that the reflection keeps except on an auto-only row it deletes (§2), and the dashboard and auto abuse
+  report terms (§3)
 
 ---
 
@@ -61,7 +65,39 @@ published create without matches and every write of a draft publish nothing.
 
 ---
 
-## 3. Glossary
+## 3. Auto Abuse Report Reflection
+
+### 3.1 Targets and Decision
+
+The title and body of a published post, on create and update, and the content of a comment, on register and update, get
+an auto abuse report when the detection of the write is reportable. Nothing is blocked or given Hidden processing.
+
+A detection is reflected by its outcome and its detection time:
+
+| Detection | Reflection |
+|---|---|
+| Disabled | Writes and deletes nothing |
+| With an earlier detection time than the stored auto abuse report | Dropped |
+| Reportable | Writes or overwrites the auto abuse report and gives the dashboard row auto marking, inserting an auto-only row when the target has no dashboard row |
+| Clean, such as that of a clean re-edit | Deletes the stored auto abuse report, if any, and with it the auto-only row, or gives a dashboard row with abuse reports auto unmarking |
+
+Two gaps of these rules are accepted:
+- An earlier reportable detection written after a clean one is reflected, because the clean one left no auto abuse
+  report to compare with.
+- An older write detected after a newer one overwrites the newer one's result until the next write of the target,
+  because the detection time follows the order of detection, not of the writes.
+
+### 3.2 Timing (`ProhibitedWordEventListener`)
+
+- An inspected event is handled asynchronously after the write commits, so a detection neither delays nor rolls back the
+  write.
+- The handling runs inside the `adminSemaphore` bulkhead, which the dashboard reflection of abuse reports shares. A
+  detection that times out waiting for the bulkhead is dropped with a warning log and not retried.
+- A target that no longer exists gets no auto abuse report.
+
+---
+
+## 4. Glossary
 
 - **Detection**: The process that decides by the score of its matches whether one write gets an auto abuse report
 - **Score limit**: The score at which summing a detection's severities stops
@@ -73,3 +109,7 @@ published create without matches and every write of a draft publish nothing.
   carries the matches of a write, possibly none, to detection
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
+- **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared
+  connection pool
+- **Hidden processing**: Making a whole post or comment invisible to other members, as distinct from masking, which
+  covers only the matched characters

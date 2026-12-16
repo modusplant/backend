@@ -126,12 +126,9 @@ Every step's Claude document changes follow these rules:
 ## 7. Glossary
 
 The abuse report, auto abuse report, dashboard row, auto-only row, detection time, auto marking, and auto unmarking
-terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, and inspected
-event terms in the Glossary of `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
+terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, inspected
+event, bulkhead, and Hidden processing terms in the Glossary of
+`.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
 
-- **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared
-  connection pool
-- **Hidden processing**: Making a whole post or comment invisible to other members, as distinct from masking, which
-  covers only the matched characters
 - **Withdrawal step**: One numbered step of the member withdrawal flow in the data-deletion policy
 - **OB ID**: The ID of an evasion technique in `prohibited-word-auto-abuse-report-reference-obfuscation-coverage.md`

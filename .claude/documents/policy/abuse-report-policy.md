@@ -4,7 +4,7 @@ Policy that defines how reported posts and comments are collected on the abuse-r
 decision on them holds.
 
 Applies to every flow that reports a post or comment for admin review, by an abuse report or an auto abuse report, from
-the write or report that starts it to the admin's review. No flow writes an auto abuse report.
+the write or report that starts it to the admin's review.
 
 ---
 

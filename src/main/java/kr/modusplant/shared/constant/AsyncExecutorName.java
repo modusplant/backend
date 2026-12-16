@@ -15,4 +15,5 @@ public final class AsyncExecutorName {
     public static final String AWS_EXECUTOR = "awsExecutor";
     public static final String REDIS_EXECUTOR = "redisExecutor";
     public static final String JWT_EXECUTOR = "jwtExecutor";
+    public static final String PROHIBITED_WORD_EXECUTOR = "prohibitedWordExecutor";
 }
