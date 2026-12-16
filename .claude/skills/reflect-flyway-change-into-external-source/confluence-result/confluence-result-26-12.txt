@@ -4,3 +4,5 @@
 2026-12-15T23:40:43+09:00	V7.5.11__Add_status_changed_at_to_abuse_report_dashboard.sql	admin-activity
 2026-12-15T23:40:43+09:00	PostAbuseReportDashboardEntity.java	admin-activity
 2026-12-15T23:40:43+09:00	CommentAbuseReportDashboardEntity.java	admin-activity
+2026-12-16T18:56:41+09:00	V7.5.12__Rename_detected_at_to_analyzed_at_in_auto_abuse_report_tables.sql	post
+2026-12-16T18:56:41+09:00	V7.5.12__Rename_detected_at_to_analyzed_at_in_auto_abuse_report_tables.sql	user-activity

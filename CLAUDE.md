@@ -54,8 +54,8 @@ packages:
   - `email-identity` → `domains/account/email/`
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
-- Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `trace`, `web`,
-  `prohibited-word` (all under `infrastructure/<area>/`).
+- Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `semaphore`,
+  `trace`, `web`, `prohibited-word` (all under `infrastructure/<area>/`).
 - Path mapping for the infra whose name differs from its directory name:
   - `prohibited-word` → `infrastructure/prohibitedword/`
 

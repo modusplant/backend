@@ -183,7 +183,7 @@ public class CommentRestController {
                     description = "현재 페이지의 숫자",
                     example = "1"
             )
-            @RequestParam(value = "page", defaultValue = "0")
+            @RequestParam(value = "page", defaultValue = "1")
             int page,
 
             @Parameter(
