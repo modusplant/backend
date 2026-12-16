@@ -13,7 +13,6 @@ built on the existing `ProhibitedWordEngine`.
 
 | Item | Decision |
 |---|---|
-| Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto abuse report depends only on its target, never on abuse reports: every flow that hard-deletes a post or comment deletes its auto abuse reports, and a soft-deleted comment keeps them |
 | Cost | No new container, no external application programming interface (API), no machine learning (ML) runtime, and no new library |
 
@@ -92,7 +91,6 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | — |
 | 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | — |
 
 ---
