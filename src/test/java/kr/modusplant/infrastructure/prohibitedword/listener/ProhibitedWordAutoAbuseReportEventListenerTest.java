@@ -6,6 +6,8 @@ import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.event.CommentProhibitedWordMatchInspectedEventTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.common.util.event.PostProhibitedWordMatchInspectedEventTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordAnalysisResultTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
+import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
@@ -18,6 +20,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -30,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
@@ -105,7 +109,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testPostProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, reportableAnalysisResult);
+        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, reportableAnalysisResult, true);
         verify(adminSemaphore).release();
     }
 
@@ -113,14 +117,15 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     @DisplayName("정상으로 분석된 게시글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenCleanPostEvent_willProcessAction() {
         // given
+        PostProhibitedWordMatchInspectedEvent event = PostProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, List.of(List.of()), false);
         given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(cleanAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(true);
 
         // when
-        prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testPostProhibitedWordMatchInspectedEvent);
+        prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(event);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, cleanAnalysisResult);
+        verify(autoAbuseReportJpaStore).autoReportPostAbuse(TEST_POST_ULID, cleanAnalysisResult, false);
         verify(adminSemaphore).release();
     }
 
@@ -151,7 +156,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
         prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testCommentProhibitedWordMatchInspectedEvent);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, reportableAnalysisResult);
+        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, reportableAnalysisResult, true);
         verify(adminSemaphore).release();
     }
 
@@ -159,14 +164,15 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     @DisplayName("정상으로 분석된 댓글 이벤트로 reflectAutoAbuseReport 호출 시 활동 수행")
     void testReflectAutoAbuseReport_givenCleanCommentEvent_willProcessAction() {
         // given
+        CommentProhibitedWordMatchInspectedEvent event = CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, List.of(List.of()), false);
         given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(cleanAnalysisResult);
         given(commentJpaRepository.existsByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(true);
 
         // when
-        prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testCommentProhibitedWordMatchInspectedEvent);
+        prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(event);
 
         // then
-        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, cleanAnalysisResult);
+        verify(autoAbuseReportJpaStore).autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, cleanAnalysisResult, false);
         verify(adminSemaphore).release();
     }
 
@@ -220,7 +226,7 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
         // given
         given(prohibitedWordHolder.analyzeProhibitedWord(any())).willReturn(reportableAnalysisResult);
         given(postJpaRepository.existsByUlid(TEST_POST_ULID)).willReturn(true);
-        doThrow(new RuntimeException("Fail")).when(autoAbuseReportJpaStore).autoReportPostAbuse(any(), any());
+        doThrow(new RuntimeException("Fail")).when(autoAbuseReportJpaStore).autoReportPostAbuse(any(), any(), anyBoolean());
 
         // when
         assertDoesNotThrow(() -> prohibitedWordAutoAbuseReportEventListener.reflectAutoAbuseReport(testPostProhibitedWordMatchInspectedEvent));

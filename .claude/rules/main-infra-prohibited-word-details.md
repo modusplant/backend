@@ -18,8 +18,8 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
   `maskProhibitedWord` implements
 - `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the score (§1.1) that
-  `ProhibitedWordAnalyzer` implements, and the kill switch (§1.2), reflection (§3), and inspected event term (§4) of
-  `ProhibitedWordAutoAbuseReportEventListener`
+  `ProhibitedWordAnalyzer` implements, and the kill switch (§1.2), reflection (§3), and inspected event and mask
+  character terms (§4) of `ProhibitedWordAutoAbuseReportEventListener`
 
 ---
 
@@ -32,7 +32,8 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
   nickname prohibited word check
 - `ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and reflects the analysis
   through `AutoAbuseReportJpaStore`
-- `AutoAbuseReportJpaStore` — reflects one analysis in the auto abuse report and the dashboard row of its target
+- `AutoAbuseReportJpaStore` — reflects one analysis, and whether the saved text holds a mask character, in the auto abuse
+  report and the dashboard row of its target
 
 ---
 

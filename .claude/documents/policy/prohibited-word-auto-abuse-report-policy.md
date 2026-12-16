@@ -58,13 +58,17 @@ publish an inspected event, and to the post and comment abuse-report dashboard r
 ### 2.1 Comment (`CommentController`)
 
 After the save, a register with matches and every content update publish `CommentProhibitedWordMatchInspectedEvent`
-with the matches of the content, possibly none. A register without matches publishes nothing.
+with the matches of the content, possibly none, and whether the saved content holds a mask character. A register without
+matches publishes nothing.
 
 ### 2.2 Post (`PostController`)
 
-After the save, a published create with matches and every published update publish
-`PostProhibitedWordMatchInspectedEvent` with the matches of the title and the body, one list per text, possibly none. A
-published create without matches and every write of a draft publish nothing.
+After the save, a create with matches and every update publish `PostProhibitedWordMatchInspectedEvent` with the matches
+of the title and the body, one list per text, possibly none, and whether the saved title or body holds a mask character.
+A create without matches publishes nothing.
+
+A draft publishes as a published post does, because masking a draft replaces its prohibited words, so publishing it
+later finds no match of them.
 
 ---
 
@@ -72,18 +76,26 @@ published create without matches and every write of a draft publish nothing.
 
 ### 3.1 Targets and Decision
 
-The title and body of a published post, on create and update, and the content of a comment, on register and update, get
-an auto abuse report when the analysis of the write is reportable. Nothing is blocked or given Hidden processing.
+The title and body of a published post or a draft, on create and update, and the content of a comment, on register and
+update, get an auto abuse report when the analysis of the write is reportable. Nothing is blocked or given Hidden
+processing.
 
-An analysis is reflected by its outcome and its analysis time:
+An analysis is reflected by its analysis time, its outcome, and whether the saved text holds a mask character:
 
 | Analysis | Reflection |
 |---|---|
 | With an earlier analysis time than the stored auto abuse report | Dropped |
 | Reportable | Writes or overwrites the auto abuse report and gives the dashboard row auto marking, inserting an auto-only row when the target has no dashboard row |
-| Clean, such as that of a clean re-edit | Deletes the stored auto abuse report, if any, and with it the auto-only row, or gives a dashboard row with abuse reports auto unmarking |
+| Clean, with a mask character in the saved text | Changes nothing, so a stored auto abuse report keeps its score and analysis time, and its dashboard row stays as it is |
+| Clean, without a mask character in the saved text | Deletes the stored auto abuse report, if any, and with it the auto-only row, or gives a dashboard row with abuse reports auto unmarking |
 
-Two gaps of these rules are accepted:
+The saved text, not the submitted one, decides, because masking also leaves a mask character for a prohibited word that
+the write adds. A mask character keeps the auto abuse report, because saving a masked text again finds no match, so only
+a text without one shows that the author removed the masked words.
+
+Three gaps of these rules are accepted:
+- A mask character that the author typed for another purpose (`3*4`) also keeps a stored auto abuse report. It never
+  creates one.
 - An earlier reportable analysis written after a clean one is reflected, because the clean one left no auto abuse
   report to compare with.
 - An older write analyzed after a newer one overwrites the newer one's result until the next write of the target,
@@ -100,6 +112,8 @@ Two gaps of these rules are accepted:
 
 ### 3.3 Dashboard Display
 
+- The post abuse-report dashboard response carries `isPublished`, read from the post itself, because a dashboard row can
+  belong to a draft.
 - The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`. `autoDetectedAt` is
   the analysis time of the latest reportable analysis, and null on a row without auto marking.
 - `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row.
@@ -114,7 +128,8 @@ Two gaps of these rules are accepted:
 - **Reportable analysis, clean analysis**: An analysis whose score reaches the threshold, or one whose score stays
   below it
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
-  carries the matches of a write, possibly none, to analysis
+  carries the matches of a write, possibly none, and whether its saved text holds a mask character to analysis
+- **Mask character**: `*`, which masking saves in place of a matched prohibited word
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared

@@ -24,9 +24,12 @@ policy document.
 
 ```
 PostController.deletePost / PostAdminEventListener.deletePost
- └→ PostRepository.deletePostAbuseReportByPostId, deletePostAbuseReportDashboardByPostId, and the auto abuse report deletion
-   └→ PostRepositoryJpaAdapter → member domain's repositories, and PostAutoAbuseReportJpaRepository of
-     infrastructure/prohibitedword
+ ├[published post]→ PostRepository.deletePostAbuseReportByPostId and the other published-only deletions
+ └[draft]→ continue
+ ↓
+PostRepository.deletePostAbuseReportDashboardByPostId, then the auto abuse report deletion
+ └→ PostRepositoryJpaAdapter → member domain's repositories, and PostAutoAbuseReportJpaRepository of
+   infrastructure/prohibitedword
 Member withdrawal
  ├→ step 3: ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids
  │ └→ one dsl.batch: post abuse reports, dashboards, and comm_post_auto_abu_rep
@@ -53,10 +56,10 @@ Member withdrawal
 
 | Flow | Change |
 |---|---|
-| Post deletion (published) | Delete `comm_post_auto_abu_rep` with the post's abuse reports and dashboard |
+| Post deletion (published post and draft) | Delete `comm_post_auto_abu_rep` with the post's dashboard, because a draft can have both |
 | Post abuse-report approval | Same steps as post deletion |
 | Comment abuse-report approval | None: `comm_comment_auto_abu_rep` is kept, because the comment is only soft-deleted |
-| Member withdrawal step 3 | Add the published posts' auto abuse reports |
+| Member withdrawal step 3 | Add the auto abuse reports of the published and draft posts, and delete the drafts' dashboards too |
 | Member withdrawal step 4 | Add the in-scope comments' auto abuse reports |
 
 - The new `PostRepository` operation sits next to `deletePostAbuseReportByPostId` and is called at the same sites;
@@ -66,7 +69,7 @@ Member withdrawal
   `ActivitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids` and
   `ActivitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids`, with the same conditions as the
   abuse-report tables, so the rows of other members' targets are kept.
-- Draft deletion deletes no auto abuse report, because drafts are never inspected.
+- Draft deletion archives nothing, but deletes the dashboard and the auto abuse report, because drafts are inspected.
 - Withdrawal step 9 (rows keyed by the member) is unaffected, because the auto abuse report tables have no member
   column.
 

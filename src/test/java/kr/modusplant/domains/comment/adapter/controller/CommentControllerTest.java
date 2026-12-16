@@ -558,6 +558,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         assertThat(inspectedEvent.getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(inspectedEvent.getPath()).isEqualTo("2");
         assertThat(inspectedEvent.getMatches()).isEqualTo(List.of(List.of(testProhibitedWordMatch)));
+        assertThat(inspectedEvent.isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -601,6 +602,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getPath()).isEqualTo("1.2");
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isFalse();
     }
 
     @Test
@@ -626,6 +628,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getPath()).isEqualTo("1.2");
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of(testProhibitedWordMatch)));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test

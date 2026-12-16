@@ -21,6 +21,7 @@ class CommentProhibitedWordMatchInspectedEventTest {
         assertThat(testCommentProhibitedWordMatchInspectedEvent.getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(testCommentProhibitedWordMatchInspectedEvent.getPath()).isEqualTo(TEST_COMMENT_PATH);
         assertThat(testCommentProhibitedWordMatchInspectedEvent.getMatches()).isEqualTo(List.of(List.of(testProhibitedWordMatch)));
+        assertThat(testCommentProhibitedWordMatchInspectedEvent.isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -28,10 +29,11 @@ class CommentProhibitedWordMatchInspectedEventTest {
     void testCreate_givenEmptyMatches_willReturnCommentProhibitedWordMatchInspectedEvent() {
         // given & when
         CommentProhibitedWordMatchInspectedEvent event =
-                CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, List.of(List.of()));
+                CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, List.of(List.of()), false);
 
         // then
         assertThat(event.getMatches()).isEqualTo(List.of(List.of()));
+        assertThat(event.isMaskCharacterPresent()).isFalse();
     }
 
     @Test
@@ -39,7 +41,7 @@ class CommentProhibitedWordMatchInspectedEventTest {
     void testCreate_givenBlankPostUlid_willThrowException() {
         // given & when
         EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                CommentProhibitedWordMatchInspectedEvent.create("", TEST_COMMENT_PATH, List.of(List.of())));
+                CommentProhibitedWordMatchInspectedEvent.create("", TEST_COMMENT_PATH, List.of(List.of()), false));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);
@@ -50,7 +52,7 @@ class CommentProhibitedWordMatchInspectedEventTest {
     void testCreate_givenBlankPath_willThrowException() {
         // given & when
         EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, " ", List.of(List.of())));
+                CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, " ", List.of(List.of()), false));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);

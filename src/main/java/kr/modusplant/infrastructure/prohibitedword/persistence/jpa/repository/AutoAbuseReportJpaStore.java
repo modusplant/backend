@@ -32,7 +32,7 @@ public class AutoAbuseReportJpaStore {
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
-    public void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult) {
+    public void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
         LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postUlid);
         if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getAnalyzedAt().isAfter(analyzedAt)) {
@@ -43,13 +43,14 @@ public class AutoAbuseReportJpaStore {
                     .orElseGet(() -> PostAutoAbuseReportEntity.builder().postUlid(postUlid).build());
             savePostAutoAbuseReport(postAutoAbuseReportEntity, analysisResult, analyzedAt);
             markPostDashboard(postUlid, analyzedAt);
-        } else if (optionalAutoAbuseReportEntity.isPresent()) {
+        } else if (optionalAutoAbuseReportEntity.isPresent() && !isMaskCharacterPresent) {
             postAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeletePostDashboard(postUlid);
         }
     }
 
-    public void autoReportCommentAbuse(String postUlid, String path, ProhibitedWordAnalysisResult analysisResult) {
+    public void autoReportCommentAbuse(String postUlid, String path,
+                                       ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
         LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
                 commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));
@@ -61,7 +62,7 @@ public class AutoAbuseReportJpaStore {
                     .orElseGet(() -> CommentAutoAbuseReportEntity.builder().postUlid(postUlid).path(path).build());
             saveCommentAutoAbuseReport(commentAutoAbuseReportEntity, analysisResult, analyzedAt);
             markCommentDashboard(postUlid, path, analyzedAt);
-        } else if (optionalAutoAbuseReportEntity.isPresent()) {
+        } else if (optionalAutoAbuseReportEntity.isPresent() && !isMaskCharacterPresent) {
             commentAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeleteCommentDashboard(postUlid, path);
         }

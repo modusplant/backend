@@ -15,6 +15,7 @@ public interface PostAbuseReportDashboardReadModelTestUtils {
                     TEST_POST_ULID,
                     TEST_POST_TITLE,
                     TEST_POST_CONTENT_JSON_NODE,
+                    true,
                     TEST_REPORT_SIZE,
                     AbuseReportStatus.UNCHECKED.name(),
                     AbuseReportStatus.UNCHECKED.getValue(),

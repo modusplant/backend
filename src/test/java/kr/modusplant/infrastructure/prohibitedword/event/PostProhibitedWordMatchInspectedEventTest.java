@@ -19,6 +19,7 @@ class PostProhibitedWordMatchInspectedEventTest {
     void testCreate_givenValidParameters_willReturnPostProhibitedWordMatchInspectedEvent() {
         assertThat(testPostProhibitedWordMatchInspectedEvent.getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(testPostProhibitedWordMatchInspectedEvent.getMatches()).isEqualTo(List.of(List.of(testProhibitedWordMatch), List.of()));
+        assertThat(testPostProhibitedWordMatchInspectedEvent.isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -26,10 +27,11 @@ class PostProhibitedWordMatchInspectedEventTest {
     void testCreate_givenEmptyMatches_willReturnPostProhibitedWordMatchInspectedEvent() {
         // given & when
         PostProhibitedWordMatchInspectedEvent event =
-                PostProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, List.of(List.of(), List.of()));
+                PostProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, List.of(List.of(), List.of()), false);
 
         // then
         assertThat(event.getMatches()).isEqualTo(List.of(List.of(), List.of()));
+        assertThat(event.isMaskCharacterPresent()).isFalse();
     }
 
     @Test
@@ -37,7 +39,7 @@ class PostProhibitedWordMatchInspectedEventTest {
     void testCreate_givenBlankPostUlid_willThrowException() {
         // given & when
         EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                PostProhibitedWordMatchInspectedEvent.create("", List.of(List.of(), List.of())));
+                PostProhibitedWordMatchInspectedEvent.create("", List.of(List.of(), List.of()), false));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);

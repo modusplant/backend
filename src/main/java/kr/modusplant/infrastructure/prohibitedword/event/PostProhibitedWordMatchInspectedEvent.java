@@ -15,11 +15,13 @@ import java.util.List;
 public class PostProhibitedWordMatchInspectedEvent {
     private final String postUlid;
     private final List<List<ProhibitedWordMatch>> matches;
+    private final boolean isMaskCharacterPresent;
 
-    public static PostProhibitedWordMatchInspectedEvent create(String postUlid, List<List<ProhibitedWordMatch>> matches) {
+    public static PostProhibitedWordMatchInspectedEvent create(
+            String postUlid, List<List<ProhibitedWordMatch>> matches, boolean isMaskCharacterPresent) {
         if (StringUtils.isBlank(postUlid)) {
             throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "postUlid");
         }
-        return new PostProhibitedWordMatchInspectedEvent(postUlid, matches);
+        return new PostProhibitedWordMatchInspectedEvent(postUlid, matches, isMaskCharacterPresent);
     }
 }

@@ -268,6 +268,27 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
     }
 
     @Test
+    @DisplayName("임시저장 게시글이 있을 때 withdraw로 회원 탈퇴하면서 발행된 게시글만 보관하고 모든 게시글의 관련 데이터 삭제")
+    void testWithdraw_givenDraftPost_willDeleteRelatedRecordsOfAllPostsWhileWithdraw() {
+        // given
+        String draftPostUlid = "DRAFT_POST_ULID";
+        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of(
+                new PostIsPublishedAndContentRecord(TEST_POST_ULID, true, TEST_POST_CONTENT_JSON_NODE),
+                new PostIsPublishedAndContentRecord(draftPostUlid, false, TEST_POST_CONTENT_JSON_NODE)));
+        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
+        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
+        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
+
+        // when
+        memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
+
+        // then
+        verify(activitySubjectPostJooqRepository, times(1))
+                .deleteRelatedRecordsByPostUlids(new String[]{TEST_POST_ULID, draftPostUlid});
+        verify(activitySubjectPostJooqRepository, times(1)).archiveAllByPostUlids(new String[]{TEST_POST_ULID});
+    }
+
+    @Test
     @DisplayName("식물 기록 파일 키가 있을 때 withdraw로 회원 탈퇴하면서 파일 키를 포함해 이미지 삭제 작업 발행")
     void testWithdraw_givenPlantRecordFileKeys_willPublishImagesRemoveTaskWithFileKeysWhileWithdraw() {
         // given

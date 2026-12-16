@@ -9,5 +9,5 @@ import static kr.modusplant.infrastructure.prohibitedword.common.util.model.Proh
 
 public interface PostProhibitedWordMatchInspectedEventTestUtils {
     PostProhibitedWordMatchInspectedEvent testPostProhibitedWordMatchInspectedEvent =
-            PostProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, List.of(List.of(testProhibitedWordMatch), List.of()));
+            PostProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, List.of(List.of(testProhibitedWordMatch), List.of()), true);
 }

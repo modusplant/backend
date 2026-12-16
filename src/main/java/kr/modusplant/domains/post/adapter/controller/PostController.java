@@ -119,9 +119,10 @@ public class PostController {
         }
         PostId savedPostId = postRepository.save(post);
         pendingFileService.untrackPendingFiles(extractFileKeys(postRequest.contentFiles()));
-        if (isPublished && !(titleInspection.matches().isEmpty() && contentTextInspection.matches().isEmpty())) {
+        if (!(titleInspection.matches().isEmpty() && contentTextInspection.matches().isEmpty())) {
             applicationEventPublisher.publishEvent(PostProhibitedWordMatchInspectedEvent.create(
-                    savedPostId.getValue(), List.of(titleInspection.matches(), contentTextInspection.matches())));
+                    savedPostId.getValue(), List.of(titleInspection.matches(), contentTextInspection.matches()),
+                    titleInspection.isMaskCharacterPresent() || contentTextInspection.isMaskCharacterPresent()));
         }
     }
 
@@ -163,10 +164,9 @@ public class PostController {
         List<String> newFileKeys = extractFileKeys(postRequest.contentFiles());
         pendingFileService.untrackPendingFiles(newFileKeys.stream().filter(fileKey -> !oldFileKeys.contains(fileKey)).toList());
         contentDataProcessorPort.deleteFilesWithFileKeys(oldFileKeys.stream().filter(fileKey -> !newFileKeys.contains(fileKey)).toList());
-        if (isPublished) {
-            applicationEventPublisher.publishEvent(PostProhibitedWordMatchInspectedEvent.create(
-                    ulid, List.of(titleInspection.matches(), contentTextInspection.matches())));
-        }
+        applicationEventPublisher.publishEvent(PostProhibitedWordMatchInspectedEvent.create(
+                ulid, List.of(titleInspection.matches(), contentTextInspection.matches()),
+                titleInspection.isMaskCharacterPresent() || contentTextInspection.isMaskCharacterPresent()));
     }
 
     @Transactional
@@ -180,10 +180,10 @@ public class PostController {
             postRepository.deletePostLikeByPostId(post.getPostId());
             postRepository.deletePostBookmarkByPostId(post.getPostId());
             postRepository.deletePostAbuseReportByPostId(post.getPostId());
-            postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
-            postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
             postRepository.deletePostRecentlyViewRecordByPostId(post.getPostId());
         }
+        postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
+        postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
         contentDataProcessorPort.deleteFiles(post.getPostContent().getContent());
         postRepository.delete(post);
     }

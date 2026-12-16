@@ -82,7 +82,8 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
                 codeUnitIndex++;
             }
             int maskedSpanLength = text.codePointCount(maskedSpanStart, codeUnitIndex);
-            maskedText.repeat('*', Math.min(MAXIMUM_MASK_LENGTH, Math.min(keywordLengthSum, maskedSpanLength)));
+            maskedText.repeat(ProhibitedWordInspection.MASK_CHARACTER,
+                    Math.min(MAXIMUM_MASK_LENGTH, Math.min(keywordLengthSum, maskedSpanLength)));
         }
         return maskedText;
     }

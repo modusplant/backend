@@ -129,7 +129,8 @@ public class CommentController {
         );
         if (!contentInspection.matches().isEmpty()) {
             applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                    request.postId(), reservedPath.getValue(), List.of(contentInspection.matches())));
+                    request.postId(), reservedPath.getValue(), List.of(contentInspection.matches()),
+                    contentInspection.isMaskCharacterPresent()));
         }
     }
 
@@ -143,7 +144,8 @@ public class CommentController {
         commandRepository.updateContent(parentPostId, path, CommentContent.create(contentInspection.maskedText()));
 
         applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                request.postId(), request.path(), List.of(contentInspection.matches())));
+                request.postId(), request.path(), List.of(contentInspection.matches()),
+                contentInspection.isMaskCharacterPresent()));
     }
 
     public void delete(String postUlid, String commentPath, UUID authorId) {

@@ -334,6 +334,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
                 prohibitedWordHolder.inspectProhibitedWord("제목").matches(),
                 prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -368,7 +369,13 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
 
         // then
         verify(postRepository).save(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
-        verifyNoInteractions(applicationEventPublisher);
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -423,6 +430,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of(), List.of()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isFalse();
     }
 
     @Test
@@ -511,7 +519,34 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
 
         // then
         verify(postRepository).update(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
-        verifyNoInteractions(applicationEventPublisher);
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
+    }
+
+    @Test
+    @DisplayName("가려진 단어가 남은 임시저장 게시글을 수정하여 발행")
+    void testUpdatePost_givenDraftUpdateRequestWithMaskCharacter_willUpdatePublishedPost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "제목", "** 본문", null, null);
+        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(createDraftPost2()));
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+
+        // when
+        postController.updatePost(TEST_POST_ULID, request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of(), List.of()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -627,6 +662,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository).deletePostAbuseReportByPostId(any(PostId.class));
         verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
         verify(postRepository).delete(any(Post.class));
@@ -651,7 +687,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
         verify(postRepository).delete(any(Post.class));
@@ -676,7 +713,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(null);
         verify(postRepository).delete(any(Post.class));

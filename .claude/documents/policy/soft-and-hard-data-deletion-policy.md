@@ -58,9 +58,9 @@ Every other hard-deleted row is removed without a copy, including:
 ### 2.3 Related-Data Handling per Flow
 
 **Post deletion**:
-- Published post: archived, then its likes, bookmarks, abuse reports, abuse-report dashboard, auto abuse report, and
-  Redis recently-viewed entries are deleted.
-- Draft and published post: its content's S3 files are deleted synchronously, then the post row is deleted.
+- Published post: archived, then its likes, bookmarks, abuse reports, and Redis recently-viewed entries are deleted.
+- Draft and published post: its abuse-report dashboard and auto abuse report are deleted, its content's S3 files are
+  deleted synchronously, then the post row is deleted.
 - The post's comment-choice cache key (`choose:post:{ulid}:comment-path`) is not deleted and expires by its TTL; outside
   member withdrawal, the key is deleted only when a comment-choice transaction rolls back.
 
@@ -82,8 +82,8 @@ transaction. Its auto abuse report is kept, because the comment row stays.
 2. Notifications whose actor or recipient is the member, that target one of the member's published posts or a comment in
    one of them, or that target one of the member's comments are deleted; this runs before posts and comments are
    deleted.
-3. Likes, bookmarks, abuse reports, dashboards, and auto abuse reports of the published posts are deleted, then the
-   published posts are archived.
+3. Likes, bookmarks, abuse reports, dashboards, and auto abuse reports of the published and draft posts are deleted,
+   then the published posts are archived.
 4. Likes, abuse reports, dashboards, and auto abuse reports of the comments in scope are deleted, then those comments
    are archived.
 5. The comments in scope are deleted, then every post (published and draft) of the member.

@@ -65,7 +65,8 @@ public class ProhibitedWordAutoAbuseReportEventListener {
                             log.warn("[Prohibited Word] 게시글이 없어 자동 신고 반영 스킵 - postUlid = {}", event.getPostUlid());
                             return;
                         }
-                        autoAbuseReportJpaStore.autoReportPostAbuse(event.getPostUlid(), analysisResult);
+                        autoAbuseReportJpaStore.autoReportPostAbuse(
+                                event.getPostUlid(), analysisResult, event.isMaskCharacterPresent());
                     });
                 },
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
@@ -87,7 +88,8 @@ public class ProhibitedWordAutoAbuseReportEventListener {
                                     event.getPostUlid(), event.getPath());
                             return;
                         }
-                        autoAbuseReportJpaStore.autoReportCommentAbuse(event.getPostUlid(), event.getPath(), analysisResult);
+                        autoAbuseReportJpaStore.autoReportCommentAbuse(
+                                event.getPostUlid(), event.getPath(), analysisResult, event.isMaskCharacterPresent());
                     });
                 },
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,

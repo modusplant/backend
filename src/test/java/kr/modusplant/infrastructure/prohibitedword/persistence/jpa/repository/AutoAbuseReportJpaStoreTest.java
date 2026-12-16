@@ -237,6 +237,58 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertThat(dashboard.getAutoDetectedAt()).isNull();
         }
 
+        @ParameterizedTest
+        @EnumSource(AbuseReportStatus.class)
+        @DisplayName("자동 전용 행이 있을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
+            // given
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
+            changeStatus(status);
+            int score = findAutoAbuseReport().getScore();
+
+            // when
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport().getScore()).isEqualTo(score);
+            assertThat(findAutoAbuseReport().getAnalyzedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+            PostAbuseReportDashboardEntity dashboard = findDashboard();
+            assertThat(dashboard.getReportCount()).isZero();
+            assertThat(dashboard.getStatus()).isEqualTo(status);
+            assertThat(dashboard.getIsAutoDetected()).isTrue();
+            assertThat(dashboard.getAutoDetectedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+        }
+
+        @ParameterizedTest
+        @EnumSource(AbuseReportStatus.class)
+        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
+            // given
+            persistReportedDashboard(status);
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
+
+            // when
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport().getAnalyzedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+            PostAbuseReportDashboardEntity dashboard = findDashboard();
+            assertReportedFieldsUnchanged(dashboard, status);
+            assertThat(dashboard.getIsAutoDetected()).isTrue();
+            assertThat(dashboard.getAutoDetectedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+        }
+
+        @Test
+        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndNoAutoAbuseReport_willProcessAction() {
+            // given & when
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport()).isNull();
+            assertThat(findDashboard()).isNull();
+        }
+
         @Test
         @DisplayName("자동 신고가 있을 때 deleteByPostUlid 호출 시 활동 수행")
         void testDeleteByPostUlid_givenAutoAbuseReport_willProcessAction() {
@@ -253,7 +305,11 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         private void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult) {
-            autoAbuseReportJpaStore.autoReportPostAbuse(postUlid, analysisResult);
+            autoReportPostAbuse(postUlid, analysisResult, false);
+        }
+
+        private void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
+            autoAbuseReportJpaStore.autoReportPostAbuse(postUlid, analysisResult, isMaskCharacterPresent);
             entityManager.flush();
             entityManager.clear();
         }
@@ -436,8 +492,64 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertThat(dashboard.getAutoDetectedAt()).isNull();
         }
 
+        @ParameterizedTest
+        @EnumSource(AbuseReportStatus.class)
+        @DisplayName("자동 전용 행이 있을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
+            // given
+            autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
+            changeStatus(status);
+            int score = findAutoAbuseReport().getScore();
+
+            // when
+            autoReportCommentAbuse(createCleanProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport().getScore()).isEqualTo(score);
+            assertThat(findAutoAbuseReport().getAnalyzedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+            CommentAbuseReportDashboardEntity dashboard = findDashboard();
+            assertThat(dashboard.getReportCount()).isZero();
+            assertThat(dashboard.getStatus()).isEqualTo(status);
+            assertThat(dashboard.getIsAutoDetected()).isTrue();
+            assertThat(dashboard.getAutoDetectedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+        }
+
+        @ParameterizedTest
+        @EnumSource(AbuseReportStatus.class)
+        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
+            // given
+            persistReportedDashboard(status);
+            autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
+
+            // when
+            autoReportCommentAbuse(createCleanProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport().getAnalyzedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+            CommentAbuseReportDashboardEntity dashboard = findDashboard();
+            assertReportedFieldsUnchanged(dashboard, status);
+            assertThat(dashboard.getIsAutoDetected()).isTrue();
+            assertThat(dashboard.getAutoDetectedAt()).isEqualTo(TEST_REPORT_ANALYZED_AT);
+        }
+
+        @Test
+        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndNoAutoAbuseReport_willProcessAction() {
+            // given & when
+            autoReportCommentAbuse(createCleanProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT), true);
+
+            // then
+            assertThat(findAutoAbuseReport()).isNull();
+            assertThat(findDashboard()).isNull();
+        }
+
         private void autoReportCommentAbuse(ProhibitedWordAnalysisResult analysisResult) {
-            autoAbuseReportJpaStore.autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, analysisResult);
+            autoReportCommentAbuse(analysisResult, false);
+        }
+
+        private void autoReportCommentAbuse(ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
+            autoAbuseReportJpaStore.autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, analysisResult, isMaskCharacterPresent);
             entityManager.flush();
             entityManager.clear();
         }

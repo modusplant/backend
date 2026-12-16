@@ -10,5 +10,5 @@ import static kr.modusplant.infrastructure.prohibitedword.common.util.model.Proh
 
 public interface CommentProhibitedWordMatchInspectedEventTestUtils {
     CommentProhibitedWordMatchInspectedEvent testCommentProhibitedWordMatchInspectedEvent =
-            CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, List.of(List.of(testProhibitedWordMatch)));
+            CommentProhibitedWordMatchInspectedEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, List.of(List.of(testProhibitedWordMatch)), true);
 }

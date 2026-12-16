@@ -24,7 +24,7 @@ Non-goals: auto abuse reports on profile introductions, admin notifications.
 
 ### 3.1 End-to-End Flow
 
-From a published write to an auto-detected dashboard row:
+From a write to an auto-detected dashboard row:
 
 ```
 PostController.createPost/updatePost ┐
@@ -32,9 +32,9 @@ CommentController.register/updateContent ┴→ ProhibitedWordHolder.inspectProh
  # the write saves the masked text in place of the submitted text
  ↓
 PostController / CommentController after the save, by the matches of the write's texts
- ├[published post or comment, with matches or by an update]→ PostProhibitedWordMatchInspectedEvent /
- │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty)
- └[draft, or create or register without matches]→ stop
+ ├[with matches or by an update]→ PostProhibitedWordMatchInspectedEvent /
+ │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty; whether the saved text holds `*`)
+ └[create or register without matches]→ stop
  ↓ @Async("prohibitedWordExecutor") @TransactionalEventListener(AFTER_COMMIT)
 ProhibitedWordAutoAbuseReportEventListener # registered only while the kill switch is on
  ├[not registered]→ stop
@@ -44,9 +44,12 @@ ProhibitedWordHolder.analyzeProhibitedWord(event's matches) → ProhibitedWordAn
  # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
  # dated by the analysis time
  ↓ in one transaction, if the target still exists
-AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, analysis result) # reflect rules
+AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, analysis result, mask presence)
+ # reflect rules
  ├[reportable]→ auto abuse report row written, dashboard row given auto marking
- └[clean]→ auto abuse report row deleted, dashboard row given auto unmarking or deleted if auto-only
+ ├[clean, `*` in the saved text]→ stop # the stored auto abuse report and dashboard row stay
+ └[clean, no `*` in the saved text]→ auto abuse report row deleted, dashboard row given auto unmarking or deleted if
+   auto-only
 ```
 
 - Analysis runs after the write commits, so the write path gains no latency and an analysis failure never rolls back a
@@ -54,9 +57,10 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, an
 - The engine matches each text once: the matches that masking finds travel in the event, so analysis only scores them
   and never rescans the text.
 - One inspected event per target type carries the write's matches, empty or not, because analysis treats a score
-  below the threshold and no matches alike as clean, and a clean analysis lets a re-edit remove the earlier auto
-  abuse report. A create or register without matches publishes nothing, because its target holds no auto abuse report
-  yet.
+  below the threshold and no matches alike as clean, and a clean analysis lets a re-edit that leaves no mask remove
+  the earlier auto abuse report. A create or register without matches publishes nothing, because its target holds no
+  auto abuse report yet.
+- Drafts are inspected like published posts, because masking replaces their prohibited words before they are published.
 - The handlers share the `adminSemaphore` bulkhead and its timeout with the dashboard reflection of abuse reports. In
   every profile the connection sizes of the API and the bulkheads add up to the allowed connection size, so a bulkhead
   of their own would take connections from the others.
@@ -113,7 +117,7 @@ Every step's Claude document changes follow these rules:
 
 The abuse report, auto abuse report, dashboard row, auto-only row, analysis time, auto marking, and auto unmarking
 terms are defined in `.claude/documents/term/prohibited-word-abuse-report-term.md` §1, and the published post, draft,
-inspected event, and bulkhead terms in the Glossary of
+inspected event, mask character, and bulkhead terms in the Glossary of
 `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
 
 - **Withdrawal step**: One numbered step of the member withdrawal flow in the data-deletion policy

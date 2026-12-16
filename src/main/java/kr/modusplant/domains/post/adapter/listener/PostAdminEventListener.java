@@ -37,10 +37,10 @@ public class PostAdminEventListener {
             postRepository.deletePostLikeByPostId(post.getPostId());
             postRepository.deletePostBookmarkByPostId(post.getPostId());
             postRepository.deletePostAbuseReportByPostId(post.getPostId());
-            postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
-            postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
             postRepository.deletePostRecentlyViewRecordByPostId(post.getPostId());
         }
+        postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
+        postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
         contentDataProcessorPort.deleteFiles(post.getPostContent().getContent());
         postRepository.delete(post);
     }
