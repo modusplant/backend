@@ -18,6 +18,7 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategor
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.supers.PostJpaMapper;
 import kr.modusplant.domains.post.framework.outbound.redis.PostRecentlyViewRedisRepository;
 import kr.modusplant.domains.post.framework.outbound.redis.PostViewCountRedisRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.PostAutoAbuseReportJpaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -43,9 +44,10 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
     private final PostBookmarkJpaRepository postBookmarkJpaRepository = Mockito.mock(PostBookmarkJpaRepository.class);
     private final PostAbuseReportJpaRepository postAbuseReportJpaRepository = Mockito.mock(PostAbuseReportJpaRepository.class);
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository = Mockito.mock(PostAbuseReportDashboardJpaRepository.class);
+    private final PostAutoAbuseReportJpaRepository postAutoAbuseReportJpaRepository = Mockito.mock(PostAutoAbuseReportJpaRepository.class);
     private final PostRecentlyViewRedisRepository postRecentlyViewRedisRepository = Mockito.mock(PostRecentlyViewRedisRepository.class);
     private final PostRepositoryJpaAdapter postRepositoryJpaAdapter = new PostRepositoryJpaAdapter(
-            postJpaMapper, postJpaRepository, authorJpaRepository, primaryCategoryJpaRepository, secondaryCategoryJpaRepository, postViewCountRedisRepository,postLikeJpaRepository,postBookmarkJpaRepository,postAbuseReportJpaRepository,postAbuseReportDashboardJpaRepository,postRecentlyViewRedisRepository
+            postJpaMapper, postJpaRepository, authorJpaRepository, primaryCategoryJpaRepository, secondaryCategoryJpaRepository, postViewCountRedisRepository,postLikeJpaRepository,postBookmarkJpaRepository,postAbuseReportJpaRepository,postAbuseReportDashboardJpaRepository,postAutoAbuseReportJpaRepository,postRecentlyViewRedisRepository
     );
 
     @Test

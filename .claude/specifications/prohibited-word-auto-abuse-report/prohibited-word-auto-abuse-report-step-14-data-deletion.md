@@ -43,6 +43,7 @@ Member withdrawal
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §2.2 | The auto abuse reports are listed with the abuse reports |
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §2.3 | The auto abuse reports are named in post deletion and withdrawal steps 3 and 4; comment abuse-report approval keeps them |
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §5 Known Issues | The auto abuse report entry is removed, with the section when no entry is left, after which Glossary becomes §5 |
+| `documents/policy/soft-and-hard-data-deletion-policy.md` | Glossary | The auto abuse report term is defined |
 
 ---
 

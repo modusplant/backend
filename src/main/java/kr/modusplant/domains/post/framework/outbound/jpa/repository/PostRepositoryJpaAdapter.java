@@ -16,6 +16,7 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.supers.PostJpaMa
 import kr.modusplant.domains.post.framework.outbound.redis.PostRecentlyViewRedisRepository;
 import kr.modusplant.domains.post.framework.outbound.redis.PostViewCountRedisRepository;
 import kr.modusplant.domains.post.usecase.port.repository.PostRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.PostAutoAbuseReportJpaRepository;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -37,6 +38,7 @@ public class PostRepositoryJpaAdapter implements PostRepository {
     private final PostBookmarkJpaRepository postBookmarkJpaRepository;
     private final PostAbuseReportJpaRepository postAbuseReportJpaRepository;
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
+    private final PostAutoAbuseReportJpaRepository postAutoAbuseReportJpaRepository;
     private final PostRecentlyViewRedisRepository postRecentlyViewRedisRepository;
 
     @Override
@@ -122,6 +124,11 @@ public class PostRepositoryJpaAdapter implements PostRepository {
     @Override
     public void deletePostAbuseReportDashboardByPostId(PostId postId) {
         postAbuseReportDashboardJpaRepository.deleteByPostUlid(postId.getValue());
+    }
+
+    @Override
+    public void deletePostAutoAbuseReportByPostId(PostId postId) {
+        postAutoAbuseReportJpaRepository.deleteByPostUlid(postId.getValue());
     }
 
     @Override

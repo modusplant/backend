@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PostAutoAbuseReportJpaRepository extends JpaRepository<PostAutoAbuseReportEntity, String> {
+    void deleteByPostUlid(String postUlid);
 }

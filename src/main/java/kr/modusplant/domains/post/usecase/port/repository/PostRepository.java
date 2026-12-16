@@ -27,6 +27,8 @@ public interface PostRepository {
 
     void deletePostAbuseReportDashboardByPostId(PostId postId);
 
+    void deletePostAutoAbuseReportByPostId(PostId postId);
+
     void deletePostRecentlyViewRecordByPostId(PostId postId);
 
 }

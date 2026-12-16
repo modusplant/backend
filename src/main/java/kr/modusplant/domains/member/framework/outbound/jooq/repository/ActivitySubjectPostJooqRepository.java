@@ -60,7 +60,10 @@ public class ActivitySubjectPostJooqRepository {
                         .where(COMM_POST_ABU_REP.POST_ULID.eq(any(publishedPostUlids))),
 
                 dsl.deleteFrom(COMM_POST_ABUSE_REPORT_DASHBOARD)
-                        .where(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(any(publishedPostUlids)))
+                        .where(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(any(publishedPostUlids))),
+
+                dsl.deleteFrom(COMM_POST_AUTO_ABU_REP)
+                        .where(COMM_POST_AUTO_ABU_REP.POST_ULID.eq(any(publishedPostUlids)))
         ).execute();
     }
 

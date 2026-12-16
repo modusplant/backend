@@ -181,6 +181,7 @@ public class PostController {
             postRepository.deletePostBookmarkByPostId(post.getPostId());
             postRepository.deletePostAbuseReportByPostId(post.getPostId());
             postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
+            postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
             postRepository.deletePostRecentlyViewRecordByPostId(post.getPostId());
         }
         contentDataProcessorPort.deleteFiles(post.getPostContent().getContent());
