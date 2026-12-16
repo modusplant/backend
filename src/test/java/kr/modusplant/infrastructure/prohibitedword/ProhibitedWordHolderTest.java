@@ -4,7 +4,6 @@ import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHol
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
-import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +22,7 @@ class ProhibitedWordHolderTest {
     private final ProhibitedWordHolder prohibitedWordHolder = ProhibitedWordHolderTestUtils.createProhibitedWordHolder();
     private final ProhibitedWordEngine prohibitedWordEngine = mock(ProhibitedWordEngine.class);
     private final ProhibitedWordHolder engineMockedHolder = new ProhibitedWordHolder(
-            prohibitedWordEngine, new ProhibitedWordAutoAbuseReportProperties(true, 3, 30));
+            prohibitedWordEngine, mock(ProhibitedWordScorer.class));
 
     @Test
     @DisplayName("구분 문자가 끼어든 금지된 말 포함 문자열로 문자열 반환")
@@ -315,7 +314,7 @@ class ProhibitedWordHolderTest {
         ProhibitedWordDetectionResult result = prohibitedWordHolder.detectProhibitedWord(List.of(List.of(testProhibitedWordMatch)));
 
         // then
-        assertThat(result.getScore()).isEqualTo(2);
+        assertThat(result.score()).isEqualTo(2);
         assertThat(result.isReportable()).isFalse();
     }
 }

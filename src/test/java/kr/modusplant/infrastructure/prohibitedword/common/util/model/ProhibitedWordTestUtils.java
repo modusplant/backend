@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword.common.util.model;
 
+import kr.modusplant.infrastructure.prohibitedword.enums.ProhibitedWordScript;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordScript;
 import kr.modusplant.shared.enums.ProhibitedWordType;
 
 public interface ProhibitedWordTestUtils {

@@ -1,5 +1,7 @@
-package kr.modusplant.infrastructure.prohibitedword.model;
+package kr.modusplant.infrastructure.prohibitedword;
 
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,43 +16,44 @@ import static kr.modusplant.infrastructure.prohibitedword.common.util.model.Proh
 import static kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordTestUtils.testProhibitedWord;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ProhibitedWordDetectionResultTest {
-    private final ProhibitedWordAutoAbuseReportProperties properties = new ProhibitedWordAutoAbuseReportProperties(true, 3, 5);
+class ProhibitedWordScorerTest {
+    private final ProhibitedWordScorer prohibitedWordScorer =
+            new ProhibitedWordScorer(new ProhibitedWordAutoAbuseReportProperties(true, 3, 5));
 
     @Test
     @DisplayName("임계값 미만 점수로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenScoreBelowThreshold_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenScoreBelowThreshold_willReturnProhibitedWordDetectionResult() {
         // given
         List<ProhibitedWordMatch> matches = List.of(new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of(matches));
 
         // then
-        assertThat(result.getScore()).isEqualTo(2);
+        assertThat(result.score()).isEqualTo(2);
         assertThat(result.isReportable()).isFalse();
-        assertThat(result.getMatches()).isEqualTo(List.of(matches));
+        assertThat(result.matches()).isEqualTo(List.of(matches));
     }
 
     @Test
     @DisplayName("임계값 이상 점수로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenScoreAtThreshold_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenScoreAtThreshold_willReturnProhibitedWordDetectionResult() {
         // given
         List<ProhibitedWordMatch> matches = List.of(
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2),
                 new ProhibitedWordMatch(testMildProhibitedWord, "바보", LIGHT, 3, 5));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of(matches));
 
         // then
-        assertThat(result.getScore()).isEqualTo(3);
+        assertThat(result.score()).isEqualTo(3);
         assertThat(result.isReportable()).isTrue();
     }
 
     @Test
     @DisplayName("같은 위치의 중복 일치로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenDuplicateOccurrences_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenDuplicateOccurrences_willReturnProhibitedWordDetectionResult() {
         // given
         List<ProhibitedWordMatch> matches = List.of(
                 new ProhibitedWordMatch(testMildProhibitedWord, "시발", LIGHT, 0, 2),
@@ -58,16 +61,16 @@ class ProhibitedWordDetectionResultTest {
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of(matches));
 
         // then
-        assertThat(result.getScore()).isEqualTo(2);
+        assertThat(result.score()).isEqualTo(2);
         assertThat(result.isReportable()).isFalse();
     }
 
     @Test
     @DisplayName("점수 상한 초과로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenScoreAboveLimit_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenScoreAboveLimit_willReturnProhibitedWordDetectionResult() {
         // given
         List<ProhibitedWordMatch> matches = List.of(
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2),
@@ -76,27 +79,27 @@ class ProhibitedWordDetectionResultTest {
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 9, 11));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of(matches));
 
         // then
-        assertThat(result.getScore()).isEqualTo(5);
+        assertThat(result.score()).isEqualTo(5);
         assertThat(result.isReportable()).isTrue();
     }
 
     @Test
     @DisplayName("일치 없음으로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenNoMatches_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenNoMatches_willReturnProhibitedWordDetectionResult() {
         // given & when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of());
 
         // then
-        assertThat(result.getScore()).isZero();
+        assertThat(result.score()).isZero();
         assertThat(result.isReportable()).isFalse();
     }
 
     @Test
     @DisplayName("고정된 현재 시각으로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenFixedCurrentTime_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenFixedCurrentTime_willReturnProhibitedWordDetectionResult() {
         // given
         LocalDateTime currentTime = LocalDateTime.of(2026, 4, 30, 6, 0);
 
@@ -104,25 +107,25 @@ class ProhibitedWordDetectionResultTest {
         ProhibitedWordDetectionResult result;
         try (MockedStatic<LocalDateTime> mockedTime = Mockito.mockStatic(LocalDateTime.class)) {
             mockedTime.when(LocalDateTime::now).thenReturn(currentTime);
-            result = ProhibitedWordDetectionResult.of(List.of(), properties);
+            result = prohibitedWordScorer.score(List.of());
         }
 
         // then
-        assertThat(result.getDetectedAt()).isEqualTo(currentTime);
+        assertThat(result.detectedAt()).isEqualTo(currentTime);
     }
 
     @Test
     @DisplayName("다른 텍스트의 같은 위치 일치로 ProhibitedWordDetectionResult 반환")
-    void testOf_givenSameOccurrenceInDifferentTexts_willReturnProhibitedWordDetectionResult() {
+    void testScore_givenSameOccurrenceInDifferentTexts_willReturnProhibitedWordDetectionResult() {
         // given
         List<ProhibitedWordMatch> matches = List.of(new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches, matches), properties);
+        ProhibitedWordDetectionResult result = prohibitedWordScorer.score(List.of(matches, matches));
 
         // then
-        assertThat(result.getScore()).isEqualTo(4);
+        assertThat(result.score()).isEqualTo(4);
         assertThat(result.isReportable()).isTrue();
-        assertThat(result.getMatches()).isEqualTo(List.of(matches, matches));
+        assertThat(result.matches()).isEqualTo(List.of(matches, matches));
     }
 }

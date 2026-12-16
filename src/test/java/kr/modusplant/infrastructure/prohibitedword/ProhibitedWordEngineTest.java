@@ -5,6 +5,7 @@ import kr.modusplant.infrastructure.config.exception.ConfigurationException;
 import kr.modusplant.infrastructure.config.exception.enums.ConfigurationErrorCode;
 import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
 import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordMatchTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.enums.ProhibitedWordScript;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.enums.ProhibitedWordType;

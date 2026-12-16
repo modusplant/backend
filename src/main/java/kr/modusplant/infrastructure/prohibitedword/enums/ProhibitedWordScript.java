@@ -1,4 +1,4 @@
-package kr.modusplant.infrastructure.prohibitedword;
+package kr.modusplant.infrastructure.prohibitedword.enums;
 
 import com.ibm.icu.lang.UScript;
 

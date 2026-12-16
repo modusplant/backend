@@ -13,6 +13,7 @@ import kr.modusplant.infrastructure.normalization.view.AggressivelyNormalizedVie
 import kr.modusplant.infrastructure.normalization.view.LightlyNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.SyllableNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.supers.TextNormalizedView;
+import kr.modusplant.infrastructure.prohibitedword.enums.ProhibitedWordScript;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import org.apache.commons.lang3.StringUtils;

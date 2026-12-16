@@ -33,7 +33,7 @@ public class AutoAbuseReportJpaStore {
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
     public void autoReportPostAbuse(String postUlid, ProhibitedWordDetectionResult detectionResult) {
-        LocalDateTime detectedAt = detectionResult.getDetectedAt();
+        LocalDateTime detectedAt = detectionResult.detectedAt();
         Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postUlid);
         if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
             return;
@@ -50,7 +50,7 @@ public class AutoAbuseReportJpaStore {
     }
 
     public void autoReportCommentAbuse(String postUlid, String path, ProhibitedWordDetectionResult detectionResult) {
-        LocalDateTime detectedAt = detectionResult.getDetectedAt();
+        LocalDateTime detectedAt = detectionResult.detectedAt();
         Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
                 commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));
         if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
@@ -69,15 +69,15 @@ public class AutoAbuseReportJpaStore {
 
     private void savePostAutoAbuseReport(PostAutoAbuseReportEntity postAutoAbuseReportEntity,
                                          ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.getMatches());
-        postAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.getScore(), matchedWords, detectedAt);
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.matches());
+        postAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.score(), matchedWords, detectedAt);
         postAutoAbuseReportJpaRepository.save(postAutoAbuseReportEntity);
     }
 
     private void saveCommentAutoAbuseReport(CommentAutoAbuseReportEntity commentAutoAbuseReportEntity,
                                             ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.getMatches());
-        commentAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.getScore(), matchedWords, detectedAt);
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.matches());
+        commentAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.score(), matchedWords, detectedAt);
         commentAutoAbuseReportJpaRepository.save(commentAutoAbuseReportEntity);
     }
 

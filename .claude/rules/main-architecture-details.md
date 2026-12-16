@@ -188,8 +188,12 @@ Every path is relative to the directory of an infra (`infrastructure/<area>/`).
 its classes into one directory per kind of class, named after that kind (e.g. `listener/` for event listeners, `model/`
 for data models, `service/` for services).
 
-**Infra Root Placement** — the only class of a layer may sit directly in the directory of its infra instead of its
-layer's directory, if its name is the area name plus the suffix of its kind (e.g. `<Area>RestController`).
+**Infra Root Placement** — a class may sit directly in the directory of its infra instead of a layer's directory in
+either of these cases:
+- It is the only class of its layer in the infra, and its name is the area name plus the suffix of its kind (e.g.
+  `<Area>RestController`).
+- It belongs to no existing layer, that is, no infra has a directory for its kind of class, and its name starts with the
+  area name (e.g. `<Area>Engine`).
 
 **Single-Layer Infra** — an infra whose own name is a kind of class (`advice`, `aop`, `config`) holds the classes of
 that kind directly, or grouped by concern (e.g. `aop/logging/`).
