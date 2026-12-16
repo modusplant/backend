@@ -1,5 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
+import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;

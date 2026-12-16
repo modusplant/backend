@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword.common.util;
 
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAutoAbuseReportProperties;
+import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
 import org.mockito.MockedStatic;

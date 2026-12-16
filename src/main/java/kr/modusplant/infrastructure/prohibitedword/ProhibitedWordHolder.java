@@ -1,6 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.normalization.TextNormalizationType;
+import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.shared.kernel.inspector.ProhibitedWordInspector;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;

@@ -1,4 +1,4 @@
-package kr.modusplant.infrastructure.prohibitedword;
+package kr.modusplant.infrastructure.prohibitedword.property;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;

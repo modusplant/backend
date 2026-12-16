@@ -1,5 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
+import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
