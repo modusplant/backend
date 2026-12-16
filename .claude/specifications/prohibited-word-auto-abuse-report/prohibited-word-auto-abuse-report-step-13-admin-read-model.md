@@ -39,7 +39,7 @@ MemberAdminRestController (dashboard list, dismiss, approve)
 
 **From step 12** (§3.3.1): The auto abuse report policy names the abuse-report policy, which defines the dashboard
 terms, as a parent. Its §3 Auto Abuse Report Reflection holds §3.1 Targets and Decision and §3.2 Timing
-(`MemberEventListener`), and §4 is its Glossary.
+(`ProhibitedWordEventListener`), and §4 is its Glossary.
 
 ---
 

@@ -38,8 +38,8 @@ PostController / CommentController after the save, by the matches of the write's
  ├[published post or comment, with matches or by an update]→ PostProhibitedWordMatchInspectedEvent /
  │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty)
  └[draft, or create or register without matches]→ stop
- ↓ @Async("memberDomainExecutor") @TransactionalEventListener(AFTER_COMMIT)
-MemberEventListener.reflectAutoAbuseReport per event, inside acquireAndProcess
+ ↓ @Async("prohibitedWordExecutor") @TransactionalEventListener(AFTER_COMMIT)
+ProhibitedWordEventListener.reflectAutoAbuseReport per event, inside the adminSemaphore bulkhead
  ↓
 ProhibitedWordHolder.detectProhibitedWord(event's matches)
  ├[kill switch off]→ ProhibitedWordDetectionResult.DISABLED → stop
@@ -60,23 +60,20 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, de
   below the threshold and no matches alike as clean, and a clean detection lets a re-edit remove the earlier auto
   abuse report. A create or register without matches publishes nothing, because its target holds no auto abuse report
   yet.
-- The handlers are added to `MemberEventListener` and run inside its private `acquireAndProcess` bulkhead, so auto
-  abuse reporting shares the `adminSemaphore` and its timeout; a separate listener class could inject the semaphore,
-  but would have to duplicate that private method to share the bulkhead.
+- The handlers share the `adminSemaphore` bulkhead and its timeout with the dashboard reflection of abuse reports. In
+  every profile the connection sizes of the API and the bulkheads add up to the allowed connection size, so a bulkhead
+  of their own would take connections from the others.
   A detection skipped by a bulkhead timeout is dropped with a warning log and not retried, the same as every other task
   behind that bulkhead.
 
 ### 3.2 Package Structure
 
-Packages are relative to `src/main/java/kr/modusplant/`. Classes marked `existing` are changed; every other class is
-new.
+Packages are relative to `src/main/java/kr/modusplant/`, and every listed class is new.
 
-- `domains/member/adapter/listener/`
-  - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto abuse report
-
-- `infrastructure/prohibitedword/` owns auto abuse reports, because the server writes them by policy, not a member by
-  an activity. The member domain owns the dashboards, which also collect the abuse reports of members. The post and
-  comment domains only publish events, as they already do for `CommentRegisterEvent`.
+- `infrastructure/prohibitedword/` owns auto abuse reports from detection to storage, because the server writes them by
+  policy, not a member by an activity. The member domain owns the dashboards, which also collect the abuse reports of
+  members. The post and comment domains only publish events, as they already do for `CommentRegisterEvent`.
+  - `ProhibitedWordEventListener` — detects the matches of an inspected event and reflects the auto abuse report
 
 ### 3.3 Implementation-Wide Changes
 
