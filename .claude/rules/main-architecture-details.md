@@ -27,7 +27,7 @@ an interface in the same directory that exists only to be its supertype
 
 **Spring Bean** — receives its dependencies through its constructor: Lombok `@RequiredArgsConstructor` over `final`
 fields, or a handwritten constructor when a parameter carries `@Qualifier` or the constructor derives a field from its
-parameters.
+parameters. Only a property value may instead be injected directly into a non-`final` field with `@Value`.
 
 **Static-Only Class** (constants, helpers) — `final` with a `private` constructor, handwritten or
 `@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
