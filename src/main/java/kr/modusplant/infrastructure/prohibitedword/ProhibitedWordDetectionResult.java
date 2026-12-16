@@ -11,13 +11,13 @@ import java.util.Map;
 public final class ProhibitedWordDetectionResult {
     public static final ProhibitedWordDetectionResult DISABLED = new ProhibitedWordDetectionResult(List.of(), 0, false, true, null);
 
-    private final List<ProhibitedWordMatch> matches;
+    private final List<List<ProhibitedWordMatch>> matches;
     private final int score;
     private final boolean isReportable;
     private final boolean isDisabled;
     private final LocalDateTime detectedAt;
 
-    private ProhibitedWordDetectionResult(List<ProhibitedWordMatch> matches, int score, boolean isReportable, boolean isDisabled, LocalDateTime detectedAt) {
+    private ProhibitedWordDetectionResult(List<List<ProhibitedWordMatch>> matches, int score, boolean isReportable, boolean isDisabled, LocalDateTime detectedAt) {
         this.matches = matches;
         this.score = score;
         this.isReportable = isReportable;
@@ -25,13 +25,15 @@ public final class ProhibitedWordDetectionResult {
         this.detectedAt = detectedAt;
     }
 
-    public static ProhibitedWordDetectionResult of(List<ProhibitedWordMatch> matches,
+    public static ProhibitedWordDetectionResult of(List<List<ProhibitedWordMatch>> matches,
                                              ProhibitedWordAutoAbuseReportProperties properties) {
         Map<MatchedOccurrence, Integer> occurrenceSeverityMap = new LinkedHashMap<>();
-        for (ProhibitedWordMatch match : matches) {
-            occurrenceSeverityMap.merge(
-                    new MatchedOccurrence(match.keyword(), match.originalStart(), match.originalEnd()),
-                    match.prohibitedWord().severity(), Math::max);
+        for (int textIndex = 0; textIndex < matches.size(); textIndex++) {
+            for (ProhibitedWordMatch match : matches.get(textIndex)) {
+                occurrenceSeverityMap.merge(
+                        new MatchedOccurrence(textIndex, match.keyword(), match.originalStart(), match.originalEnd()),
+                        match.prohibitedWord().severity(), Math::max);
+            }
         }
         int score = 0;
         for (int severity : occurrenceSeverityMap.values()) {
@@ -43,9 +45,10 @@ public final class ProhibitedWordDetectionResult {
         if (score > properties.scoreLimit()) {
             score = properties.scoreLimit();
         }
-        return new ProhibitedWordDetectionResult(List.copyOf(matches), score, score >= properties.threshold(), false, LocalDateTime.now());
+        List<List<ProhibitedWordMatch>> copiedMatches = matches.stream().map(List::copyOf).toList();
+        return new ProhibitedWordDetectionResult(copiedMatches, score, score >= properties.threshold(), false, LocalDateTime.now());
     }
 
-    private record MatchedOccurrence(String keyword, int originalStart, int originalEnd) {
+    private record MatchedOccurrence(int textIndex, String keyword, int originalStart, int originalEnd) {
     }
 }

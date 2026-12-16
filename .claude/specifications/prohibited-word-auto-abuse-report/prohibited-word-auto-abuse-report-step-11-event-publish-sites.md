@@ -5,7 +5,8 @@ Expands `prohibited-word-auto-abuse-report-implementation.md`.
 ## 1. Purpose
 
 Adds the inspected events, publishes them from the post and comment write paths, and masks post titles and
-bodies on the post write path. Because a post's title and body reach one detection here first, it also makes the score
+bodies on the post write path. Because a post title is limited to 60 characters, it also sizes each mask so that masking
+never lengthens a text. Because a post's title and body reach one detection here first, it also makes the score
 and the matched-word count tell the texts of one write apart. It is separate from the listener because it adds no
 detection call. An event without a listener is a no-op, so this step can merge before step 12.
 
@@ -19,6 +20,8 @@ detection call. An event without a listener is a no-op, so this step can merge b
   nothing (§4.1).
 - **Masking**: `PostController.createPost` and `updatePost` mask `title` and `contentText` of every `PostRequest`,
   published or draft, with `inspectProhibitedWord` before building the post (§4.2).
+- **Masking**, the mask length: `ProhibitedWordHolder` replaces each run of matches with one to three `*` by the
+  length of its keywords, in every text it masks (§4.5).
 - **Report decision**, the texts of one write scored together: `detectProhibitedWord` and
   `ProhibitedWordDetectionResult` take the matches of each text as their own list and count an occurrence per text,
   and `AutoAbuseReportJpaStore` counts matched words per text (§4.4).
@@ -54,7 +57,8 @@ AutoAbuseReportJpaStore → matched words counted by text and span
 ### 3.2 Package Structure
 
 - `infrastructure/prohibitedword/`
-  - `ProhibitedWordHolder` — existing; `detectProhibitedWord` takes the matches of each text as its own list (§4.4)
+  - `ProhibitedWordHolder` — existing; `maskProhibitedWord` and `inspectProhibitedWord` size each mask by the keywords
+    it covers (§4.5); `detectProhibitedWord` takes the matches of each text as its own list (§4.4)
   - `ProhibitedWordDetectionResult` — existing; `of` groups the matches by text as well as by keyword and span (§4.4)
 - `infrastructure/prohibitedword/persistence/jpa/repository/`
   - `AutoAbuseReportJpaStore` — existing; counts a keyword's occurrences by text and span (§4.4)
@@ -70,6 +74,7 @@ AutoAbuseReportJpaStore → matched words counted by text and span
 |---|---|---|
 | `documents/policy/prohibited-word-filtering-policy.md` | §1 | Post title and body (create and update, whether `isPublished` is true or false) join the table as masked by `PostController`, and are removed from the closing sentence's inputs stored as submitted |
 | `documents/policy/prohibited-word-filtering-policy.md` | Header | `inspectProhibitedWord`, which masks as `maskProhibitedWord` does and also returns the matches, joins `maskProhibitedWord` and `NicknameValidator` as an entry point |
+| `documents/policy/prohibited-word-filtering-policy.md` | §2.1 | A mask is `*`, `**`, or `***` by the sum of the keyword lengths in its run, and never longer than the run |
 | `documents/policy/prohibited-word-filtering-policy.md` | §3.1 | Register and content update mask the content with `inspectProhibitedWord` |
 | `documents/policy/prohibited-word-filtering-policy.md` | New §3.5 Post (`PostController`), before Stored Nicknames, which becomes §3.6 | Create and update mask the title and body with `inspectProhibitedWord` before the save |
 | `documents/policy/prohibited-word-auto-abuse-report-policy.md` | Header | The inspected event publish sites of `CommentController` and `PostController` join the flows it applies to, and the header states that no listener handles the inspected events, beside the statement that no flow calls `detectProhibitedWord` |
@@ -128,9 +133,19 @@ AutoAbuseReportJpaStore → matched words counted by text and span
 - `AutoAbuseReportJpaStore` counts a keyword's occurrences as its distinct (text index, original span) pairs,
   so the count agrees with the score.
 
+### 4.5 Mask Length
+
+- `mask` gives each run of overlapping or adjacent original spans one mask whose length is the smallest of 3, the sum
+  of the keyword lengths in code points, and the length of the run in code units. The sum counts matches that share one
+  keyword and one original span once, and leaves out the `LINE_INITIAL` matches, which are not masked.
+- The run length bounds the mask, because overlapping keywords add their shared characters twice, and one character of
+  the original text can normalize to several. Without the bound, a title within the 60-character limit of `PostContent`
+  could exceed it after masking and be rejected.
+
 ---
 
 ## 5. Other Implementation Requirements
 
-- When the step is done, post titles and bodies are stored masked, the two events are published from their sites,
-  no listener handles them yet, and the same keyword at the same span of a title and a body counts twice.
+- When the step is done, post titles and bodies are stored masked, masking never lengthens a text, the two events are
+  published from their sites, no listener handles them yet, and the same keyword at the same span of a title and a
+  body counts twice.

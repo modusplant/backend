@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface PostRepository {
 
-    void save(Post post);
+    PostId save(Post post);
 
     void update(Post post);
 

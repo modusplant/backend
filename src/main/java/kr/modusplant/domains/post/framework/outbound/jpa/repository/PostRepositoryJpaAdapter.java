@@ -40,7 +40,7 @@ public class PostRepositoryJpaAdapter implements PostRepository {
     private final PostRecentlyViewRedisRepository postRecentlyViewRedisRepository;
 
     @Override
-    public void save(Post post) {
+    public PostId save(Post post) {
         // post : category id, title, content는 null일수도 있음
         MemberEntity authorEntity = authorJpaRepository.findByUuid(post.getPostAuthorId().getValue()).orElseThrow(AuthorNotFoundException::new);
         PrimaryCategoryEntity primaryCategoryEntity = post.getPrimaryCategoryId() != null
@@ -51,9 +51,10 @@ public class PostRepositoryJpaAdapter implements PostRepository {
                     .filter(secondaryCategory -> secondaryCategory.getPrimaryCategory().equals(primaryCategoryEntity))
                     .orElseThrow(() -> new InvalidValueException(PostErrorCode.INVALID_CATEGORY_ID, "secondaryCategoryId"))
                 : null;
-        postJpaRepository.save(
+        PostEntity savedPostEntity = postJpaRepository.save(
                 postJpaMapper.toPostEntity(post, authorEntity, primaryCategoryEntity,secondaryCategoryEntity,0L)
         );
+        return PostId.create(savedPostEntity.getUlid());
     }
 
     @Override

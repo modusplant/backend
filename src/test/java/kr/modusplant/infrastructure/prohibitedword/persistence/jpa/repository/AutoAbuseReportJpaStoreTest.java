@@ -112,6 +112,18 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertThat(dashboard.getAutoDetectedAt()).isEqualTo(TEST_REPORT_DETECTED_AT);
         }
 
+        @Test
+        @DisplayName("두 텍스트의 같은 위치 일치로 autoReportPostAbuse 호출 시 활동 수행")
+        void testAutoReportPostAbuse_givenSameOccurrenceInTwoTexts_willProcessAction() {
+            // when
+            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResultWithSameOccurrenceInTwoTexts(TEST_REPORT_DETECTED_AT));
+
+            // then
+            PostAutoAbuseReportEntity autoAbuseReport = findAutoAbuseReport();
+            assertThat(autoAbuseReport.getScore()).isEqualTo(4);
+            assertThat(autoAbuseReport.getMatchedWords()).containsExactly(new MatchedWordEntityRecord("시발", 2));
+        }
+
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
         @DisplayName("신고된 대시보드가 있을 때 신고 대상 탐지로 autoReportPostAbuse 호출 시 활동 수행")

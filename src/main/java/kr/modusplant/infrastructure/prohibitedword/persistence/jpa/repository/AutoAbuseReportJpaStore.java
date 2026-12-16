@@ -141,17 +141,19 @@ public class AutoAbuseReportJpaStore {
         }
     }
 
-    private static List<MatchedWordEntityRecord> getMatchedWordEntityRecords(List<ProhibitedWordMatch> matches) {
-        Map<String, Set<OriginalSpan>> keywordSpansMap = new LinkedHashMap<>();
-        for (ProhibitedWordMatch match : matches) {
-            keywordSpansMap.computeIfAbsent(match.keyword(), keyword -> new HashSet<>())
-                    .add(new OriginalSpan(match.originalStart(), match.originalEnd()));
+    private static List<MatchedWordEntityRecord> getMatchedWordEntityRecords(List<List<ProhibitedWordMatch>> matches) {
+        Map<String, Set<TextOriginalSpan>> keywordSpansMap = new LinkedHashMap<>();
+        for (int textIndex = 0; textIndex < matches.size(); textIndex++) {
+            for (ProhibitedWordMatch match : matches.get(textIndex)) {
+                keywordSpansMap.computeIfAbsent(match.keyword(), keyword -> new HashSet<>())
+                        .add(new TextOriginalSpan(textIndex, match.originalStart(), match.originalEnd()));
+            }
         }
         return keywordSpansMap.entrySet().stream()
                 .map(entry -> new MatchedWordEntityRecord(entry.getKey(), entry.getValue().size()))
                 .toList();
     }
 
-    private record OriginalSpan(int start, int end) {
+    private record TextOriginalSpan(int textIndex, int start, int end) {
     }
 }

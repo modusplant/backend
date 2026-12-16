@@ -69,9 +69,10 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         given(postJpaRepository.save(postEntity)).willReturn(postEntity);
 
         // when
-        postRepositoryJpaAdapter.save(post);
+        PostId result = postRepositoryJpaAdapter.save(post);
 
         // then
+        assertThat(result.getValue()).isEqualTo(postEntity.getUlid());
         verify(authorJpaRepository, times(1)).findByUuid(any(UUID.class));
         verify(primaryCategoryJpaRepository).findById(post.getPrimaryCategoryId().getValue());
         verify(secondaryCategoryJpaRepository).findById(post.getSecondaryCategoryId().getValue());
@@ -100,9 +101,10 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         given(postJpaRepository.save(postEntity)).willReturn(postEntity);
 
         // when
-        postRepositoryJpaAdapter.save(post);
+        PostId result = postRepositoryJpaAdapter.save(post);
 
         // then
+        assertThat(result.getValue()).isEqualTo(postEntity.getUlid());
         verify(authorJpaRepository, times(1)).findByUuid(any(UUID.class));
         verify(primaryCategoryJpaRepository).findById(post.getPrimaryCategoryId().getValue());
         verify(secondaryCategoryJpaRepository).findById(post.getSecondaryCategoryId().getValue());
@@ -126,9 +128,10 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         given(postJpaRepository.save(postEntity)).willReturn(postEntity);
 
         // when
-        postRepositoryJpaAdapter.save(post);
+        PostId result = postRepositoryJpaAdapter.save(post);
 
         // then
+        assertThat(result.getValue()).isEqualTo(postEntity.getUlid());
         verify(authorJpaRepository, times(1)).findByUuid(any(UUID.class));
         verify(primaryCategoryJpaRepository).findById(post.getPrimaryCategoryId().getValue());
         verify(secondaryCategoryJpaRepository,never()).findById(any(Integer.class));

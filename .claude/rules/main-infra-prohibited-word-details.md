@@ -79,7 +79,8 @@ point (ICU4J `UScript.HANGUL`) gives `HANGUL`; otherwise any Latin code point gi
 
 **`ProhibitedWordHolder`**:
 - `maskProhibitedWord` merges the overlapping or adjacent original spans of the matches not from `LINE_INITIAL` and
-  replaces each merged span with `***`.
+  replaces each merged span with as many `*` as the smallest of 3, the sum of the keyword lengths in code points over
+  its distinct (keyword, original span) pairs, and its own length in code units.
 - `inspectProhibitedWord` masks the text as `maskProhibitedWord` does and keeps the matches, both from one `match` call;
   a `null` or blank text gives itself and no matches.
 - `detectProhibitedWord` gives the disabled detection while the kill switch is off, and

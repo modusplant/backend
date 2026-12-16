@@ -7,11 +7,15 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
 public class ProhibitedWordHolder implements ProhibitedWordInspector {
+    private static final int MAXIMUM_MASK_LENGTH = 3;
+
     private final ProhibitedWordEngine prohibitedWordEngine;
     private final ProhibitedWordAutoAbuseReportProperties prohibitedWordAutoAbuseReportProperties;
 
@@ -35,29 +39,54 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
         return new ProhibitedWordInspection(mask(text, prohibitedWordMatches), prohibitedWordMatches);
     }
 
-    public ProhibitedWordDetectionResult detectProhibitedWord(List<ProhibitedWordMatch> prohibitedWordMatches) {
+    public ProhibitedWordDetectionResult detectProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
         if (!prohibitedWordAutoAbuseReportProperties.enabled()) {
             return ProhibitedWordDetectionResult.DISABLED;
         }
-        return ProhibitedWordDetectionResult.of(prohibitedWordMatches, prohibitedWordAutoAbuseReportProperties);
+        return ProhibitedWordDetectionResult.of(prohibitedWordMatchesPerText, prohibitedWordAutoAbuseReportProperties);
     }
 
     private static String mask(String text, List<ProhibitedWordMatch> prohibitedWordMatches) {
-        boolean[] maskedCodeUnits = new boolean[text.length()];
+        boolean[] willCodeUnitBeMasked = new boolean[text.length()];
+        int[] keywordLengthSumsByOriginalStart = new int[text.length()];
+        Set<MaskedOccurrence> maskedOccurrences = new HashSet<>();
         for (ProhibitedWordMatch prohibitedWordMatch : prohibitedWordMatches) {
             if (prohibitedWordMatch.textNormalizationType() == TextNormalizationType.LINE_INITIAL) {
                 continue;
             }
-            Arrays.fill(maskedCodeUnits, prohibitedWordMatch.originalStart(), prohibitedWordMatch.originalEnd(), true);
-        }
-        StringBuilder maskedText = new StringBuilder(text.length());
-        for (int codeUnitIndex = 0; codeUnitIndex < text.length(); codeUnitIndex++) {
-            if (!maskedCodeUnits[codeUnitIndex]) {
-                maskedText.append(text.charAt(codeUnitIndex));
-            } else if (codeUnitIndex == 0 || !maskedCodeUnits[codeUnitIndex - 1]) {
-                maskedText.append("***");
+            String keyword = prohibitedWordMatch.keyword();
+            int originalStart = prohibitedWordMatch.originalStart();
+            int originalEnd = prohibitedWordMatch.originalEnd();
+            Arrays.fill(willCodeUnitBeMasked, originalStart, originalEnd, true);
+            if (maskedOccurrences.add(new MaskedOccurrence(keyword, originalStart, originalEnd))) {
+                keywordLengthSumsByOriginalStart[originalStart] += keyword.codePointCount(0, keyword.length());
             }
         }
+        StringBuilder maskedText = getMaskedText(text, willCodeUnitBeMasked, keywordLengthSumsByOriginalStart);
         return maskedText.toString();
+    }
+
+    private static StringBuilder getMaskedText(String text, boolean[] willCodeUnitBeMasked, int[] keywordLengthSumsByOriginalStart) {
+        StringBuilder maskedText = new StringBuilder(text.length());
+        int codeUnitIndex = 0;
+        while (codeUnitIndex < text.length()) {
+            if (!willCodeUnitBeMasked[codeUnitIndex]) {
+                maskedText.append(text.charAt(codeUnitIndex));
+                codeUnitIndex++;
+                continue;
+            }
+            int maskedSpanStart = codeUnitIndex;
+            int keywordLengthSum = 0;
+            while (codeUnitIndex < text.length() && willCodeUnitBeMasked[codeUnitIndex]) {
+                keywordLengthSum += keywordLengthSumsByOriginalStart[codeUnitIndex];
+                codeUnitIndex++;
+            }
+            int maskedSpanLength = codeUnitIndex - maskedSpanStart;
+            maskedText.repeat('*', Math.min(MAXIMUM_MASK_LENGTH, Math.min(keywordLengthSum, maskedSpanLength)));
+        }
+        return maskedText;
+    }
+
+    private record MaskedOccurrence(String keyword, int originalStart, int originalEnd) {
     }
 }

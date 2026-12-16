@@ -16,7 +16,7 @@ built on the existing `ProhibitedWordEngine`.
 | Inspection targets | Published post title and body (create and update); comment content (register and update) |
 | Action | Flag for admin review only; nothing is blocked or given Hidden processing automatically |
 | Report decision | The auto abuse report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
-| Masking | Post title and body of published posts and drafts (create and update) are masked |
+| Masking | Post title and body of published posts and drafts (create and update) are masked; a mask follows the length of the keywords it covers and never lengthens the text |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto abuse report depends only on its target, never on abuse reports: every flow that hard-deletes a post or comment deletes its auto abuse reports, and a soft-deleted comment keeps them |
 | Cost | No new container, no external application programming interface (API), no machine learning (ML) runtime, and no new library |
@@ -74,7 +74,8 @@ Packages are relative to `src/main/java/kr/modusplant/`. Classes marked `existin
 new.
 
 - `infrastructure/prohibitedword/`
-  - `ProhibitedWordHolder` — existing; detects the matches of a write's texts, one list per text
+  - `ProhibitedWordHolder` — existing; sizes each mask by the keywords it covers; detects the matches of a write's
+    texts, one list per text
   - `ProhibitedWordDetectionResult` — existing; counts each text's occurrences on their own, so the same keyword at
     the same span of two texts counts twice
 - `infrastructure/prohibitedword/persistence/jpa/repository/`

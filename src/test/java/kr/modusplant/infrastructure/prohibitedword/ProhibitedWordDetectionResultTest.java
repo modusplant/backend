@@ -23,13 +23,13 @@ class ProhibitedWordDetectionResultTest {
         List<ProhibitedWordMatch> matches = List.of(new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(matches, properties);
+        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
 
         // then
         assertThat(result.getScore()).isEqualTo(2);
         assertThat(result.isReportable()).isFalse();
         assertThat(result.isDisabled()).isFalse();
-        assertThat(result.getMatches()).isEqualTo(matches);
+        assertThat(result.getMatches()).isEqualTo(List.of(matches));
     }
 
     @Test
@@ -41,7 +41,7 @@ class ProhibitedWordDetectionResultTest {
                 new ProhibitedWordMatch(testMildProhibitedWord, "바보", LIGHT, 3, 5));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(matches, properties);
+        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
 
         // then
         assertThat(result.getScore()).isEqualTo(3);
@@ -58,7 +58,7 @@ class ProhibitedWordDetectionResultTest {
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(matches, properties);
+        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
 
         // then
         assertThat(result.getScore()).isEqualTo(2);
@@ -76,7 +76,7 @@ class ProhibitedWordDetectionResultTest {
                 new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 9, 11));
 
         // when
-        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(matches, properties);
+        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches), properties);
 
         // then
         assertThat(result.getScore()).isEqualTo(5);
@@ -109,5 +109,20 @@ class ProhibitedWordDetectionResultTest {
 
         // then
         assertThat(result.getDetectedAt()).isEqualTo(currentTime);
+    }
+
+    @Test
+    @DisplayName("다른 텍스트의 같은 위치 일치로 ProhibitedWordDetectionResult 반환")
+    void testOf_givenSameOccurrenceInDifferentTexts_willReturnProhibitedWordDetectionResult() {
+        // given
+        List<ProhibitedWordMatch> matches = List.of(new ProhibitedWordMatch(testProhibitedWord, "시발", LIGHT, 0, 2));
+
+        // when
+        ProhibitedWordDetectionResult result = ProhibitedWordDetectionResult.of(List.of(matches, matches), properties);
+
+        // then
+        assertThat(result.getScore()).isEqualTo(4);
+        assertThat(result.isReportable()).isTrue();
+        assertThat(result.getMatches()).isEqualTo(List.of(matches, matches));
     }
 }
