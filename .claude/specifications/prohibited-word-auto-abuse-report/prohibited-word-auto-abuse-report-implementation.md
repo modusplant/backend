@@ -13,10 +13,8 @@ built on the existing `ProhibitedWordEngine`.
 
 | Item | Decision |
 |---|---|
-| Inspection targets | Published post title and body (create and update); comment content (register and update) |
 | Action | Flag for admin review only; nothing is blocked or given Hidden processing automatically |
-| Report decision | The auto abuse report follows the latest write, so a re-edit below the threshold removes it; the texts of one write are scored together, each text's occurrences counted on their own |
-| Masking | Post title and body of published posts and drafts (create and update) are masked; a mask follows the length of the keywords it covers and never lengthens the text |
+| Report decision | The auto abuse report follows the latest write, so a re-edit below the threshold removes it |
 | Admin surface | The existing post/comment abuse-report dashboards, with an auto-detection marker |
 | Data deletion | An auto abuse report depends only on its target, never on abuse reports: every flow that hard-deletes a post or comment deletes its auto abuse reports, and a soft-deleted comment keeps them |
 | Cost | No new container, no external application programming interface (API), no machine learning (ML) runtime, and no new library |
@@ -73,15 +71,6 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, de
 Packages are relative to `src/main/java/kr/modusplant/`. Classes marked `existing` are changed; every other class is
 new.
 
-- `infrastructure/prohibitedword/`
-  - `ProhibitedWordHolder` — existing; sizes each mask by the keywords it covers; detects the matches of a write's
-    texts, one list per text
-  - `ProhibitedWordDetectionResult` — existing; counts each text's occurrences on their own, so the same keyword at
-    the same span of two texts counts twice
-- `infrastructure/prohibitedword/persistence/jpa/repository/`
-  - `AutoAbuseReportJpaStore` — existing; counts each text's occurrences of a matched word on their own
-- `domains/post/adapter/controller/`
-  - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
   - `MemberEventListener` — existing; detects the matches of an inspected event and reflects the auto abuse report
 
@@ -117,8 +106,7 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 11 | `prohibited-word-auto-abuse-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | — |
-| 12 | `prohibited-word-auto-abuse-report-step-12-detection-listener.md` | Handlers that detect and write | 11 |
+| 12 | `prohibited-word-auto-abuse-report-step-12-detection-listener.md` | Handlers that detect and write | — |
 | 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | 12 |
 | 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | 12 |
 
@@ -141,13 +129,9 @@ Every step's Claude document changes follow these rules:
 ## 7. Glossary
 
 The abuse report, auto abuse report, dashboard row, auto-only row, detection time, auto marking, and auto unmarking
-terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3.
+terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3, and the published post, draft, and inspected
+event terms in the Glossary of `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md`.
 
-- **Published post, draft**: A post visible to every member, or a post visible only to its author
-  (`isPublished = false`)
-- **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
-  hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
-  an update
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared
   connection pool
 - **Hidden processing**: Making a whole post or comment invisible to other members, as distinct from masking, which

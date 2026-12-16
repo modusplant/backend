@@ -4,7 +4,7 @@ Expands `prohibited-word-auto-abuse-report-implementation.md`.
 
 ## 1. Purpose
 
-Connects the step 11 events to detection and storage. It is the first step that changes stored data in response to
+Connects the inspected events to detection and storage. It is the first step that changes stored data in response to
 user content, so it is kept apart from the pieces it joins.
 
 ---
@@ -52,9 +52,6 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, de
 | `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §3.2 Timing (`MemberEventListener`) | After-commit asynchronous handling in the `adminSemaphore` bulkhead, and a timed-out detection dropped without retry |
 | `documents/policy/prohibited-word-auto-abuse-report-policy.md` | §4 Glossary | The terms §3 uses among **Bulkhead** and **Hidden processing** |
 
-**From step 11** (§3.3.1): The auto abuse report policy's header states that no listener handles the inspected events,
-§2 holds the inspected event publishing, and §3 is its Glossary.
-
 ---
 
 ## 4. Technical Details
@@ -72,9 +69,6 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, de
 - Detection runs before any transaction, so a disabled detection stops without opening one.
 - A clean detection is reflected too, so that a re-edit below the threshold or without matches removes the earlier auto
   abuse report. A missing target writes nothing and is logged.
-
-**From step 11** (§4.1, §4.4): Each event carries `matches`, one list per text (a post's title and body, or a comment's
-content), which are all empty only for an update without matches; `detectProhibitedWord` takes `matches` as it is.
 
 ---
 
