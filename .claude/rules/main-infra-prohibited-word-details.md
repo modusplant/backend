@@ -87,7 +87,7 @@ point (ICU4J `UScript.HANGUL`) gives `HANGUL`; otherwise any Latin code point gi
   `ProhibitedWordDetectionResult.of` otherwise.
 
 **`ProhibitedWordDetectionResult`**:
-- `of` groups the matches by keyword and original span, keeping each group's largest severity, then sums those
+- `of` groups the matches by text, keyword, and original span, keeping each group's largest severity, then sums those
   severities in match order until the sum reaches the score limit and caps the score at the score limit. It dates the
   result by the time at which it creates the result.
 - The disabled detection has no matches, score `0`, and no detection time, and is not reportable.

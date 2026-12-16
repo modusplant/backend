@@ -136,7 +136,7 @@ AutoAbuseReportJpaStore → matched words counted by text and span
 ### 4.5 Mask Length
 
 - `mask` gives each run of overlapping or adjacent original spans one mask whose length is the smallest of 3, the sum
-  of the keyword lengths in code points, and the length of the run in code units. The sum counts matches that share one
+  of the keyword lengths in code points, and the length of the run in code points. The sum counts matches that share one
   keyword and one original span once, and leaves out the `LINE_INITIAL` matches, which are not masked.
 - The run length bounds the mask, because overlapping keywords add their shared characters twice, and one character of
   the original text can normalize to several. Without the bound, a title within the 60-character limit of `PostContent`
