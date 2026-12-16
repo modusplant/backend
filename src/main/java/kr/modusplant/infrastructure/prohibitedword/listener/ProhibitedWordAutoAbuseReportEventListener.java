@@ -7,8 +7,8 @@ import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMa
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Async;
@@ -17,18 +17,19 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import static kr.modusplant.infrastructure.semaphore.SemaphoreHolder.getStaticAdminSemaphore;
+import java.util.concurrent.Semaphore;
+
 import static kr.modusplant.infrastructure.semaphore.SemaphoreUtils.acquireAndProcess;
 import static kr.modusplant.shared.constant.AsyncExecutorName.PROHIBITED_WORD_EXECUTOR;
 
 @Component
 @ConditionalOnProperty(prefix = "app.prohibited-word.auto-abuse-report", name = "enabled", havingValue = "true")
-@RequiredArgsConstructor
 @Slf4j
 public class ProhibitedWordAutoAbuseReportEventListener {
     private static final String INTERRUPT_MESSAGE = "[Prohibited Word] 세마포어 대기 중 인터럽트 발생";
     private static final String TIMEOUT_MESSAGE = "[Prohibited Word] 벌크헤드 타임아웃 초과로 자동 신고 반영 스킵 - {}ms 초과";
 
+    private final Semaphore adminSemaphore;
     private final ProhibitedWordHolder prohibitedWordHolder;
     private final AutoAbuseReportJpaStore autoAbuseReportJpaStore;
     private final PostJpaRepository postJpaRepository;
@@ -38,11 +39,25 @@ public class ProhibitedWordAutoAbuseReportEventListener {
     @Value("${app.semaphore.datasource.bulkhead.admin.timeout-ms}")
     private long timeoutMs;
 
+    public ProhibitedWordAutoAbuseReportEventListener(@Qualifier("adminSemaphore") Semaphore adminSemaphore,
+                                                      ProhibitedWordHolder prohibitedWordHolder,
+                                                      AutoAbuseReportJpaStore autoAbuseReportJpaStore,
+                                                      PostJpaRepository postJpaRepository,
+                                                      CommentJpaRepository commentJpaRepository,
+                                                      TransactionTemplate transactionTemplate) {
+        this.adminSemaphore = adminSemaphore;
+        this.prohibitedWordHolder = prohibitedWordHolder;
+        this.autoAbuseReportJpaStore = autoAbuseReportJpaStore;
+        this.postJpaRepository = postJpaRepository;
+        this.commentJpaRepository = commentJpaRepository;
+        this.transactionTemplate = transactionTemplate;
+    }
+
     @Async(PROHIBITED_WORD_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void reflectAutoAbuseReport(PostProhibitedWordMatchInspectedEvent event) {
         acquireAndProcess(
-                getStaticAdminSemaphore(), timeoutMs,
+                adminSemaphore, timeoutMs,
                 () -> {
                     ProhibitedWordDetectionResult detectionResult = prohibitedWordHolder.detectProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {
@@ -63,7 +78,7 @@ public class ProhibitedWordAutoAbuseReportEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void reflectAutoAbuseReport(CommentProhibitedWordMatchInspectedEvent event) {
         acquireAndProcess(
-                getStaticAdminSemaphore(), timeoutMs,
+                adminSemaphore, timeoutMs,
                 () -> {
                     ProhibitedWordDetectionResult detectionResult = prohibitedWordHolder.detectProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {

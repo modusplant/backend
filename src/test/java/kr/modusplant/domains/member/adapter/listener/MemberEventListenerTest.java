@@ -11,7 +11,6 @@ import kr.modusplant.domains.member.common.util.domain.vo.ReportTimeTestUtils;
 import kr.modusplant.domains.member.domain.vo.ReportTime;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
-import kr.modusplant.infrastructure.semaphore.SemaphoreHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,17 +37,13 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
     private static final long TIMEOUT_MS = 1000L;
 
     private final Semaphore adminSemaphore = Mockito.mock(Semaphore.class);
-
-    @SuppressWarnings("unused")
-    private final SemaphoreHolder semaphoreHolder = new SemaphoreHolder(Mockito.mock(Semaphore.class), adminSemaphore);
-
     private final MemberValidationHelper memberValidationHelper = Mockito.mock(MemberValidationHelper.class);
     private final ReportDashboardRepository reportDashboardRepository = Mockito.mock(ReportDashboardRepository.class);
     private final ActivitySubjectPostCacheRepository activitySubjectPostCacheRepository =
             Mockito.mock(ActivitySubjectPostCacheRepository.class);
     private final TransactionTemplate transactionTemplate = Mockito.mock(TransactionTemplate.class);
     private final MemberEventListener memberEventListener = new MemberEventListener(
-            memberValidationHelper, reportDashboardRepository, activitySubjectPostCacheRepository,
+            adminSemaphore, memberValidationHelper, reportDashboardRepository, activitySubjectPostCacheRepository,
             transactionTemplate);
 
     @BeforeEach

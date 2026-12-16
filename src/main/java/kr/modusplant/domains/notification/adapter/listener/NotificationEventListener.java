@@ -1,13 +1,13 @@
-package kr.modusplant.domains.notification.framework.inbound.web.listener;
+package kr.modusplant.domains.notification.adapter.listener;
 
 import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
 import kr.modusplant.domains.member.domain.event.CommentLikeEvent;
 import kr.modusplant.domains.member.domain.event.PostLikeEvent;
 import kr.modusplant.domains.notification.adapter.controller.NotificationController;
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
-import kr.modusplant.domains.notification.framework.outbound.messaging.FcmSender;
-import lombok.RequiredArgsConstructor;
+import kr.modusplant.domains.notification.usecase.port.messaging.NotificationSender;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -16,24 +16,32 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Semaphore;
 import java.util.function.Supplier;
 
-import static kr.modusplant.infrastructure.semaphore.SemaphoreHolder.getStaticNotificationSemaphore;
 import static kr.modusplant.infrastructure.semaphore.SemaphoreUtils.acquireAndProcess;
 import static kr.modusplant.shared.constant.AsyncExecutorName.NOTIFICATION_DOMAIN_EXECUTOR;
 
 @Component
-@RequiredArgsConstructor
 @Slf4j
 public class NotificationEventListener {
     private static final String INTERRUPT_MESSAGE = "[Notification] 세마포어 대기 중 인터럽트 발생";
     private static final String TIMEOUT_MESSAGE = "[Notification] 벌크헤드 timeout 초과로 알림 스킵 - {}ms 초과";
 
     private final NotificationController notificationController;
-    private final FcmSender fcmSender;
+    private final Semaphore notificationSemaphore;
+    private final NotificationSender notificationSender;
 
     @Value("${app.semaphore.datasource.bulkhead.notification.timeout-ms}")
     private long timeoutMs;
+
+    public NotificationEventListener(NotificationController notificationController,
+                                     @Qualifier("notificationSemaphore") Semaphore notificationSemaphore,
+                                     NotificationSender notificationSender) {
+        this.notificationController = notificationController;
+        this.notificationSemaphore = notificationSemaphore;
+        this.notificationSender = notificationSender;
+    }
 
     @Async(NOTIFICATION_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -67,7 +75,7 @@ public class NotificationEventListener {
 
     private void createAndSend(Supplier<List<Notification>> task, String errorMsg, Object... args) {
         List<Notification> savedNotifications = acquireAndProcess(
-                getStaticNotificationSemaphore(), timeoutMs,
+                notificationSemaphore, timeoutMs,
                 task,
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
                 errorMsg, args
@@ -75,7 +83,7 @@ public class NotificationEventListener {
 
         for (Notification notification : savedNotifications) {
             try {
-                fcmSender.send(notification);
+                notificationSender.send(notification);
             } catch (Exception e) {
                 logFailure(errorMsg, args, e);
             }

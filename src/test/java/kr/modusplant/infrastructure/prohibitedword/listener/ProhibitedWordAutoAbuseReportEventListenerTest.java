@@ -8,7 +8,6 @@ import kr.modusplant.infrastructure.prohibitedword.common.util.event.PostProhibi
 import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordDetectionResultTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
-import kr.modusplant.infrastructure.semaphore.SemaphoreHolder;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,10 +41,6 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
 
     private final Semaphore adminSemaphore = Mockito.mock(Semaphore.class);
-
-    @SuppressWarnings("unused")
-    private final SemaphoreHolder semaphoreHolder = new SemaphoreHolder(Mockito.mock(Semaphore.class), adminSemaphore);
-
     private final ProhibitedWordHolder prohibitedWordHolder = Mockito.mock(ProhibitedWordHolder.class);
     private final AutoAbuseReportJpaStore autoAbuseReportJpaStore = Mockito.mock(AutoAbuseReportJpaStore.class);
     private final PostJpaRepository postJpaRepository = Mockito.mock(PostJpaRepository.class);
@@ -53,10 +48,11 @@ class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWo
     private final TransactionTemplate transactionTemplate = Mockito.mock(TransactionTemplate.class);
     private final ProhibitedWordAutoAbuseReportEventListener prohibitedWordAutoAbuseReportEventListener =
             new ProhibitedWordAutoAbuseReportEventListener(
-                    prohibitedWordHolder, autoAbuseReportJpaStore, postJpaRepository,
+                    adminSemaphore, prohibitedWordHolder, autoAbuseReportJpaStore, postJpaRepository,
                     commentJpaRepository, transactionTemplate);
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withBean("adminSemaphore", Semaphore.class, () -> adminSemaphore)
             .withBean(ProhibitedWordHolder.class, () -> prohibitedWordHolder)
             .withBean(AutoAbuseReportJpaStore.class, () -> autoAbuseReportJpaStore)
             .withBean(PostJpaRepository.class, () -> postJpaRepository)

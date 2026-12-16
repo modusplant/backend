@@ -62,7 +62,7 @@ class SemaphoreUtilsTest {
         assertThat(result).isEmpty();
         verifyNoInteractions(supplier);
         verify(semaphore, never()).release();
-        verify(log).warn(TIMEOUT_MESSAGE, TIMEOUT_MS);
+        verify(log).error(TIMEOUT_MESSAGE, TIMEOUT_MS);
     }
 
     @Test
@@ -79,7 +79,7 @@ class SemaphoreUtilsTest {
         assertThat(result).isEmpty();
         verifyNoInteractions(supplier);
         verify(semaphore, never()).release();
-        verify(log).warn(INTERRUPT_MESSAGE);
+        verify(log).error(INTERRUPT_MESSAGE);
     }
 
     @Test

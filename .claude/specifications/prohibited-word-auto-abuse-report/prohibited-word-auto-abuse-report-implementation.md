@@ -63,7 +63,7 @@ AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, de
 - The handlers share the `adminSemaphore` bulkhead and its timeout with the dashboard reflection of abuse reports. In
   every profile the connection sizes of the API and the bulkheads add up to the allowed connection size, so a bulkhead
   of their own would take connections from the others.
-  A detection skipped by a bulkhead timeout is dropped with a warning log and not retried, the same as every other task
+  A detection skipped by a bulkhead timeout is dropped with an error log and not retried, the same as every other task
   behind that bulkhead.
 
 ### 3.2 Package Structure
