@@ -59,9 +59,6 @@ terms, as a parent. Its §3 Auto Abuse Report Reflection holds §3.1 Targets and
   selected from `last_reported_at`, so it is null whenever `lastReportedAt` is.
 - An `isAutoDetected` filter is not part of this design.
 
-**From step 10** (§3.3.1): Both dashboard tables gain `is_auto_detected` and `auto_detected_at`, the latter null
-exactly when the former is false, and `first_reported_at` and `last_reported_at` become nullable.
-
 ---
 
 ## 5. Other Implementation Requirements

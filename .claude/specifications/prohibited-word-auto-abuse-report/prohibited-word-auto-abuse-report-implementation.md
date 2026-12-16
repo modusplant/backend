@@ -78,7 +78,7 @@ new.
   - `ProhibitedWordDetectionResult` — existing; counts each text's occurrences on their own, so the same keyword at
     the same span of two texts counts twice
 - `infrastructure/prohibitedword/persistence/jpa/repository/`
-  - `AutoAbuseReportJpaStore` — Applies the auto abuse report reflect rules
+  - `AutoAbuseReportJpaStore` — existing; counts each text's occurrences of a matched word on their own
 - `domains/post/adapter/controller/`
   - `PostController` — existing; masks the post title and body, and publishes the inspected event of a published write
 - `domains/member/adapter/listener/`
@@ -116,11 +116,10 @@ Every step's Claude document changes follow these rules:
 
 | Step | Document | Purpose | Depends on |
 |---|---|---|---|
-| 10 | `prohibited-word-auto-abuse-report-step-10-auto-abuse-report-storage.md` | Auto abuse report tables, dashboard columns, entities, and Jakarta Persistence API (JPA) store | — |
-| 11 | `prohibited-word-auto-abuse-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | 10 |
-| 12 | `prohibited-word-auto-abuse-report-step-12-detection-listener.md` | Handlers that detect and write | 10, 11 |
-| 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | 10, 12 |
-| 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | 10, 12 |
+| 11 | `prohibited-word-auto-abuse-report-step-11-event-publish-sites.md` | Post masking, inspected events, their publish sites, and per-text scoring | — |
+| 12 | `prohibited-word-auto-abuse-report-step-12-detection-listener.md` | Handlers that detect and write | 11 |
+| 13 | `prohibited-word-auto-abuse-report-step-13-admin-read-model.md` | Dashboard read models | 12 |
+| 14 | `prohibited-word-auto-abuse-report-step-14-data-deletion.md` | Auto abuse report rows in every deletion flow | 12 |
 
 ---
 
@@ -140,24 +139,14 @@ Every step's Claude document changes follow these rules:
 
 ## 7. Glossary
 
+The abuse report, auto abuse report, dashboard row, auto-only row, detection time, auto marking, and auto unmarking
+terms are defined in `.claude/documents/policy/abuse-report-policy.md` §3.
+
 - **Published post, draft**: A post visible to every member, or a post visible only to its author
   (`isPublished = false`)
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   hands the matches of a published write, possibly none, to detection; a write publishes it when it has matches or is
   an update
-- **Abuse report**: A report that a member submits on a post or comment for admin review, as distinct from an auto
-  abuse report
-- **Auto abuse report**: A report that the detector writes for admin review while the latest write of its target is
-  reportable, stored apart from abuse reports and never counted in them
-- **Dashboard row**: One row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
-  admin reviews per target
-- **Auto-only row**: A dashboard row without abuse reports: `report_count = 0`, null `first_reported_at` and
-  `last_reported_at`
-- **Detection time**: The `detectedAt` of a `ProhibitedWordDetectionResult`, the time at which `of` creates the result
-  in the asynchronous handling, later than the write's save; the auto abuse report's `detected_at` and the dashboard
-  row's `auto_detected_at` hold it
-- **Auto marking, auto unmarking**: Setting `isAutoDetected` to true and `autoDetectedAt` to the detection time on a
-  dashboard row, or `isAutoDetected` to false and `autoDetectedAt` to null
 - **Bulkhead**: A semaphore that caps how many tasks of one kind run at once, so they cannot exhaust the shared
   connection pool
 - **Hidden processing**: Making a whole post or comment invisible to other members, as distinct from masking, which

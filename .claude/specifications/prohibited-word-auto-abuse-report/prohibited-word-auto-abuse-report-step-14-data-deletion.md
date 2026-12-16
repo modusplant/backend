@@ -44,9 +44,6 @@ Member withdrawal
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §2.3 | The auto abuse reports are named in post deletion and withdrawal steps 3 and 4; comment abuse-report approval keeps them |
 | `documents/policy/soft-and-hard-data-deletion-policy.md` | §5 Known Issues | The auto abuse report entry is removed, with the section when no entry is left, after which Glossary becomes §5 |
 
-**From step 10** (§3.3.2): The data-deletion policy's §5 Known Issues states that no deletion flow deletes the
-auto abuse report rows of the posts and comments it hard-deletes.
-
 ---
 
 ## 4. Technical Details
@@ -71,9 +68,6 @@ auto abuse report rows of the posts and comments it hard-deletes.
 - Draft deletion deletes no auto abuse report, because drafts are never inspected.
 - Withdrawal step 9 (rows keyed by the member) is unaffected, because the auto abuse report tables have no member
   column.
-
-**From step 10** (§3.3.1): `comm_post_auto_abu_rep` is keyed by `post_ulid`, and `comm_comment_auto_abu_rep` by
-`post_ulid` and `path`.
 
 ---
 

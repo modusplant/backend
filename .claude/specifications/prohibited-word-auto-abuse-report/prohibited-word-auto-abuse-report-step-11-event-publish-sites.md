@@ -128,9 +128,6 @@ AutoAbuseReportJpaStore → matched words counted by text and span
 - `AutoAbuseReportJpaStore` counts a keyword's occurrences as its distinct (text index, original span) pairs,
   so the count agrees with the score.
 
-**From step 10** (§3.3.1): `matched_words` holds one (keyword, count) per keyword, the count being the keyword's
-distinct original spans.
-
 ---
 
 ## 5. Other Implementation Requirements
