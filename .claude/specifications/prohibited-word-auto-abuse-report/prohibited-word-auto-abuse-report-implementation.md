@@ -28,7 +28,7 @@ From a write to an auto-detected dashboard row:
 
 ```
 PostController.createPost/updatePost ┐
-CommentController.register/updateContent ┴→ ProhibitedWordHolder.inspectProhibitedWord per text → ProhibitedWordInspection
+CommentController.register/updateContent ┴→ ProhibitedWordHolder.inspectProhibitedWord per text → ProhibitedWordInspectionResult
  # the write saves the masked text in place of the submitted text
  ↓
 PostController / CommentController after the save, by the matches of the write's texts

@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -274,10 +274,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("금지된 말 포함 문자열로 ProhibitedWordInspection 반환")
-    void testInspectProhibitedWord_givenStringWithProhibitedWord_willReturnProhibitedWordInspection() {
+    @DisplayName("금지된 말 포함 문자열로 ProhibitedWordInspectionResult 반환")
+    void testInspectProhibitedWord_givenStringWithProhibitedWord_willReturnProhibitedWordInspectionResult() {
         // given & when
-        ProhibitedWordInspection result = prohibitedWordHolder.inspectProhibitedWord("시발 안녕");
+        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord("시발 안녕");
 
         // then
         assertThat(result.maskedText()).isEqualTo("** 안녕");
@@ -286,10 +286,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("빈 문자열로 ProhibitedWordInspection 반환")
-    void testInspectProhibitedWord_givenBlankString_willReturnProhibitedWordInspection() {
+    @DisplayName("빈 문자열로 ProhibitedWordInspectionResult 반환")
+    void testInspectProhibitedWord_givenBlankString_willReturnProhibitedWordInspectionResult() {
         // given & when
-        ProhibitedWordInspection result = prohibitedWordHolder.inspectProhibitedWord(" ");
+        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord(" ");
 
         // then
         assertThat(result.maskedText()).isEqualTo(" ");
@@ -297,10 +297,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("null로 ProhibitedWordInspection 반환")
-    void testInspectProhibitedWord_givenNull_willReturnProhibitedWordInspection() {
+    @DisplayName("null로 ProhibitedWordInspectionResult 반환")
+    void testInspectProhibitedWord_givenNull_willReturnProhibitedWordInspectionResult() {
         // given & when
-        ProhibitedWordInspection result = prohibitedWordHolder.inspectProhibitedWord(null);
+        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord(null);
 
         // then
         assertThat(result.maskedText()).isNull();

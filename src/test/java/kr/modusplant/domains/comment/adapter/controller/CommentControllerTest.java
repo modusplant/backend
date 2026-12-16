@@ -21,7 +21,7 @@ import kr.modusplant.domains.comment.usecase.response.CommentCursorPageResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.NotAccessibleException;
@@ -408,7 +408,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.3")));
-        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspection(content, List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspectionResult(content, List.of()));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -433,7 +433,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any())).willReturn(Optional.empty());
         given(prohibitedWordHolder.inspectProhibitedWord("content"))
-                .willReturn(new ProhibitedWordInspection("**", List.of(testProhibitedWordMatch)));
+                .willReturn(new ProhibitedWordInspectionResult("**", List.of(testProhibitedWordMatch)));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -452,7 +452,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
-        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspection(content, List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspectionResult(content, List.of()));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -479,7 +479,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.2")));
-        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspection(content, List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspectionResult(content, List.of()));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -500,7 +500,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.2")));
-        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspection(content, List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord(content)).willReturn(new ProhibitedWordInspectionResult(content, List.of()));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -539,7 +539,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(cacheRepository.reservePath(any(), any(), any(), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
         given(prohibitedWordHolder.inspectProhibitedWord(rawContent))
-                .willReturn(new ProhibitedWordInspection(maskedContent, List.of(testProhibitedWordMatch)));
+                .willReturn(new ProhibitedWordInspectionResult(maskedContent, List.of(testProhibitedWordMatch)));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -568,7 +568,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", "content");
         given(cacheRepository.reservePath(any(), any(), any(), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
-        given(prohibitedWordHolder.inspectProhibitedWord("content")).willReturn(new ProhibitedWordInspection("content", List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord("content")).willReturn(new ProhibitedWordInspectionResult("content", List.of()));
 
         // when
         controller.register(request, MEMBER_BASIC_USER_UUID);
@@ -586,7 +586,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         // given
         String updatedContent = "updated content";
         CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", updatedContent);
-        given(prohibitedWordHolder.inspectProhibitedWord(updatedContent)).willReturn(new ProhibitedWordInspection(updatedContent, List.of()));
+        given(prohibitedWordHolder.inspectProhibitedWord(updatedContent)).willReturn(new ProhibitedWordInspectionResult(updatedContent, List.of()));
 
         // when
         controller.updateContent(request, MEMBER_BASIC_USER_UUID);
@@ -613,7 +613,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         String maskedContent = "** 포함 내용";
         CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", rawContent);
         given(prohibitedWordHolder.inspectProhibitedWord(rawContent))
-                .willReturn(new ProhibitedWordInspection(maskedContent, List.of(testProhibitedWordMatch)));
+                .willReturn(new ProhibitedWordInspectionResult(maskedContent, List.of(testProhibitedWordMatch)));
 
         // when
         controller.updateContent(request, MEMBER_BASIC_USER_UUID);

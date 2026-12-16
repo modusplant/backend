@@ -10,11 +10,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ProhibitedWordInspectionTest {
+class ProhibitedWordInspectionResultTest {
     @Test
     @DisplayName("마스크 문자가 있는 텍스트로 isMaskCharacterPresent 호출 시 true 반환")
     void testIsMaskCharacterPresent_givenTextWithMaskCharacter_willReturnTrue() {
-        assertThat(new ProhibitedWordInspection("** 제목", List.of()).isMaskCharacterPresent()).isTrue();
+        assertThat(new ProhibitedWordInspectionResult("** 제목", List.of()).isMaskCharacterPresent()).isTrue();
     }
 
     @ParameterizedTest
@@ -22,6 +22,6 @@ class ProhibitedWordInspectionTest {
     @ValueSource(strings = "제목")
     @DisplayName("마스크 문자가 없는 텍스트로 isMaskCharacterPresent 호출 시 false 반환")
     void testIsMaskCharacterPresent_givenTextWithoutMaskCharacter_willReturnFalse(String text) {
-        assertThat(new ProhibitedWordInspection(text, List.of()).isMaskCharacterPresent()).isFalse();
+        assertThat(new ProhibitedWordInspectionResult(text, List.of()).isMaskCharacterPresent()).isFalse();
     }
 }

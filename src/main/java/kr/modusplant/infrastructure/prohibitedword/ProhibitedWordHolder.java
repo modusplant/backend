@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.normalization.enums.TextNormalizationType;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.kernel.inspector.ProhibitedWordInspector;
 import lombok.RequiredArgsConstructor;
@@ -34,12 +34,12 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
         return mask(text, prohibitedWordEngine.match(text));
     }
 
-    public ProhibitedWordInspection inspectProhibitedWord(String text) {
+    public ProhibitedWordInspectionResult inspectProhibitedWord(String text) {
         if (StringUtils.isBlank(text)) {
-            return new ProhibitedWordInspection(text, List.of());
+            return new ProhibitedWordInspectionResult(text, List.of());
         }
         List<ProhibitedWordMatch> prohibitedWordMatches = prohibitedWordEngine.match(text);
-        return new ProhibitedWordInspection(mask(text, prohibitedWordMatches), prohibitedWordMatches);
+        return new ProhibitedWordInspectionResult(mask(text, prohibitedWordMatches), prohibitedWordMatches);
     }
 
     public ProhibitedWordAnalysisResult analyzeProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
@@ -82,7 +82,7 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
                 codeUnitIndex++;
             }
             int maskedSpanLength = text.codePointCount(maskedSpanStart, codeUnitIndex);
-            maskedText.repeat(ProhibitedWordInspection.MASK_CHARACTER,
+            maskedText.repeat(ProhibitedWordInspectionResult.MASK_CHARACTER,
                     Math.min(MAXIMUM_MASK_LENGTH, Math.min(keywordLengthSum, maskedSpanLength)));
         }
         return maskedText;

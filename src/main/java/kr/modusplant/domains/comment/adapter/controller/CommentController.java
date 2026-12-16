@@ -17,7 +17,7 @@ import kr.modusplant.domains.comment.usecase.response.CommentCursorPageResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;
@@ -107,8 +107,8 @@ public class CommentController {
         if (!(replyToPath instanceof EmptyReplyToCommentPath)) {
             validateIfReplyToCommentPathIsValid(parentPostId, path, replyToPath);
         }
-        ProhibitedWordInspection contentInspection = prohibitedWordHolder.inspectProhibitedWord(request.content());
-        String maskedContent = contentInspection.maskedText();
+        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
+        String maskedContent = contentInspectionResult.maskedText();
 
         // 멱등성 검증 후, 같은 부모 아래의 다음 형제 경로 순서 값을 Redis에서 예약받는다.
         // DB 하한값 조회(findMaximumSiblingPathOrder)는 Redis 예약 키가 전혀 없을 때만 실행되도록 지연 전달한다.
@@ -127,10 +127,10 @@ public class CommentController {
         applicationEventPublisher.publishEvent(
                 CommentRegisterEvent.create(authorId, request.postId(), reservedPath.getValue(), maskedContent)
         );
-        if (!contentInspection.matches().isEmpty()) {
+        if (!contentInspectionResult.matches().isEmpty()) {
             applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                    request.postId(), reservedPath.getValue(), List.of(contentInspection.matches()),
-                    contentInspection.isMaskCharacterPresent()));
+                    request.postId(), reservedPath.getValue(), List.of(contentInspectionResult.matches()),
+                    contentInspectionResult.isMaskCharacterPresent()));
         }
     }
 
@@ -139,13 +139,13 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
-        ProhibitedWordInspection contentInspection = prohibitedWordHolder.inspectProhibitedWord(request.content());
+        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
 
-        commandRepository.updateContent(parentPostId, path, CommentContent.create(contentInspection.maskedText()));
+        commandRepository.updateContent(parentPostId, path, CommentContent.create(contentInspectionResult.maskedText()));
 
         applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                request.postId(), request.path(), List.of(contentInspection.matches()),
-                contentInspection.isMaskCharacterPresent()));
+                request.postId(), request.path(), List.of(contentInspectionResult.matches()),
+                contentInspectionResult.isMaskCharacterPresent()));
     }
 
     public void delete(String postUlid, String commentPath, UUID authorId) {
