@@ -1,8 +1,9 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.config.Icu4jConfig;
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
-import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
+import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordMatchTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;

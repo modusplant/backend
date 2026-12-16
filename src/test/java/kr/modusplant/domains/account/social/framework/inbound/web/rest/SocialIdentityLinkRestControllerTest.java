@@ -5,7 +5,7 @@ import kr.modusplant.domains.account.social.common.util.usecase.request.SocialAu
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.usecase.record.SocialUserInfo;
 import kr.modusplant.infrastructure.security.common.util.SiteMemberUserDetailsTestUtils;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;

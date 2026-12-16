@@ -10,7 +10,7 @@ import kr.modusplant.domains.account.normal.adapter.controller.NormalIdentityCon
 import kr.modusplant.domains.account.normal.usecase.request.EmailModificationRequest;
 import kr.modusplant.domains.account.normal.usecase.request.NormalSignUpRequest;
 import kr.modusplant.domains.account.normal.usecase.request.PasswordModificationRequest;
-import kr.modusplant.infrastructure.security.models.NormalLoginRequest;
+import kr.modusplant.infrastructure.security.model.NormalLoginRequest;
 import kr.modusplant.infrastructure.security.util.SecurityAssertionUtils;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;

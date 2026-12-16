@@ -1,17 +1,20 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationType.LIGHT;
-import static kr.modusplant.infrastructure.normalization.TextNormalizationType.LINE_INITIAL;
-import static kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils.testProhibitedWordMatch;
-import static kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordTestUtils.testMildProhibitedWord;
-import static kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordTestUtils.testProhibitedWord;
+import static kr.modusplant.infrastructure.normalization.enums.TextNormalizationType.LIGHT;
+import static kr.modusplant.infrastructure.normalization.enums.TextNormalizationType.LINE_INITIAL;
+import static kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordMatchTestUtils.testProhibitedWordMatch;
+import static kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordTestUtils.testMildProhibitedWord;
+import static kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordTestUtils.testProhibitedWord;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -306,28 +309,12 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("비활성화된 설정으로 ProhibitedWordDetectionResult 반환")
-    void testDetectProhibitedWord_givenDisabledProperties_willReturnProhibitedWordDetectionResult() {
-        // given
-        ProhibitedWordHolder disabledHolder = new ProhibitedWordHolder(
-                mock(ProhibitedWordEngine.class), new ProhibitedWordAutoAbuseReportProperties(false, 3, 30));
-
-        // when
-        ProhibitedWordDetectionResult result = disabledHolder.detectProhibitedWord(List.of(List.of(testProhibitedWordMatch)));
-
-        // then
-        assertThat(result).isSameAs(ProhibitedWordDetectionResult.DISABLED);
-        assertThat(result.getDetectedAt()).isNull();
-    }
-
-    @Test
-    @DisplayName("활성화된 설정으로 ProhibitedWordDetectionResult 반환")
-    void testDetectProhibitedWord_givenEnabledProperties_willReturnProhibitedWordDetectionResult() {
+    @DisplayName("일치로 ProhibitedWordDetectionResult 반환")
+    void testDetectProhibitedWord_givenMatches_willReturnProhibitedWordDetectionResult() {
         // given & when
         ProhibitedWordDetectionResult result = prohibitedWordHolder.detectProhibitedWord(List.of(List.of(testProhibitedWordMatch)));
 
         // then
-        assertThat(result.isDisabled()).isFalse();
         assertThat(result.getScore()).isEqualTo(2);
         assertThat(result.isReportable()).isFalse();
     }

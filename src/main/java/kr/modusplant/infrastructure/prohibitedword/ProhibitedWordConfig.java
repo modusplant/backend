@@ -1,6 +1,7 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
 import kr.modusplant.shared.enums.ProhibitedWordType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

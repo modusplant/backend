@@ -4,7 +4,7 @@
     <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
 
     <!-- WARN 이상 로그를 현재 스팬에 표시 -->
-    <appender name="SPAN_LOG_LEVEL_MARKING" class="kr.modusplant.infrastructure.trace.SpanLogLevelMarkingAppender"/>
+    <appender name="SPAN_LOG_LEVEL_MARKING" class="kr.modusplant.infrastructure.trace.appender.SpanLogLevelMarkingAppender"/>
 
     <!-- ===== dev/local: 콘솔만 (Spring Boot 기본 콘솔 포맷 유지) ===== -->
     <root level="INFO">

@@ -1,6 +1,6 @@
 package kr.modusplant.infrastructure.prohibitedword.event;
 
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import lombok.AccessLevel;

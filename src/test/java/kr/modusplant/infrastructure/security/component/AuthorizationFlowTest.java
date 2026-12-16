@@ -9,10 +9,10 @@ import kr.modusplant.domains.comment.common.util.usecase.response.CommentRespons
 import kr.modusplant.domains.comment.framework.inbound.web.rest.CommentRestController;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.post.framework.inbound.web.rest.PostRestController;
-import kr.modusplant.infrastructure.jwt.framework.outbound.redis.AccessTokenRedisRepository;
+import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
-import kr.modusplant.infrastructure.security.DefaultUserDetailsService;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

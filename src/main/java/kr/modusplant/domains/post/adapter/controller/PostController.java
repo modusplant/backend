@@ -18,7 +18,7 @@ import kr.modusplant.domains.post.usecase.request.PostFileUploadRequest;
 import kr.modusplant.domains.post.usecase.request.PostRequest;
 import kr.modusplant.domains.post.usecase.response.*;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
 import lombok.RequiredArgsConstructor;

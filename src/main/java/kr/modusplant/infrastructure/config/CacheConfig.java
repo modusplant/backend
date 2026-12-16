@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Qualifier;

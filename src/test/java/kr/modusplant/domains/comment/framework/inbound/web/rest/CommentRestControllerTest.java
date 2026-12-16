@@ -16,7 +16,7 @@ import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils;
 import kr.modusplant.domains.member.domain.vo.MemberId;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import org.junit.jupiter.api.Assertions;

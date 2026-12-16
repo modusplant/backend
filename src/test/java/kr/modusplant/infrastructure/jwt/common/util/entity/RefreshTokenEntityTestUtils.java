@@ -1,13 +1,13 @@
 package kr.modusplant.infrastructure.jwt.common.util.entity;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
-import kr.modusplant.infrastructure.jwt.framework.outbound.jpa.entity.RefreshTokenEntity.RefreshTokenEntityBuilder;
+import kr.modusplant.infrastructure.jwt.persistence.jpa.entity.RefreshTokenEntity.RefreshTokenEntityBuilder;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Date;
 
-import static kr.modusplant.infrastructure.jwt.framework.outbound.jpa.entity.RefreshTokenEntity.builder;
+import static kr.modusplant.infrastructure.jwt.persistence.jpa.entity.RefreshTokenEntity.builder;
 
 public interface RefreshTokenEntityTestUtils extends MemberEntityTestUtils {
     default RefreshTokenEntityBuilder createRefreshTokenBasicEntityBuilder() {

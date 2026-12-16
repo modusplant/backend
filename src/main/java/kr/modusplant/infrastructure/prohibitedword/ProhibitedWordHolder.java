@@ -1,6 +1,9 @@
 package kr.modusplant.infrastructure.prohibitedword;
 
-import kr.modusplant.infrastructure.normalization.TextNormalizationType;
+import kr.modusplant.infrastructure.normalization.enums.TextNormalizationType;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspection;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 import kr.modusplant.shared.kernel.inspector.ProhibitedWordInspector;
 import lombok.RequiredArgsConstructor;
@@ -41,9 +44,6 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
     }
 
     public ProhibitedWordDetectionResult detectProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
-        if (!prohibitedWordAutoAbuseReportProperties.enabled()) {
-            return ProhibitedWordDetectionResult.DISABLED;
-        }
         return ProhibitedWordDetectionResult.of(prohibitedWordMatchesPerText, prohibitedWordAutoAbuseReportProperties);
     }
 

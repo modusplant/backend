@@ -5,7 +5,7 @@ import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatch
 import java.util.List;
 
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
-import static kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils.testProhibitedWordMatch;
+import static kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordMatchTestUtils.testProhibitedWordMatch;
 
 public interface PostProhibitedWordMatchInspectedEventTestUtils {
     PostProhibitedWordMatchInspectedEvent testPostProhibitedWordMatchInspectedEvent =

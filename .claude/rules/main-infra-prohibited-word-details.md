@@ -16,8 +16,9 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
   `ProhibitedWordEngine` implements, and the word's text in a view and keyword terms (§3)
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the masking behavior (§2.1) that
   `maskProhibitedWord` implements
-- `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the score (§1.1) and the kill switch (§1.2)
-  that `ProhibitedWordDetectionResult` and `ProhibitedWordAutoAbuseReportProperties` implement
+- `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the score (§1.1) that
+  `ProhibitedWordDetectionResult` implements, and the kill switch (§1.2), reflection (§3), and inspected event term
+  (§4) of `ProhibitedWordAutoAbuseReportEventListener`
 - `.claude/documents/policy/abuse-report-policy.md` — the auto abuse report and dashboard row terms (§3)
 
 ---
@@ -28,6 +29,8 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
   keyword matches that §4 and §5 keep
 - `ProhibitedWordHolder` — entry point of the engine for masking, inspection, detection, and the nickname prohibited
   word check
+- `ProhibitedWordAutoAbuseReportEventListener` — detects the matches of an inspected event and reflects the detection
+  through `AutoAbuseReportJpaStore`
 - `ProhibitedWordDetectionResult` — the score, outcome, and time of one detection
 - `AutoAbuseReportJpaStore` — reflects one detection in the auto abuse report and the dashboard row of its target
 
@@ -83,14 +86,11 @@ point (ICU4J `UScript.HANGUL`) gives `HANGUL`; otherwise any Latin code point gi
   its distinct (keyword, original span) pairs, and its own length in code points.
 - `inspectProhibitedWord` masks the text as `maskProhibitedWord` does and keeps the matches, both from one `match` call;
   a `null` or blank text gives itself and no matches.
-- `detectProhibitedWord` gives the disabled detection while the kill switch is off, and
-  `ProhibitedWordDetectionResult.of` otherwise.
 
 **`ProhibitedWordDetectionResult`**:
 - `of` groups the matches by text, keyword, and original span, keeping each group's largest severity, then sums those
   severities in match order until the sum reaches the score limit and caps the score at the score limit. It dates the
   result by the time at which it creates the result.
-- The disabled detection has no matches, score `0`, and no detection time, and is not reportable.
 
 ---
 

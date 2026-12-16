@@ -5,19 +5,49 @@ paths:
 
 # Main Architecture Details
 
-## 1. Layer Patterns
+## 1. Common Patterns
 
-Each pattern applies wherever the area has that layer.
+### 1.1 Dependencies
 
 **Dependency Direction** — among the domain layers, ordered `framework/` → `adapter/` → `usecase/` → `domain/`, a class
 depends only on classes of its own layer or a later one, whether in its own domain or another.
 
-**Infra Root Placement** — in an infra, the only class of a layer may sit directly in `infrastructure/<area>/` instead
-of its layer's directory, if its name is the area name plus the suffix of its kind (e.g. `<Area>RestController`).
+**Infra Dependency on Domains** — an infra depends only on the domain classes under `framework/outbound/jooq/` and
+`framework/outbound/jpa/`. `WebConfig` may also depend on the domain enums that request parameters bind to, because it
+registers a converter for each of those types.
 
-### 1.1 domain/
+**Exempt Classes** — a class of any area or layer may depend on these classes regardless of the two rules above:
+- `*Event`, because the consumers of an event can belong to any area
+- `*ErrorCode`, because the same failure can occur in any area
 
-An infra has no `domain/` layer.
+### 1.2 Classes
+
+**Supertypes** — a class in a domain's `framework/` directory or in a `persistence/` directory is used directly, without
+an interface in the same directory that exists only to be its supertype
+
+**Spring Bean** — receives its dependencies through its constructor: Lombok `@RequiredArgsConstructor` over `final`
+fields, or a handwritten constructor when a parameter carries `@Qualifier` or the constructor derives a field from its
+parameters.
+
+**Static-Only Class** (constants, helpers) — `final` with a `private` constructor, handwritten or
+`@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
+
+**Class Name Suffixes**:
+- `*ErrorCode`: an error code enum (§4)
+- `*Event`: an event of the event-driven architecture; its publisher does not know its consumers
+- `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
+- `*Utils`: a static-only class providing a set of static methods, holding no state
+
+**Configuration Properties** — a `@ConfigurationProperties` record, registered by the `@ConfigurationPropertiesScan` of
+`ModusplantApplication`; one whose components carry Bean Validation constraints is `@Validated`.
+
+---
+
+## 2. Domain Layer Patterns
+
+Every path is relative to the directory of a domain.
+
+### 2.1 domain/
 
 **Aggregate** (`domain/aggregate/`):
 - `@AllArgsConstructor(AccessLevel.PRIVATE)` + `static create(...)` factory with internal null checks
@@ -46,9 +76,7 @@ An infra has no `domain/` layer.
 - `@RequiredArgsConstructor(access = AccessLevel.PRIVATE)` + `static create(...)` factory that validates the required
   fields
 
-### 1.2 usecase/
-
-An infra has no `usecase/` layer.
+### 2.2 usecase/
 
 **Repository Ports** (`usecase/port/repository/`):
 - Parameters use domain VOs/Aggregates — no JPA entities or jOOQ records
@@ -67,9 +95,9 @@ An infra has no `usecase/` layer.
 **Read Models** (`usecase/model/`):
 - Java records optimized for specific views; direct targets of jOOQ query mapping
 
-### 1.3 adapter/
+### 2.3 adapter/
 
-An infra has no `adapter/` layer. The layer may depend on `shared.library`, because it belongs to `shared`.
+The layer may depend on `shared.library`, because it belongs to `shared`.
 
 **Controller** (`adapter/controller/`) — `@Service`:
 - Receives usecase inputs, converts them to domain VOs, calls the repository ports, and returns the results
@@ -84,22 +112,11 @@ An infra has no `adapter/` layer. The layer may depend on `shared.library`, beca
 
 **Translator** (`adapter/translator/`) — `@Component`; abstracts calls to external systems
 
-### 1.4 framework/ and persistence/
-
-**Persistence Root** — the directory that holds the persistence classes of a domain, an infra, or a library
-under `shared/library/`, written as `<persistence-root>` in the paths below:
-
-| Area | `<persistence-root>` |
-|---|---|
-| Domain | `framework/outbound` |
-| Infra with `framework/inbound/` | `framework/outbound` |
-| Infra without `framework/inbound/` | `persistence` |
-| Library under `shared/library/` | `persistence` |
+### 2.4 framework/
 
 **REST Controller** (`framework/inbound/web/rest/`) — `@RestController @RequiredArgsConstructor`:
 - `@Validated` is required when a method parameter carries a Bean Validation constraint or `@Valid`
-- HTTP concerns only (request parsing, validation, response serialization); delegates to the adapter Controller in a
-  domain, and to a `@Service` class of its area in an infra
+- HTTP concerns only (request parsing, validation, response serialization); delegates to the adapter Controller
 - Response bodies are built with `DataResponse`, except a 304 response (headers only)
 - An endpoint whose path carries a member UUID calls `SecurityAssertionUtils.requireSelf(callerUuid, memberUuid)` before
   delegating, so a caller can reach only their own member resource
@@ -120,7 +137,7 @@ under `shared/library/`, written as `<persistence-root>` in the paths below:
 - Queries through the jOOQ classes generated under `build/generated/sources/jooq/main` in the `kr.modusplant.jooq`
   package
 
-**JPA Entity** (`<persistence-root>/jpa/entity/`) —
+**JPA Entity** (`framework/outbound/jpa/entity/`) —
 `@Entity @Table @NoArgsConstructor(access = AccessLevel.PROTECTED) @Getter`:
 - Table name from a `TableName` constant
 - Auditing timestamp columns via `@CreatedDate` / `@LastModifiedDate`; an entity with either carries
@@ -130,19 +147,19 @@ under `shared/library/`, written as `<persistence-root>` in the paths below:
 - An entity with more than 4 fields has a manual static nested builder
 - `equals`/`hashCode` via Apache Commons `EqualsBuilder`/`HashCodeBuilder`
 
-**Composite Key** (`<persistence-root>/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
+**Composite Key** (`framework/outbound/jpa/compositekey/`) — plain class implementing `Serializable`, paired 1:1 with an
 `@IdClass` entity
 
-**Entity Record** (`<persistence-root>/jpa/entity/record/`) — `*EntityRecord` Java record holding the value of one JSON
+**Entity Record** (`framework/outbound/jpa/entity/record/`) — `*EntityRecord` Java record holding the value of one JSON
 column of a JPA entity, or one element of a JSON array column:
 - The entity field mapping the column carries `@JdbcTypeCode(SqlTypes.JSON)` and holds the record or a `List` of it
 - Carries raw types only, so the JSON stored in the column holds no domain VO
-- Used only by JPA entities and the repository adapters or JPA stores that build them
+- Used only by JPA entities and the classes that build them
 
-**JPA Repository** (`<persistence-root>/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
+**JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface serving simple DML
 and writes through Hibernate dirty checking
 
-**Repository Adapter** (`framework/outbound/`, domains only) — `@Repository @RequiredArgsConstructor`; implements
+**Repository Adapter** (`framework/outbound/`) — `@Repository @RequiredArgsConstructor`; implements
 usecase repository ports directly, in one of three kinds by what it is built over:
 - `*RepositoryAdapter` (`framework/outbound/`): combines JPA and jOOQ repositories
 - **JPA Repository Adapter**: `*RepositoryJpaAdapter` (`framework/outbound/jpa/repository/`), over the injected Spring
@@ -151,43 +168,52 @@ usecase repository ports directly, in one of three kinds by what it is built ove
 - A lookup that must return a value throws an exception when the row is absent; a state check runs only after the row's
   existence is verified, so it always returns a boolean
 
-**JPA Store** (`<persistence-root>/jpa/repository/`, infras only) —
-`@Repository @RequiredArgsConstructor`; `*JpaStore` class that combines the injected Spring Data JPA repositories
-(domains' included) into the persistence operations of its area:
-- Implements no repository port; its callers depend on it directly
-
-**Redis Repository** (`<persistence-root>/redis/`) — in a domain, implements a usecase cache port, storing its entries
-through a `StringRedisTemplate`:
+**Redis Repository** (`framework/outbound/redis/`) — implements a usecase cache port, storing its entries through a
+`StringRedisTemplate`:
 - Redis serves multi-purpose caching (e.g. concurrency control) and the JWT access-token blacklist
 - A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in
   fixed-size batches
 
 **Scheduler** (`framework/outbound/scheduler/`) — `@Component`; runs `@Scheduled` jobs
 
-**Supertypes** — a class in a `framework/` or `persistence/` directory is used directly, without an interface in the
-same directory that exists only to be its supertype
+---
 
-### 1.5 Every Layer
+## 3. Infra Layer Patterns
 
-**Spring Bean** — receives its dependencies through its constructor: Lombok `@RequiredArgsConstructor` over `final`
-fields, or a handwritten constructor when a parameter carries `@Qualifier` (`lombok.config` does not copy `@Qualifier`
-onto a Lombok constructor) or the constructor derives a field from its parameters.
+Every path is relative to the directory of an infra (`infrastructure/<area>/`).
 
-**Static-Only Class** (constants, helpers) — `final` with a `private` constructor, handwritten or
-`@NoArgsConstructor(access = AccessLevel.PRIVATE)`.
+**Layer Directories** — an infra has none of the `domain/`, `usecase/`, `adapter/`, and `framework/` layers. It groups
+its classes into one directory per kind of class, named after that kind (e.g. `listener/` for event listeners, `model/`
+for data models, `service/` for services).
 
-**Class Name Suffixes**:
-- `*Event`: an event of the event-driven architecture; its publisher does not know its consumers, so a class of any
-  area or layer may depend on it regardless of the dependency direction
-- `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
-- `*Utils`: a static-only class providing a set of static methods, holding no state
+**Infra Root Placement** — the only class of a layer may sit directly in the directory of its infra instead of its
+layer's directory, if its name is the area name plus the suffix of its kind (e.g. `<Area>RestController`).
 
-**Configuration Properties** — a `@ConfigurationProperties` record, registered by the `@ConfigurationPropertiesScan` of
-`ModusplantApplication`; one whose components carry Bean Validation constraints is `@Validated`.
+**Single-Layer Infra** — an infra whose own name is a kind of class (`advice`, `aop`, `config`) holds the classes of
+that kind directly, or grouped by concern (e.g. `aop/logging/`).
+
+**Shared Patterns** — a class in one of these directories follows the patterns of the domain directory beside it:
+
+| Infra directory | Domain directory |
+|---|---|
+| `listener/` | `adapter/listener/` (§2.3) |
+| `web/rest/` | `framework/inbound/web/rest/` (§2.4), delegating to a `@Service` class of its area instead of an adapter Controller |
+| `persistence/jpa/`, `persistence/redis/` | `framework/outbound/jpa/`, `framework/outbound/redis/` (§2.4), without the ports and repository adapters |
+| `scheduler/` | `framework/outbound/scheduler/` (§2.4) |
+
+A library under `shared/library/` keeps its persistence classes in its own `persistence/` directory, with the same
+patterns.
+
+**Model** (`model/`) — a class that only carries data between classes, such as a record, a request or response body, or
+an authentication principal
+
+**JPA Store** (`persistence/jpa/repository/`) — `@Repository @RequiredArgsConstructor`; `*JpaStore` class that combines
+the injected Spring Data JPA repositories (domains' included) into the persistence operations of its area:
+- Implements no repository port; its callers depend on it directly
 
 ---
 
-## 2. Error Codes
+## 4. Error Codes
 
 Every `*ErrorCode` enum is `@Getter @RequiredArgsConstructor` and implements `ErrorCode` with three fields:
 `httpStatus(int)`, taken from `HttpStatus.*.value()`, `code(String)`, `message(String)`. The `message` ends with neither
@@ -198,7 +224,7 @@ domain-local exception extending the shared `BusinessException`.
 
 ---
 
-## 3. Sensitive-Data Masking
+## 5. Sensitive-Data Masking
 
 - A class whose `toString()` includes a field holding a sensitive value (email, password, token, auth code) masks
   every such value via `shared/util/MaskUtils`, whether that `toString()` is handwritten, generated by Lombok
@@ -210,7 +236,7 @@ domain-local exception extending the shared `BusinessException`.
 
 ---
 
-## 4. Endpoint–`SecurityConfig` Sync
+## 6. Endpoint–`SecurityConfig` Sync
 
 `infrastructure/security/SecurityConfig` matches endpoints by hard-coded URL patterns, so it is updated in the
 same change as the endpoint:

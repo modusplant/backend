@@ -45,4 +45,4 @@ profile. It compares each public-endpoint pattern against the mapping template (
 ## 6. TestUtils
 
 - **Shared constant paths:** `domains/member/common/constant`
-- **Group A (fields):** `models` (`NormalLoginRequest`, `DefaultUserDetails`, `DefaultAuthToken`)
+- **Group A (fields):** `model` (`NormalLoginRequest`, `DefaultUserDetails`, `DefaultAuthToken`)

@@ -1,5 +1,6 @@
 package kr.modusplant.infrastructure.async;
 
+import kr.modusplant.infrastructure.async.lifecycle.AsyncExecutorShutdownLifecycle;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.aop.interceptor.SimpleAsyncUncaughtExceptionHandler;
 import org.springframework.boot.autoconfigure.context.LifecycleProperties;

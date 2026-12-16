@@ -5,8 +5,8 @@ publish them, and how the decision is reflected in auto abuse reports.
 
 Applies to every flow that reaches the `detectProhibitedWord` method of `ProhibitedWordHolder`
 (`infrastructure/prohibitedword/ProhibitedWordHolder`), which the inspected event handlers of
-`ProhibitedWordEventListener` call, and to the writes of `CommentController` and `PostController` that publish an
-inspected event.
+`ProhibitedWordAutoAbuseReportEventListener` call, and to the writes of `CommentController` and `PostController` that
+publish an inspected event.
 
 ---
 
@@ -43,8 +43,10 @@ inspected event.
 
 ### 1.2 Kill Switch
 
-- With `enabled = false`, a detection is disabled, neither reportable nor clean, while the engine keeps matching for
-  every flow other than detection.
+- With `enabled = false`, `ProhibitedWordAutoAbuseReportEventListener` is not registered, so an inspected event has no
+  handler: no detection runs, and no auto abuse report or dashboard row is written or deleted. The engine keeps
+  matching for every flow other than detection, and the writes keep publishing inspected events.
+- The property is read at application startup, so a change takes effect after a restart.
 - A missing property, a threshold or score limit below 1, or a score limit below the threshold fails application
   startup, because each would turn detection off silently or make every detection reportable or none.
 
@@ -76,7 +78,6 @@ A detection is reflected by its outcome and its detection time:
 
 | Detection | Reflection |
 |---|---|
-| Disabled | Writes and deletes nothing |
 | With an earlier detection time than the stored auto abuse report | Dropped |
 | Reportable | Writes or overwrites the auto abuse report and gives the dashboard row auto marking, inserting an auto-only row when the target has no dashboard row |
 | Clean, such as that of a clean re-edit | Deletes the stored auto abuse report, if any, and with it the auto-only row, or gives a dashboard row with abuse reports auto unmarking |
@@ -87,7 +88,7 @@ Two gaps of these rules are accepted:
 - An older write detected after a newer one overwrites the newer one's result until the next write of the target,
   because the detection time follows the order of detection, not of the writes.
 
-### 3.2 Timing (`ProhibitedWordEventListener`)
+### 3.2 Timing (`ProhibitedWordAutoAbuseReportEventListener`)
 
 - An inspected event is handled asynchronously after the write commits, so a detection neither delays nor rolls back the
   write.
@@ -102,9 +103,8 @@ Two gaps of these rules are accepted:
 - **Detection**: The process that decides by the score of its matches whether one write gets an auto abuse report
 - **Score limit**: The score at which summing a detection's severities stops
   (`app.prohibited-word.auto-abuse-report.score-limit`)
-- **Reportable detection, clean detection**: A detection whose score reaches the threshold, or one that is neither
-  reportable nor disabled
-- **Disabled detection**: The detection of every write while the kill switch is off, which decides nothing
+- **Reportable detection, clean detection**: A detection whose score reaches the threshold, or one whose score stays
+  below it
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which
   carries the matches of a write, possibly none, to detection
 - **Published post, draft**: A post visible to every member, or a post visible only to its author

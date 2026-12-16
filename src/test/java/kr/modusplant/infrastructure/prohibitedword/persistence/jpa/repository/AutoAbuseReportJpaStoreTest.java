@@ -3,8 +3,6 @@ package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportDashboardEntityTestUtils;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
@@ -16,9 +14,8 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJ
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
-import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordDetectionResultTestUtils;
-import kr.modusplant.infrastructure.prohibitedword.exception.NotAllowedAutoAbuseReportException;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordDetectionResultTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
@@ -35,12 +32,9 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
-import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
-import static kr.modusplant.infrastructure.prohibitedword.exception.enums.ProhibitedWordErrorCode.NOT_ALLOWED_AUTO_ABUSE_REPORT;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @RepositoryOnlyContext
 class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestUtils,
@@ -73,7 +67,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
     @Nested
     @DisplayName("게시글 자동 신고")
     class PostAutoAbuseReport {
-        private ActivitySubjectPostId postId;
+        private String postUlid;
         private PostEntity postEntity;
 
         @BeforeEach
@@ -85,7 +79,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
                             .secondaryCategory(secondaryCategoryJpaRepository.findById(1).orElseThrow())
                             .authMember(memberEntity)
                             .build());
-            postId = ActivitySubjectPostId.create(postEntity.getUlid());
+            postUlid = postEntity.getUlid();
             entityManager.flush();
             entityManager.clear();
         }
@@ -94,7 +88,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("대시보드가 없을 때 신고 대상 탐지로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenReportableAndNoDashboard_willProcessAction() {
             // when
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             PostAutoAbuseReportEntity autoAbuseReport =findAutoAbuseReport();
@@ -116,7 +110,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("두 텍스트의 같은 위치 일치로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenSameOccurrenceInTwoTexts_willProcessAction() {
             // when
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResultWithSameOccurrenceInTwoTexts(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResultWithSameOccurrenceInTwoTexts(TEST_REPORT_DETECTED_AT));
 
             // then
             PostAutoAbuseReportEntity autoAbuseReport = findAutoAbuseReport();
@@ -132,7 +126,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             persistReportedDashboard(status);
 
             // when
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNotNull();
@@ -146,10 +140,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 나중의 신고 대상 탐지로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenLaterReportable_willProcessAction() {
             // given
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // when
-            autoReportPostAbuse(postId, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             PostAutoAbuseReportEntity autoAbuseReport =findAutoAbuseReport();
@@ -163,10 +157,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 이전의 신고 대상 탐지로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenEarlierReportable_willProcessAction() {
             // given
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // when
-            autoReportPostAbuse(postId, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport().getScore()).isEqualTo(5);
@@ -179,10 +173,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 이전의 정상 탐지로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenEarlierClean_willProcessAction() {
             // given
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // when
-            autoReportPostAbuse(postId, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport().getScore()).isEqualTo(5);
@@ -198,7 +192,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             persistReportedDashboard(AbuseReportStatus.UNCHECKED);
 
             // when
-            autoReportPostAbuse(postId, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -211,11 +205,11 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("자동 전용 행이 있을 때 정상 탐지로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
             changeStatus(status);
 
             // when
-            autoReportPostAbuse(postId, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -228,10 +222,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         void testAutoReportPostAbuse_givenCleanAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // when
-            autoReportPostAbuse(postId, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportPostAbuse(postUlid, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -241,25 +235,8 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertThat(dashboard.getAutoDetectedAt()).isNull();
         }
 
-        @Test
-        @DisplayName("비활성화된 탐지로 autoReportPostAbuse 호출 시 예외 반환")
-        void testAutoReportPostAbuse_givenDisabled_willThrowException() {
-            // given
-            autoReportPostAbuse(postId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
-
-            // when
-            NotAllowedAutoAbuseReportException exception = assertThrows(
-                    NotAllowedAutoAbuseReportException.class,
-                    () -> autoReportPostAbuse(postId, ProhibitedWordDetectionResult.DISABLED));
-
-            // then
-            assertThat(exception.getErrorCode()).isEqualTo(NOT_ALLOWED_AUTO_ABUSE_REPORT);
-            assertThat(findAutoAbuseReport().getDetectedAt()).isEqualTo(TEST_REPORT_DETECTED_AT);
-            assertThat(findDashboard().getAutoDetectedAt()).isEqualTo(TEST_REPORT_DETECTED_AT);
-        }
-
-        private void autoReportPostAbuse(ActivitySubjectPostId postId, ProhibitedWordDetectionResult detectionResult) {
-            autoAbuseReportJpaStore.autoReportPostAbuse(postId, detectionResult);
+        private void autoReportPostAbuse(String postUlid, ProhibitedWordDetectionResult detectionResult) {
+            autoAbuseReportJpaStore.autoReportPostAbuse(postUlid, detectionResult);
             entityManager.flush();
             entityManager.clear();
         }
@@ -303,12 +280,11 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
     @Nested
     @DisplayName("댓글 자동 신고")
     class CommentAutoAbuseReport {
-        private final ActivitySubjectCommentId commentId = testActivitySubjectCommentId;
         @Test
         @DisplayName("대시보드가 없을 때 신고 대상 탐지로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenReportableAndNoDashboard_willProcessAction() {
             // when
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             CommentAutoAbuseReportEntity autoAbuseReport =findAutoAbuseReport();
@@ -334,7 +310,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             persistReportedDashboard(status);
 
             // when
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNotNull();
@@ -348,10 +324,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 나중의 신고 대상 탐지로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenLaterReportable_willProcessAction() {
             // given
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // when
-            autoReportCommentAbuse(commentId, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportCommentAbuse(createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             CommentAutoAbuseReportEntity autoAbuseReport =findAutoAbuseReport();
@@ -365,10 +341,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 이전의 신고 대상 탐지로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenEarlierReportable_willProcessAction() {
             // given
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // when
-            autoReportCommentAbuse(commentId, createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createOtherReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport().getScore()).isEqualTo(5);
@@ -381,10 +357,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("저장된 자동 신고보다 이전의 정상 탐지로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenEarlierClean_willProcessAction() {
             // given
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // when
-            autoReportCommentAbuse(commentId, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport().getScore()).isEqualTo(5);
@@ -400,7 +376,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             persistReportedDashboard(AbuseReportStatus.UNCHECKED);
 
             // when
-            autoReportCommentAbuse(commentId, createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createCleanProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -413,11 +389,11 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         @DisplayName("자동 전용 행이 있을 때 정상 탐지로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
             changeStatus(status);
 
             // when
-            autoReportCommentAbuse(commentId, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportCommentAbuse(createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -430,10 +406,10 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         void testAutoReportCommentAbuse_givenCleanAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
+            autoReportCommentAbuse(createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
 
             // when
-            autoReportCommentAbuse(commentId, createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
+            autoReportCommentAbuse(createCleanProhibitedWordDetectionResult(TEST_REPORT_LATER_DETECTED_AT));
 
             // then
             assertThat(findAutoAbuseReport()).isNull();
@@ -443,25 +419,8 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
             assertThat(dashboard.getAutoDetectedAt()).isNull();
         }
 
-        @Test
-        @DisplayName("비활성화된 탐지로 autoReportCommentAbuse 호출 시 예외 반환")
-        void testAutoReportCommentAbuse_givenDisabled_willThrowException() {
-            // given
-            autoReportCommentAbuse(commentId, createReportableProhibitedWordDetectionResult(TEST_REPORT_DETECTED_AT));
-
-            // when
-            NotAllowedAutoAbuseReportException exception = assertThrows(
-                    NotAllowedAutoAbuseReportException.class,
-                    () -> autoReportCommentAbuse(commentId, ProhibitedWordDetectionResult.DISABLED));
-
-            // then
-            assertThat(exception.getErrorCode()).isEqualTo(NOT_ALLOWED_AUTO_ABUSE_REPORT);
-            assertThat(findAutoAbuseReport().getDetectedAt()).isEqualTo(TEST_REPORT_DETECTED_AT);
-            assertThat(findDashboard().getAutoDetectedAt()).isEqualTo(TEST_REPORT_DETECTED_AT);
-        }
-
-        private void autoReportCommentAbuse(ActivitySubjectCommentId commentId, ProhibitedWordDetectionResult detectionResult) {
-            autoAbuseReportJpaStore.autoReportCommentAbuse(commentId, detectionResult);
+        private void autoReportCommentAbuse(ProhibitedWordDetectionResult detectionResult) {
+            autoAbuseReportJpaStore.autoReportCommentAbuse(TEST_POST_ULID, TEST_COMMENT_PATH, detectionResult);
             entityManager.flush();
             entityManager.clear();
         }

@@ -1,16 +1,13 @@
 package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository;
 
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
-import kr.modusplant.infrastructure.prohibitedword.exception.NotAllowedAutoAbuseReportException;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordDetectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
@@ -35,11 +32,7 @@ public class AutoAbuseReportJpaStore {
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
-    public void autoReportPostAbuse(ActivitySubjectPostId postId, ProhibitedWordDetectionResult detectionResult) {
-        if (detectionResult.isDisabled()) {
-            throw new NotAllowedAutoAbuseReportException();
-        }
-        String postUlid = postId.getValue();
+    public void autoReportPostAbuse(String postUlid, ProhibitedWordDetectionResult detectionResult) {
         LocalDateTime detectedAt = detectionResult.getDetectedAt();
         Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postUlid);
         if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
@@ -56,12 +49,7 @@ public class AutoAbuseReportJpaStore {
         }
     }
 
-    public void autoReportCommentAbuse(ActivitySubjectCommentId commentId, ProhibitedWordDetectionResult detectionResult) {
-        if (detectionResult.isDisabled()) {
-            throw new NotAllowedAutoAbuseReportException();
-        }
-        String postUlid = commentId.getActivitySubjectPostId().getValue();
-        String path = commentId.getActivitySubjectCommentPath().getValue();
+    public void autoReportCommentAbuse(String postUlid, String path, ProhibitedWordDetectionResult detectionResult) {
         LocalDateTime detectedAt = detectionResult.getDetectedAt();
         Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
                 commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));

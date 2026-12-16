@@ -39,13 +39,13 @@ PostController / CommentController after the save, by the matches of the write's
  │ CommentProhibitedWordMatchInspectedEvent (matches per text, possibly empty)
  └[draft, or create or register without matches]→ stop
  ↓ @Async("prohibitedWordExecutor") @TransactionalEventListener(AFTER_COMMIT)
-ProhibitedWordEventListener.reflectAutoAbuseReport per event, inside the adminSemaphore bulkhead
+ProhibitedWordAutoAbuseReportEventListener # registered only while the kill switch is on
+ ├[not registered]→ stop
+ └[registered]→ reflectAutoAbuseReport per event, inside the adminSemaphore bulkhead
  ↓
-ProhibitedWordHolder.detectProhibitedWord(event's matches)
- ├[kill switch off]→ ProhibitedWordDetectionResult.DISABLED → stop
- └[kill switch on]→ ProhibitedWordDetectionResult.of(matches, ProhibitedWordAutoAbuseReportProperties)
-   # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
-   # dated by the detection time
+ProhibitedWordHolder.detectProhibitedWord(event's matches) → ProhibitedWordDetectionResult
+ # score summed from the matched words' severities: reportable at or above the threshold, clean below it;
+ # dated by the detection time
  ↓ in one transaction, if the target still exists
 AutoAbuseReportJpaStore.autoReportPostAbuse / autoReportCommentAbuse (target, detection result) # reflect rules
  ├[reportable]→ auto abuse report row written, dashboard row given auto marking
@@ -73,7 +73,8 @@ Packages are relative to `src/main/java/kr/modusplant/`, and every listed class 
 - `infrastructure/prohibitedword/` owns auto abuse reports from detection to storage, because the server writes them by
   policy, not a member by an activity. The member domain owns the dashboards, which also collect the abuse reports of
   members. The post and comment domains only publish events, as they already do for `CommentRegisterEvent`.
-  - `ProhibitedWordEventListener` — detects the matches of an inspected event and reflects the auto abuse report
+  - `listener/ProhibitedWordAutoAbuseReportEventListener` — detects the matches of an inspected event and
+    reflects the auto abuse report
 
 ### 3.3 Implementation-Wide Changes
 

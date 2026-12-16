@@ -1,7 +1,7 @@
 package kr.modusplant.infrastructure.security.common.util;
 
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails.DefaultUserDetailsBuilder;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails.DefaultUserDetailsBuilder;
 import kr.modusplant.shared.enums.AuthProvider;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
