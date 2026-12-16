@@ -20,6 +20,8 @@ public interface PostAbuseReportDashboardReadModelTestUtils {
                     AbuseReportStatus.UNCHECKED.getValue(),
                     TEST_POST_CREATED_AT,
                     TEST_POST_UPDATED_AT,
+                    false,
+                    null,
                     TEST_POST_UPDATED_AT,
                     MEMBER_BASIC_USER_NICKNAME);
     List<PostAbuseReportDashboardReadModel> testPostAbuseReportDashboardReadModelList =

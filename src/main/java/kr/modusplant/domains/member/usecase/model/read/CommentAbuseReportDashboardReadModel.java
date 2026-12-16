@@ -11,6 +11,8 @@ public record CommentAbuseReportDashboardReadModel(
         String statusValue,
         LocalDateTime firstReportedAt,
         LocalDateTime lastReportedAt,
+        Boolean isAutoDetected,
+        LocalDateTime autoDetectedAt,
         LocalDateTime displayTimestamp,
         String nickname) {
 }

@@ -73,6 +73,8 @@ public class PostAbuseReportDashboardJooqRepository {
                 getStatusValueFieldFromCommPostAbuseReportDashboard(),
                 COMM_POST_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT,
+                COMM_POST_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED,
+                COMM_POST_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT,
                 getDisplayTimestampFieldFromCommPostAbuseReportDashboard(),
                 SITE_MEMBER.NICKNAME
         };
@@ -88,6 +90,8 @@ public class PostAbuseReportDashboardJooqRepository {
                 record.get(getStatusValueFieldFromCommPostAbuseReportDashboard()),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT),
+                record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED),
+                record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT),
                 record.get(getDisplayTimestampFieldFromCommPostAbuseReportDashboard()),
                 record.get(SITE_MEMBER.NICKNAME)
         );

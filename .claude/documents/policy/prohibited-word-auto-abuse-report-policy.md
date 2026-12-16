@@ -1,12 +1,12 @@
 # Prohibited Word Auto Abuse Report Policy
 
 Policy that defines how the matches of user input are analyzed for auto abuse reporting, which writes
-publish them, and how the decision is reflected in auto abuse reports.
+publish them, how the decision is reflected in auto abuse reports, and how the abuse-report dashboards display it.
 
 Applies to every flow that reaches the `analyzeProhibitedWord` method of `ProhibitedWordHolder`
 (`infrastructure/prohibitedword/ProhibitedWordHolder`), which the inspected event handlers of
-`ProhibitedWordAutoAbuseReportEventListener` call, and to the writes of `CommentController` and `PostController` that
-publish an inspected event.
+`ProhibitedWordAutoAbuseReportEventListener` call, to the writes of `CommentController` and `PostController` that
+publish an inspected event, and to the post and comment abuse-report dashboard responses of `MemberAdminRestController`.
 
 ---
 
@@ -96,6 +96,12 @@ Two gaps of these rules are accepted:
   analysis that times out or is interrupted while waiting for the bulkhead is dropped with an error log and not
   retried.
 - A target that no longer exists gets no auto abuse report.
+
+### 3.3 Dashboard Display
+
+- The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`. `autoDetectedAt` is
+  the analysis time of the latest reportable analysis, and null on a row without auto marking.
+- `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row.
 
 ---
 

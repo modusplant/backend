@@ -35,6 +35,7 @@ MemberAdminRestController (dashboard list, dismiss, approve)
 
 | Document | Section | Change |
 |---|---|---|
+| `documents/policy/prohibited-word-auto-abuse-report-policy.md` | Introduction | The policy also defines how the abuse-report dashboards display the decision, and also applies to the post and comment abuse-report dashboard responses of `MemberAdminRestController` |
 | `documents/policy/prohibited-word-auto-abuse-report-policy.md` | New §3.3 Dashboard Display | The post and comment abuse-report dashboard responses carry `isAutoDetected` and `autoDetectedAt`, the latter the analysis time of the latest reportable analysis, null on a row without auto marking; `firstReportedAt`, `lastReportedAt`, and `displayTimestamp` are null on an auto-only row |
 
 ---
