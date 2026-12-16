@@ -30,8 +30,8 @@ paths:
 - Each step of a method takes and returns a plain `TextNormalizedView`, so a step shared by several methods (steps 2–4
   of §4 and steps 2–4 of §6) serves each of them; the method wraps the last step's view in the subclass it returns.
 
-**`TextNormalizationCharacterMap`** — each map is keyed by code point, with code-point values unless stated otherwise;
-being static, it takes its `Normalizer2` from `Normalizer2` directly instead of from `Icu4jConfig`:
+**`TextNormalizationCharacterMap`** — being static, it takes its `Normalizer2` from `Normalizer2` directly instead of
+from `Icu4jConfig`:
 - `CONJOINING_COMPATIBILITY_JAMO_MAP`: every conjoining jamo of the `Hangul_Syllable_Type` L, V, or T → the Hangul
   Compatibility Jamo whose NFKD decomposition is a conjoining jamo with the same Unicode character name once the
   `HANGUL CHOSEONG `, `HANGUL JUNGSEONG `, or `HANGUL JONGSEONG ` prefix is removed from both names (`ᆨ`
