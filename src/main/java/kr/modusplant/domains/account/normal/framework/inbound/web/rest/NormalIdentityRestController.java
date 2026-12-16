@@ -48,7 +48,7 @@ public class NormalIdentityRestController {
 
     @Operation(
             summary = "일반 회원의 이메일 수정 API",
-            description = "사용자의 식별자, 현재 이메일, 새로운 이메일로 사용자의 이메일을 갱신합니다."
+            description = "회원의 식별자, 현재 이메일, 새로운 이메일로 회원의 이메일을 갱신합니다."
     )
     @PostMapping("/api/v1/members/{id}/modify/email")
     @PreAuthorize("isAuthenticated()")
@@ -58,7 +58,7 @@ public class NormalIdentityRestController {
                     example = "038ae842-3c93-484f-b526-7c4645a195a7")
             )
             @PathVariable("id")
-            @NotNull(message = "사용자의 식별자 값이 비어 있습니다")
+            @NotNull(message = "회원의 식별자 값이 비어 있습니다")
             UUID memberUuid,
 
             @RequestBody @Valid
@@ -76,7 +76,7 @@ public class NormalIdentityRestController {
 
     @Operation(
             summary = "일반 회원의 비밀번호 수정 API",
-            description = "사용자의 식별자, 새로운 비밀번호로 사용자의 비밀번호를 갱신합니다."
+            description = "회원의 식별자, 새로운 비밀번호로 회원의 비밀번호를 갱신합니다."
     )
     @PostMapping("/api/v1/members/{id}/modify/password")
     @PreAuthorize("isAuthenticated()")
@@ -86,7 +86,7 @@ public class NormalIdentityRestController {
                     example = "038ae842-3c93-484f-b526-7c4645a195a7")
             )
             @PathVariable("id")
-            @NotNull(message = "사용자의 식별자 값이 비어 있습니다")
+            @NotNull(message = "회원의 식별자 값이 비어 있습니다")
             UUID memberUuid,
 
             @RequestBody @Valid

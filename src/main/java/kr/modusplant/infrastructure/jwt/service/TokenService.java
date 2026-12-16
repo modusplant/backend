@@ -94,7 +94,7 @@ public class TokenService {
         // refresh token 검증
         validateNotFoundRefreshToken(refreshToken);
 
-        // token에서 사용자 정보 가져오기
+        // token에서 회원 정보 가져오기
         UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken);
 
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new);

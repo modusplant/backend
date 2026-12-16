@@ -15,7 +15,7 @@
 | `post` | `테이블 정의서(게시글)` | `819806` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819806` |
 | `admin-activity` | `테이블 정의서(관리자 활동)` | `819471` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819471` |
 | `environment-and-plant` | `테이블 정의서(환경 및 식물)` | `819650` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819650` |
-| `user-activity` | `테이블 정의서(유저 활동)` | `24870913` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/24870913` |
+| `user-activity` | `테이블 정의서(회원 활동)` | `24870913` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/24870913` |
 | `server-function` | `테이블 정의서(서버 기능)` | `819225` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819225` |
 | `policy-implementation` | `테이블 정의서(정책 구현)` | `24051715` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/24051715` |
 

@@ -70,7 +70,7 @@ class DefaultAuthProviderTest {
     }
 
     @Test
-    @DisplayName("Google 계정과 연동된 사용자로 예외 반환")
+    @DisplayName("Google 계정과 연동된 회원으로 예외 반환")
     void testAuthenticate_givenGoogleLinkedAccount_willThrowException() {
         // given
         DefaultUserDetails userDetails = freshUserDetailsBuilder()
@@ -86,7 +86,7 @@ class DefaultAuthProviderTest {
     }
 
     @Test
-    @DisplayName("Kakao 계정과 연동된 사용자로 예외 반환")
+    @DisplayName("Kakao 계정과 연동된 회원으로 예외 반환")
     void testAuthenticate_givenKakaoLinkedAccount_willThrowException() {
         // given
         DefaultUserDetails userDetails = freshUserDetailsBuilder()

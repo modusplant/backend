@@ -88,7 +88,7 @@ public class PostLikeJpaRepositoryTest implements PostLikeEntityTestUtils {
     }
 
     @Test
-    @DisplayName("사용자별 게시글 좋아요 전체 리스트 조회")
+    @DisplayName("회원별 게시글 좋아요 전체 리스트 조회")
     void findCommPostLikesByMemberId() {
         // given
         UUID memberId = createMemberBasicUserEntityWithUuid().getUuid();
@@ -112,7 +112,7 @@ public class PostLikeJpaRepositoryTest implements PostLikeEntityTestUtils {
     }
 
     @Test
-    @DisplayName("사용자별 게시글 좋아요 리스트 조회")
+    @DisplayName("회원별 게시글 좋아요 리스트 조회")
     void findCommPostLikesByMemberIdAndPostIds() {
         // given
         UUID memberId = createMemberBasicUserEntityWithUuid().getUuid();

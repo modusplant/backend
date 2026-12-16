@@ -160,7 +160,7 @@ public class CommentRestController {
 
     /**
      * 마이페이지의 내 댓글 보기에 사용되는 API 입니다.
-     * @param page 사용자가 현재 위치한 페이지의 번호입니다.
+     * @param page 회원이 현재 위치한 페이지의 번호입니다.
      * @param size 한 페이지 당 들어가는 댓글들의 수 입니다.
      * @return 페이지네이션 된 댓글 데이터들을 반환합니다.
      */
@@ -172,11 +172,11 @@ public class CommentRestController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<DataResponse<CommentOffsetPageResponse<CommentOfAuthorReadModel>>> gatherByAuthor(
             @Parameter(schema = @Schema(
-                    description = "댓글을 작성한 사용자의 식별자",
+                    description = "댓글을 작성한 회원의 식별자",
                     example = "038ae842-3c93-484f-b526-7c4645a195a7")
             )
             @PathVariable(required = false, value = "uuid")
-            @NotNull(message = "댓글을 작성한 사용자의 식별자가 비어 있습니다.")
+            @NotNull(message = "댓글을 작성한 회원의 식별자가 비어 있습니다.")
             UUID memberUuid,
 
             @Parameter(

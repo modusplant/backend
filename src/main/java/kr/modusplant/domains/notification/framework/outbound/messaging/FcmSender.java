@@ -21,7 +21,7 @@ public class FcmSender {
         List<String> tokens = fcmTokenRepository.findTokensByRecipientId(notification.getRecipientId());
         if (tokens.isEmpty()) return;
 
-        // 멀티캐스트 : 한 유저의 여러 기기에 동시 전송
+        // 멀티캐스트 : 한 회원의 여러 기기에 동시 전송
         MulticastMessage message = MulticastMessage.builder()
                 .addAllTokens(tokens)
                 .setNotification(

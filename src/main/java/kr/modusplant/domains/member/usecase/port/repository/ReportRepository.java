@@ -4,7 +4,7 @@ import kr.modusplant.domains.member.domain.aggregate.ProposalOrBugReport;
 import kr.modusplant.domains.member.domain.vo.*;
 
 /**
- * {@code ReportRepository}는 유저로부터 온 보고를 다루는 인터페이스입니다.
+ * {@code ReportRepository}는 회원으로부터 온 보고를 다루는 인터페이스입니다.
  *
  * <p>대시보드에서의 보고 관리 활동과 무관한, 보고에 관한 단순한 기능을 다룬다고 할 수도 있습니다.</p>
  *

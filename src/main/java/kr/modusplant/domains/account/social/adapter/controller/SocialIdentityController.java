@@ -40,7 +40,7 @@ public class SocialIdentityController {
     public SocialLoginResult handleSocialLogin(SocialProvider provider, String code, boolean isLocal) {
         SocialAuthClient authClient = clientFactory.getClient(provider);
         SocialUserInfo socialUserInfo = authClient.getTokenInfo(code, isLocal);
-        // 사용자 생성 및 조회
+        // 회원 생성 및 조회
         return classifyMember(socialIdentityMapper.toSocialProfile(provider,socialUserInfo), socialUserInfo.socialAccessToken());
     }
 

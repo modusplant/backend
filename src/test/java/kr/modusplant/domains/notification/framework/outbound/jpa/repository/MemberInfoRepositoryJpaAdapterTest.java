@@ -25,7 +25,7 @@ class MemberInfoRepositoryJpaAdapterTest {
     void testGetNicknameByUuid_givenValidUuid_willReturnNickname() {
         // given
         MemberEntity memberEntity = Mockito.mock(MemberEntity.class);
-        String nickname = "테스트유저";
+        String nickname = "테스트회원";
 
         given(memberJpaRepository.findByUuid(MEMBER_BASIC_USER_UUID)).willReturn(Optional.of(memberEntity));
         given(memberEntity.getNickname()).willReturn(nickname);

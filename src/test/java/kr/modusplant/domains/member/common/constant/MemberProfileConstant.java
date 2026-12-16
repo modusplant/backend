@@ -23,6 +23,6 @@ public final class MemberProfileConstant {
     public static final String MEMBER_PROFILE_BASIC_USER_IMAGE_FILE_NAME_2 = "profile.jpg";
     public static final String MEMBER_PROFILE_BASIC_USER_IMAGE_PATH = "member/" + MEMBER_BASIC_USER_UUID + "/profile/" + MEMBER_PROFILE_BASIC_USER_IMAGE_FILE_NAME;
     public static final String MEMBER_PROFILE_BASIC_USER_IMAGE_URL = "test-endpoint/test-bucket/member/" + MEMBER_BASIC_USER_UUID + "/profile/" + MEMBER_PROFILE_BASIC_USER_IMAGE_FILE_NAME;
-    public static final String MEMBER_PROFILE_BASIC_USER_INTRODUCTION = "기본 유저 프로필 소개";
+    public static final String MEMBER_PROFILE_BASIC_USER_INTRODUCTION = "기본 회원 프로필 소개";
     public static final String MEMBER_PROFILE_BASIC_USER_IMAGE_STORAGE_URL = "test-presigned-put-url/member/" + MEMBER_BASIC_USER_UUID + "/profile/" + MEMBER_PROFILE_BASIC_USER_IMAGE_FILE_NAME;
 }

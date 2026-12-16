@@ -34,7 +34,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 식별자로 비밀번호 가져오기")
+    @DisplayName("회원의 식별자로 비밀번호 가져오기")
     void testGetMemberPassword_givenValidMemberId_willGetPassword() {
         // given
         MockDataProvider provider = ctx -> {
@@ -64,7 +64,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("존재하지 않는 사용자의 식별자로 비밀번호 조회 시 예외 반환")
+    @DisplayName("존재하지 않는 회원의 식별자로 비밀번호 조회 시 예외 반환")
     void testGetMemberPassword_givenNotFoundMemberId_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
@@ -82,7 +82,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 식별자로 Email 반환")
+    @DisplayName("회원의 식별자로 Email 반환")
     void testGetMemberEmail_givenValidMemberId_willReturnEmail() {
         // given
         MockDataProvider provider = ctx -> {
@@ -112,7 +112,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("존재하지 않는 사용자의 식별자로 Email 조회 시 예외 반환")
+    @DisplayName("존재하지 않는 회원의 식별자로 Email 조회 시 예외 반환")
     void testGetMemberEmail_givenNotFoundMemberId_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
@@ -130,7 +130,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 식별자로 인증 제공자 반환")
+    @DisplayName("회원의 식별자로 인증 제공자 반환")
     void testGetAuthProvider_givenValidMemberId_willReturnAuthProvider() {
         // given
         MockDataProvider provider = ctx -> {
@@ -160,7 +160,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("존재하지 않는 사용자의 식별자로 인증 제공자 조회 시 예외 반환")
+    @DisplayName("존재하지 않는 회원의 식별자로 인증 제공자 조회 시 예외 반환")
     void testGetAuthProvider_givenNotFoundMemberId_willThrowException() {
         // given
         MockDataProvider provider = ctx -> {
@@ -196,7 +196,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 식별자로 사용자의 존재 유무 확인하기")
+    @DisplayName("회원의 식별자로 회원의 존재 유무 확인하기")
     void testExistsByMemberId_givenValidMemberId_willReturnBoolean() {
         // given
         MockDataProvider provider = ctx -> {
@@ -224,7 +224,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 이메일과 인증 제공자로 사용자의 존재 유무 확인하기")
+    @DisplayName("회원의 이메일과 인증 제공자로 회원의 존재 유무 확인하기")
     void testExistsByEmail_givenValidEmail_willReturnBoolean() {
         // given
         MockDataProvider provider = ctx -> {
@@ -252,7 +252,7 @@ public class NormalIdentityReadRepositoryJooqAdapterTest implements
     }
 
     @Test
-    @DisplayName("사용자의 닉네임으로 사용자의 존재 유무 확인하기")
+    @DisplayName("회원의 닉네임으로 회원의 존재 유무 확인하기")
     void testExistsByNickname_givenValidNickname_willReturnBoolean() {
         // given
         MockDataProvider provider = ctx -> {

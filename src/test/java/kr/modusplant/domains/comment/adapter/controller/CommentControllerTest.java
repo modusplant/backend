@@ -83,7 +83,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     @Test
-    @DisplayName("유효한 게시글과 로그인 사용자로 조회 시 응답 반환")
+    @DisplayName("유효한 게시글과 로그인 회원으로 조회 시 응답 반환")
     void testGatherByPost_V1_givenAuthenticatedViewer_willReturnResponse() {
         // given
         CommentOfPostResponse response = Mockito.mock(CommentOfPostResponse.class);
@@ -629,7 +629,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     @Test
-    @DisplayName("작성자 본인이 아닌 사용자가 수정 요청 시 예외 반환")
+    @DisplayName("작성자 본인이 아닌 회원이 수정 요청 시 예외 반환")
     void testUpdateContent_givenAuthorIsNotWriter_willThrowException() {
         // given
         CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", "updated content");
@@ -664,7 +664,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     @Test
-    @DisplayName("작성자 본인이 아닌 사용자가 삭제 요청 시 예외 반환")
+    @DisplayName("작성자 본인이 아닌 회원이 삭제 요청 시 예외 반환")
     void testDelete_givenAuthorIsNotWriter_willThrowException() {
         // given
         String commentPath = "1.2";

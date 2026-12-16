@@ -39,7 +39,7 @@ public class IdentityRestController {
                     example = "038ae842-3c93-484f-b526-7c4645a195a7")
             )
             @PathVariable("id")
-            @NotNull(message = "사용자의 식별자 값이 비어 있습니다")
+            @NotNull(message = "회원의 식별자 값이 비어 있습니다")
             UUID memberUuid,
 
             @Parameter(hidden = true)
@@ -56,7 +56,7 @@ public class IdentityRestController {
      * Swagger UI에 등록하기 위해 만들어진 더미 메서드입니다.
      * <p>"절대로" 호출되거나, 사용될 일이 없습니다.<p/>
      * @param refreshToken 클라이언트가 쿠키로서 발송한 리프레시 토큰입니다.
-     * @param accessToken 로그인한 사용자의 접근 토큰입니다.
+     * @param accessToken 로그인한 회원의 접근 토큰입니다.
      */
     @Operation(
             summary = "로그아웃 API",

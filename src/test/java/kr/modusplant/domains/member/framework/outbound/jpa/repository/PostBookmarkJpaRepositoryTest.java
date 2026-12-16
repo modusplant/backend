@@ -88,7 +88,7 @@ public class PostBookmarkJpaRepositoryTest implements PostBookmarkEntityTestUtil
     }
 
     @Test
-    @DisplayName("사용자별 게시글 북마크 전체 리스트 조회")
+    @DisplayName("회원별 게시글 북마크 전체 리스트 조회")
     void findCommPostBookmarksByMemberId() {
         // given
         UUID memberId = createMemberBasicUserEntityWithUuid().getUuid();
@@ -112,7 +112,7 @@ public class PostBookmarkJpaRepositoryTest implements PostBookmarkEntityTestUtil
     }
 
     @Test
-    @DisplayName("사용자별 게시글 북마크 리스트 조회")
+    @DisplayName("회원별 게시글 북마크 리스트 조회")
     void findCommPostBookmarksByMemberIdAndPostIds() {
         // given
         UUID memberId = createMemberBasicUserEntityWithUuid().getUuid();
