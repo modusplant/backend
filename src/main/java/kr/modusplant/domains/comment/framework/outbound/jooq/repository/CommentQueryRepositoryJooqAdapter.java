@@ -250,7 +250,7 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                         .from(commComment)
                         .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                         .and(commComment.PATH.eq(path.getValue()))
-                        .and(commComment.AUTHOR_DELETED_AT.isNotNull())
+                        .and(commComment.IS_DELETED_BY_AUTHOR.isTrue())
         );
     }
 

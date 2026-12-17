@@ -139,7 +139,7 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
 
         // then
         assertThat(commentEntity.getIsDeleted()).isTrue();
-        assertThat(commentEntity.getAuthorDeletedAt()).isNull();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isNotEqualTo(true);
         verify(commentRepository, times(1)).save(commentEntity);
     }
 
@@ -155,7 +155,7 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
 
         // then
         assertThat(commentEntity.getIsDeleted()).isTrue();
-        assertThat(commentEntity.getAuthorDeletedAt()).isNotNull();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isTrue();
         verify(commentRepository, times(1)).save(commentEntity);
     }
 

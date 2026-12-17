@@ -115,7 +115,7 @@ public class CommentQueryRepositoryJooqAdapterTest implements
             DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
             Field<Boolean> existsField = DSL.field("exists", Boolean.class);
             Result<Record1<Boolean>> result = dsl.newResult(existsField);
-            result.add(dsl.newRecord(existsField).values(ctx.sql().contains("author_deleted_at")));
+            result.add(dsl.newRecord(existsField).values(ctx.sql().contains("is_deleted_by_author")));
             return new MockResult[] { new MockResult(0, result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
