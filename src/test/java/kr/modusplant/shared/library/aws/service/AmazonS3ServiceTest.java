@@ -1,6 +1,7 @@
 package kr.modusplant.shared.library.aws.service;
 
 import kr.modusplant.shared.exception.InvalidValueException;
+import kr.modusplant.shared.exception.UnsupportedFileException;
 import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
 import org.junit.jupiter.api.BeforeEach;
@@ -197,6 +198,18 @@ class AmazonS3ServiceTest {
     }
 
     @Test
+    @DisplayName("지원되지 않는 이미지 contentType으로 예외 반환")
+    void testGeneratePutPresignedUrl_givenUnsupportedContentType_willThrowException() {
+        // given & when
+        UnsupportedFileException exception = assertThrows(UnsupportedFileException.class,
+                () -> amazonS3Service.generatePutPresignedUrl("test-file-key.png", "image/gif"));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(UNSUPPORTED_FILE);
+        verify(uploadS3Presigner, never()).presignPutObject(any(PutObjectPresignRequest.class));
+    }
+
+    @Test
     @DisplayName("바이트 배열로 S3 객체 업로드 활동 수행")
     void testUploadFile_givenBytes_willPutObjectToS3() {
         // given
@@ -215,7 +228,7 @@ class AmazonS3ServiceTest {
         assertThat(actualRequest.bucket()).isEqualTo(BUCKET_NAME);
         assertThat(actualRequest.key()).isEqualTo(fileKey);
         assertThat(actualRequest.contentType()).isEqualTo("video/mp4");
-        assertThat(actualRequest.contentLength()).isEqualTo((long) fileContent.length);
+        assertThat(actualRequest.contentLength()).isEqualTo(fileContent.length);
         assertThat(bodyCaptor.getValue().optionalContentLength()).isEqualTo(java.util.Optional.of((long) fileContent.length));
     }
 
