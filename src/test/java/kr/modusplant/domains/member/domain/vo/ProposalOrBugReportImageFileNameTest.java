@@ -20,6 +20,12 @@ class ProposalOrBugReportImageFileNameTest {
     }
 
     @Test
+    @DisplayName("대문자 확장자를 포함하는 문자열로 create을 호출하여 건의 및 버그 제보 파일명 반환")
+    void testCreate_givenUpperCaseExtension_willReturnProposalOrBugReportImageFileName() {
+        assertThat(ProposalOrBugReportImageFileName.create("image_0.JPG").getFileName()).isEqualTo("image_0.jpg");
+    }
+
+    @Test
     @DisplayName("null로 create을 호출하여 오류 발생")
     void testCreate_givenNull_willThrowException() {
         EmptyValueException exception = assertThrows(EmptyValueException.class, () -> ProposalOrBugReportImageFileName.create(null));

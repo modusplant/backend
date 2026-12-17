@@ -1,6 +1,7 @@
 package kr.modusplant.domains.post.framework.outbound.processor.enums;
 
 import kr.modusplant.shared.enums.ImageExtension;
+import kr.modusplant.shared.enums.VideoExtension;
 import lombok.Getter;
 
 import java.util.Set;
@@ -9,7 +10,7 @@ import java.util.Set;
 public enum PostFileType {
     TEXT("text",false, Set.of()),
     IMAGE("image",true, ImageExtension.POSSIBLE_IMAGE_EXTENSIONS),
-    VIDEO("video",true, Set.of("mp4", "mov", "wmv", "avi")),
+    VIDEO("video",true, VideoExtension.POSSIBLE_VIDEO_EXTENSIONS),
     AUDIO("audio",false, Set.of()),
     FILE("file",false, Set.of()),
     UNKNOWN("unknown",false, Set.of());

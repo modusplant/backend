@@ -186,6 +186,26 @@ class AmazonS3ServiceTest {
     }
 
     @Test
+    @DisplayName("대문자 확장자를 가진 파일 키와 contentType으로 문자열 반환")
+    void testGeneratePutPresignedUrl_givenFileKeyWithUpperCaseExtension_willReturnString() throws Exception {
+        // given
+        String fileKey = "test-file-key.HEIC";
+        String expected = ENDPOINT + "/" + BUCKET_NAME + "/" + fileKey;
+        PresignedPutObjectRequest mockPresignedRequest = mock(PresignedPutObjectRequest.class);
+        given(mockPresignedRequest.url()).willReturn(URI.create(expected).toURL());
+        given(uploadS3Presigner.presignPutObject(any(PutObjectPresignRequest.class))).willReturn(mockPresignedRequest);
+
+        // when
+        String result = amazonS3Service.generatePutPresignedUrl(fileKey, "image/heic");
+
+        // then
+        assertThat(result).isEqualTo(expected);
+        ArgumentCaptor<PutObjectPresignRequest> captor = ArgumentCaptor.forClass(PutObjectPresignRequest.class);
+        verify(uploadS3Presigner, times(1)).presignPutObject(captor.capture());
+        assertThat(captor.getValue().putObjectRequest().key()).isEqualTo(fileKey);
+    }
+
+    @Test
     @DisplayName("범위를 벗어나는 contentType으로 예외 반환")
     void testGeneratePutPresignedUrl_givenFileKeyAndContentTypeOutOfRange_willThrowException() {
         // given & when

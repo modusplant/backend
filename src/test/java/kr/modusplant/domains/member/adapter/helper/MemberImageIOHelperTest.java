@@ -4,6 +4,7 @@ import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -18,6 +19,7 @@ import static kr.modusplant.domains.member.common.util.domain.vo.MemberProfileIm
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportImagePathTestUtils.testReportImagePath1;
 import static kr.modusplant.domains.member.common.util.domain.vo.nullobject.EmptyMemberProfileImagePathTestUtils.testEmptyMemberProfileImagePath;
 import static kr.modusplant.domains.member.common.util.domain.vo.nullobject.EmptyReportImagePathTestUtils.testEmptyReportImagePath;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,6 +28,8 @@ import static org.mockito.BDDMockito.willDoNothing;
 import static org.mockito.Mockito.*;
 
 class MemberImageIOHelperTest {
+    @SuppressWarnings("unused")
+    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private final AmazonS3Service amazonS3Service = Mockito.mock(AmazonS3Service.class);
     private final PendingFileService pendingFileService = Mockito.mock(PendingFileService.class);
     private final MemberImageIOHelper memberImageIOHelper = new MemberImageIOHelper(amazonS3Service, pendingFileService);

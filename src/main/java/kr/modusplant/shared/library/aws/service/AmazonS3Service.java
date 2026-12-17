@@ -22,6 +22,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.INPUT_OUT_OF_RANGE;
@@ -136,7 +137,7 @@ public class AmazonS3Service {
         if (imageExtensionValues.isEmpty()) {
             throw new UnsupportedFileException();
         }
-        if (!imageExtensionValues.contains(StringUtils.substringAfterLast(fileKey, "."))) {
+        if (!imageExtensionValues.contains(StringUtils.substringAfterLast(fileKey, ".").toLowerCase(Locale.ROOT))) {
             throw new InvalidValueException(INPUT_OUT_OF_RANGE, List.of("fileKey", "contentType"));
         }
 

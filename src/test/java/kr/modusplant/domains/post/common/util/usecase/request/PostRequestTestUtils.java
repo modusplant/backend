@@ -22,17 +22,17 @@ public interface PostRequestTestUtils {
     static FileOrder videoMp4FileOrder(int order) {
         return new FileOrder(order, TEST_VIDEO_MP4_FILENAME, TEST_VIDEO_MP4_FILE_KEY);
     }
-    static FileOrder videoAviFileOrder(int order) {
-        return new FileOrder(order, TEST_VIDEO_AVI_FILENAME, TEST_VIDEO_AVI_FILE_KEY);
+    static FileOrder videoMovFileOrder(int order) {
+        return new FileOrder(order, TEST_VIDEO_MOV_FILENAME, TEST_VIDEO_MOV_FILE_KEY);
     }
 
     /* List<FileOrder> Utils */
     List<FileOrder> allMediaFilesOrder = Arrays.asList(imageJpgFileOrder(1), videoMp4FileOrder(2));
-    List<FileOrder> allMediaFilesOrder2 = Arrays.asList(imagePngFileOrder(1), videoAviFileOrder(2));
+    List<FileOrder> allMediaFilesOrder2 = Arrays.asList(imagePngFileOrder(1), videoMovFileOrder(2));
     List<FileOrder> onlyImageFilesOrder = Arrays.asList(imageJpgFileOrder(1));
     List<FileOrder> onlyImageFilesOrder2 = Arrays.asList(imagePngFileOrder(1));
     List<FileOrder> onlyVideoFileOrder = Arrays.asList(videoMp4FileOrder(1));
-    List<FileOrder> onlyVideoFileOrder2 = Arrays.asList(videoAviFileOrder(1));
+    List<FileOrder> onlyVideoFileOrder2 = Arrays.asList(videoMovFileOrder(1));
     List<FileOrder> mixedOrder = Arrays.asList(videoMp4FileOrder(2), imageJpgFileOrder(1));
 
 

@@ -39,7 +39,7 @@ public class ProposalOrBugReportImageFileName {
         if (!BaseName.POSSIBLE_BASE_NAMES.contains(split[0])) {
             throw new InvalidValueException(INVALID_REPORT_IMAGE_FILE_NAME, "fileNameWithExtension");
         }
-        if (!ImageExtension.POSSIBLE_IMAGE_EXTENSIONS.contains(split[1])) {
+        if (!ImageExtension.POSSIBLE_IMAGE_EXTENSIONS.contains(split[1].toLowerCase(Locale.ROOT))) {
             throw new UnsupportedFileException();
         }
         return new ProposalOrBugReportImageFileName(
