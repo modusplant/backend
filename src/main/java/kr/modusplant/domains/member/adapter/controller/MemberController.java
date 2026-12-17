@@ -38,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.*;
@@ -257,13 +256,18 @@ public class MemberController {
         List<String> contentTypes = record.contentTypes();
         validateBeforePrepareProposalOrBugReportImage(memberId, filenames, contentTypes);
 
+        List<ProposalOrBugReportImageFileName> proposalOrBugReportImageFileNames = filenames.stream()
+                .map(ProposalOrBugReportImageFileName::create)
+                .toList();
+        if (proposalOrBugReportImageFileNames.stream().distinct().count() != proposalOrBugReportImageFileNames.size()) {
+            throw new InvalidValueException(DUPLICATED_REPORT_IMAGE_FILE_NAME, "filenames");
+        }
+
         ReportId reportId = ReportId.generate();
         List<ProposalOrBugReportPrepareResponse.ProposalOrBugReportImagePrepareResponse> imagePrepareResponse = new ArrayList<>();
-        for (int i = 0; i < filenames.size(); i++) {
-            ProposalOrBugReportImageFileName proposalOrBugReportImageFileName =
-                    ProposalOrBugReportImageFileName.create(filenames.get(i));
+        for (int i = 0; i < proposalOrBugReportImageFileNames.size(); i++) {
             ReportImagePath reportImagePath =
-                    ReportImagePath.create(memberId, reportId, proposalOrBugReportImageFileName);
+                    ReportImagePath.create(memberId, reportId, proposalOrBugReportImageFileNames.get(i));
             imagePrepareResponse.add(
                     proposalOrBugReportMapper.toProposalOrBugReportImagePrepareResponse(
                             reportImagePath,
@@ -412,11 +416,6 @@ public class MemberController {
             throw new InvalidValueException(MISMATCHED_REPORT_IMAGE_SIZE, List.of("filenames", "contentTypes"));
         } else if (filenames.size() > 3) {
             throw new InvalidValueException(PROPOSAL_OR_BUG_REPORT_IMAGE_NUMBER_OUT_OF_RANGE, "filenames");
-        } else if (filenames.stream()
-                .map(filename -> StringUtils.lowerCase(filename, Locale.ROOT))
-                .distinct()
-                .count() != filenames.size()) {
-            throw new InvalidValueException(DUPLICATED_REPORT_IMAGE_FILE_NAME, "filenames");
         }
     }
 
