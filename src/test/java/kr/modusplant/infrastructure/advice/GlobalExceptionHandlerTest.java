@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import kr.modusplant.infrastructure.jwt.exception.enums.AuthTokenErrorCode;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.library.jackson.DataResponse;
@@ -129,6 +130,21 @@ public class GlobalExceptionHandlerTest {
         assertNotNull(errorResponse);
         assertEquals(GeneralErrorCode.MISMATCH_INPUT_TYPE.getHttpStatus(), errorResponse.getStatus());
         assertEquals(GeneralErrorCode.MISMATCH_INPUT_TYPE.getCode(), errorResponse.getCode());
+        assertNull(errorResponse.getData());
+    }
+
+    @Test
+    @DisplayName("MissingRequestCookieException에 응답 반환")
+    public void testHandleMissingRequestCookieException_givenMissingRequestCookieException_willReturnResponse() {
+        // given & when
+        ResponseEntity<DataResponse<Void>> response = globalExceptionHandler.handleMissingRequestCookieException();
+        DataResponse<Void> errorResponse = response.getBody();
+
+        // then
+        assertNotNull(errorResponse);
+        assertEquals(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED.getHttpStatus(), errorResponse.getStatus());
+        assertEquals(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED.getCode(), errorResponse.getCode());
+        assertNotNull(errorResponse.getMessage());
         assertNull(errorResponse.getData());
     }
 
