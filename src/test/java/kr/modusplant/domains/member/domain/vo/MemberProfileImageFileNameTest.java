@@ -22,6 +22,12 @@ class MemberProfileImageFileNameTest {
     }
 
     @Test
+    @DisplayName("대문자 확장자를 포함하는 문자열로 create을 호출하여 회원 프로필 이미지 파일명 반환")
+    void testCreate_givenUpperCaseExtension_willReturnMemberProfileImageFileName() {
+        assertThat(MemberProfileImageFileName.create("image.JPG").getFileName()).isEqualTo("image.jpg");
+    }
+
+    @Test
     @DisplayName("null로 create을 호출하여 오류 발생")
     void testCreate_givenNull_willThrowException() {
         EmptyValueException exception = assertThrows(EmptyValueException.class, () -> MemberProfileImageFileName.create(null));
