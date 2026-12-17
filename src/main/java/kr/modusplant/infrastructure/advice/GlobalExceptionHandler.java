@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import kr.modusplant.infrastructure.jwt.exception.enums.AuthTokenErrorCode;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.exception.model.DynamicErrorCode;
@@ -19,6 +20,7 @@ import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestCookieException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -77,6 +79,13 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(GeneralErrorCode.MISMATCH_INPUT_TYPE.getHttpStatus())
                 .body(DataResponse.of(GeneralErrorCode.MISMATCH_INPUT_TYPE));
+    }
+
+    // 필수 쿠키가 없는 경우
+    @ExceptionHandler(MissingRequestCookieException.class)
+    public ResponseEntity<DataResponse<Void>> handleMissingRequestCookieException() {
+        return ResponseEntity.status(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED.getHttpStatus())
+                .body(DataResponse.of(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED));
     }
 
     // 검증이 실패한 경우
