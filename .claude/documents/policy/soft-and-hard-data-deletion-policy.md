@@ -112,9 +112,9 @@ Comment deletion sets `comm_comment.is_deleted` to `true`; deletion by the comme
 `comm_comment.is_deleted_by_author` to `true`, while comment abuse-report approval leaves that column as it is. The rest
 of the row is left as it is, and the post's comment list keeps returning it with `isDeleted` set.
 
-Comment restoration sets `comm_comment.is_deleted` back to `false`. Only comment abuse-report dismissal restores a
-comment, and never one whose `is_deleted_by_author` is `true`, because the author's deletion takes precedence over the
-dismissal.
+Comment restoration sets both `comm_comment.is_deleted` and `comm_comment.is_deleted_by_author` to `false`. Only comment
+abuse-report dismissal restores a comment, and never one whose `is_deleted_by_author` is `true`, because the author's
+deletion takes precedence over the dismissal.
 
 Comment counts are computed at read time; no counter column is stored:
 

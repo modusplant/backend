@@ -108,16 +108,32 @@ public class CommentEntityTest implements CommentEntityTestUtils {
     }
 
     @Test
-    @DisplayName("markAsNotDeleted로 isDeleted를 false로 전환")
-    void testMarkAsNotDeleted_givenDeletedComment_willConvertIsDeletedToFalse() {
+    @DisplayName("markAsNotDeleted로 isDeleted와 isDeletedByAuthor를 false로 전환")
+    void testMarkAsNotDeleted_givenCommentDeletedByAuthor_willConvertIsDeletedAndIsDeletedByAuthorToFalse() {
         // given
-        commentEntity.markAsDeleted();
+        commentEntity.markAsDeletedByAuthor();
 
         // when
         commentEntity.markAsNotDeleted();
 
         // then
         assertEquals(false, commentEntity.getIsDeleted());
+        assertEquals(false, commentEntity.getIsDeletedByAuthor());
+    }
+
+    @Test
+    @DisplayName("작성자가 삭제한 뒤 복구된 댓글에 대한 markAsDeleted로 isDeletedByAuthor를 false로 유지")
+    void testMarkAsDeleted_givenCommentRestoredAfterDeletionByAuthor_willKeepIsDeletedByAuthorFalse() {
+        // given
+        commentEntity.markAsDeletedByAuthor();
+        commentEntity.markAsNotDeleted();
+
+        // when
+        commentEntity.markAsDeleted();
+
+        // then
+        assertEquals(true, commentEntity.getIsDeleted());
+        assertEquals(false, commentEntity.getIsDeletedByAuthor());
     }
 
     @Test

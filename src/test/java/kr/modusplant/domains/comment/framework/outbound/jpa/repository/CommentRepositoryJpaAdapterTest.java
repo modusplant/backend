@@ -176,7 +176,7 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
     @DisplayName("존재하는 댓글 id로 복구 처리 시 markAsNotDeleted 후 저장됨")
     public void testRestoreComment_givenExistingComment_willMarkAndSave() {
         // given
-        CommentEntity commentEntity = createCommentEntityBuilder().isDeleted(true).build();
+        CommentEntity commentEntity = createCommentEntityBuilder().isDeleted(true).isDeletedByAuthor(true).build();
         given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
 
         // when
@@ -184,6 +184,7 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
 
         // then
         assertThat(commentEntity.getIsDeleted()).isFalse();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isFalse();
         verify(commentRepository, times(1)).save(commentEntity);
     }
 
