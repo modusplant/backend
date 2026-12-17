@@ -244,6 +244,17 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
     }
 
     @Override
+    public boolean isCommentDeletedByAuthor(ParentPostId parentPostId, CommentPath path) {
+        return dsl.fetchExists(
+                dsl.selectOne()
+                        .from(commComment)
+                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
+                        .and(commComment.PATH.eq(path.getValue()))
+                        .and(commComment.AUTHOR_DELETED_AT.isNotNull())
+        );
+    }
+
+    @Override
     public boolean isCommentWrittenByAuthor(ParentPostId parentPostId, CommentPath path, CommentAuthorId commentAuthorId) {
         return dsl.fetchExists(
                 dsl.selectOne()

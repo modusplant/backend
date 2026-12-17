@@ -154,7 +154,7 @@ public class CommentController {
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostIdVo, commentPathVO, commentAuthorId);
 
-        commandRepository.deleteComment(ParentPostId.create(postUlid), CommentPath.create(commentPath));
+        commandRepository.deleteCommentByAuthor(ParentPostId.create(postUlid), CommentPath.create(commentPath));
     }
 
     private void validateIfParentCommentExists(ParentPostId parentPostId, CommentPath path) {

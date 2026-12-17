@@ -181,7 +181,7 @@ public class MemberAdminController {
         }
         CommentAbuseReportDashboardReadModel readModel = reportDashboardRepository.dismissCommentAbuseReport(commentId);
         applicationEventPublisher.publishEvent(
-                CommentAbuseReportDismissEvent.create(postId.getValue(), commentPath.getValue()));
+                CommentAbuseReportDismissEvent.create(postId.getValue(), commentPath.getValue(), record.memberId()));
         return readModel;
     }
 

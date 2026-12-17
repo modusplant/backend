@@ -262,9 +262,14 @@ public class MemberAdminRestController {
             @PathVariable
             @NotBlank(message = "댓글 경로가 비어 있습니다.")
             @Pattern(regexp = REGEX_MATERIALIZED_PATH, message = "유효하지 않은 댓글 경로 형식입니다. ")
-            String path) {
+            String path,
+
+            @Parameter(hidden = true)
+            @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
+            @AuthenticationPrincipal(expression = "uuid")
+            UUID memberId) {
         CommentAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path));
+                memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path, memberId));
         return ResponseEntity.ok().body(DataResponse.ok(readModel));
     }
 

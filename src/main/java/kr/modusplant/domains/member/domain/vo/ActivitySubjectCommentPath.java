@@ -27,6 +27,10 @@ public class ActivitySubjectCommentPath {
         return new ActivitySubjectCommentPath(value);
     }
 
+    public boolean isRootPath() {
+        return !value.contains(".");
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

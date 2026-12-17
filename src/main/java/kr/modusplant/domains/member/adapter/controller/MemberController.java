@@ -384,6 +384,9 @@ public class MemberController {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectPostId", activitySubjectPostId.getValue());
         }
+        if (!activitySubjectCommentId.getActivitySubjectCommentPath().isRootPath()) {
+            throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
+        }
         if (activitySubjectCommentRepository.isWrittenByMember(memberId, activitySubjectCommentId)) {
             throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
         }
@@ -425,6 +428,9 @@ public class MemberController {
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE, "activitySubjectPostId", activitySubjectPostId.getValue());
+        } else if (activitySubjectPostRepository.isWrittenByMember(memberId, activitySubjectPostId)) {
+            throw new NotAccessibleException(
+                    NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE, "activitySubjectPostId", activitySubjectPostId.getValue());
         } else if (reportRepository.isMemberAbusePost(memberId, activitySubjectPostId)) {
             throw new ExistsEntityException(
                     EXISTS_POST_ABUSE_REPORT, "postAbuseReport");
@@ -434,7 +440,11 @@ public class MemberController {
     private void validateBeforeReportCommentAbuse(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
-        if (reportRepository.isMemberAbuseComment(memberId, activitySubjectCommentId)) {
+        if (activitySubjectCommentRepository.isWrittenByMember(memberId, activitySubjectCommentId)) {
+            throw new NotAccessibleException(
+                    NOT_ACCESSIBLE_COMMENT_REPORT_FOR_ABUSE,
+                    "activitySubjectCommentPath", activitySubjectCommentId.getActivitySubjectCommentPath().getValue());
+        } else if (reportRepository.isMemberAbuseComment(memberId, activitySubjectCommentId)) {
             throw new ExistsEntityException(EXISTS_COMMENT_ABUSE_REPORT, "commentAbuseReport");
         }
     }

@@ -21,7 +21,7 @@ public enum CommentErrorCode implements ErrorCode {
     EMPTY_REPLY_TO_COMMENT_PATH(HttpStatus.BAD_REQUEST.value(), "empty_reply_to_comment_path", "답글 대상 댓글의 경로 값이 비었습니다"),
 
     INVALID_COMMENT_AUTHOR_ID(HttpStatus.BAD_REQUEST.value(), "invalid_comment_author_id", "댓글 작성자 식별자의 형식이 올바르지 않습니다"),
-    INVALID_COMMENT_CONTENT(HttpStatus.BAD_REQUEST.value(), "invalid_comment_content", "댓글의 길이가 600자를 초과했습니다"),
+    INVALID_COMMENT_CONTENT(HttpStatus.BAD_REQUEST.value(), "invalid_comment_content", "댓글의 길이가 300자를 초과했습니다"),
     INVALID_COMMENT_PATH_DEPTH(HttpStatus.BAD_REQUEST.value(), "invalid_comment_path_depth", "댓글 경로의 깊이가 3 이상입니다"),
     INVALID_COMMENT_PATH_FORMAT(HttpStatus.BAD_REQUEST.value(), "invalid_comment_path_format", "댓글 경로의 형식이 올바르지 않습니다"),
     INVALID_COMMENT_PATH_INDEX(HttpStatus.BAD_REQUEST.value(), "invalid_comment_path_index", "댓글 경로가 1 기반 인덱스를 따르지 않습니다"),

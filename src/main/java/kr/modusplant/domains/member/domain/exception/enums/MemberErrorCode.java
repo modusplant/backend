@@ -55,6 +55,7 @@ public enum MemberErrorCode implements ErrorCode {
     MISMATCHED_REPORT_IMAGE_SIZE(HttpStatus.BAD_REQUEST.value(), "mismatched_report_image_size", "보고서 이미지 개수가 올바르지 않습니다"),
 
     NOT_ACCESSIBLE_COMMENT_CHOICE(HttpStatus.BAD_REQUEST.value(), "not_accessible_comment_choice", "대상 게시글에 대한 댓글 채택 기능을 이용할 수 없습니다"),
+    NOT_ACCESSIBLE_COMMENT_REPORT_FOR_ABUSE(HttpStatus.BAD_REQUEST.value(), "not_accessible_comment_report_for_abuse", "대상 댓글에 대한 신고 기능을 이용할 수 없습니다"),
     NOT_ACCESSIBLE_POST_BOOKMARK(HttpStatus.BAD_REQUEST.value(), "not_accessible_post_bookmark", "대상 게시글에 대한 북마크 기능을 이용할 수 없습니다"),
     NOT_ACCESSIBLE_POST_LIKE(HttpStatus.BAD_REQUEST.value(), "not_accessible_post_like", "대상 게시글에 대한 좋아요 기능을 이용할 수 없습니다"),
     NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE(HttpStatus.BAD_REQUEST.value(), "not_accessible_post_report_for_abuse", "대상 게시글에 대한 신고 기능을 이용할 수 없습니다"),

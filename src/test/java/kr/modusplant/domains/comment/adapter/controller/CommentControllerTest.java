@@ -663,7 +663,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         then(validationHelper).should(times(1)).validateIfAuthorCanWriteCommentWithinPost(
                 ParentPostId.create(TEST_POST_ULID), CommentPath.create(commentPath), CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID));
         then(commandRepository).should(times(1))
-                .deleteComment(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create(commentPath)));
+                .deleteCommentByAuthor(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create(commentPath)));
     }
 
     @Test
@@ -680,6 +680,6 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
 
         // then
         assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.NOT_WRITTEN_COMMENT_BY_AUTHOR);
-        then(commandRepository).should(never()).deleteComment(any(), any());
+        then(commandRepository).should(never()).deleteCommentByAuthor(any(), any());
     }
 }

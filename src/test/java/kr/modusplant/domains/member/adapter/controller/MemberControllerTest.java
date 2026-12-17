@@ -70,6 +70,7 @@ import java.util.Optional;
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN;
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_CODE;
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN;
+import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_NICKNAME;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
 import static kr.modusplant.domains.member.common.constant.MemberProfileConstant.*;
@@ -104,6 +105,7 @@ import static kr.modusplant.domains.member.common.util.usecase.response.MemberRo
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportPrepareResponseTestUtils.testProposalOrBugReportImagePrepareResponse1;
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportPrepareResponseTestUtils.testProposalOrBugReportPrepareResponse;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.*;
+import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.EMPTY_VALUE;
 import static kr.modusplant.shared.kernel.common.util.NicknameTestUtils.testNormalUserNickname;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
@@ -1101,6 +1103,22 @@ class MemberControllerTest implements
         }
 
         @Test
+        @DisplayName("깊이가 2인 댓글로 인해 예외 반환")
+        void testChooseComment_givenNestedComment_willThrowException() {
+            // given
+            givenValidChoice();
+
+            // when
+            NotAccessibleException exception = assertThrows(NotAccessibleException.class,
+                    () -> memberController.chooseComment(
+                            new MemberCommentChooseRecord(MEMBER_BASIC_USER_UUID, TEST_POST_ULID, TEST_COMMENT_PATH)));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(NOT_ACCESSIBLE_COMMENT_CHOICE);
+            verify(activitySubjectCommentRepository, times(0)).choose(any());
+        }
+
+        @Test
         @DisplayName("회원 본인이 작성한 댓글로 인해 예외 반환")
         void testChooseComment_givenCommentWrittenByMember_willThrowException() {
             // given
@@ -1340,6 +1358,22 @@ class MemberControllerTest implements
     }
 
     @Test
+    @DisplayName("회원 본인이 작성한 게시글로 인해 reportPostAbuse로 게시글 신고 실패")
+    void testReportPostAbuse_givenPostWrittenByMember_willThrowException() {
+        // given
+        given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
+        given(activitySubjectPostRepository.isWrittenByMember(any(), any())).willReturn(true);
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(NotAccessibleException.class,
+                () -> memberController.reportPostAbuse(testPostAbuseReportRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE);
+        verify(reportRepository, times(0)).reportPostAbuse(any(), any());
+    }
+
+    @Test
     @DisplayName("이미 존재하는 게시글 신고로 인해 reportPostAbuse로 게시글 신고 실패")
     void testReportPostAbuse_givenExistedPostAbuse_willThrowException() {
         // given
@@ -1404,6 +1438,21 @@ class MemberControllerTest implements
 
         // then
         assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_ACTIVITY_SUBJECT_COMMENT_ID);
+    }
+
+    @Test
+    @DisplayName("회원 본인이 작성한 댓글로 인해 reportCommentAbuse로 댓글 신고 실패")
+    void testReportCommentAbuse_givenCommentWrittenByMember_willThrowException() {
+        // given
+        given(activitySubjectCommentRepository.isWrittenByMember(any(), any())).willReturn(true);
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(NotAccessibleException.class,
+                () -> memberController.reportCommentAbuse(testCommentAbuseReportRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(NOT_ACCESSIBLE_COMMENT_REPORT_FOR_ABUSE);
+        verify(reportRepository, times(0)).reportCommentAbuse(any(), any());
     }
 
     @Test

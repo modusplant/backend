@@ -108,6 +108,46 @@ public class CommentQueryRepositoryJooqAdapterTest implements
     }
 
     @Test
+    @DisplayName("게시글의 식별자와 댓글 경로로 작성자가 삭제한 댓글인지 확인 시 True 반환")
+    void testIsCommentDeletedByAuthor_givenCommentDeletedByAuthor_willReturnTrue() {
+        // given
+        MockDataProvider provider = ctx -> {
+            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
+            Field<Boolean> existsField = DSL.field("exists", Boolean.class);
+            Result<Record1<Boolean>> result = dsl.newResult(existsField);
+            result.add(dsl.newRecord(existsField).values(ctx.sql().contains("author_deleted_at")));
+            return new MockResult[] { new MockResult(0, result) };
+        };
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
+
+        // when
+        boolean result = repository.isCommentDeletedByAuthor(testParentPostId, testCommentPath);
+
+        // then
+        assertThat(result).isEqualTo(true);
+    }
+
+    @Test
+    @DisplayName("게시글의 식별자와 댓글 경로로 작성자가 삭제하지 않은 댓글인지 확인 시 False 반환")
+    void testIsCommentDeletedByAuthor_givenCommentNotDeletedByAuthor_willReturnFalse() {
+        // given
+        MockDataProvider provider = ctx -> {
+            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
+            Field<Boolean> existsField = DSL.field("exists", Boolean.class);
+            Result<Record1<Boolean>> result = dsl.newResult(existsField);
+            result.add(dsl.newRecord(existsField).values(false));
+            return new MockResult[] { new MockResult(0, result) };
+        };
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
+
+        // when
+        boolean result = repository.isCommentDeletedByAuthor(testParentPostId, testCommentPath);
+
+        // then
+        assertThat(result).isEqualTo(false);
+    }
+
+    @Test
     @DisplayName("게시글의 식별자, 댓글 경로, 작성자 식별자로 작성자 본인의 댓글인지 확인 시 True 반환")
     void testIsCommentWrittenByAuthor_givenCommentWrittenByAuthor_willReturnTrue() {
         // given

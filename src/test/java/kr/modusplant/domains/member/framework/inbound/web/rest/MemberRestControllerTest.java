@@ -29,6 +29,7 @@ import java.util.UUID;
 
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_BASIC_USER_AUTHORIZATION;
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
+import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_ROOT_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_NICKNAME;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
 import static kr.modusplant.domains.member.common.constant.MemberProfileConstant.*;
@@ -295,7 +296,7 @@ class MemberRestControllerTest implements MemberTestUtils {
         willDoNothing().given(memberController).chooseComment(testMemberCommentChooseRecord);
 
         // when
-        ResponseEntity<DataResponse<Void>> responseEntity = memberRestController.chooseCommunicationComment(TEST_POST_ULID, TEST_COMMENT_PATH, MEMBER_BASIC_USER_UUID);
+        ResponseEntity<DataResponse<Void>> responseEntity = memberRestController.chooseCommunicationComment(TEST_POST_ULID, TEST_ROOT_COMMENT_PATH, MEMBER_BASIC_USER_UUID);
 
         // then
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);

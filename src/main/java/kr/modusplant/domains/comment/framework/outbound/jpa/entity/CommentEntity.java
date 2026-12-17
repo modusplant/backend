@@ -48,7 +48,7 @@ public class CommentEntity {
     @Column(name = "like_count", nullable = false)
     private Integer likeCount;
 
-    @Column(name = "content", nullable = false, length = 900)
+    @Column(name = "content", nullable = false, length = 300)
     @ToString.Exclude
     private String content;
 
@@ -69,6 +69,9 @@ public class CommentEntity {
     @Column(name = "edited_at")
     private LocalDateTime editedAt;
 
+    @Column(name = "author_deleted_at")
+    private LocalDateTime authorDeletedAt;
+
     public void increaseLikeCount() {
         this.likeCount++;
     }
@@ -79,6 +82,15 @@ public class CommentEntity {
 
     public void markAsDeleted() {
         this.isDeleted = true;
+    }
+
+    public void markAsDeletedByAuthor() {
+        this.isDeleted = true;
+        this.authorDeletedAt = LocalDateTime.now();
+    }
+
+    public void markAsNotDeleted() {
+        this.isDeleted = false;
     }
 
     public void markAsChosen() {

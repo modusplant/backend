@@ -43,6 +43,18 @@ class ActivitySubjectCommentPathTest {
     }
 
     @Test
+    @DisplayName("온점이 없는 경로로 isRootPath를 호출하여 true 반환")
+    void testIsRootPath_givenPathWithoutDot_willReturnTrue() {
+        assertTrue(ActivitySubjectCommentPath.create("12").isRootPath());
+    }
+
+    @Test
+    @DisplayName("온점이 있는 경로로 isRootPath를 호출하여 false 반환")
+    void testIsRootPath_givenPathWithDot_willReturnFalse() {
+        assertFalse(ActivitySubjectCommentPath.create("1.2").isRootPath());
+    }
+
+    @Test
     @DisplayName("같은 객체에 대한 equals 호출")
     void testEquals_givenSameObject_willReturnTrue() {
         //noinspection EqualsWithItself

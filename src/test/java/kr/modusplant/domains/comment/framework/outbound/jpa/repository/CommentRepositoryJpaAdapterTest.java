@@ -139,7 +139,65 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
 
         // then
         assertThat(commentEntity.getIsDeleted()).isTrue();
+        assertThat(commentEntity.getAuthorDeletedAt()).isNull();
         verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하는 댓글 id로 작성자 삭제 처리 시 markAsDeletedByAuthor 후 저장됨")
+    public void testDeleteCommentByAuthor_givenExistingComment_willMarkAndSave() {
+        // given
+        CommentEntity commentEntity = createCommentEntityBuilder().build();
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
+
+        // when
+        jpaAdapter.deleteCommentByAuthor(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        assertThat(commentEntity.getIsDeleted()).isTrue();
+        assertThat(commentEntity.getAuthorDeletedAt()).isNotNull();
+        verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글 id로 작성자 삭제 처리 시 아무 동작도 하지 않음")
+    public void testDeleteCommentByAuthor_givenNonExistentComment_willDoNothing() {
+        // given
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.empty());
+
+        // when
+        jpaAdapter.deleteCommentByAuthor(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        verify(commentRepository, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("존재하는 댓글 id로 복구 처리 시 markAsNotDeleted 후 저장됨")
+    public void testRestoreComment_givenExistingComment_willMarkAndSave() {
+        // given
+        CommentEntity commentEntity = createCommentEntityBuilder().isDeleted(true).build();
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
+
+        // when
+        jpaAdapter.restoreComment(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        assertThat(commentEntity.getIsDeleted()).isFalse();
+        verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글 id로 복구 처리 시 아무 동작도 하지 않음")
+    public void testRestoreComment_givenNonExistentComment_willDoNothing() {
+        // given
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.empty());
+
+        // when
+        jpaAdapter.restoreComment(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        verify(commentRepository, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
