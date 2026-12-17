@@ -11,8 +11,8 @@ paths:
   and its point in each flow (§3.1)
 - `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the inspected event that register and content
   update publish (§2.1)
-- `.claude/documents/policy/soft-and-hard-data-deletion-policy.md` — the soft-delete of a comment (§3), which the
-  comment abuse-report approval also runs (§2.3)
+- `.claude/documents/policy/soft-and-hard-data-deletion-policy.md` — the soft-delete and restoration of a
+  comment (§3), which the comment abuse-report approval and dismissal run (§2.3)
 
 ---
 
@@ -20,8 +20,8 @@ paths:
 
 - `Comment` — aggregate root; a comment on a post, identified by the post and its path
 - `CommentValidationHelper` — cross-aggregate write-precondition checks (author, post, and target comment state)
-- `CommentAdminEventListener` — synchronous listener deleting a comment on another domain's abuse-report approval
-  event
+- `CommentAdminEventListener` — synchronous listener deleting or restoring a comment on another domain's abuse-report
+  approval or dismissal event
 - `CommentCacheService` — builds the ETag / Last-Modified data for the conditional GET of comment pages
 - `CommentPathCacheEvictionFlywayCallback` — Flyway callback evicting every comment-path cache after a run that applies
   the comment-path migration
@@ -84,8 +84,8 @@ paths:
   single-purpose checks
 
 **Event Listener** — runs in the publisher's transaction:
-- On another domain's abuse-report approval event, rejects the event when its member lacks the admin role, and runs the
-  helper's parent-post and comment existence checks before the deletion
+- On another domain's abuse-report approval or dismissal event, rejects the event when its member lacks the admin role,
+  and runs the helper's parent-post and comment existence checks before the deletion or restoration
 
 **Mapper**:
 - Exposes a reply target as deleted with a null nickname when it is soft-deleted, or when its row is absent while the

@@ -91,6 +91,7 @@ public class CommentEntity {
 
     public void markAsNotDeleted() {
         this.isDeleted = false;
+        this.isDeletedByAuthor = false;
     }
 
     public void markAsChosen() {

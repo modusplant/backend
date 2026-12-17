@@ -3,8 +3,8 @@
 Policy that defines which delete type each kind of persisted data receives, what is archived, and which related data
 each deletion flow removes.
 
-Applies to every application flow that hard-deletes, soft-deletes, or archives PostgreSQL rows, to the Amazon S3 objects
-and Redis keys removed in the same flow, and to the cascade rules declared at the database and JPA levels.
+Applies to every application flow that hard-deletes, soft-deletes, restores, or archives PostgreSQL rows, to the Amazon
+S3 objects and Redis keys removed in the same flow, and to the cascade rules declared at the database and JPA levels.
 
 ---
 
@@ -18,7 +18,7 @@ and Redis keys removed in the same flow, and to the cascade rules declared at th
 
 | Data | Delete type | Effect |
 |---|---|---|
-| comment (`comm_comment`) | soft-delete | `is_deleted` set to `true`; the row stays |
+| comment (`comm_comment`) | soft-delete | `is_deleted` set to `true`, and `is_deleted_by_author` too when the author deletes it; the row stays |
 | plant record (`plant_record`) | soft-delete | `is_published` set to `DELETED`; the row stays |
 | every other table | hard-delete | the row is removed |
 
@@ -73,6 +73,10 @@ approval transaction.
 role, the reported comment is soft-deleted (section 3), without the author check, synchronously within the approval
 transaction. Its auto abuse report is kept, because the comment row stays.
 
+**Comment abuse-report dismissal**: after verifying that the dismissing member (`memberId` on the event) has the `ADMIN`
+role, the reported comment is restored (section 3) unless its author deleted it, synchronously within the dismissal
+transaction. This reverses an earlier approval of the same comment.
+
 **Member withdrawal**: in this order:
 1. S3 objects (every image of the member's published and draft posts, every plant information photo, the video and
    thumbnail of every plant record, the profile image) and Redis keys (other members' recently-viewed entries and view
@@ -104,8 +108,13 @@ zero.
 
 ## 3. Soft-Delete Policy
 
-Comment deletion only sets `comm_comment.is_deleted` to `true`. The row is left as it is, and the post's comment list
-keeps returning it with `isDeleted` set.
+Comment deletion sets `comm_comment.is_deleted` to `true`; deletion by the comment's author also sets
+`comm_comment.is_deleted_by_author` to `true`, while comment abuse-report approval leaves that column as it is. The rest
+of the row is left as it is, and the post's comment list keeps returning it with `isDeleted` set.
+
+Comment restoration sets `comm_comment.is_deleted` back to `false`. Only comment abuse-report dismissal restores a
+comment, and never one whose `is_deleted_by_author` is `true`, because the author's deletion takes precedence over the
+dismissal.
 
 Comment counts are computed at read time; no counter column is stored:
 
