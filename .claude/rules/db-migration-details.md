@@ -35,6 +35,14 @@ Pattern: `V<major>.<minor>.<patch>__Description_With_Underscores.sql`
 - Examples: `V0.2.0__Migrate_category_uuid_to_serial.sql`, `V0.12.0__Create_site_member_withdraw_table.sql`,
   `V1.3.1__Insert_common_code.sql`.
 
+**Version number** — the part to increase is decided by the kind of change the migration makes:
+
+| Part | Meaning | Changes |
+|---|---|---|
+| Major (breaking change) | A structural change that goes beyond the entity level and is incompatible with existing code | Dropping a table or column, altering a column, adding a `NOT NULL` column to an existing table, renaming |
+| Minor (feature) | A structural change that is handled simply at the entity level and is otherwise compatible with existing code | Creating a table, adding a nullable column to an existing table, adding a missing constraint (e.g. `UNIQUE`) |
+| Patch (maintenance) | A performance improvement, constraint change, or data correction without a structural change | Adding or dropping an index or view, changing a constraint, adding seed data |
+
 **Baseline exception**: `B0.0.0__Create_initial_table.sql` uses Flyway's `B` (baseline) prefix instead of `V`.
 
 ---
