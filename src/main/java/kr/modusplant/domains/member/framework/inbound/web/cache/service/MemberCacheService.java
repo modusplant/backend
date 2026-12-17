@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfModifiedSince;
-import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfNoneMatch;
+import static kr.modusplant.infrastructure.http.util.ParseHttpHeaderUtils.parseIfModifiedSince;
+import static kr.modusplant.infrastructure.http.util.ParseHttpHeaderUtils.parseIfNoneMatch;
 
 @Service
 @Transactional(readOnly = true)

@@ -94,7 +94,7 @@ Reuse or create Test Utility classes when instantiating domain objects or models
 ### Path Mapping Rule
 
 A test helper lives under the *area root* of the class it supports, mirroring the main-source sub-path (persistence /
-framework-plumbing segments such as `framework/outbound/jpa` or `models` may be flattened to their leaf, e.g. `entity`):
+framework-plumbing segments such as `framework/outbound/jpa` or `model` may be flattened to their leaf, e.g. `entity`):
 
 | Class under test (`src/main/java/kr/modusplant/...`) | Area root | TestUtils (`src/test/java/kr/modusplant/...`) |
 |---|---|---|

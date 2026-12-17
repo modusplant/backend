@@ -5,10 +5,7 @@ import kr.modusplant.domains.notification.common.util.domain.aggregate.Notificat
 import kr.modusplant.domains.notification.usecase.port.repository.FcmTokenRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,16 +14,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class FcmSenderTest implements NotificationTestUtils {
-    @Mock
-    private FirebaseMessaging firebaseMessaging;
-
-    @Mock
-    private FcmTokenRepository fcmTokenRepository;
-
-    @InjectMocks
-    private FcmSender fcmSender;
+    private final FirebaseMessaging firebaseMessaging = Mockito.mock(FirebaseMessaging.class);
+    private final FcmTokenRepository fcmTokenRepository = Mockito.mock(FcmTokenRepository.class);
+    private final FcmSender fcmSender = new FcmSender(firebaseMessaging, fcmTokenRepository);
 
     @Test
     @DisplayName("토큰이 없으면 전송하지 않기")

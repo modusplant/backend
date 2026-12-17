@@ -5,12 +5,12 @@ import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
-import kr.modusplant.infrastructure.jwt.dto.TokenPair;
+import kr.modusplant.infrastructure.jwt.model.TokenPair;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenNotFoundException;
-import kr.modusplant.infrastructure.jwt.framework.outbound.jpa.entity.RefreshTokenEntity;
-import kr.modusplant.infrastructure.jwt.framework.outbound.jpa.repository.RefreshTokenJpaRepository;
-import kr.modusplant.infrastructure.jwt.framework.outbound.redis.AccessTokenRedisRepository;
+import kr.modusplant.infrastructure.jwt.persistence.jpa.entity.RefreshTokenEntity;
+import kr.modusplant.infrastructure.jwt.persistence.jpa.repository.RefreshTokenJpaRepository;
+import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.Role;
@@ -94,7 +94,7 @@ public class TokenService {
         // refresh token 검증
         validateNotFoundRefreshToken(refreshToken);
 
-        // token에서 사용자 정보 가져오기
+        // token에서 회원 정보 가져오기
         UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken);
 
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new);

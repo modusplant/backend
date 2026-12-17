@@ -11,20 +11,16 @@ paths:
 
 ---
 
-## 1. Exception Assertions
-
-Exception assertions check `getErrorCode()` against `ProhibitedWordErrorCode`.
-
----
-
-## 2. Pure Unit Test Path Exceptions
+## 1. Pure Unit Test Path Exceptions
 
 - `persistence/jpa/repository`: uses `@RepositoryOnlyContext`, necessary to verify DB interaction. Evidence:
   `AutoAbuseReportJpaStoreTest`.
+- `listener`: uses `ApplicationContextRunner`, necessary to verify that the kill switch decides the registration of the
+  listener. Evidence: `ProhibitedWordAutoAbuseReportEventListenerTest`.
 
 ---
 
-## 3. Mocking Exceptions
+## 2. Mocking Exceptions
 
 `ProhibitedWordEngine` is created with a real `TextNormalizer` built from the `Normalizer2` instances of
 `new Icu4jConfig()`, not a mock, because its matches are computed from the normalized views. `ProhibitedWordConfigTest`
@@ -32,11 +28,11 @@ mocks `JdbcTemplate` with rows of both tables and builds the engine with the sam
 
 ---
 
-## 4. TestUtils
+## 3. TestUtils
 
 - **Shared constant paths:** `domains/member/common/constant`, `domains/post/common/constant`,
   `domains/comment/common/constant`
-- **Group A (fields):** package root (`ProhibitedWord`, `ProhibitedWordMatch`)
-- **Group B (methods):** `ProhibitedWordDetectionResult`, because each test sets its own detection time
-- `ProhibitedWordHolderTestUtils` gives a test that needs real matching or detection a working `ProhibitedWordHolder`,
-  with auto abuse reporting enabled, without a DB.
+- **Group A (fields):** `model` (`ProhibitedWord`, `ProhibitedWordMatch`), `event`
+- **Group B (methods):** `model` (`ProhibitedWordAnalysisResult`), because each test sets its own analysis time
+- `ProhibitedWordHolderTestUtils` gives a test that needs real matching or analysis a working `ProhibitedWordHolder`
+  without a DB.

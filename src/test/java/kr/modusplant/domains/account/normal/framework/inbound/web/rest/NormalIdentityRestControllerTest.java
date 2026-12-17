@@ -44,7 +44,7 @@ public class NormalIdentityRestControllerTest implements
     }
 
     @Test
-    @DisplayName("유효한 요청을 받으면 사용자의 이메일 갱신 후 성공 응답 반환")
+    @DisplayName("유효한 요청을 받으면 회원의 이메일 갱신 후 성공 응답 반환")
     public void testModifyEmail_givenValidRequest_willReturnSuccess() {
         // given & when
         ResponseEntity<DataResponse<Void>> response =
@@ -64,7 +64,7 @@ public class NormalIdentityRestControllerTest implements
     }
 
     @Test
-    @DisplayName("유효한 요청을 받으면 사용자의 비밀번호 갱신 후 성공 응답 반환")
+    @DisplayName("유효한 요청을 받으면 회원의 비밀번호 갱신 후 성공 응답 반환")
     public void testModifyPassword_givenValidRequest_willReturnSuccess() {
         // given & when
         ResponseEntity<DataResponse<Void>> response =

@@ -26,12 +26,17 @@ import kr.modusplant.domains.post.usecase.request.PostCategoryRequest;
 import kr.modusplant.domains.post.usecase.request.PostFileUploadRequest;
 import kr.modusplant.domains.post.usecase.request.PostRequest;
 import kr.modusplant.domains.post.usecase.response.*;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
+import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -48,6 +53,7 @@ import static kr.modusplant.domains.post.common.constant.PostFileConstant.TEST_I
 import static kr.modusplant.domains.post.common.constant.PostFileConstant.TEST_VIDEO_MP4_FILE_KEY;
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.*;
 import static kr.modusplant.domains.post.common.constant.PrimaryCategoryConstant.TEST_COMM_PRIMARY_CATEGORY_ID;
+import static kr.modusplant.domains.post.common.constant.SecondaryCategoryConstant.TEST_COMM_SECONDARY_CATEGORY_ID_1;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,7 +71,9 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     private final PostArchiveRepository postArchiveRepository = Mockito.mock(PostArchiveRepository.class);
     private final PostRecentlyViewRepository postRecentlyViewRepository = Mockito.mock(PostRecentlyViewRepository.class);
     private final PendingFileService pendingFileService = Mockito.mock(PendingFileService.class);
-    private final PostController postController = new PostController(postMapper, postRepository, postQueryRepository, postQueryForMemberRepository, contentDataProcessorPort, postViewCountRepository,postViewLockRepository,postArchiveRepository, postRecentlyViewRepository, pendingFileService);
+    private final ProhibitedWordHolder prohibitedWordHolder = ProhibitedWordHolderTestUtils.createProhibitedWordHolder();
+    private final ApplicationEventPublisher applicationEventPublisher = Mockito.mock(ApplicationEventPublisher.class);
+    private final PostController postController = new PostController(postMapper, postRepository, postQueryRepository, postQueryForMemberRepository, contentDataProcessorPort, postViewCountRepository,postViewLockRepository,postArchiveRepository, postRecentlyViewRepository, pendingFileService, prohibitedWordHolder, applicationEventPublisher);
 
     @BeforeEach
     void setUp() {
@@ -259,6 +267,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
                         post.getStatus().isPublished()
         ));
         verify(pendingFileService).untrackPendingFiles(anyList());
+        verifyNoInteractions(applicationEventPublisher);
     }
 
     @Test
@@ -278,6 +287,95 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
                         !post.getStatus().isPublished()
         ));
         verify(pendingFileService).untrackPendingFiles(anyList());
+    }
+
+    @Test
+    @DisplayName("금지된 말을 포함한 게시글 생성 및 발행")
+    void testCreatePost_givenPublishedPostRequestWithProhibitedWord_willCreatePost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "시발 제목", "시발 본문", null, null);
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+        given(postRepository.save(any(Post.class))).willReturn(PostId.create(TEST_POST_ULID));
+
+        // when
+        postController.createPost(request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).save(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().getMatches()).allSatisfy(matches -> assertThat(matches).hasSize(1));
+    }
+
+    @Test
+    @DisplayName("본문에만 금지된 말을 포함한 게시글 생성 및 발행")
+    void testCreatePost_givenPublishedPostRequestWithProhibitedWordOnlyInContentText_willCreatePost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "제목", "시발 본문", null, null);
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+        given(postRepository.save(any(Post.class))).willReturn(PostId.create(TEST_POST_ULID));
+
+        // when
+        postController.createPost(request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).save(argThat(post -> post.getPostContent().getTitle().equals("제목")));
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
+    }
+
+    @Test
+    @DisplayName("금지된 말을 포함한 최대 길이 제목의 게시글 생성 및 발행")
+    void testCreatePost_givenPublishedPostRequestWithProhibitedWordInMaximumLengthTitle_willCreatePost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "시발" + "가".repeat(58), "시발 본문", null, null);
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+        given(postRepository.save(any(Post.class))).willReturn(PostId.create(TEST_POST_ULID));
+
+        // when
+        postController.createPost(request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).save(argThat(post -> post.getPostContent().getTitle().equals("**" + "가".repeat(58))));
+    }
+
+    @Test
+    @DisplayName("금지된 말을 포함한 게시글 임시저장")
+    void testCreatePost_givenDraftPostRequestWithProhibitedWord_willCreateDraftPost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "시발 제목", "시발 본문", null, null);
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+        given(postRepository.save(any(Post.class))).willReturn(PostId.create(TEST_POST_ULID));
+
+        // when
+        postController.createPost(request, false, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).save(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -328,6 +426,11 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository).update(any(Post.class));
         verify(pendingFileService).untrackPendingFiles(anyList());
         verify(contentDataProcessorPort).deleteFilesWithFileKeys(oldFileKeys);
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of(), List.of()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isFalse();
     }
 
     @Test
@@ -376,6 +479,74 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository).update(any(Post.class));
         verify(pendingFileService).untrackPendingFiles(anyList());
         verify(contentDataProcessorPort).deleteFilesWithFileKeys(oldFileKeys);
+    }
+
+    @Test
+    @DisplayName("금지된 말을 포함하여 발행된 게시글 수정")
+    void testUpdatePost_givenPublishedUpdateRequestWithProhibitedWord_willUpdatePublishedPost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "시발 제목", "시발 본문", null, null);
+        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(createPublishedPost2()));
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+
+        // when
+        postController.updatePost(TEST_POST_ULID, request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).update(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+    }
+
+    @Test
+    @DisplayName("금지된 말을 포함하여 임시저장된 게시글 수정")
+    void testUpdatePost_givenDraftUpdateRequestWithProhibitedWord_willUpdateDraftPost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "시발 제목", "시발 본문", null, null);
+        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(createDraftPost2()));
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+
+        // when
+        postController.updatePost(TEST_POST_ULID, request, false, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(postRepository).update(argThat(post -> post.getPostContent().getTitle().equals("** 제목")));
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
+                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
+    }
+
+    @Test
+    @DisplayName("가려진 단어가 남은 임시저장 게시글을 수정하여 발행")
+    void testUpdatePost_givenDraftUpdateRequestWithMaskCharacter_willUpdatePublishedPost() throws IOException {
+        // given
+        PostRequest request = new PostRequest(
+                TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_1, "제목", "** 본문", null, null);
+        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(createDraftPost2()));
+        given(contentDataProcessorPort.generateContentJson(eq("** 본문"), isNull(), isNull(), anyList()))
+                .willReturn(new ContentProcessRecord(TEST_POST_CONTENT_TEXT_AND_IMAGE, null));
+
+        // when
+        postController.updatePost(TEST_POST_ULID, request, true, MEMBER_BASIC_USER_UUID);
+
+        // then
+        ArgumentCaptor<PostProhibitedWordMatchInspectedEvent> eventCaptor = ArgumentCaptor.forClass(PostProhibitedWordMatchInspectedEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of(), List.of()));
+        assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
@@ -491,6 +662,7 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository).deletePostAbuseReportByPostId(any(PostId.class));
         verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
         verify(postRepository).delete(any(Post.class));
@@ -515,7 +687,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
         verify(postRepository).delete(any(Post.class));
@@ -540,7 +713,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
+        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
         verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
         verify(contentDataProcessorPort).deleteFiles(null);
         verify(postRepository).delete(any(Post.class));

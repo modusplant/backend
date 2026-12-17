@@ -15,7 +15,7 @@ import kr.modusplant.domains.search.usecase.record.SearchPlantNameRecord;
 import kr.modusplant.domains.search.usecase.record.SearchPostRecord;
 import kr.modusplant.domains.search.usecase.response.SearchPostRelevanceSortedPageResponse;
 import kr.modusplant.domains.search.usecase.response.SearchPostResponse;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

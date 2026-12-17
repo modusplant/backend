@@ -28,9 +28,9 @@
 
 <a id="features"></a>
 # 📝 주요 기능
-### 1. 인증 및 사용자 관리
+### 1. 인증 및 회원 관리
 * 회원가입(email/password), 소셜 로그인, 이메일 인증
-* 사용자 프로필 관리, 비밀번호 재설정
+* 회원 프로필 관리, 비밀번호 재설정
 * 소셜 계정 연동/해제, 회원 탈퇴
 
 ### 2. 커뮤니티 기능
@@ -141,8 +141,8 @@
 * **MapStruct:** boilerplate 매핑 로직 제거, 매핑 과정 단순화
 
 ### 4. 외부 서비스
-* **Mailjet:** 인증 코드로 사용자 이메일 정보의 신뢰성 확보
-* **OAuth 2.0 (Google/Kakao):** 사용자 로그인 편의성 제공 및 가입 장벽 낮춤
+* **Mailjet:** 인증 코드로 회원 이메일 정보의 신뢰성 확보
+* **OAuth 2.0 (Google/Kakao):** 회원 로그인 편의성 제공 및 가입 장벽 낮춤
     * Spring Security OAuth2 없이 인가 코드 흐름(authorization code flow)을 직접 구현, 소셜 로그인 세션도 일반 로그인과 같은 JWT로 발급
 * **Firebase Cloud Messaging:** 푸시 알림 전송
 

@@ -3,9 +3,10 @@
 Policy that defines which user input is checked against the prohibited word dictionary, how a match is handled, and at
 which point of each flow the check runs.
 
-Applies to every flow that reaches prohibited word handling, either through the `maskProhibitedWord` method of
-`ProhibitedWordHolder` (`infrastructure/prohibitedword/ProhibitedWordHolder`) or through `NicknameValidator`
-(`shared/kernel/validator/NicknameValidator`).
+Applies to every flow that reaches prohibited word handling through one of these entry points:
+- The `maskProhibitedWord` method of `ProhibitedWordHolder` (`infrastructure/prohibitedword/ProhibitedWordHolder`)
+- The `inspectProhibitedWord` method of `ProhibitedWordHolder`
+- `NicknameValidator` (`shared/kernel/validator/NicknameValidator`)
 
 ---
 
@@ -20,23 +21,29 @@ Applies to every flow that reaches prohibited word handling, either through the 
 
 | Target | Handling | Applied by |
 |---|---|---|
+| post title and body (create and update, whether `isPublished` is true or false) | masked | `PostController` |
 | comment content (register, content update) | masked | `CommentController` |
 | member profile introduction (profile override, V3 and V4) | masked | `MemberController` |
 | member profile introduction (social sign-up completion) | masked | `SocialIdentityController` |
 | nickname | rejected with `PROHIBITED_WORD_CONTAINED_NICKNAME` (HTTP 400) | `NicknameValidator`, called by `NormalIdentityController` (sign-up), `SocialIdentityController` (sign-up completion), and `MemberController` (nickname check, profile override V3 and V4) |
 
-Every other user input is stored as submitted, including post titles and contents.
+Every other user input is stored as submitted.
 
 ---
 
 ## 2. Filtering Algorithm
 
-### 2.1 Masking (`maskProhibitedWord`)
+### 2.1 Masking (`maskProhibitedWord`, `inspectProhibitedWord`)
 
 - Null or blank text is returned unchanged.
-- Each run of overlapping or adjacent matches, whitespace inside it included, becomes one `***` (`시.발` → `***`,
-  `시 발` → `***`).
-- A match formed by the first characters of lines is not masked.
+- Each run of overlapping or adjacent matches, whitespace inside it included, becomes one mask: `*`, `**`, or `***` when
+  the lengths of the keywords matched in the run add up to 1, 2, or 3 or more characters (`🖕` → `*`, `시.발` → `**`,
+  `시 발` → `**`, `시발바보` → `***`). A character is one code point, and matches that share one keyword and one span
+  add its length once.
+- A mask is never longer than the run it replaces, so masking never pushes a text over a length limit that the
+  submitted text meets. The sum of the keyword lengths alone does not ensure this, because overlapping keywords count
+  their shared characters twice, and one character of the original text can normalize to several (`ﬀ` → `ff`).
+- A match formed by the first characters of lines is not masked and adds no length to a mask.
 - Masking never rejects the request.
 
 ### 2.2 Rejection (Nickname Write Paths)
@@ -57,13 +64,13 @@ Checks run in this order, each throwing on failure:
 1. The request values are converted to VOs.
 2. The author's write permission within the post, the parent comment's existence (for a nested path), and the reply
    target (when given) are validated.
-3. The content is masked.
+3. The content is masked with `inspectProhibitedWord`.
 4. The comment path is reserved in Redis; a duplicate request ends here.
 5. The comment is saved with the masked content.
 6. `CommentRegisterEvent` is published carrying the masked content.
 
 **Content update**: the request values are converted to VOs, the caller is verified as the comment's author, the
-content is masked, then the stored content is updated.
+content is masked with `inspectProhibitedWord`, then the stored content is updated.
 
 ### 3.2 Member (`MemberController`)
 
@@ -96,7 +103,15 @@ containing a prohibited word is rejected instead of receiving an existence resul
 4. The introduction is masked.
 5. The member, its auth record, its profile carrying the masked introduction, and its agreed terms are saved.
 
-### 3.5 Stored Nicknames
+### 3.5 Post (`PostController`)
+
+**Create**: the title and the body are masked with `inspectProhibitedWord`, the post is built from the masked texts,
+which validates their lengths, and then saved.
+
+**Update**: the caller is verified as the post's author, the title and the body are masked with
+`inspectProhibitedWord`, the post is rebuilt from the masked texts, which validates their lengths, and then saved.
+
+### 3.6 Stored Nicknames
 
 The JPA mappers that rebuild a member's `Nickname` from a stored value (`MemberJpaMapperImpl`,
 `MemberProfileJpaMapperImpl`, `MemberProfileRepositoryJpaAdapter`, and `SocialIdentityJpaMapperImpl`) call only

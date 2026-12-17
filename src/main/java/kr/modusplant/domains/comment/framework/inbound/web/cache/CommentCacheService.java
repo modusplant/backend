@@ -27,8 +27,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfModifiedSince;
-import static kr.modusplant.infrastructure.http.ParseHttpHeaderUtils.parseIfNoneMatch;
+import static kr.modusplant.infrastructure.http.util.ParseHttpHeaderUtils.parseIfModifiedSince;
+import static kr.modusplant.infrastructure.http.util.ParseHttpHeaderUtils.parseIfNoneMatch;
 
 @Service
 @Transactional

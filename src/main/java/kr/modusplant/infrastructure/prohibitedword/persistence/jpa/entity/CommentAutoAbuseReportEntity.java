@@ -41,14 +41,14 @@ public class CommentAutoAbuseReportEntity {
     @Column(name = "matched_words", nullable = false)
     private List<MatchedWordEntityRecord> matchedWords;
 
-    @Column(name = "detected_at", nullable = false)
-    private LocalDateTime detectedAt;
+    @Column(name = "analyzed_at", nullable = false)
+    private LocalDateTime analyzedAt;
 
-    public void overwriteDetectionFields(
-            Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    public void overwriteAnalysisFields(
+            Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime analyzedAt) {
         this.score = score;
         this.matchedWords = matchedWords;
-        this.detectedAt = detectedAt;
+        this.analyzedAt = analyzedAt;
     }
 
     @Override
@@ -71,12 +71,12 @@ public class CommentAutoAbuseReportEntity {
                 .toHashCode();
     }
 
-    private CommentAutoAbuseReportEntity(String postUlid, String path, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime detectedAt) {
+    private CommentAutoAbuseReportEntity(String postUlid, String path, Integer score, List<MatchedWordEntityRecord> matchedWords, LocalDateTime analyzedAt) {
         this.postUlid = postUlid;
         this.path = path;
         this.score = score;
         this.matchedWords = matchedWords;
-        this.detectedAt = detectedAt;
+        this.analyzedAt = analyzedAt;
     }
 
     public static CommentAutoAbuseReportEntityBuilder builder() {
@@ -88,7 +88,7 @@ public class CommentAutoAbuseReportEntity {
         private String path;
         private Integer score;
         private List<MatchedWordEntityRecord> matchedWords;
-        private LocalDateTime detectedAt;
+        private LocalDateTime analyzedAt;
 
         public CommentAutoAbuseReportEntityBuilder postUlid(final String postUlid) {
             this.postUlid = postUlid;
@@ -110,13 +110,13 @@ public class CommentAutoAbuseReportEntity {
             return this;
         }
 
-        public CommentAutoAbuseReportEntityBuilder detectedAt(final LocalDateTime detectedAt) {
-            this.detectedAt = detectedAt;
+        public CommentAutoAbuseReportEntityBuilder analyzedAt(final LocalDateTime analyzedAt) {
+            this.analyzedAt = analyzedAt;
             return this;
         }
 
         public CommentAutoAbuseReportEntity build() {
-            return new CommentAutoAbuseReportEntity(this.postUlid, this.path, this.score, this.matchedWords, this.detectedAt);
+            return new CommentAutoAbuseReportEntity(this.postUlid, this.path, this.score, this.matchedWords, this.analyzedAt);
         }
     }
 }

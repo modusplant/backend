@@ -48,19 +48,22 @@ public class ActivitySubjectPostJooqRepository {
                 ).execute();
     }
 
-    public void deleteRelatedRecordsByPostUlids(String[] publishedPostUlids) {
+    public void deleteRelatedRecordsByPostUlids(String[] postUlids) {
         dsl.batch(
                 dsl.deleteFrom(COMM_POST_LIKE)
-                        .where(COMM_POST_LIKE.POST_ULID.eq(any(publishedPostUlids))),
+                        .where(COMM_POST_LIKE.POST_ULID.eq(any(postUlids))),
 
                 dsl.deleteFrom(COMM_POST_BOOKMARK)
-                        .where(COMM_POST_BOOKMARK.POST_ULID.eq(any(publishedPostUlids))),
+                        .where(COMM_POST_BOOKMARK.POST_ULID.eq(any(postUlids))),
 
                 dsl.deleteFrom(COMM_POST_ABU_REP)
-                        .where(COMM_POST_ABU_REP.POST_ULID.eq(any(publishedPostUlids))),
+                        .where(COMM_POST_ABU_REP.POST_ULID.eq(any(postUlids))),
 
                 dsl.deleteFrom(COMM_POST_ABUSE_REPORT_DASHBOARD)
-                        .where(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(any(publishedPostUlids)))
+                        .where(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(any(postUlids))),
+
+                dsl.deleteFrom(COMM_POST_AUTO_ABU_REP)
+                        .where(COMM_POST_AUTO_ABU_REP.POST_ULID.eq(any(postUlids)))
         ).execute();
     }
 

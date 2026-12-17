@@ -43,6 +43,6 @@ public interface CommentAbuseReportDashboardEntityTestUtils {
                 .reportCount(0)
                 .status(AbuseReportStatus.UNCHECKED)
                 .isAutoDetected(true)
-                .autoDetectedAt(TEST_REPORT_DETECTED_AT);
+                .autoDetectedAt(TEST_REPORT_ANALYZED_AT);
     }
 }

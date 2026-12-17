@@ -162,7 +162,7 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
     }
 
     @Test
-    @DisplayName("유효한 요청 데이터를 받았을 시 사용자의 이메일 변경 진행")
+    @DisplayName("유효한 요청 데이터를 받았을 시 회원의 이메일 변경 진행")
     public void testModifyEmail_givenValidRequest_willProcessRequest() {
         // given
         EmailModificationRequest request = testEmailModificationRequest;
@@ -240,7 +240,7 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
     }
 
     @Test
-    @DisplayName("유효한 요청 데이터를 받았을 시 사용자의 비밀번호 변경 진행")
+    @DisplayName("유효한 요청 데이터를 받았을 시 회원의 비밀번호 변경 진행")
     public void testModifyPassword_givenValidRequest_willProcessRequest() {
         // given
         PasswordModificationRequest request = testPasswordModificationRequest;

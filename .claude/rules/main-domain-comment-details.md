@@ -9,6 +9,8 @@ paths:
 
 - `.claude/documents/policy/prohibited-word-filtering-policy.md` — the content masking of register and content update,
   and its point in each flow (§3.1)
+- `.claude/documents/policy/prohibited-word-auto-abuse-report-policy.md` — the inspected event that register and content
+  update publish (§2.1)
 - `.claude/documents/policy/soft-and-hard-data-deletion-policy.md` — the soft-delete of a comment (§3), which the
   comment abuse-report approval also runs (§2.3)
 

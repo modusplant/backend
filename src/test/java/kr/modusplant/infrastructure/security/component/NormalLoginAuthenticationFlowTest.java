@@ -3,12 +3,12 @@ package kr.modusplant.infrastructure.security.component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
-import kr.modusplant.infrastructure.jwt.dto.TokenPair;
+import kr.modusplant.infrastructure.jwt.model.TokenPair;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
-import kr.modusplant.infrastructure.security.DefaultUserDetailsService;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.infrastructure.security.common.util.NormalLoginRequestTestUtils;
 import kr.modusplant.infrastructure.security.common.util.SiteMemberUserDetailsTestUtils;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -72,7 +72,7 @@ public class NormalLoginAuthenticationFlowTest implements
     }
 
     @Test
-    @DisplayName("유효한 사용자 정보로 성공 핸들러 호출 활동 수행")
+    @DisplayName("유효한 회원 정보로 성공 핸들러 호출 활동 수행")
     public void testLogin_givenValidUserDetails_willInvokeSuccessHandler() throws Exception {
         // given
         DefaultUserDetails validDefaultUserDetails = testDefaultMemberUserDetailsBuilder
@@ -100,7 +100,7 @@ public class NormalLoginAuthenticationFlowTest implements
     }
 
     @Test
-    @DisplayName("유효하지 않은 사용자 정보로 실패 핸들러 호출 활동 수행")
+    @DisplayName("유효하지 않은 회원 정보로 실패 핸들러 호출 활동 수행")
     public void testLogin_givenInvalidUserDetails_willInvokeFailureHandler() throws Exception {
         // given
         DefaultUserDetails invalidDefaultUserDetails = testDefaultMemberUserDetailsBuilder

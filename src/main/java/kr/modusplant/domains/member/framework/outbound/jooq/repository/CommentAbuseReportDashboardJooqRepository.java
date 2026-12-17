@@ -77,6 +77,8 @@ public class CommentAbuseReportDashboardJooqRepository {
                 getStatusValueFieldFromCommCommentAbuseReportDashboard(),
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT,
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT,
+                COMM_COMMENT_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED,
+                COMM_COMMENT_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT,
                 getDisplayTimestampField(),
                 SITE_MEMBER.NICKNAME
         };
@@ -92,6 +94,8 @@ public class CommentAbuseReportDashboardJooqRepository {
                 record.get(getStatusValueFieldFromCommCommentAbuseReportDashboard()),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT),
+                record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED),
+                record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT),
                 record.get(getDisplayTimestampField()),
                 record.get(SITE_MEMBER.NICKNAME)
         );

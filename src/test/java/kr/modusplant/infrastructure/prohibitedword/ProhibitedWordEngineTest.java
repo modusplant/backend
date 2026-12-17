@@ -3,15 +3,18 @@ package kr.modusplant.infrastructure.prohibitedword;
 import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.config.exception.ConfigurationException;
 import kr.modusplant.infrastructure.config.exception.enums.ConfigurationErrorCode;
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
-import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordMatchTestUtils;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
+import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordMatchTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.enums.ProhibitedWordScript;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.enums.ProhibitedWordType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationType.*;
+import static kr.modusplant.infrastructure.normalization.enums.TextNormalizationType.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

@@ -23,7 +23,7 @@ public final class RedisUtils {
      * Key(Prefix)와 Value를 결합하여 Redis Key 를 생성하는 메소드
      *
      * @param prefix - 예시) RESET_PASSWORD_PREFIX 값
-     * @param dynamicValue - 예시) 특정 유저의 email
+     * @param dynamicValue - 예시) 특정 회원의 email
      * @return redisKey
      */
     public static String generateRedisKeyWithLowerCase(String prefix, String dynamicValue) {

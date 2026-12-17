@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import kr.modusplant.domains.notification.adapter.controller.NotificationMockController;
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
-import kr.modusplant.infrastructure.security.models.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -35,7 +35,7 @@ public class NotificationMockRestController {
 
     @Operation(
             summary = "!!! 알림함 로직 테스트를 위한 알림 추가 API (테스트용) !!!",
-            description = "실제 기능이 아닌 테스트를 위해 알림을 추가합니다. 테스트가 용이하도록 알림 행위자와 수신자가 현재 로그인한 사용자 기준으로 저장됩니다."
+            description = "실제 기능이 아닌 테스트를 위해 알림을 추가합니다. 테스트가 용이하도록 알림 행위자와 수신자가 현재 로그인한 회원 기준으로 저장됩니다."
     )
     @PostMapping
     public ResponseEntity<DataResponse<Void>> insertNotification(
@@ -64,8 +64,8 @@ public class NotificationMockRestController {
     }
 
     @Operation(
-            summary = "!!! 알림함 로직 테스트 후 로그인한 사용자의 알림 전체 삭제 API (테스트용) !!!",
-            description = "실제 기능이 아닌 알림함 로직 테스트 후 데이터 리셋을 위해 로그인한 사용자의 전체 알림을 삭제합니다."
+            summary = "!!! 알림함 로직 테스트 후 로그인한 회원의 알림 전체 삭제 API (테스트용) !!!",
+            description = "실제 기능이 아닌 알림함 로직 테스트 후 데이터 리셋을 위해 로그인한 회원의 전체 알림을 삭제합니다."
     )
     @DeleteMapping
     public ResponseEntity<DataResponse<Void>> deleteAllNotifications(

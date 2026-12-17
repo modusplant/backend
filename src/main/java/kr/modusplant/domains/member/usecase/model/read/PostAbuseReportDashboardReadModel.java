@@ -8,11 +8,14 @@ public record PostAbuseReportDashboardReadModel(
         String ulid,
         String title,
         JsonNode content,
+        Boolean isPublished,
         Integer reportCount,
         String status,
         String statusValue,
         LocalDateTime firstReportedAt,
         LocalDateTime lastReportedAt,
+        Boolean isAutoDetected,
+        LocalDateTime autoDetectedAt,
         LocalDateTime displayTimestamp,
         String nickname) {
 }

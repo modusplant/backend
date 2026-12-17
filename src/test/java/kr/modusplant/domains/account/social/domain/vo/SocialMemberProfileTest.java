@@ -31,7 +31,7 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
     }
 
     @Test
-    @DisplayName("AccountId가 null인 새로운 멤버 프로필을 생성한다")
+    @DisplayName("AccountId가 null인 새로운 회원 프로필을 생성한다")
     void testCreateNewMember_givenFieldsWithoutId_willReturnSocialMemberProfileWithNullId() {
         // when
         SocialMemberProfile newProfile = SocialMemberProfile.createNewMember(

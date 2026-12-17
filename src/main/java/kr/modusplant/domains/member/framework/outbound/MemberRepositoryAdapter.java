@@ -98,6 +98,9 @@ public class MemberRepositoryAdapter implements MemberRepository {
         String opinion = opinionVO.getValue();
 
         List<PostIsPublishedAndContentRecord> posts = postJooqRepository.getPostIsPublishedAndContentsByMemberId(memberId);
+        String[] postUlidArray = posts.stream()
+                .map(PostIsPublishedAndContentRecord::ulid)
+                .toArray(String[]::new);
         String[] publishedPostUlidArray = posts.stream()
                 .filter(PostIsPublishedAndContentRecord::isPublished)
                 .map(PostIsPublishedAndContentRecord::ulid)
@@ -138,8 +141,10 @@ public class MemberRepositoryAdapter implements MemberRepository {
 
         // 게시글·댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 게시글·댓글 참조)
         memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
+        if (postUlidArray.length != 0) {
+            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(postUlidArray);
+        }
         if (publishedPostUlidArray.length != 0) {
-            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(publishedPostUlidArray);
             activitySubjectPostJooqRepository.archiveAllByPostUlids(publishedPostUlidArray);
         }
         activitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);

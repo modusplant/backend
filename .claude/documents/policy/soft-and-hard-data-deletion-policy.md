@@ -8,6 +8,12 @@ and Redis keys removed in the same flow, and to the cascade rules declared at th
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report and auto abuse report terms (§1)
+
+---
+
 ## 1. Delete Types
 
 | Data | Delete type | Effect |
@@ -41,7 +47,7 @@ Every other hard-deleted row is removed without a copy, including:
 
 - draft posts
 - post and comment likes, post bookmarks
-- post and comment abuse reports and their dashboards
+- post and comment abuse reports, their dashboards, and auto abuse reports
 - notifications
 - member profile, member terms, member auth, and member
 - refresh tokens and FCM tokens (`refresh_token`, `fcm_token`)
@@ -52,9 +58,9 @@ Every other hard-deleted row is removed without a copy, including:
 ### 2.3 Related-Data Handling per Flow
 
 **Post deletion**:
-- Published post: archived, then its likes, bookmarks, abuse reports, abuse-report dashboard, and Redis recently-viewed
-  entries are deleted.
-- Draft and published post: its content's S3 files are deleted synchronously, then the post row is deleted.
+- Published post: archived, then its likes, bookmarks, abuse reports, and Redis recently-viewed entries are deleted.
+- Draft and published post: its abuse-report dashboard and auto abuse report are deleted, its content's S3 files are
+  deleted synchronously, then the post row is deleted.
 - The post's comment-choice cache key (`choose:post:{ulid}:comment-path`) is not deleted and expires by its TTL; outside
   member withdrawal, the key is deleted only when a comment-choice transaction rolls back.
 
@@ -65,7 +71,7 @@ approval transaction.
 
 **Comment abuse-report approval**: after verifying that the approving member (`memberId` on the event) has the `ADMIN`
 role, the reported comment is soft-deleted (section 3), without the author check, synchronously within the approval
-transaction.
+transaction. Its auto abuse report is kept, because the comment row stays.
 
 **Member withdrawal**: in this order:
 1. S3 objects (every image of the member's published and draft posts, every plant information photo, the video and
@@ -76,9 +82,10 @@ transaction.
 2. Notifications whose actor or recipient is the member, that target one of the member's published posts or a comment in
    one of them, or that target one of the member's comments are deleted; this runs before posts and comments are
    deleted.
-3. Likes, bookmarks, abuse reports, and dashboards of the published posts are deleted, then the published posts are
-   archived.
-4. Likes, abuse reports, and dashboards of the comments in scope are deleted, then those comments are archived.
+3. Likes, bookmarks, abuse reports, dashboards, and auto abuse reports of the published and draft posts are deleted,
+   then the published posts are archived.
+4. Likes, abuse reports, dashboards, and auto abuse reports of the comments in scope are deleted, then those comments
+   are archived.
 5. The comments in scope are deleted, then every post (published and draft) of the member.
 6. `like_count` is decreased on every post and comment the member liked.
 7. The withdrawal reason and opinion are saved to `site_member_withdraw`.
@@ -124,15 +131,7 @@ Every other related row is removed only by an explicit delete in the flow that o
 
 ---
 
-## 5. Known Issues
-
-- No deletion flow deletes the prohibited-word auto abuse report rows (`comm_post_auto_abu_rep`,
-  `comm_comment_auto_abu_rep`) of the posts and comments it hard-deletes, so such a row outlives its target. This is to
-  be resolved later.
-
----
-
-## 6. Glossary
+## 5. Glossary
 
 - **Comments in scope**: in a member withdrawal, the member's comments plus every comment in the member's published
   posts.

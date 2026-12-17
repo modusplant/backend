@@ -68,11 +68,14 @@ public class PostAbuseReportDashboardJooqRepository {
                 COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID,
                 COMM_POST.TITLE,
                 getConvertedContentFieldFromCommPost(),
+                COMM_POST.IS_PUBLISHED,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.REPORT_COUNT,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.STATUS,
                 getStatusValueFieldFromCommPostAbuseReportDashboard(),
                 COMM_POST_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT,
+                COMM_POST_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED,
+                COMM_POST_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT,
                 getDisplayTimestampFieldFromCommPostAbuseReportDashboard(),
                 SITE_MEMBER.NICKNAME
         };
@@ -83,11 +86,14 @@ public class PostAbuseReportDashboardJooqRepository {
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID),
                 record.get(COMM_POST.TITLE),
                 record.get(getConvertedContentFieldFromCommPost()),
+                record.get(COMM_POST.IS_PUBLISHED),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.REPORT_COUNT),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.STATUS),
                 record.get(getStatusValueFieldFromCommPostAbuseReportDashboard()),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.FIRST_REPORTED_AT),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT),
+                record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED),
+                record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT),
                 record.get(getDisplayTimestampFieldFromCommPostAbuseReportDashboard()),
                 record.get(SITE_MEMBER.NICKNAME)
         );

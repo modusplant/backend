@@ -2,14 +2,17 @@ package kr.modusplant.infrastructure.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
-import kr.modusplant.infrastructure.jwt.framework.outbound.redis.AccessTokenRedisRepository;
+import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtCookieProvider;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
+import kr.modusplant.infrastructure.security.entrypoint.DefaultAuthenticationEntryPoint;
 import kr.modusplant.infrastructure.security.filter.EmailPasswordAuthenticationFilter;
 import kr.modusplant.infrastructure.security.filter.JwtAuthenticationFilter;
 import kr.modusplant.infrastructure.security.filter.SecurityExceptionHandlingFilter;
 import kr.modusplant.infrastructure.security.handler.*;
+import kr.modusplant.infrastructure.security.provider.DefaultAuthProvider;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;

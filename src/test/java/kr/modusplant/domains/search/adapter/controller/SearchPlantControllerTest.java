@@ -5,7 +5,7 @@ import kr.modusplant.domains.search.domain.exception.enums.SearchErrorCode;
 import kr.modusplant.domains.search.usecase.model.read.SearchPlantNameReadModel;
 import kr.modusplant.domains.search.usecase.port.cache.SearchPlantCache;
 import kr.modusplant.domains.search.usecase.record.SearchPlantNameRecord;
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import org.apache.commons.text.similarity.JaroWinklerSimilarity;

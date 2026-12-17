@@ -1,16 +1,13 @@
 package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository;
 
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
-import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordDetectionResult;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordMatch;
-import kr.modusplant.infrastructure.prohibitedword.exception.NotAllowedAutoAbuseReportException;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
@@ -35,76 +32,68 @@ public class AutoAbuseReportJpaStore {
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
 
-    public void autoReportPostAbuse(ActivitySubjectPostId postId, ProhibitedWordDetectionResult detectionResult) {
-        if (detectionResult.isDisabled()) {
-            throw new NotAllowedAutoAbuseReportException();
-        }
-        String postUlid = postId.getValue();
-        LocalDateTime detectedAt = detectionResult.getDetectedAt();
+    public void autoReportPostAbuse(String postUlid, ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
+        LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postUlid);
-        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
+        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getAnalyzedAt().isAfter(analyzedAt)) {
             return;
         }
-        if (detectionResult.isReportable()) {
+        if (analysisResult.isReportable()) {
             PostAutoAbuseReportEntity postAutoAbuseReportEntity = optionalAutoAbuseReportEntity
                     .orElseGet(() -> PostAutoAbuseReportEntity.builder().postUlid(postUlid).build());
-            savePostAutoAbuseReport(postAutoAbuseReportEntity, detectionResult, detectedAt);
-            markPostDashboard(postUlid, detectedAt);
-        } else if (optionalAutoAbuseReportEntity.isPresent()) {
+            savePostAutoAbuseReport(postAutoAbuseReportEntity, analysisResult, analyzedAt);
+            markPostDashboard(postUlid, analyzedAt);
+        } else if (optionalAutoAbuseReportEntity.isPresent() && !isMaskCharacterPresent) {
             postAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeletePostDashboard(postUlid);
         }
     }
 
-    public void autoReportCommentAbuse(ActivitySubjectCommentId commentId, ProhibitedWordDetectionResult detectionResult) {
-        if (detectionResult.isDisabled()) {
-            throw new NotAllowedAutoAbuseReportException();
-        }
-        String postUlid = commentId.getActivitySubjectPostId().getValue();
-        String path = commentId.getActivitySubjectCommentPath().getValue();
-        LocalDateTime detectedAt = detectionResult.getDetectedAt();
+    public void autoReportCommentAbuse(String postUlid, String path,
+                                       ProhibitedWordAnalysisResult analysisResult, boolean isMaskCharacterPresent) {
+        LocalDateTime analyzedAt = analysisResult.analyzedAt();
         Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
                 commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));
-        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getDetectedAt().isAfter(detectedAt)) {
+        if (optionalAutoAbuseReportEntity.isPresent() && optionalAutoAbuseReportEntity.get().getAnalyzedAt().isAfter(analyzedAt)) {
             return;
         }
-        if (detectionResult.isReportable()) {
+        if (analysisResult.isReportable()) {
             CommentAutoAbuseReportEntity commentAutoAbuseReportEntity = optionalAutoAbuseReportEntity
                     .orElseGet(() -> CommentAutoAbuseReportEntity.builder().postUlid(postUlid).path(path).build());
-            saveCommentAutoAbuseReport(commentAutoAbuseReportEntity, detectionResult, detectedAt);
-            markCommentDashboard(postUlid, path, detectedAt);
-        } else if (optionalAutoAbuseReportEntity.isPresent()) {
+            saveCommentAutoAbuseReport(commentAutoAbuseReportEntity, analysisResult, analyzedAt);
+            markCommentDashboard(postUlid, path, analyzedAt);
+        } else if (optionalAutoAbuseReportEntity.isPresent() && !isMaskCharacterPresent) {
             commentAutoAbuseReportJpaRepository.delete(optionalAutoAbuseReportEntity.get());
             unmarkOrDeleteCommentDashboard(postUlid, path);
         }
     }
 
     private void savePostAutoAbuseReport(PostAutoAbuseReportEntity postAutoAbuseReportEntity,
-                                         ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.getMatches());
-        postAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.getScore(), matchedWords, detectedAt);
+                                         ProhibitedWordAnalysisResult analysisResult, LocalDateTime analyzedAt) {
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(analysisResult.matches());
+        postAutoAbuseReportEntity.overwriteAnalysisFields(analysisResult.score(), matchedWords, analyzedAt);
         postAutoAbuseReportJpaRepository.save(postAutoAbuseReportEntity);
     }
 
     private void saveCommentAutoAbuseReport(CommentAutoAbuseReportEntity commentAutoAbuseReportEntity,
-                                            ProhibitedWordDetectionResult detectionResult, LocalDateTime detectedAt) {
-        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(detectionResult.getMatches());
-        commentAutoAbuseReportEntity.overwriteDetectionFields(detectionResult.getScore(), matchedWords, detectedAt);
+                                            ProhibitedWordAnalysisResult analysisResult, LocalDateTime analyzedAt) {
+        List<MatchedWordEntityRecord> matchedWords = getMatchedWordEntityRecords(analysisResult.matches());
+        commentAutoAbuseReportEntity.overwriteAnalysisFields(analysisResult.score(), matchedWords, analyzedAt);
         commentAutoAbuseReportJpaRepository.save(commentAutoAbuseReportEntity);
     }
 
-    private void markPostDashboard(String postUlid, LocalDateTime detectedAt) {
+    private void markPostDashboard(String postUlid, LocalDateTime analyzedAt) {
         PostAbuseReportDashboardEntity dashboardEntity = postAbuseReportDashboardJpaRepository.findById(postUlid)
                 .orElseGet(() -> PostAbuseReportDashboardEntity.builder()
                         .post(postJpaRepository.findByUlid(postUlid)
                                 .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST, "post")))
                         .reportCount(0)
                         .build());
-        dashboardEntity.markAsAutoDetected(detectedAt);
+        dashboardEntity.markAsAutoDetected(analyzedAt);
         postAbuseReportDashboardJpaRepository.save(dashboardEntity);
     }
 
-    private void markCommentDashboard(String postUlid, String path, LocalDateTime detectedAt) {
+    private void markCommentDashboard(String postUlid, String path, LocalDateTime analyzedAt) {
         CommentAbuseReportDashboardEntity dashboardEntity = commentAbuseReportDashboardJpaRepository
                 .findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
                 .orElseGet(() -> CommentAbuseReportDashboardEntity.builder()
@@ -112,7 +101,7 @@ public class AutoAbuseReportJpaStore {
                         .path(path)
                         .reportCount(0)
                         .build());
-        dashboardEntity.markAsAutoDetected(detectedAt);
+        dashboardEntity.markAsAutoDetected(analyzedAt);
         commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
     }
 
@@ -141,17 +130,19 @@ public class AutoAbuseReportJpaStore {
         }
     }
 
-    private static List<MatchedWordEntityRecord> getMatchedWordEntityRecords(List<ProhibitedWordMatch> matches) {
-        Map<String, Set<OriginalSpan>> keywordSpansMap = new LinkedHashMap<>();
-        for (ProhibitedWordMatch match : matches) {
-            keywordSpansMap.computeIfAbsent(match.keyword(), keyword -> new HashSet<>())
-                    .add(new OriginalSpan(match.originalStart(), match.originalEnd()));
+    private static List<MatchedWordEntityRecord> getMatchedWordEntityRecords(List<List<ProhibitedWordMatch>> matches) {
+        Map<String, Set<TextOriginalSpan>> keywordSpansMap = new LinkedHashMap<>();
+        for (int textIndex = 0; textIndex < matches.size(); textIndex++) {
+            for (ProhibitedWordMatch match : matches.get(textIndex)) {
+                keywordSpansMap.computeIfAbsent(match.keyword(), keyword -> new HashSet<>())
+                        .add(new TextOriginalSpan(textIndex, match.originalStart(), match.originalEnd()));
+            }
         }
         return keywordSpansMap.entrySet().stream()
                 .map(entry -> new MatchedWordEntityRecord(entry.getKey(), entry.getValue().size()))
                 .toList();
     }
 
-    private record OriginalSpan(int start, int end) {
+    private record TextOriginalSpan(int textIndex, int start, int end) {
     }
 }

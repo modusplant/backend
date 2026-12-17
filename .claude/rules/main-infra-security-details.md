@@ -44,7 +44,7 @@ paths:
   `*LogoutHandler`)
 - `WriteResponse*` prefix marks handlers that write a JSON body directly rather than redirecting
 
-**Models**:
+**Model**:
 - `Default*` prefix marks the normal-login (non-social-login) principal/token implementations (`DefaultAuthToken`,
   `DefaultUserDetails`)
 - Login request DTOs use a plain `*Request` suffix (e.g. `NormalLoginRequest`)

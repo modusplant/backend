@@ -3,7 +3,7 @@ package kr.modusplant.infrastructure.jwt.provider;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
-import kr.modusplant.infrastructure.jwt.claim.UploadTokenClaims;
+import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyCreationException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyStorageException;

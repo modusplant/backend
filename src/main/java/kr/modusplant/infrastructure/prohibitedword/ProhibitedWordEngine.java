@@ -7,19 +7,22 @@ import com.ibm.icu.util.CharsTrieBuilder;
 import com.ibm.icu.util.StringTrieBuilder;
 import kr.modusplant.infrastructure.config.exception.ConfigurationException;
 import kr.modusplant.infrastructure.config.exception.enums.ConfigurationErrorCode;
-import kr.modusplant.infrastructure.normalization.TextNormalizationType;
-import kr.modusplant.infrastructure.normalization.TextNormalizer;
+import kr.modusplant.infrastructure.normalization.enums.TextNormalizationType;
+import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
 import kr.modusplant.infrastructure.normalization.view.AggressivelyNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.LightlyNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.SyllableNormalizedView;
 import kr.modusplant.infrastructure.normalization.view.supers.TextNormalizedView;
+import kr.modusplant.infrastructure.prohibitedword.enums.ProhibitedWordScript;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWord;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static kr.modusplant.infrastructure.normalization.TextNormalizationType.*;
-import static kr.modusplant.infrastructure.normalization.TextNormalizationUtils.isAsciiLowerCaseLetter;
+import static kr.modusplant.infrastructure.normalization.enums.TextNormalizationType.*;
+import static kr.modusplant.infrastructure.normalization.util.TextNormalizationUtils.isAsciiLowerCaseLetter;
 
 public final class ProhibitedWordEngine {
     private static final int MINIMUM_LINE_INITIAL_KEYWORD_CODE_POINT_COUNT = 2;

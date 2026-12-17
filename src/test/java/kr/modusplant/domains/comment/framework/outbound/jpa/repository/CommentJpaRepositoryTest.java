@@ -105,7 +105,7 @@ public class CommentJpaRepositoryTest implements
     }
 
     @Test
-    @DisplayName("인증된 사용자로 컨텐츠 댓글 찾기")
+    @DisplayName("인증된 회원으로 컨텐츠 댓글 찾기")
     void findByAuthMemberTest() {
         // given
         CommentEntity commentEntity = createCommentEntityBuilder()
@@ -123,7 +123,7 @@ public class CommentJpaRepositoryTest implements
     }
 
     @Test
-    @DisplayName("댓글을 생성한 사용자로 컨텐츠 댓글 찾기")
+    @DisplayName("댓글을 생성한 회원으로 컨텐츠 댓글 찾기")
     void findByCreateMemberTest() {
         // given
         CommentEntity commentEntity = createCommentEntityBuilder()

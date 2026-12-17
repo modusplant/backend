@@ -76,7 +76,7 @@ class FcmTokenRepositoryJpaAdapterTest implements FcmTokenEntityTestUtils {
         }
 
         @Test
-        @DisplayName("존재하지 않는 멤버일 때 예외 반환")
+        @DisplayName("존재하지 않는 회원일 때 예외 반환")
         void testSaveOrUpdate_givenInvalidMember_willThrowException() {
             // given
             given(memberJpaRepository.findByUuid(any())).willReturn(Optional.empty());

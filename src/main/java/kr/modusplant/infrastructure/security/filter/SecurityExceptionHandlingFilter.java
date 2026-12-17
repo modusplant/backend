@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import kr.modusplant.infrastructure.security.DefaultAuthenticationEntryPoint;
+import kr.modusplant.infrastructure.security.entrypoint.DefaultAuthenticationEntryPoint;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.util.SecurityLoggerUtils;
 import kr.modusplant.infrastructure.security.util.SecurityResponseUtils;

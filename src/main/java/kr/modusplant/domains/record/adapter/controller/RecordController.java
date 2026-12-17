@@ -13,7 +13,7 @@ import kr.modusplant.domains.record.usecase.request.RecordCreateRequest;
 import kr.modusplant.domains.record.usecase.request.RecordUploadUrlRequest;
 import kr.modusplant.domains.record.usecase.response.RecordCreateResponse;
 import kr.modusplant.domains.record.usecase.response.RecordUploadUrlResponse;
-import kr.modusplant.infrastructure.jwt.claim.UploadTokenClaims;
+import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.enums.TokenScope;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.shared.enums.VideoContentType;

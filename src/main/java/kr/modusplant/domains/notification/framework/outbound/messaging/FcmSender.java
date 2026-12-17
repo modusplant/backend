@@ -3,6 +3,7 @@ package kr.modusplant.domains.notification.framework.outbound.messaging;
 import com.google.firebase.messaging.*;
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
 import kr.modusplant.domains.notification.domain.vo.NotificationAction;
+import kr.modusplant.domains.notification.usecase.port.messaging.NotificationSender;
 import kr.modusplant.domains.notification.usecase.port.repository.FcmTokenRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,15 +14,16 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class FcmSender {
+public class FcmSender implements NotificationSender {
     private final FirebaseMessaging firebaseMessaging;
     private final FcmTokenRepository fcmTokenRepository;
 
+    @Override
     public void send(Notification notification) {
         List<String> tokens = fcmTokenRepository.findTokensByRecipientId(notification.getRecipientId());
         if (tokens.isEmpty()) return;
 
-        // 멀티캐스트 : 한 유저의 여러 기기에 동시 전송
+        // 멀티캐스트 : 한 회원의 여러 기기에 동시 전송
         MulticastMessage message = MulticastMessage.builder()
                 .addAllTokens(tokens)
                 .setNotification(

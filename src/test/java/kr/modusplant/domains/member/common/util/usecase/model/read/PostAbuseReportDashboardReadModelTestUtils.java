@@ -15,11 +15,14 @@ public interface PostAbuseReportDashboardReadModelTestUtils {
                     TEST_POST_ULID,
                     TEST_POST_TITLE,
                     TEST_POST_CONTENT_JSON_NODE,
+                    true,
                     TEST_REPORT_SIZE,
                     AbuseReportStatus.UNCHECKED.name(),
                     AbuseReportStatus.UNCHECKED.getValue(),
                     TEST_POST_CREATED_AT,
                     TEST_POST_UPDATED_AT,
+                    false,
+                    null,
                     TEST_POST_UPDATED_AT,
                     MEMBER_BASIC_USER_NICKNAME);
     List<PostAbuseReportDashboardReadModel> testPostAbuseReportDashboardReadModelList =

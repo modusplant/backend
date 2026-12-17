@@ -1,5 +1,6 @@
 package kr.modusplant.infrastructure.async;
 
+import kr.modusplant.infrastructure.async.lifecycle.AsyncExecutorShutdownLifecycle;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.aop.interceptor.SimpleAsyncUncaughtExceptionHandler;
 import org.springframework.boot.autoconfigure.context.LifecycleProperties;
@@ -78,6 +79,12 @@ public class AsyncConfig implements AsyncConfigurer {
         return createVirtualThreadExecutor("virtual-jwt-");
     }
 
+    /* 금칙어 전용 executor : 가상 스레드 */
+    @Bean(name = PROHIBITED_WORD_EXECUTOR)
+    public ExecutorService prohibitedWordExecutor() {
+        return createVirtualThreadExecutor("virtual-prohibited-word-");
+    }
+
     @Bean
     public AsyncExecutorShutdownLifecycle asyncExecutorShutdownLifecycle(LifecycleProperties lifecycleProperties) {
         return new AsyncExecutorShutdownLifecycle(
@@ -89,7 +96,8 @@ public class AsyncConfig implements AsyncConfigurer {
                         NOTIFICATION_DOMAIN_EXECUTOR, notificationExecutor(),
                         AWS_EXECUTOR, awsExecutor(),
                         REDIS_EXECUTOR, redisExecutor(),
-                        JWT_EXECUTOR, jwtExecutor()
+                        JWT_EXECUTOR, jwtExecutor(),
+                        PROHIBITED_WORD_EXECUTOR, prohibitedWordExecutor()
                 ),
                 lifecycleProperties.getTimeoutPerShutdownPhase());
     }

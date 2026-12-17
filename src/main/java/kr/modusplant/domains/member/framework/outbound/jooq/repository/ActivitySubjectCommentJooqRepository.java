@@ -89,6 +89,11 @@ public class ActivitySubjectCommentJooqRepository {
                 dsl.deleteFrom(COMM_COMMENT_ABUSE_REPORT_DASHBOARD)
                         .where(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(any(publishedPostUlids))
                                 .or(row(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID, COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH)
+                                        .in(selectCommentIdsByMemberId(memberId)))),
+
+                dsl.deleteFrom(COMM_COMMENT_AUTO_ABU_REP)
+                        .where(COMM_COMMENT_AUTO_ABU_REP.POST_ULID.eq(any(publishedPostUlids))
+                                .or(row(COMM_COMMENT_AUTO_ABU_REP.POST_ULID, COMM_COMMENT_AUTO_ABU_REP.PATH)
                                         .in(selectCommentIdsByMemberId(memberId))))
         ).execute();
     }

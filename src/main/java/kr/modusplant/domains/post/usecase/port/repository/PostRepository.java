@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface PostRepository {
 
-    void save(Post post);
+    PostId save(Post post);
 
     void update(Post post);
 
@@ -26,6 +26,8 @@ public interface PostRepository {
     void deletePostAbuseReportByPostId(PostId postId);
 
     void deletePostAbuseReportDashboardByPostId(PostId postId);
+
+    void deletePostAutoAbuseReportByPostId(PostId postId);
 
     void deletePostRecentlyViewRecordByPostId(PostId postId);
 

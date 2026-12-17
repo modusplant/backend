@@ -133,3 +133,4 @@ status_changed_at		상태 변경 시점
 score		점수
 matched_words		일치한 단어 목록
 detected_at		탐지 시점
+analyzed_at		분석 시점

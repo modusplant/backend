@@ -23,6 +23,8 @@ public interface CommentAbuseReportDashboardReadModelTestUtils {
                     AbuseReportStatus.UNCHECKED.getValue(),
                     TEST_REPORT_CREATED_AT,
                     TEST_REPORT_CREATED_AT,
+                    false,
+                    null,
                     TEST_REPORT_CREATED_AT,
                     MEMBER_BASIC_USER_NICKNAME);
     List<CommentAbuseReportDashboardReadModel> testCommentAbuseReportDashboardReadModelList =

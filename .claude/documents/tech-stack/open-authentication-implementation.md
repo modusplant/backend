@@ -76,7 +76,7 @@ this flow and is described narratively below for workflow completeness; its deta
   `socialProvider`, and `socialAccessToken` claims (signed, not encrypted); 30-minute lifetime; cookie is
   `HttpOnly`/`Secure`/`SameSite=Lax`, scoped to `Path=/api/v1/auth`; carries no explicit token-type claim, and is never
   sent as an `Authorization` header, so the request-level JWT filter never evaluates it as an access token.
-- **Access-token blacklist**: Redis-backed (`infrastructure/jwt/framework/outbound/redis`), checked by
+- **Access-token blacklist**: Redis-backed (`infrastructure/jwt/persistence/redis`), checked by
   `JwtAuthenticationFilter` (`infrastructure/security`) on every authenticated request regardless of whether the session
   originated from OAuth or password login.
 - **Filter chain integration**: OAuth endpoints are plain public or Bearer-authenticated entries in the security filter
