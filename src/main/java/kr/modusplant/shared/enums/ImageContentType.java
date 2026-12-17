@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 public enum ImageContentType {
     JPEG("image/jpeg"),
     PNG("image/png"),
-    GIF("image/gif"),
     HEIF("image/heif"),
     HEIC("image/heic");
 
@@ -27,7 +26,6 @@ public enum ImageContentType {
     static {
         relationMap.put(JPEG, List.of(ImageExtension.JPEG, ImageExtension.JPG));
         relationMap.put(PNG, List.of(ImageExtension.PNG));
-        relationMap.put(GIF, List.of(ImageExtension.GIF));
         relationMap.put(HEIF, List.of(ImageExtension.HEIF));
         relationMap.put(HEIC, List.of(ImageExtension.HEIC));
     }
