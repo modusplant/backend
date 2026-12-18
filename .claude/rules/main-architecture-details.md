@@ -9,8 +9,8 @@ paths:
 
 ### 1.1 Dependencies
 
-**Dependency Direction** — among the domain layers, ordered `framework/` → `adapter/` → `usecase/` → `domain/`, a class
-depends only on classes of its own layer or a later one, whether in its own domain or another.
+**Dependency Direction** — among the domain layers, which §2 lists from the innermost to the outermost, a class depends
+only on classes of its own layer or an inner one, whether in its own domain or another.
 
 **Infra Dependency on Domains** — an infra depends only on the domain classes under `framework/outbound/jooq/` and
 `framework/outbound/jpa/`. `WebConfig` may also depend on the domain enums that request parameters bind to, because it
@@ -24,6 +24,10 @@ registers a converter for each of those types.
 
 **Supertypes** — a class in a domain's `framework/` directory or in a `persistence/` directory is used directly, without
 an interface in the same directory that exists only to be its supertype
+
+**Shared Supertypes** (`supers/`) — a supertype that several classes of one directory share sits in the `supers/`
+directory under it: an empty marker interface of response DTOs that one method returns as different concrete types, or
+a base interface of mappers or JPA repositories.
 
 **Spring Bean** — receives its dependencies through its constructor: Lombok `@RequiredArgsConstructor` over `final`
 fields, or a handwritten constructor when a parameter carries `@Qualifier` or the constructor derives a field from its
@@ -42,8 +46,17 @@ parameters. Only a property value may instead be injected directly into a non-`f
 
 **Events and Tasks** — side effects are decoupled through `*Event` and `*Task` plain objects published through Spring's
 `ApplicationEventPublisher`: events (e.g. abuse-report dashboards, notifications) in a domain's `domain/event/`,
-`infrastructure/<area>/event/`, and `shared/library/<library>/event/`, and tasks (e.g. image removal, access-token
+`infrastructure/<infra>/event/`, and `shared/library/<library>/event/`, and tasks (e.g. image removal, access-token
 blacklisting) in the matching `task/` directories.
+
+**Pending Files** — the code that issues a presigned upload URL registers its file key through
+`PendingFileService.trackPendingFiles`, and the code that saves the data referring to the file removes the key through
+`untrackPendingFiles`, because a file whose key stays registered is deleted as an abandoned upload.
+
+**Redis Failures** — a `DataAccessException` that a Redis call throws is rethrown as `ConnectionFailedException` with
+`GeneralErrorCode.CONNECTION_FAILED` by `RedisFailureConversionAspect`, which advises every `RedisTemplate` bean and the
+operations objects and cursors obtained from it. The code making the call therefore does not convert the exception
+itself.
 
 **Identifiers** — an entity identifier is a UUID v4, a ULID (via `ulid-creator`), or a DB-managed identity (serial),
 depending on the entity.
@@ -53,7 +66,7 @@ depending on the entity.
 
 ---
 
-## 2. Domain Layer Patterns
+## 2. Domain Patterns
 
 Every path is relative to the directory of a domain.
 
@@ -94,6 +107,8 @@ Every path is relative to the directory of a domain.
 **Records** (`usecase/record/`):
 - Java records for REST Controller → adapter Controller data transfer, carrying raw types; the adapter converts them to
   domain VOs
+- A record serving one version of an operation that has an API version after `v1` ends with `_V{n}` (e.g.
+  `MemberProfileOverrideRecord_V4`)
 
 **Request DTOs** (`usecase/request/`):
 - Java records carrying Bean Validation annotations and Swagger `@Schema`; deserialized directly from external input
@@ -130,6 +145,10 @@ The layer may depend on `shared.library`, because it belongs to `shared`.
 - Response bodies are built with `DataResponse`, except a 304 response (headers only)
 - An endpoint whose path carries a member UUID calls `SecurityAssertionUtils.requireSelf(callerUuid, memberUuid)` before
   delegating, so a caller can reach only their own member resource
+- The versions of an operation that has an API version after `v1` are separate methods of one controller, each ending
+  with `_v{n}` (e.g. `gatherByPost_v1`, `gatherByPost_v2`). The class-level `@RequestMapping` of that controller
+  carries no version, and each method's mapping carries its own `/v{n}/`. An adapter Controller method serving one
+  version ends with the same suffix, unless its versioned record already tells the version.
 - An endpoint served by a Spring Security filter is declared as an empty dummy method documented with Javadoc, so it
   still appears in Swagger
 - `consumes = MediaType.MULTIPART_FORM_DATA_VALUE` is declared only on a method that binds a `MultipartFile` or
@@ -188,32 +207,30 @@ usecase repository ports directly, in one of three kinds by what it is built ove
 
 ---
 
-## 3. Infra Layer Patterns
+## 3. Infra Patterns
 
-Every path is relative to the directory of an infra (`infrastructure/<area>/`).
+Every path is relative to the directory of an infra.
 
-**Layer Directories** — an infra has none of the `domain/`, `usecase/`, `adapter/`, and `framework/` layers. It groups
-its classes into one directory per kind of class, named after that kind (e.g. `listener/` for event listeners, `model/`
-for data models, `service/` for services).
+**Class Placement** — in an infra whose own name is not a kind of class, a class sits in the directory named after its
+kind (e.g. `listener/` for event listeners, `service/` for services). It may instead sit directly in the directory of
+its infra in either of these cases:
+- It is the only class of its kind in the infra, and its name is the infra name plus the suffix of its kind (e.g.
+  `<Infra>RestController`).
+- No infra has a directory for its kind of class, and its name starts with the infra name (e.g. `<Infra>Engine`).
 
-**Infra Root Placement** — a class may sit directly in the directory of its infra instead of a layer's directory in
-either of these cases:
-- It is the only class of its layer in the infra, and its name is the area name plus the suffix of its kind (e.g.
-  `<Area>RestController`).
-- It belongs to no existing layer, that is, no infra has a directory for its kind of class, and its name starts with the
-  area name (e.g. `<Area>Engine`).
-
-**Single-Layer Infra** — an infra whose own name is a kind of class (`advice`, `aop`, `config`) holds the classes of
-that kind directly, or grouped by concern (e.g. `aop/logging/`).
+In an infra whose own name is a kind of class (`advice`, `aop`, `config`), a class of that kind sits directly in the
+directory of the infra or in a directory named after its concern (e.g. `aop/logging/`).
 
 **Shared Patterns** — a class in one of these directories follows the patterns of the domain directory beside it:
 
 | Infra directory | Domain directory |
 |---|---|
 | `listener/` | `adapter/listener/` (§2.3) |
-| `web/rest/` | `framework/inbound/web/rest/` (§2.4), delegating to a `@Service` class of its area instead of an adapter Controller |
+| `web/rest/` | `framework/inbound/web/rest/` (§2.4), delegating to a service of the infra instead of an adapter Controller |
 | `persistence/jpa/`, `persistence/redis/` | `framework/outbound/jpa/`, `framework/outbound/redis/` (§2.4), without the ports and repository adapters |
 | `scheduler/` | `framework/outbound/scheduler/` (§2.4) |
+
+**Service** (`service/`) — `@Service`; uses persistence classes (domains' included) directly.
 
 A library under `shared/library/` keeps its persistence classes in its own `persistence/` directory, with the same
 patterns.
@@ -224,7 +241,7 @@ an authentication principal:
   (e.g. whether a text it carries contains a specific character)
 
 **JPA Store** (`persistence/jpa/repository/`) — `@Repository @RequiredArgsConstructor`; `*JpaStore` class that combines
-the injected Spring Data JPA repositories (domains' included) into the persistence operations of its area:
+the injected Spring Data JPA repositories (domains' included) into the persistence operations of its infra:
 - Implements no repository port; its callers depend on it directly
 
 ---

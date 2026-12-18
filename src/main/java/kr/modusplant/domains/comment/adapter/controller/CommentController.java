@@ -3,6 +3,7 @@ package kr.modusplant.domains.comment.adapter.controller;
 import kr.modusplant.domains.comment.adapter.helper.CommentValidationHelper;
 import kr.modusplant.domains.comment.domain.aggregate.Comment;
 import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
+import kr.modusplant.domains.comment.domain.event.CommentRegisterRollbackEvent;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyReplyToCommentPath;
@@ -46,7 +47,7 @@ public class CommentController {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
-    public List<CommentOfPostResponse> gatherByPost_V1(String postUlid, UUID authorId) {
+    public List<CommentOfPostResponse> gatherByPost_v1(String postUlid, UUID authorId) {
         commentValidationHelper.validateIfParentPostExists(ParentPostId.create(postUlid));
 
         return queryRepository.findByPost(ParentPostId.create(postUlid), CommentViewerId.create(authorId))
@@ -55,7 +56,7 @@ public class CommentController {
     }
 
     @Transactional(readOnly = true)
-    public CommentCursorPageResponse gatherByPost_V2(String postUlid, String lastPath, Integer size, UUID authorId) {
+    public CommentCursorPageResponse gatherByPost_v2(String postUlid, String lastPath, Integer size, UUID authorId) {
         ParentPostId parentPostId = ParentPostId.create(postUlid);
         CommentPageSize pageSize = CommentPageSize.create(size);
         CommentViewerId commentViewerId = CommentViewerId.create(authorId);
@@ -110,8 +111,10 @@ public class CommentController {
         ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
         String maskedContent = contentInspectionResult.maskedText();
 
+        // 경로 예약은 멱등성 마커를 남긴 뒤에도 실패할 수 있으므로, 롤백 이벤트를 예약보다 먼저 발행한다.
+        applicationEventPublisher.publishEvent(
+                CommentRegisterRollbackEvent.create(authorId, request.postId(), request.path()));
         // 멱등성 검증 후, 같은 부모 아래의 다음 형제 경로 순서 값을 Redis에서 예약받는다.
-        // DB 하한값 조회(findMaximumSiblingPathOrder)는 Redis 예약 키가 전혀 없을 때만 실행되도록 지연 전달한다.
         Optional<CommentPath> optionalReservedPath =
                 cacheRepository.reservePath(parentPostId, path, commentAuthorId,
                         () -> queryRepository.findMaximumSiblingPathOrder(parentPostId, path));

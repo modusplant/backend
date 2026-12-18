@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Commands
 
 ### Build & Run
@@ -12,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build
 ./gradlew build --no-daemon
 
-# Run tests + generate JaCoCo coverage report
+# Run tests
 ./gradlew test --no-daemon
 
 # Run tests with coverage task
@@ -21,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Database & Code Generation
 
-Compilation requires a live DB; its task chain and credentials are in `.claude/rules/db-migration-details.md`.
+Compilation requires a live DB.
 
 ```bash
 # Regenerate jOOQ classes from the current schema
@@ -33,19 +31,26 @@ Compilation requires a live DB; its task chain and credentials are in `.claude/r
 ./gradlew test --tests "kr.modusplant.shared.constant.RegexTest" --no-daemon
 ```
 
+## Abbreviations
+
+- **domain**: domain area, one unit of business logic under `domains/`
+- **infra**: infrastructure area, one unit of technical concern under `infrastructure/`
+
 ## Architecture
 
-The project follows **DDD + Clean Architecture**. The `src/main/java/kr/modusplant/` root contains four top-level
-packages:
+Each path in the table is relative to `src/main/java/kr/modusplant/`:
 
-| Package | Role |
-|---|---|
-| `domains` | Domain modules — each with its own layered sub-structure |
-| `infrastructure` | Cross-cutting concerns: AOP logging, security, JWT, Swagger, async config |
-| `shared` | Global objects: kernel VOs (`Email`, `Nickname`, `Password`), constants, Spring events, exceptions, ULID generator |
-| `shared.library` | Shared external library wiring (AWS, FFmpeg, Jackson, jOOQ, JPA, Redis) |
+| Package | Path | Role |
+|---|---|---|
+| `domains` | `domains/<domain>/` | Business logic of each domain |
+| `infrastructure` | `infrastructure/<infra>/` | Technical concerns that cut across the domains |
+| `shared` | `shared/<area>/` | Code common to the domains and infras |
+| `shared.library` | `shared/library/<library>/` | Wiring of external libraries |
 
-### Predefined Domain & Infra Names
+Every domain follows **DDD + Clean Architecture**, with the layers `domain/`, `usecase/`, `adapter/`, and `framework/`,
+from the innermost to the outermost.
+
+### Predefined Area Names
 
 - Domains: `email-identity`, `identity`, `normal-identity`, `social-identity` (all part of the larger `account` domain),
   `comment`, `member`, `notification`, `post`, `record`, `search`, `term`.
@@ -55,27 +60,23 @@ packages:
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
 - Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `semaphore`,
-  `trace`, `web`, `prohibited-word` (all under `infrastructure/<area>/`).
+  `trace`, `web`, `prohibited-word`.
 - Path mapping for the infra whose name differs from its directory name:
   - `prohibited-word` → `infrastructure/prohibitedword/`
+- Shared: `api`, `constant`, `enums`, `exception`, `generator`, `kernel`, `persistence`, `util`.
+- Libraries: `aws`, `ffmpeg`, `jackson`, `jooq`, `jpa`, `redis`.
 
 ### Project Conventions
 - **Regex constants**: Regular expressions in main and test code live in `shared/constant/Regex` — `REGEX_*` for
   annotations and the precompiled `PATTERN_*` for method bodies. Add new expressions there instead of writing them
   inline. Two exceptions keep their inline patterns: Flyway Java migrations under `db/migration`, and the delimiter
   passed to a string-splitting method such as `String.split`.
+- **Secrets**: A file tracked by git refers to a sensitive value (e.g. DB credentials, keys) through a `${...}`
+  placeholder and never contains the value itself. Local values live in `src/main/resources/application-secrets.yml`,
+  which git does not track.
 
-### Spring Profiles
-- `local` (default): `application-local.yml` + `application-secrets.yml` — debug logging, Swagger enabled
-- `dev` / `prod`: deployed environments; secrets injected via AWS SSM Parameter Store
-- `secrets` is always included; it supplies sensitive values (DB credentials, keys, etc.) and is not tracked in the
-  repository
+## Reference & Specification Docs
 
-## Convention & Skill Docs
-
-Detailed working rules live under `.claude/`:
-
-- `.claude/rules/*.md` — convention specs, auto-attached by path glob.
 - `.claude/documents/<type>/*.md` — on-demand reference docs, grouped by directory. Before reading one, decide whether
   it is needed from its document name (`<type>/<file-name>`, e.g. `policy/soft-and-hard-data-deletion-policy.md`):
   - `architecture/` — explanations of specific concerns that span the backend architecture
@@ -83,7 +84,6 @@ Detailed working rules live under `.claude/`:
   - `policy/` — policies currently applied to this project
   - `tech-stack/` — how this project implements specific technologies
   - `term/` — glossaries of terms that several documents use
-- `.claude/skills/*/SKILL.md` — task workflows.
 - `.claude/specifications/<goal>/*.md` — spec documents, one directory per implementation goal.
 
 ## Claude Document Hierarchy
@@ -100,18 +100,13 @@ then drops that fact. Each level is the parent of each document of a lower level
 4. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
    each document on the area its `Applies to` statement names, where the policy applies or the technology is
    implemented.
-5. Every other document; among the rules, all auto-attached by path glob, a baseline rule is the parent of each rule
-   whose every path glob it covers (e.g. `main-architecture-details.md` over `main-<kind>-<area>-details.md`,
+5. Every other document; among the rules, a baseline rule is the parent of each rule whose every path glob it covers
+   (e.g. `main-architecture-details.md` over `main-infra-<infra>-details.md`,
    `claude-document-format-details.md` over `specification-document-details.md`).
 
-A child whose content depends on a parent names that parent in a `Parent Document` section, one
-`` - `<path>` — <what it depends on> `` item per parent, where `<path>` is the parent's path from the repository root
+A child whose content depends on a parent names that parent in a `Parent Document` section, one `` - `<path>` `` item
+per parent, where `<path>` is the parent's path from the repository root
 (e.g. `.claude/documents/policy/prohibited-word-filtering-policy.md`). The section is the document's first section,
 right after its title and any introduction, unnumbered and at the level of its other sections. A parent that always
-loads with the child is not named: `CLAUDE.md`, and a rule whose path glob covers the child's own path glob. A parent
-names none of its children, and a document with no parent left to name has no such section.
-
-## Precaution
-
-- **Accumulated:** During a turn, `allowed-tools` / `disallowed-tools` will be accumulated as the skill invokes other
-  skills, which may cause unexpected permission errors.
+loads with the child is not named: `CLAUDE.md`, and a rule whose path glob covers the child's own path glob. A document 
+with no parent left to name has no such section.

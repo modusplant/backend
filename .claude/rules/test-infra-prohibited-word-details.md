@@ -7,7 +7,7 @@ paths:
 
 ## Parent Document
 
-- `.claude/documents/term/text-normalization-term.md` — the view term (§1)
+- `.claude/documents/term/text-normalization-term.md`
 
 ---
 

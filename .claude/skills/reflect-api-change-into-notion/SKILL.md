@@ -145,7 +145,7 @@ equal** the `detected-change` file's `RUN_ID` it was derived from — this is th
 directories. Never derive a reflected-change file from any `detected-change` file other than the one matching its own
 `RUN_ID`. Every `## Provenance` entry must name its source class by fully-qualified name.
 
-`<page-slug>` is the REST controller method name in kebab-case (e.g. `gatherByPost_V2` → `gather-by-post-v2`). On a
+`<page-slug>` is the REST controller method name in kebab-case (e.g. `gatherByPost_v2` → `gather-by-post-v2`). On a
 collision within the same run and `<db-slug>`, append `-2`, `-3`, ... to it.
 
 The endpoint identifies the page, because a page title can differ from the `@Operation` summary. Never guess a title.

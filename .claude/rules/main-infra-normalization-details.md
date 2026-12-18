@@ -7,8 +7,7 @@ paths:
 
 ## Parent Document
 
-- `.claude/documents/term/text-normalization-term.md` — the original text, view, token, lightly normalized range, and
-  original range terms (§1)
+- `.claude/documents/term/text-normalization-term.md`
 
 ---
 

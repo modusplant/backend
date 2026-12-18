@@ -96,5 +96,4 @@ class PostViewLockRedisRepositoryTest implements PostIdTestUtils {
         // then
         assertThat(result).isEqualTo(false);
     }
-
 }

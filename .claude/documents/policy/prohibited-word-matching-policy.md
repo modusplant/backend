@@ -10,8 +10,7 @@ Applies to every flow that matches text against the dictionary through `Prohibit
 
 ## Parent Document
 
-- `.claude/documents/term/text-normalization-term.md` — the original text, view, view's text, lightly normalized text,
-  and token terms (§1)
+- `.claude/documents/term/text-normalization-term.md`
 
 ---
 

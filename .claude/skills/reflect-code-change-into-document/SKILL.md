@@ -23,7 +23,7 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 Determine which section each class belongs to before checking anything.
 
-- Domain submodules under `domains` (e.g. `member`, `search`): @CLAUDE.md, plus any file under
+- Domains under `domains` (e.g. `member`, `search`): @CLAUDE.md, plus any file under
   @.claude/documents/, @.claude/rules/ or @.claude/skills/ relevant to that domain.
 - Other top-level architecture (e.g. `infrastructure`, `shared`): @CLAUDE.md, plus any file under
   @.claude/documents/, @.claude/rules/ or @.claude/skills/ relevant to that area.

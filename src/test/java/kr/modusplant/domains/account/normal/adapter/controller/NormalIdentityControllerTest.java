@@ -13,6 +13,7 @@ import kr.modusplant.domains.account.normal.usecase.port.repository.NormalIdenti
 import kr.modusplant.domains.account.normal.usecase.request.EmailModificationRequest;
 import kr.modusplant.domains.account.normal.usecase.request.NormalSignUpRequest;
 import kr.modusplant.domains.account.normal.usecase.request.PasswordModificationRequest;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.exception.ExistsValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
@@ -259,5 +260,23 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
         verify(readRepository, times(1)).getMemberPassword(testNormalMemberId);
         verify(encoder, times(1)).matches(request.currentPw(), MEMBER_AUTH_BASIC_USER_PW);
         verify(updateRepository, times(1)).updatePassword(testNormalMemberId, Password.create(request.newPw()));
+    }
+
+    @Test
+    @DisplayName("저장된 비밀번호와 다른 현재 비밀번호로 비밀번호 변경 시 예외 반환")
+    public void testModifyPassword_givenMismatchingCurrentPassword_willThrowException() {
+        // given
+        given(readRepository.existsByMemberId(testNormalMemberId)).willReturn(true);
+        given(readRepository.getAuthProvider(testNormalMemberId)).willReturn(AuthProvider.BASIC);
+        given(readRepository.getMemberPassword(testNormalMemberId)).willReturn(MEMBER_AUTH_BASIC_USER_PW);
+        given(encoder.matches(testPasswordModificationRequest.currentPw(), MEMBER_AUTH_BASIC_USER_PW)).willReturn(false);
+
+        // when & then
+        InvalidValueException exception = assertThrows(InvalidValueException.class,
+                () -> controller.modifyPassword(testNormalMemberId.getValue(), testPasswordModificationRequest));
+
+        assertThat(exception.getErrorCode()).isEqualTo(SecurityErrorCode.BAD_PASSWORD);
+        assertThat(exception.getMessage()).doesNotContain(testPasswordModificationRequest.currentPw());
+        verify(updateRepository, never()).updatePassword(any(), any());
     }
 }

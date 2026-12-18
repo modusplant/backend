@@ -10,8 +10,7 @@ the write or report that starts it to the admin's review.
 
 ## Parent Document
 
-- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report, auto abuse report, dashboard row,
-  auto-only row, auto marking, and auto unmarking terms (§1)
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
 
 ---
 

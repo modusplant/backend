@@ -25,7 +25,7 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 Determine which section each document belongs to before checking anything.
 
 - @CLAUDE.md: the code of every area that the changed statements concern.
-- A file under @.claude/documents/ or @.claude/rules/ relevant to a domain submodule under `domains` (e.g. `member`,
+- A file under @.claude/documents/ or @.claude/rules/ relevant to a domain under `domains` (e.g. `member`,
   `search`): that domain's code.
 - A file under @.claude/documents/ or @.claude/rules/ relevant to other top-level architecture (e.g. `infrastructure`,
   `shared`): that area's code.

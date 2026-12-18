@@ -47,14 +47,14 @@ public class SearchPostHistoryRedisRepository implements SearchPostHistoryReposi
 
     public List<String> getSearchHistory(UUID memberId, int size) {
         String key = generatedKey(memberId);
+        double expiredScore = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(TTL_DAYS);
         ZSetOperations<String, String> zSet = stringRedisTemplate.opsForZSet();
 
         // 30일 지난 검색어 제거
-        double expiredScore = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(TTL_DAYS);
         zSet.removeRangeByScore(key, 0, expiredScore);
 
         // 최신순으로 반환
-        Set<String> keywords = zSet.reverseRange(generatedKey(memberId), 0, size-1);
+        Set<String> keywords = zSet.reverseRange(key, 0, size-1);
         return keywords != null ? new ArrayList<>(keywords) : Collections.emptyList();
     }
 
@@ -63,11 +63,13 @@ public class SearchPostHistoryRedisRepository implements SearchPostHistoryReposi
         if (!StringUtils.hasText(keyword)) {
             return;
         }
-        stringRedisTemplate.opsForZSet().remove(generatedKey(memberUuid), keyword);
+        String key = generatedKey(memberUuid);
+        stringRedisTemplate.opsForZSet().remove(key, keyword);
     }
 
     public void removeAllSearchHistory(UUID memberId) {
-        stringRedisTemplate.delete(generatedKey(memberId));
+        String key = generatedKey(memberId);
+        stringRedisTemplate.delete(key);
     }
 
     private String generatedKey(UUID memberUuid) {

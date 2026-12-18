@@ -99,7 +99,7 @@ framework-plumbing segments such as `framework/outbound/jpa` or `model` may be f
 | Class under test (`src/main/java/kr/modusplant/...`) | Area root | TestUtils (`src/test/java/kr/modusplant/...`) |
 |---|---|---|
 | `domains/[DOMAIN]/[SUB_PATH]/[ClassName].java` | `domains/[DOMAIN]` | `domains/[DOMAIN]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
-| `infrastructure/[AREA]/[SUB_PATH]/[ClassName].java` | `infrastructure/[AREA]` | `infrastructure/[AREA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
+| `infrastructure/[INFRA]/[SUB_PATH]/[ClassName].java` | `infrastructure/[INFRA]` | `infrastructure/[INFRA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 | `shared/[AREA]/[SUB_PATH]/[ClassName].java` | `shared/[AREA]` | `shared/[AREA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 | `shared/library/[LIB]/[SUB_PATH]/[ClassName].java` | `shared/library/[LIB]` | `shared/library/[LIB]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
 
@@ -174,6 +174,8 @@ given area actually has. Absent a pre-computed path list, derive the split direc
     No Spring context, and `DSLContext` itself is never Mockito-mocked.
   - `unit-test (mocked StringRedisTemplate)` — a pure unit test that Mockito-mocks `StringRedisTemplate` and the
     `ValueOperations` returned by `opsForValue()`, asserting on the composed key strings and the TTL. No Spring context.
+    `RedisFailureConversionAspect` does not advise the mock, so a `DataAccessException` stubbed on it is not converted
+    to `ConnectionFailedException`; only the tests of that aspect cover the conversion.
 - **TestUtils:** shared constant paths (§8 Parameter Sources), relative to `kr/modusplant/`, and Group A / Group B path
   lists (§8 Categorized Strategy), relative to the area root under `src/main/java/kr/modusplant/`.
 

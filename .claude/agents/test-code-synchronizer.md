@@ -20,7 +20,7 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 # Resolving Target Areas
 
 - For each Target Class, match its path against `domains/$AREA_NAME/` or `infrastructure/$AREA_NAME/`, using the path
-  mappings of @CLAUDE.md's `Predefined Domain & Infra Names` where applicable, to resolve its
+  mappings of @CLAUDE.md's `Predefined Area Names` where applicable, to resolve its
   `$AREA_NAME`; set `$AREA_KIND` to `domain` or `infra` accordingly.
 - Any Target Class whose path matches neither pattern is dropped from processing; report it by name as unmatched.
 - Group the remaining classes into one bucket per resolved `($AREA_NAME, $AREA_KIND)` pair. Process each bucket in turn
@@ -34,11 +34,11 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 For each resolved `$AREA_NAME`/`$AREA_KIND` bucket:
 
 Read @.claude/rules/test-$AREA_KIND-$AREA_NAME-details.md and use its sections everywhere they are referenced below. If
-that file does not exist, check if @.claude/rules/main-$AREA_KIND-$AREA_NAME-details.md file is present. If the file
-exists, derive these facts yourself from @.claude/rules/main-$AREA_KIND-$AREA_NAME-details.md and the area's actual
-@src/main / @src/test package layout, applying the same classification rules, then proceed. If neither file exists, skip
-this bucket entirely: report which area and which of its classes were skipped, and guide the user to create its test
-rule file first. Continue with the remaining buckets.
+that file does not exist and `$AREA_KIND` is `infra`, check if @.claude/rules/main-infra-$AREA_NAME-details.md is
+present. If it is, derive these facts yourself from it and the area's actual @src/main / @src/test package layout,
+applying the same classification rules, then proceed. If no file was found, skip this bucket entirely: report which area
+and which of its classes were skipped, and guide the user to create its test rule file first. Continue with the
+remaining buckets.
 
 # Test Conventions
 
@@ -72,7 +72,7 @@ its per-area values (§9 there). Only look up a TestUtils target path if actuall
   3. If a Termination ended bucket processing, its reason, as `Bucket processing terminated: Primary set is empty` or
      `Bucket processing terminated: every Target Class is unmatched`.
   4. Per processed area: which classes (marked Primary or Affected) got tests created, modified, or deleted.
-  5. Skipped areas (missing test and main rule files) and the classes left unprocessed within them.
+  5. Skipped areas (no rule file found) and the classes left unprocessed within them.
   6. Unmatched classes dropped during Resolving Target Areas.
   7. If the final test run failed, every failing test under `Failing tests:`, as below. Add the `Main` line only when
      the failure comes from a @src/main/ defect.

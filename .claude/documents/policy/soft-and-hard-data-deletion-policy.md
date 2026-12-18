@@ -10,7 +10,7 @@ S3 objects and Redis keys removed in the same flow, and to the cascade rules dec
 
 ## Parent Document
 
-- `.claude/documents/term/prohibited-word-abuse-report-term.md` — the abuse report and auto abuse report terms (§1)
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
 
 ---
 

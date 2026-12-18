@@ -2,9 +2,7 @@ package kr.modusplant.domains.member.framework.outbound.redis;
 
 import kr.modusplant.domains.comment.common.util.framework.outbound.jpa.entity.CommentEntityTestUtils;
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
-import kr.modusplant.shared.exception.ConnectionFailedException;
 import kr.modusplant.shared.exception.ExistsValueException;
-import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -124,18 +122,20 @@ class ActivitySubjectPostCacheRedisRepositoryTest implements CommentEntityTestUt
     }
 
     @Test
-    @DisplayName("Redis 오류로 인해 예외 반환")
-    void testHasChosenCommentWithDifferentPath_givenRedisFailure_willThrowException() {
+    @DisplayName("DB 조회 중 데이터 접근 오류 발생 시 Redis 연결 실패로 변환하지 않고 그대로 예외 반환")
+    void testHasChosenCommentWithDifferentPath_givenDatabaseFailure_willThrowException() {
         // given
+        QueryTimeoutException databaseFailure = new QueryTimeoutException("database down");
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
-        given(valueOperations.getAndExpire(CHOSEN_COMMENT_KEY, TTL)).willThrow(new QueryTimeoutException("timeout"));
+        given(valueOperations.getAndExpire(CHOSEN_COMMENT_KEY, TTL)).willReturn(null);
+        given(commentJpaRepository.findFirstByPostUlidAndIsChosenTrue(TEST_POST_ULID)).willThrow(databaseFailure);
 
         // when
-        ConnectionFailedException exception = assertThrows(ConnectionFailedException.class,
+        QueryTimeoutException exception = assertThrows(QueryTimeoutException.class,
                 () -> repository.hasChosenCommentWithDifferentPath(testActivitySubjectCommentId));
 
         // then
-        assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
+        assertThat(exception).isSameAs(databaseFailure);
     }
 
     @Test
@@ -184,22 +184,6 @@ class ActivitySubjectPostCacheRedisRepositoryTest implements CommentEntityTestUt
     }
 
     @Test
-    @DisplayName("Redis 오류로 인해 cacheBeforeChoose 실행 시 예외 반환")
-    void testCacheBeforeChoose_givenRedisFailure_willThrowException() {
-        // given
-        given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
-        given(valueOperations.setIfAbsent(CHOSEN_COMMENT_KEY, TEST_COMMENT_PATH, TTL))
-                .willThrow(new QueryTimeoutException("timeout"));
-
-        // when
-        ConnectionFailedException exception = assertThrows(ConnectionFailedException.class,
-                () -> repository.cacheBeforeChoose(testActivitySubjectCommentId));
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
-    }
-
-    @Test
     @DisplayName("같은 경로가 캐시에 있을 때 removeChooseCache 실행 시 활동 수행")
     void testRemoveChooseCache_givenCachedSamePath_willProcessAction() {
         // given
@@ -239,20 +223,5 @@ class ActivitySubjectPostCacheRedisRepositoryTest implements CommentEntityTestUt
 
         // then
         then(stringRedisTemplate).should(never()).delete(any(String.class));
-    }
-
-    @Test
-    @DisplayName("Redis 오류로 인해 removeChooseCache 실행 시 예외 반환")
-    void testRemoveChooseCache_givenRedisFailure_willThrowException() {
-        // given
-        given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
-        given(valueOperations.get(CHOSEN_COMMENT_KEY)).willThrow(new QueryTimeoutException("timeout"));
-
-        // when
-        ConnectionFailedException exception = assertThrows(ConnectionFailedException.class,
-                () -> repository.removeChooseCache(testActivitySubjectCommentId));
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
     }
 }

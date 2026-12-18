@@ -148,20 +148,32 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
     }
 
     @Test
-    @DisplayName("Redis 데이터 접근 오류 발생 시 예외 반환")
-    void testReservePath_givenDataAccessError_willThrowException() {
+    @DisplayName("DB 하한값 조회 중 데이터 접근 오류 발생 시 Redis 연결 실패로 변환하지 않고 그대로 예외 반환")
+    void testReservePath_givenDatabaseFailure_willThrowException() {
         // given
+        QueryTimeoutException databaseFailure = new QueryTimeoutException("database down");
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(true);
         given(stringRedisTemplate.hasKey(counterKey("ROOT"))).willReturn(false);
-        given(valueOperations.increment(counterKey("ROOT"))).willThrow(new QueryTimeoutException("redis down"));
 
         // when
-        ConnectionFailedException ex = assertThrows(ConnectionFailedException.class,
-                () -> repository.reservePath(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> 1));
+        QueryTimeoutException ex = assertThrows(QueryTimeoutException.class,
+                () -> repository.reservePath(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> {
+                    throw databaseFailure;
+                }));
 
         // then
-        assertThat(ex.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
+        assertThat(ex).isSameAs(databaseFailure);
+    }
+
+    @Test
+    @DisplayName("요청 경로로 멱등성 마커 제거 활동 수행")
+    void testRemoveIdempotencyMarker_givenRequestedPath_willProcessAction() {
+        // when
+        repository.removeIdempotencyMarker(testParentPostId, testCommentPath, testCommentAuthorId);
+
+        // then
+        then(stringRedisTemplate).should(times(1)).delete(idempotencyKey("1.2"));
     }
 
     @Test
@@ -222,20 +234,6 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         // then
         assertThat(result).isZero();
         then(stringRedisTemplate).should(never()).unlink(anyCollection());
-    }
-
-    @Test
-    @DisplayName("키 탐색 중 Redis 데이터 접근 오류 발생 시 예외 반환")
-    void testEvictAllPathCaches_givenDataAccessError_willThrowException() {
-        // given
-        given(stringRedisTemplate.scan(any(ScanOptions.class))).willThrow(new QueryTimeoutException("redis down"));
-
-        // when
-        ConnectionFailedException ex = assertThrows(ConnectionFailedException.class,
-                repository::evictAllPathCaches);
-
-        // then
-        assertThat(ex.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
     }
 
     @SuppressWarnings("unchecked")

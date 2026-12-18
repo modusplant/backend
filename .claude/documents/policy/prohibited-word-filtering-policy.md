@@ -12,8 +12,7 @@ Applies to every flow that reaches prohibited word handling through one of these
 
 ## Parent Document
 
-- `.claude/documents/policy/prohibited-word-matching-policy.md` — the dictionary (§1) and the matches (§2) that masking
-  and nickname rejection act on, and the prohibited word term (§3)
+- `.claude/documents/policy/prohibited-word-matching-policy.md`
 
 ---
 

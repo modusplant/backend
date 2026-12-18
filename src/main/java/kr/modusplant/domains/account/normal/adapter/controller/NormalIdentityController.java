@@ -99,7 +99,7 @@ public class NormalIdentityController {
         } else if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if(!isPasswordsMatch(AccountId.create(memberUuid), Password.create(request.currentPw()))) {
-            throw new InvalidValueException(SecurityErrorCode.BAD_PASSWORD, request.currentPw());
+            throw new InvalidValueException(SecurityErrorCode.BAD_PASSWORD, "currentPw");
         } else {
             updateRepository.updatePassword(AccountId.create(memberUuid), Password.create(request.newPw()));
         }

@@ -7,7 +7,6 @@ import kr.modusplant.domains.comment.usecase.port.repository.CommentCacheReposit
 import kr.modusplant.shared.exception.ConnectionFailedException;
 import kr.modusplant.shared.library.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -43,46 +42,44 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
                                              IntSupplier getMaximumSiblingPathOrderFromDB) {
         String postIdValue = parentPostId.getValue();
         String pathValue = path.getValue();
+        String idempotencyKey =
+                IDEMPOTENCY_KEY_FORMAT.formatted(postIdValue, pathValue, commentAuthorId.getValue());
 
-        try {
-            String idempotencyKey =
-                    IDEMPOTENCY_KEY_FORMAT.formatted(postIdValue, pathValue, commentAuthorId.getValue());
-            Boolean reserveSucceeded = stringRedisTemplate.opsForValue().setIfAbsent(idempotencyKey, "", TTL);
-            if (reserveSucceeded == null) {
-                throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
-            }
-            if (reserveSucceeded.equals(Boolean.FALSE)) {
-                return Optional.empty(); // 이미 처리된 (게시글, 요청 경로, 작성자) 요청 - 멱등 보장을 위해 무시
-            }
-
-            String parentPath = getParentPath(pathValue);
-            long nextPathOrder = issueNextSiblingPathOrder(postIdValue, parentPath, getMaximumSiblingPathOrderFromDB);
-            String reservedPath = parentPath.isEmpty()
-                    ? String.valueOf(nextPathOrder)
-                    : parentPath + "." + nextPathOrder;
-
-            return Optional.of(CommentPath.create(reservedPath));
-        } catch (DataAccessException e) {
-            throw new ConnectionFailedException(CONNECTION_FAILED, "redis", e);
+        Boolean reserveSucceeded = stringRedisTemplate.opsForValue().setIfAbsent(idempotencyKey, "", TTL);
+        if (reserveSucceeded == null) {
+            throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
         }
+        if (reserveSucceeded.equals(Boolean.FALSE)) {
+            return Optional.empty(); // 이미 처리된 (게시글, 요청 경로, 작성자) 요청 - 멱등 보장을 위해 무시
+        }
+
+        String parentPath = getParentPath(pathValue);
+        long nextPathOrder = issueNextSiblingPathOrder(postIdValue, parentPath, getMaximumSiblingPathOrderFromDB);
+        String reservedPath = parentPath.isEmpty()
+                ? String.valueOf(nextPathOrder)
+                : parentPath + "." + nextPathOrder;
+
+        return Optional.of(CommentPath.create(reservedPath));
+    }
+
+    @Override
+    public void removeIdempotencyMarker(ParentPostId parentPostId, CommentPath requestedPath, CommentAuthorId commentAuthorId) {
+        String idempotencyKey = IDEMPOTENCY_KEY_FORMAT.formatted(
+                parentPostId.getValue(), requestedPath.getValue(), commentAuthorId.getValue());
+        stringRedisTemplate.delete(idempotencyKey);
     }
 
     @Override
     public long evictAllPathCaches() {
-        try {
-            long evictedCount = 0;
-            for (String format : ALL_COMMENT_FORMAT_LIST) {
-                evictedCount += RedisUtils.unlinkKeysInBatch(stringRedisTemplate, format);
-            }
-            return evictedCount;
-        } catch (DataAccessException e) {
-            throw new ConnectionFailedException(CONNECTION_FAILED, "redis", e);
+        long evictedCount = 0;
+        for (String format : ALL_COMMENT_FORMAT_LIST) {
+            evictedCount += RedisUtils.unlinkKeysInBatch(stringRedisTemplate, format);
         }
+        return evictedCount;
     }
 
     /**
      * 같은 부모 아래 다음 형제 경로 순서를 (게시글, 부모경로)당 단일 카운터 키에서 원자적으로 발급한다.
-     * 카운터가 없을 때에만 DB 하한값으로 값을 설정하며, 그 외에는 {@code INCR} 한 번으로 끝난다.
      *
      * <p><b>Load-Bearing:</b> 값 설정({@code SET NX})은 반드시 {@code INCR} 보다 먼저 실행되어야 한다.
      * {@code INCR} 는 존재하지 않는 키를 0에서 자동 생성하므로, 값 설정 없이 {@code INCR} 가 먼저 돌면
@@ -93,7 +90,6 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         String counterKey = SIBLING_ORDER_KEY_FORMAT.formatted(
                 postIdValue, parentPath.isEmpty() ? ROOT_PARENT_IDENTIFIER : parentPath);
 
-        // 카운터가 살아 있는 활성 게시글에서는 DB 조회가 발생하지 않음
         if (!stringRedisTemplate.hasKey(counterKey)) {
             int maximumSiblingPathOrder = getMaximumSiblingPathOrderFromDB.getAsInt();
             stringRedisTemplate.opsForValue()
