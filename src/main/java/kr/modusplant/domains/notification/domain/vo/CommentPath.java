@@ -9,6 +9,8 @@ import lombok.Getter;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import static kr.modusplant.shared.constant.Regex.PATTERN_MATERIALIZED_PATH;
+
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class CommentPath {
@@ -26,7 +28,7 @@ public class CommentPath {
         if (source == null || source.isBlank()) {
             throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH);
         }
-        if (!source.matches("^\\d+(\\.\\d+)*$") || source.charAt(0) == '0' || source.contains(".0")) {
+        if (!PATTERN_MATERIALIZED_PATH.matcher(source).matches() || source.charAt(0) == '0' || source.contains(".0")) {
             throw new InvalidValueException(NotificationErrorCode.INVALID_COMMENT_PATH, "commentPath");
         }
     }

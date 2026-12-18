@@ -10,6 +10,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import static kr.modusplant.shared.constant.Regex.PATTERN_MATERIALIZED_PATH;
+
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class CommentPath {
@@ -19,7 +21,7 @@ public class CommentPath {
         if (StringUtils.isBlank(value)) {
             throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_PATH, "path");
         }
-        if (!value.matches("^\\d+(\\.\\d+)*$")) {
+        if (!PATTERN_MATERIALIZED_PATH.matcher(value).matches()) {
             throw new InvalidValueException(CommentErrorCode.INVALID_COMMENT_PATH_FORMAT, "path");
         }
         if (value.charAt(0) == '0' || value.contains(".0")) { // value의 형식은 반드시 숫자와 점(.)의 연속물이어야 함

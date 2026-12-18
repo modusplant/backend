@@ -9,14 +9,13 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
+import static kr.modusplant.shared.constant.Regex.PATTERN_VERSION;
 
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class TermVersion implements Comparable<TermVersion> {
     private final String value;
-
-    private static final Pattern VERSION_PATTERN = Pattern.compile("^v(\\d+)\\.(\\d+)\\.(\\d+)$");
 
     private final int major;
     private final int minor;
@@ -27,7 +26,7 @@ public class TermVersion implements Comparable<TermVersion> {
             throw new EmptyTermVersionException();
         }
 
-        Matcher matcher = VERSION_PATTERN.matcher(value.trim());
+        Matcher matcher = PATTERN_VERSION.matcher(value.trim());
         if (!matcher.matches()) {
             throw new InvalidTermVersionException();
         }

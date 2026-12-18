@@ -40,6 +40,14 @@ parameters. Only a property value may instead be injected directly into a non-`f
 - `*Task`: an instruction for a specific class to carry out work; its publisher knows its consumer
 - `*Utils`: a static-only class providing a set of static methods, holding no state
 
+**Events and Tasks** — side effects are decoupled through `*Event` and `*Task` plain objects published through Spring's
+`ApplicationEventPublisher`: events (e.g. abuse-report dashboards, notifications) in a domain's `domain/event/`,
+`infrastructure/<area>/event/`, and `shared/library/<library>/event/`, and tasks (e.g. image removal, access-token
+blacklisting) in the matching `task/` directories.
+
+**Identifiers** — an entity identifier is a UUID v4, a ULID (via `ulid-creator`), or a DB-managed identity (serial),
+depending on the entity.
+
 **Configuration Properties** — a `@ConfigurationProperties` record, registered by the `@ConfigurationPropertiesScan` of
 `ModusplantApplication`; one whose components carry Bean Validation constraints is `@Validated`.
 

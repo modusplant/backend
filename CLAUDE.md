@@ -60,15 +60,10 @@ packages:
   - `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions
-- **IDs**: Entity identifiers use UUID v4, ULID (via `ulid-creator`), or a DB-managed identity (serial) depending on the
-  entity.
-- **Events and Tasks**: Side effects are decoupled via plain objects published through Spring's
-  `ApplicationEventPublisher`: event objects (e.g. abuse-report dashboards, notifications) in each domain's
-  `domain/event/`, `infrastructure/<area>/event/`, and `shared/library/<library>/event/`, and task objects (e.g.
-  image removal, access-token blacklisting) in the matching `task/` directories.
-- **Regex constants**: Regular expressions live in `shared/constant/Regex` — `REGEX_*` for annotations and the
-  precompiled `PATTERN_*` for method bodies. Add new expressions there instead of writing them inline. Flyway Java
-  migrations under `db/migration` are the exception and keep their own inline patterns.
+- **Regex constants**: Regular expressions in main and test code live in `shared/constant/Regex` — `REGEX_*` for
+  annotations and the precompiled `PATTERN_*` for method bodies. Add new expressions there instead of writing them
+  inline. Two exceptions keep their inline patterns: Flyway Java migrations under `db/migration`, and the delimiter
+  passed to a string-splitting method such as `String.split`.
 
 ### Spring Profiles
 - `local` (default): `application-local.yml` + `application-secrets.yml` — debug logging, Swagger enabled
