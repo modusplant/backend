@@ -3,7 +3,7 @@ paths:
   - "src/test/**"
 ---
 
-# Test Architecture Details
+# Test Code Conventions
 
 ## 1. Pure Unit Test Baseline
 

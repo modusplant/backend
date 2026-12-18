@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/infrastructure/security/**"
 ---
 
-# Security Infra Conventions
+# Main Infra Security Details
 
 ## Parent Document
 

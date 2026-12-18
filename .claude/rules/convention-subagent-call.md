@@ -4,7 +4,7 @@ paths:
   - ".claude/skills/**"
 ---
 
-# Subagent Call Details
+# Subagent Call Conventions
 
 Applies to every skill that sends a prompt to a subagent under @.claude/agents/.
 

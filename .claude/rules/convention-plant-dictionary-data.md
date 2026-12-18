@@ -23,8 +23,8 @@ paths:
 
 # Plant Dictionary Data Conventions
 
-Policy that defines where the plant-name dictionary comes from, how its data is refined, how its tables relate, and how
-new plant names and corrections are added.
+Conventions that define where the plant-name dictionary comes from, how its data is refined, how its tables relate, and
+how new plant names and corrections are added.
 
 Applies to the `plant`, `plant_variety`, `plant_variety_middle_category`, `plant_variety_major_category`, and
 `plant_variety_addition` tables, the CSVs under `src/main/resources/csv/`, and every Flyway migration that writes to

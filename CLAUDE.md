@@ -84,6 +84,9 @@ from the innermost to the outermost.
   - `policy/` — policies currently applied to this project
   - `tech-stack/` — how this project implements specific technologies
   - `term/` — glossaries of terms that several documents use
+- `.claude/rules/<prefix>-<target>.md` — rules, where the prefix states what the rule holds:
+  - `convention` — constraints on code and documents
+  - `details` — implementation details specific to one area
 - `.claude/specifications/<goal>/*.md` — spec documents, one directory per implementation goal.
 
 ## Claude Document Hierarchy
@@ -101,12 +104,12 @@ then drops that fact. Each level is the parent of each document of a lower level
    each document on the area its `Applies to` statement names, where the policy applies or the technology is
    implemented.
 5. Every other document; among the rules, a baseline rule is the parent of each rule whose every path glob it covers
-   (e.g. `main-architecture-details.md` over `main-infra-<infra>-details.md`,
-   `claude-document-format-details.md` over `specification-document-details.md`).
+   (e.g. `convention-main-code.md` over `details-main-infra-<infra>.md`,
+   `convention-claude-document-format.md` over `convention-specification-document.md`).
 
 A child whose content depends on a parent names that parent in a `Parent Document` section, one `` - `<path>` `` item
 per parent, where `<path>` is the parent's path from the repository root
 (e.g. `.claude/documents/policy/prohibited-word-filtering-policy.md`). The section is the document's first section,
 right after its title and any introduction, unnumbered and at the level of its other sections. A parent that always
-loads with the child is not named: `CLAUDE.md`, and a rule whose path glob covers the child's own path glob. A document 
+loads with the child is not named: `CLAUDE.md`, and a rule whose path glob covers the child's own path glob. A document
 with no parent left to name has no such section.

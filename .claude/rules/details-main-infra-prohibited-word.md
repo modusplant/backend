@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/infrastructure/prohibitedword/**"
 ---
 
-# Prohibited Word Infra Conventions
+# Main Infra Prohibited Word Details
 
 The original text is the text that `ProhibitedWordEngine.match` checks.
 
@@ -28,8 +28,8 @@ The original text is the text that `ProhibitedWordEngine.match` checks.
   nickname prohibited word check
 - `ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and reflects the analysis
   through `AutoAbuseReportJpaStore`
-- `AutoAbuseReportJpaStore` — reflects one analysis, and whether the saved text holds a mask character, in the auto abuse
-  report and the dashboard row of its target
+- `AutoAbuseReportJpaStore` — reflects one analysis, and whether the saved text holds a mask character, in the auto
+  abuse report and the dashboard row of its target
 
 ---
 

@@ -34,16 +34,16 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 For each resolved `$AREA_NAME`/`$AREA_KIND` bucket:
 
 - If `$AREA_KIND` is `domain`, load nothing here: `# Test Conventions` alone covers the bucket.
-- If `$AREA_KIND` is `infra`, read @.claude/rules/test-infra-$AREA_NAME-details.md as the bucket's test rule. If that
-  file does not exist, check if @.claude/rules/main-infra-$AREA_NAME-details.md is present. If it is, derive the
+- If `$AREA_KIND` is `infra`, read @.claude/rules/details-test-infra-$AREA_NAME.md as the bucket's test rule. If that
+  file does not exist, check if @.claude/rules/details-main-infra-$AREA_NAME.md is present. If it is, derive the
   bucket's test rule yourself from it and the area's actual @src/main / @src/test package layout, then proceed. If
   neither file was found, skip this bucket entirely: report which infra and which of its classes were skipped, and guide
   the user to create its test rule file first. Continue with the remaining buckets.
 
 # Test Conventions
 
-Apply @.claude/rules/test-architecture-details.md to every class in the bucket, together with the bucket's test rule if
-it has one. Only look up a TestUtils target path if actually needed for the test at hand.
+Apply @.claude/rules/convention-test-code.md to every class in the bucket, together with the bucket's test rule
+if it has one. Only look up a TestUtils target path if actually needed for the test at hand.
 
 # Main Code Defects
 

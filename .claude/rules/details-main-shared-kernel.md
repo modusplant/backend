@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/shared/kernel/**"
 ---
 
-# Shared Kernel Conventions
+# Main Shared Kernel Details
 
 ## Parent Document
 

@@ -3,7 +3,7 @@ paths:
   - "src/test/java/kr/modusplant/infrastructure/security/**"
 ---
 
-# Security Infra Test Conventions
+# Test Infra Security Details
 
 ## 1. Excluded Classes
 

@@ -28,9 +28,9 @@ Determine which section each class belongs to before checking anything.
 - Other top-level architecture (e.g. `infrastructure`, `shared`): @CLAUDE.md, plus any file under
   @.claude/documents/, @.claude/rules/ or @.claude/skills/ relevant to that area.
 - Not associated with any domain:
-  - Local Docker-related (e.g. @docker-compose.yml): @.claude/rules/local-docker-environment-details.md only.
+  - Local Docker-related (e.g. @docker-compose.yml): @.claude/rules/details-local-docker-environment.md only.
   - CI/CD-related (e.g. @.github/workflows/modusplant-backend-ci-cd.yml):
-    @.claude/rules/prod-dev-ci-cd-pipeline-details.md only.
+    @.claude/rules/details-prod-dev-ci-cd-pipeline.md only.
   - Grafana-related (e.g. @src/main/resources/logback-spring.xml):
     @.claude/documents/architecture/observability-tagging-architecture.md only.
 

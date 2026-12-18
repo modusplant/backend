@@ -3,7 +3,7 @@ paths:
   - "src/test/java/kr/modusplant/infrastructure/normalization/**"
 ---
 
-# Normalization Infra Test Conventions
+# Test Infra Normalization Details
 
 ## Parent Document
 

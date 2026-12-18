@@ -3,7 +3,7 @@ paths:
   - "src/main/java/**"
 ---
 
-# Main Architecture Details
+# Main Code Conventions
 
 ## 1. Common Patterns
 

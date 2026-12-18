@@ -3,7 +3,7 @@ paths:
   - "src/main/java/kr/modusplant/infrastructure/normalization/**"
 ---
 
-# Normalization Infra Conventions
+# Main Infra Normalization Details
 
 ## Parent Document
 
