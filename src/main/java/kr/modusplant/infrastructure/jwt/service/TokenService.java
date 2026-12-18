@@ -5,9 +5,9 @@ import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
-import kr.modusplant.infrastructure.jwt.model.TokenPair;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenNotFoundException;
+import kr.modusplant.infrastructure.jwt.model.TokenPair;
 import kr.modusplant.infrastructure.jwt.persistence.jpa.entity.RefreshTokenEntity;
 import kr.modusplant.infrastructure.jwt.persistence.jpa.repository.RefreshTokenJpaRepository;
 import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;

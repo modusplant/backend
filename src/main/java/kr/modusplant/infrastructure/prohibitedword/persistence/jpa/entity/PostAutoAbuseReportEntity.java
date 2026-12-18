@@ -1,6 +1,9 @@
 package kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.record.MatchedWordEntityRecord;
 import lombok.AccessLevel;
 import lombok.Getter;

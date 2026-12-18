@@ -14,8 +14,8 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJ
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordAnalysisResultTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;

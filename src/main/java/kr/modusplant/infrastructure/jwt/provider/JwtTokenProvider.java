@@ -2,11 +2,11 @@ package kr.modusplant.infrastructure.jwt.provider;
 
 import io.jsonwebtoken.*;
 import jakarta.annotation.PostConstruct;
-import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.enums.TokenScope;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyCreationException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyStorageException;
+import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.asn1.x500.X500Name;
