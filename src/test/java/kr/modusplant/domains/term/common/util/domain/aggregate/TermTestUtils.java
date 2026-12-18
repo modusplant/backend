@@ -9,12 +9,10 @@ import static kr.modusplant.domains.term.common.constant.TermConstant.*;
 import static kr.modusplant.domains.term.common.util.domain.vo.TermIdTestUtils.testTermId;
 
 public interface TermTestUtils {
-    default Term createTerm() {
-        return Term.create(
-                testTermId,
-                TermName.create(TEST_TERMS_OF_USE_NAME),
-                TermContent.create(TEST_TERMS_OF_USE_CONTENT),
-                TermVersion.create(TEST_TERMS_OF_USE_VERSION)
-        );
-    }
+    Term testTerm = Term.create(
+            testTermId,
+            TermName.create(TEST_TERMS_OF_USE_NAME),
+            TermContent.create(TEST_TERMS_OF_USE_CONTENT),
+            TermVersion.create(TEST_TERMS_OF_USE_VERSION)
+    );
 }

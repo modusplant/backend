@@ -1,6 +1,6 @@
 package kr.modusplant.domains.comment.framework.outbound.jpa.mapper;
 
-import kr.modusplant.domains.comment.common.util.domain.vo.CommentTestUtils;
+import kr.modusplant.domains.comment.common.util.domain.aggregate.CommentTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.ParentPostIdTestUtils;
 import kr.modusplant.domains.comment.common.util.framework.outbound.jpa.entity.CommentEntityTestUtils;
 import kr.modusplant.domains.comment.domain.aggregate.Comment;

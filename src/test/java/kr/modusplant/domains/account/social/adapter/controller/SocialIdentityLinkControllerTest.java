@@ -40,7 +40,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
     @BeforeEach
     void setUp() {
         socialAuthClient = mock(SocialAuthClient.class);
-        kakaoUserInfo = createKakaoSocialUserInfoWithBasicEmail();
+        kakaoUserInfo = testKakaoSocialUserInfoWithBasicEmail;
         given(clientFactory.getClient(any())).willReturn(socialAuthClient);
     }
 
@@ -48,7 +48,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
     @DisplayName("소셜 provider와 code로 SocialUserInfo 반환")
     void testIssueSocialToken_givenSocialProviderAndCode_willReturnSocialUserInfo() {
         // given
-        String code = createTestKakaoLoginRequest().code();
+        String code = testKakaoLoginRequest.code();
         given(socialAuthClient.getTokenInfo(code, false)).willReturn(kakaoUserInfo);
 
         // when
@@ -81,7 +81,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         @DisplayName("이메일 불일치 시 예외 반환")
         void testLinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
-            SocialUserInfo mismatchUserInfo = createKakaoSocialUserInfo();
+            SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo;
             given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
 
             // when & then
@@ -149,7 +149,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         @DisplayName("소셜 전용 계정 연동 해제 시 예외 반환")
         void testUnlinkSocialAccount_givenPureSocialMember_willThrowException() {
             // given
-            SocialUserInfo kakaoUserInfoWithKakaoEmail = createKakaoSocialUserInfo();
+            SocialUserInfo kakaoUserInfoWithKakaoEmail = testKakaoSocialUserInfo;
             given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
 
             // when & then
@@ -162,7 +162,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         @DisplayName("이메일 불일치 시 예외 반환")
         void testUnlinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
-            SocialUserInfo mismatchUserInfo = createKakaoSocialUserInfo(); // 카카오 전용 이메일 (basicEmail 아님)
+            SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo; // 카카오 전용 이메일 (basicEmail 아님)
             given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
 
             // when & then

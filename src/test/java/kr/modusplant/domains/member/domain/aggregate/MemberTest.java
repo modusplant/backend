@@ -44,7 +44,7 @@ class MemberTest implements MemberTestUtils {
     @DisplayName("같은 객체에 대한 equals 호출")
     void testEquals_givenSameObject_willReturnTrue() {
         // given
-        Member member = createMember();
+        Member member = testMember;
 
         // when & then
         //noinspection EqualsWithItself
@@ -55,20 +55,20 @@ class MemberTest implements MemberTestUtils {
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(testMemberId, createMember());
+        assertNotEquals(testMemberId, testMember);
     }
 
     @Test
     @DisplayName("다른 프로퍼티를 갖는 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-        Member member = createMember();
+        Member member = testMember;
         assertNotEquals(member, Member.create(MemberId.generate(), testMemberActiveStatus, testNormalUserNickname));
     }
 
     @Test
     @DisplayName("같은 객체에 대한 hashcode 동일성 보장")
     void testHashCode_givenSameObject_willReturnSameHashCode() {
-        Member member = createMember();
+        Member member = testMember;
         assertEquals(member.hashCode(), member.hashCode());
     }
 }

@@ -33,7 +33,7 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
     void testGenerateTempToken_givenTokenValue_willReturnTempToken() {
         // given
         String tempToken = "temp-token";
-        SocialPendingResult pendingResult = createKakaoNeedSignupResult();
+        SocialPendingResult pendingResult = testKakaoNeedSignupResult;
         long durationMs = 1000L;
         given(tokenProvider.generateToken(anyString(),any(),anyLong())).willReturn(tempToken);
 
@@ -58,7 +58,7 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
     @DisplayName("임시 토큰에서 값 추출하기")
     void testGetTempTokenInfoFromClaims_givenTempToken_willReturnTempTokenInfo() {
         // given
-        TempTokenInfo tempTokenInfo = createKakaoTempTokenInfo();
+        TempTokenInfo tempTokenInfo = testKakaoTempTokenInfo;
         String tempToken = "temp-token";
         Claims claims = mock(Claims.class);
         given(tokenProvider.getClaimsFromToken(tempToken)).willReturn(claims);

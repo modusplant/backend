@@ -38,7 +38,7 @@ class SocialIdentityLinkRestControllerTest implements SocialAuthRequestTestUtils
         willDoNothing().given(socialIdentityLinkController).linkSocialAccount(userDetails.getUuid(),SocialProvider.KAKAO,userInfo);
 
         // when
-        ResponseEntity<DataResponse<Void>> response = socialIdentityLinkRestController.linkSocialAccount(userDetails,createTestKakaoLoginRequest(),SocialProvider.KAKAO);
+        ResponseEntity<DataResponse<Void>> response = socialIdentityLinkRestController.linkSocialAccount(userDetails,testKakaoLoginRequest,SocialProvider.KAKAO);
 
         // then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -56,7 +56,7 @@ class SocialIdentityLinkRestControllerTest implements SocialAuthRequestTestUtils
         willDoNothing().given(socialIdentityLinkController).unlinkSocialAccount(userDetails.getUuid(),SocialProvider.KAKAO,userInfo);
 
         // when
-        ResponseEntity<DataResponse<Void>> response = socialIdentityLinkRestController.unlinkSocialAccount(userDetails,createTestKakaoLoginRequest(),SocialProvider.KAKAO);
+        ResponseEntity<DataResponse<Void>> response = socialIdentityLinkRestController.unlinkSocialAccount(userDetails,testKakaoLoginRequest,SocialProvider.KAKAO);
 
         // then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);

@@ -60,7 +60,7 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
     void testSocialLogin_givenLoginResult_willReturnRefreshCookieAndAccessToken() {
         // given
         SocialAuthRequest request = new SocialAuthRequest("auth_code");
-        LoginResult loginResult = createKakaoLoginResult();
+        LoginResult loginResult = testKakaoLoginResult;
 
         given(socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, request.code(), false)).willReturn(loginResult);
         given(tokenService.issueToken(loginResult.uuid(), loginResult.nickname(), loginResult.email(), loginResult.role())).willReturn(TOKEN_PAIR);
@@ -81,7 +81,7 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
     void testSocialLogin_givenNeedSignupResult_willReturnTempCookieAndEmailAndNickname() {
         // given
         SocialAuthRequest request = new SocialAuthRequest("auth_code");
-        NeedSignupResult needSignupResult = createKakaoNeedSignupResult();
+        NeedSignupResult needSignupResult = testKakaoNeedSignupResult;
 
         given(socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, request.code(), false)).willReturn(needSignupResult);
         given(tempTokenHelper.generateTempToken(eq(needSignupResult), anyLong())).willReturn(TEMP_TOKEN);
@@ -103,7 +103,7 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
     void testSocialLogin_givenNeedLinkResult_willReturnTempCookieAndEmailAndNickname() {
         // given
         SocialAuthRequest request = new SocialAuthRequest("auth_code");
-        NeedLinkResult needLinkResult = createKakaoNeedLinkResult();
+        NeedLinkResult needLinkResult = testKakaoNeedLinkResult;
 
         given(socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, request.code(), false)).willReturn(needLinkResult);
         given(tempTokenHelper.generateTempToken(eq(needLinkResult), anyLong())).willReturn(TEMP_TOKEN);
@@ -125,9 +125,9 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
     @DisplayName("소셜 회원가입 완료 시 tempToken 쿠키를 삭제하고 refreshToken 쿠키와 accessToken을 반환한다")
     void testSocialSignUp_givenValidTempTokenAndRequest_willReturnRefreshCookieAndAccessToken() {
         // given
-        SocialSignUpRequest signUpRequest = createTestSocialSignUpRequest();
-        TempTokenInfo tempTokenInfo = createKakaoTempTokenInfoWithBasicEmail();
-        LoginResult loginResult = createKakaoLoginResult();
+        SocialSignUpRequest signUpRequest = testSocialSignUpRequest;
+        TempTokenInfo tempTokenInfo = testKakaoTempTokenInfoWithBasicEmail;
+        LoginResult loginResult = testKakaoLoginResult;
 
         given(tempTokenHelper.getTempTokenInfoFromClaims(TEMP_TOKEN))
                 .willReturn(tempTokenInfo);
@@ -156,8 +156,8 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
     @DisplayName("소셜 계정 연동 완료 시 tempToken 쿠키를 삭제하고 refreshToken 쿠키와 accessToken을 반환한다")
     void testSocialLink_givenValidTempToken_willReturnRefreshCookieAndAccessToken() {
         // given
-        TempTokenInfo tempTokenInfo = createKakaoTempTokenInfoWithBasicEmail();
-        LoginResult loginResult = createKakaoLoginResult();
+        TempTokenInfo tempTokenInfo = testKakaoTempTokenInfoWithBasicEmail;
+        LoginResult loginResult = testKakaoLoginResult;
 
         given(tempTokenHelper.getTempTokenInfoFromClaims(TEMP_TOKEN))
                 .willReturn(tempTokenInfo);

@@ -5,26 +5,20 @@ paths:
 
 # Security Infra Test Conventions
 
-## 1. Exception Assertions
-
-Exception assertions check `getErrorCode()` against `SecurityErrorCode`.
-
----
-
-## 2. Excluded Classes
+## 1. Excluded Classes
 
 - `config/SecurityConfig`
 
 ---
 
-## 3. Pure Unit Test Path Exceptions
+## 2. Pure Unit Test Path Exceptions
 
 - `component/**`: uses `@SpringBootTest` + `@AutoConfigureMockMvc` + `@MockitoBean`. Evidence: `AuthorizationFlowTest`,
   `NormalLoginAuthenticationFlowTest`, `NormalLogoutFlowTest`.
 
 ---
 
-## 4. Servlet Mock Pattern
+## 3. Servlet Mock Pattern
 
 Filters, handlers, and the entry point outside `component/**` stay pure-POJO:
 `HttpServletRequest`/`HttpServletResponse`/`FilterChain` are inline-mocked via `Mockito.mock()`. Where a written
@@ -33,16 +27,9 @@ assert on the captured JSON.
 
 ---
 
-## 5. Endpoint Authorization Coverage
+## 4. Endpoint Authorization Coverage
 
 `EndpointAuthorizationCoverageTest` (at the area test root) is a pure reflection/classpath-scan test with no Spring
 context, so `@Profile` is not evaluated and a `LOCAL_PUBLIC_ENDPOINTS` entry counts as public regardless of the active
 profile. It compares each public-endpoint pattern against the mapping template (e.g. `/{postId}`), so it drops the
 `:regex` part of each `{name:regex}` path variable in the pattern before matching.
-
----
-
-## 6. TestUtils
-
-- **Shared constant paths:** `domains/member/common/constant`
-- **Group A (fields):** `model` (`NormalLoginRequest`, `DefaultUserDetails`, `DefaultAuthToken`)

@@ -33,7 +33,7 @@ class TermControllerTest implements TermTestUtils {
     @DisplayName("유효한 요청으로 응답 반환")
     void testRegister_givenValidRequest_willReturnResponse() {
         // given
-        given(termRepository.save(any())).willReturn(createTerm());
+        given(termRepository.save(any())).willReturn(testTerm);
 
         // when & then
         assertThat(termController.register(testTermCreateRequest)).isEqualTo(testTermResponse);
@@ -46,8 +46,8 @@ class TermControllerTest implements TermTestUtils {
         @DisplayName("존재하는 약관으로 응답 반환")
         void testUpdate_givenValidRequest_willReturnResponse() {
             // given
-            given(termRepository.findById(any())).willReturn(Optional.of(createTerm()));
-            given(termRepository.save(any())).willReturn(createTerm());
+            given(termRepository.findById(any())).willReturn(Optional.of(testTerm));
+            given(termRepository.save(any())).willReturn(testTerm);
 
             // when & then
             assertThat(termController.update(testTermUpdateRequest)).isEqualTo(testTermResponse);
@@ -88,7 +88,7 @@ class TermControllerTest implements TermTestUtils {
         @DisplayName("유효한 약관 ID로 응답 반환")
         void testGetTerm_givenValidTermId_willReturnResponse() {
             // given
-            given(termRepository.findById(any())).willReturn(Optional.of(createTerm()));
+            given(termRepository.findById(any())).willReturn(Optional.of(testTerm));
 
             // when & then
             assertThat(termController.getTerm(testTermId)).isEqualTo(testTermResponse);
@@ -113,7 +113,7 @@ class TermControllerTest implements TermTestUtils {
     @DisplayName("약관이 존재할 때 응답 목록 반환")
     void testGetTermList_givenTermsExist_willReturnResponseList() {
         // given
-        given(termRepository.findAll()).willReturn(List.of(createTerm()));
+        given(termRepository.findAll()).willReturn(List.of(testTerm));
 
         // when & then
         assertThat(termController.getTermList()).containsExactly(testTermResponse);

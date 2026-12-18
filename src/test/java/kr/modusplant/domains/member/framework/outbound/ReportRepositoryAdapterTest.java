@@ -220,7 +220,7 @@ class ReportRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, Com
         given(memberJpaRepository.findByUuid(MEMBER_BASIC_USER_UUID)).willReturn(Optional.of(memberEntity));
 
         // when
-        reportRepositoryAdapter.reportProposalOrBug(testMemberId, createProposalOrBugReport());
+        reportRepositoryAdapter.reportProposalOrBug(testMemberId, testProposalOrBugReport);
 
         // then
         verify(proposalOrBugReportJpaRepository, times(1)).save(any(ProposalOrBugReportEntity.class));
@@ -234,7 +234,7 @@ class ReportRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, Com
         given(memberJpaRepository.findByUuid(MEMBER_BASIC_USER_UUID)).willReturn(Optional.empty());
 
         // when
-        NotFoundEntityException notFoundEntityException = assertThrows(NotFoundEntityException.class, () -> reportRepositoryAdapter.reportProposalOrBug(testMemberId, createProposalOrBugReport()));
+        NotFoundEntityException notFoundEntityException = assertThrows(NotFoundEntityException.class, () -> reportRepositoryAdapter.reportProposalOrBug(testMemberId, testProposalOrBugReport));
         assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_MEMBER_ID);
 
         // then

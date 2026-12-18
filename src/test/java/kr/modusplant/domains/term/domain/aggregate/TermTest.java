@@ -17,7 +17,7 @@ class TermTest implements TermTestUtils {
     @Test
     @DisplayName("같은 객체에 대한 equals 호출")
     void testEquals_givenSameObject_willReturnTrue() {
-        Term term = createTerm();
+        Term term = testTerm;
 
         //noinspection EqualsWithItself
         assertEquals(term, term);
@@ -27,7 +27,7 @@ class TermTest implements TermTestUtils {
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(testTermId, createTerm());
+        assertNotEquals(testTermId, testTerm);
     }
 
     @Test
@@ -39,7 +39,7 @@ class TermTest implements TermTestUtils {
                 TermVersion.create(TEST_TERMS_OF_USE_VERSION)
         );
 
-        assertEquals(createTerm(), newTerm);
+        assertEquals(testTerm, newTerm);
     }
 
     @Test
@@ -51,12 +51,18 @@ class TermTest implements TermTestUtils {
                 TermVersion.create(TEST_TERMS_OF_USE_VERSION)
         );
 
-        assertNotEquals(createTerm(), otherTerm);
+        assertNotEquals(testTerm, otherTerm);
     }
 
     @Test
     @DisplayName("같은 약관명을 갖는 인스턴스에 대한 hashcode 동일성 보장")
     void testHashCode_givenObjectContainingSameTermName_willReturnSameHashCode() {
-        assertEquals(createTerm().hashCode(), createTerm().hashCode());
+        Term newTerm = Term.create(
+                TermName.create(TEST_TERMS_OF_USE_NAME),
+                TermContent.create(TEST_TERMS_OF_USE_CONTENT),
+                TermVersion.create(TEST_TERMS_OF_USE_VERSION)
+        );
+
+        assertEquals(testTerm.hashCode(), newTerm.hashCode());
     }
 }

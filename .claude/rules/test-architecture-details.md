@@ -11,6 +11,12 @@ Unit tests must maintain a pure POJO state. **Do not use** Spring Context (`@Spr
 Extension (`@ExtendWith(MockitoExtension.class)`). Absent path exceptions, every class — services, adapters,
 controllers, mappers, value objects, entities — is a pure POJO test.
 
+These path exceptions apply to every area:
+
+- JPA repositories and JPA Stores (`*JpaStore`): use `@RepositoryOnlyContext` to verify DB interaction.
+- JPA entities: use `@RepositoryOnlyContext` and `TestEntityManager`, only to verify behavior that JPA manages (e.g. a
+  default value set by `@PrePersist`).
+
 ---
 
 ## 2. Excluded Classes
@@ -27,8 +33,8 @@ Never generate tests for:
 
 ## 3. Mocking Strategy
 
-All dependent classes, except for the explicit instance containing the method under test, must be mocked using inline
-mocking via `Mockito.mock()`. Do not use `@Mock` or `@InjectMocks` annotations.
+Absent mocking exceptions, all dependent classes, except for the explicit instance containing the method under test,
+must be mocked using inline mocking via `Mockito.mock()`. Do not use `@Mock` or `@InjectMocks` annotations.
 
 ---
 
@@ -115,13 +121,13 @@ mapping into `.../common/constant/`.
 
 ### Categorized Strategy
 
-The Group A / Group B split below is a **classification rule**, not a path list — apply it to whatever subpackages a
-given area actually has. Absent a pre-computed path list, derive the split directly from the actual package layout.
+Whether the state of the target class can change after its creation decides its group, not the package it sits in.
 
 #### Group A: Immutable/Data Objects (Fields)
-- **Applies to:** value objects, domain events, read models, records (request/response/model/ jOOQ-record/composite-key
-  — anything constructed once and not mutated afterward, even if it exposes a builder), and similar data carriers.
-- **Rule:** Define as `public static final` fields.
+- **Applies to:** classes without a state-changing method, even if they expose a builder (e.g. value objects, domain
+  events, read models, records, composite keys, and aggregates that never change state).
+- **Rule:** Define as `public static final` fields. Only when each test must pass a different value (e.g. its own
+  analysis time), define a `default` method that takes the value as a parameter, named as in Group B.
 - **Naming:** `test + [Target Class Name]`
 - **Example:**
   ```java
@@ -132,8 +138,8 @@ given area actually has. Absent a pre-computed path list, derive the split direc
   ```
 
 #### Group B: Mutable/Stateful Objects (Methods)
-- **Applies to:** aggregates, entities (domain-level and JPA), and other classes with intent-named mutation methods or
-  lifecycle callbacks.
+- **Applies to:** classes with a state-changing method (e.g. aggregates that change state), and JPA entities, whose
+  state JPA changes.
 - **Rule:** Define as `default` methods to allow flexible creation or parameter alteration.
 - **Naming:** `create + [Target Class Name]`
   - *Note:* If multiple methods with different parameters are required to return various states, append parameter
@@ -154,30 +160,26 @@ given area actually has. Absent a pre-computed path list, derive the split direc
 
 ---
 
-## 9. Per-Area Test Rule Sections
+## 9. Repository Test Policy
 
-- **Exception Assertions:** the `*ErrorCode` enum that the area's exception assertions (§7) check `getErrorCode()`
-  against.
-- **Excluded Classes:** classes excluded in addition to §2.
-- **Pure Unit Test Path Exceptions:** paths whose tests may use a real Spring context, `TestEntityManager`, or a real DB
-  instead of a pure POJO test (§1).
-- **Mocking Exceptions:** dependencies built from real instances instead of mocks (§3), with the reason.
-- **Servlet Mock Pattern:** how filters, handlers, and entry points outside the path exceptions mock servlet objects.
-- **Repository Test Policy:** per repository kind and its package, one of the policies below, with its evidence (an
-  existing test file, or its absence):
-  - `excluded` — no test is generated.
-  - `integration-test` — `@SpringBootTest` with a real `DSLContext` and seeded test data (via a test data helper);
-    `DSLContext` is never mocked. Only genuinely time-dependent behavior (e.g. `LocalDateTime.now()`) is controlled via
-    `Mockito.mockStatic`.
-  - `unit-test (jOOQ MockConnection/MockDataProvider)` — a `DSLContext` built over jOOQ's own
-    `MockConnection`/`MockDataProvider` (`org.jooq.tools.jdbc`), asserting on bound parameters and returned `Result`s.
-    No Spring context, and `DSLContext` itself is never Mockito-mocked.
-  - `unit-test (mocked StringRedisTemplate)` — a pure unit test that Mockito-mocks `StringRedisTemplate` and the
-    `ValueOperations` returned by `opsForValue()`, asserting on the composed key strings and the TTL. No Spring context.
-    `RedisFailureConversionAspect` does not advise the mock, so a `DataAccessException` stubbed on it is not converted
-    to `ConnectionFailedException`; only the tests of that aspect cover the conversion.
-- **TestUtils:** shared constant paths (§8 Parameter Sources), relative to `kr/modusplant/`, and Group A / Group B path
-  lists (§8 Categorized Strategy), relative to the area root under `src/main/java/kr/modusplant/`.
+### jOOQ Repositories
+
+- Applies to every class that builds SQL with a `DSLContext`, both `*JooqRepository` and `*JooqAdapter`.
+- Build the `DSLContext` over jOOQ's `MockConnection` and `MockDataProvider` (`org.jooq.tools.jdbc`) instead of mocking
+  it with Mockito. `StatementRecordingDataProvider` returns prepared results and records each executed statement.
+- Assert on the bound values, the SQL conditions that decide the result, and the mapping of the returned `Result`.
+- A jOOQ result mapper is a real instance, because the test verifies the mapping.
+
+### Redis Repositories
+
+- Mock `StringRedisTemplate` and the operations object it returns (e.g. `ValueOperations`), and assert on the composed
+  keys, the stored values, and the TTL.
+- For a bulk deletion, stub `scan` with an iterator-backed mocked `Cursor` per key pattern, and record each `unlink`
+  batch as a copy at call time.
+- For a repository that falls back to the DB, also mock the JPA repository, and assert whether a cache miss reads the DB
+  and populates the cache.
+- `RedisFailureConversionAspect` does not advise the mock, so a `DataAccessException` stubbed on it is not converted to
+  `ConnectionFailedException`; only the tests of that aspect cover the conversion.
 
 ---
 

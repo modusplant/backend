@@ -6,12 +6,10 @@ import static kr.modusplant.domains.term.common.constant.MemberTermConstant.*;
 import static kr.modusplant.domains.term.common.util.domain.vo.SiteMemberTermIdTestUtils.testSiteMemberTermId;
 
 public interface SiteMemberTermTestUtils {
-    default SiteMemberTerm createSiteMemberTerm() {
-        return SiteMemberTerm.create(
-                testSiteMemberTermId,
-                MEMBER_TERM_USER_AGREED_TERMS_OF_USE_VERSION,
-                MEMBER_TERM_USER_AGREED_PRIVACY_POLICY_VERSION,
-                MEMBER_TERM_USER_AGREED_COMMUNITY_POLICY_VERSION
-        );
-    }
+    SiteMemberTerm testSiteMemberTerm = SiteMemberTerm.create(
+            testSiteMemberTermId,
+            MEMBER_TERM_USER_AGREED_TERMS_OF_USE_VERSION,
+            MEMBER_TERM_USER_AGREED_PRIVACY_POLICY_VERSION,
+            MEMBER_TERM_USER_AGREED_COMMUNITY_POLICY_VERSION
+    );
 }

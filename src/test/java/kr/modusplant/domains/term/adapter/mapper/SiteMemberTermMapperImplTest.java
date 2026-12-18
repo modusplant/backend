@@ -14,13 +14,13 @@ class SiteMemberTermMapperImplTest implements SiteMemberTermTestUtils {
     @Test
     @DisplayName("toSiteMemberTermResponse로 응답 반환")
     void testToSiteMemberTermResponse_givenValidSiteMemberTerm_willReturnResponse() {
-        assertThat(siteMemberTermMapper.toSiteMemberTermResponse(createSiteMemberTerm())).isEqualTo(testSiteMemberTermResponse);
+        assertThat(siteMemberTermMapper.toSiteMemberTermResponse(testSiteMemberTerm)).isEqualTo(testSiteMemberTermResponse);
     }
 
     @Test
     @DisplayName("toSiteMemberTermListResponse로 응답 리스트 반환")
     void testToSiteMemberTermListResponse_givenValidSiteMemberTermList_willReturnResponseList() {
-        assertThat(siteMemberTermMapper.toSiteMemberTermListResponse(java.util.List.of(createSiteMemberTerm())))
+        assertThat(siteMemberTermMapper.toSiteMemberTermListResponse(java.util.List.of(testSiteMemberTerm)))
                 .containsExactly(testSiteMemberTermResponse);
     }
 }

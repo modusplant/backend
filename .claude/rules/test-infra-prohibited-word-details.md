@@ -13,8 +13,6 @@ paths:
 
 ## 1. Pure Unit Test Path Exceptions
 
-- `persistence/jpa/repository`: uses `@RepositoryOnlyContext`, necessary to verify DB interaction. Evidence:
-  `AutoAbuseReportJpaStoreTest`.
 - `listener`: uses `ApplicationContextRunner`, necessary to verify that the kill switch decides the registration of the
   listener. Evidence: `ProhibitedWordAutoAbuseReportEventListenerTest`.
 
@@ -30,9 +28,7 @@ mocks `JdbcTemplate` with rows of both tables and builds the engine with the sam
 
 ## 3. TestUtils
 
-- **Shared constant paths:** `domains/member/common/constant`, `domains/post/common/constant`,
-  `domains/comment/common/constant`
-- **Group A (fields):** `model` (`ProhibitedWord`, `ProhibitedWordMatch`), `event`
-- **Group B (methods):** `model` (`ProhibitedWordAnalysisResult`), because each test sets its own analysis time
+- `ProhibitedWordAnalysisResultTestUtils` defines methods instead of fields, because each test sets its own analysis
+  time.
 - `ProhibitedWordHolderTestUtils` gives a test that needs real matching or analysis a working `ProhibitedWordHolder`
   without a DB.

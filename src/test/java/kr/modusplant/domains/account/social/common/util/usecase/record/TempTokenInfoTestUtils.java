@@ -6,19 +6,15 @@ import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.*;
 
 public interface TempTokenInfoTestUtils {
-    default TempTokenInfo createKakaoTempTokenInfo() {
-        return new TempTokenInfo(MEMBER_AUTH_KAKAO_USER_EMAIL, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, SocialProvider.KAKAO);
-    }
+    TempTokenInfo testKakaoTempTokenInfo =
+            new TempTokenInfo(MEMBER_AUTH_KAKAO_USER_EMAIL, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, SocialProvider.KAKAO);
 
-    default TempTokenInfo createGoogleTempTokenInfo() {
-        return new TempTokenInfo(MEMBER_AUTH_GOOGLE_USER_EMAIL, MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, SocialProvider.GOOGLE);
-    }
+    TempTokenInfo testGoogleTempTokenInfo =
+            new TempTokenInfo(MEMBER_AUTH_GOOGLE_USER_EMAIL, MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, SocialProvider.GOOGLE);
 
-    default TempTokenInfo createKakaoTempTokenInfoWithBasicEmail() {
-        return new TempTokenInfo(MEMBER_AUTH_BASIC_USER_EMAIL, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, SocialProvider.KAKAO);
-    }
+    TempTokenInfo testKakaoTempTokenInfoWithBasicEmail =
+            new TempTokenInfo(MEMBER_AUTH_BASIC_USER_EMAIL, MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, SocialProvider.KAKAO);
 
-    default TempTokenInfo createGoogleTempTokenInfoWithBasicEmail() {
-        return new TempTokenInfo(MEMBER_AUTH_BASIC_USER_EMAIL, MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, SocialProvider.GOOGLE);
-    }
+    TempTokenInfo testGoogleTempTokenInfoWithBasicEmail =
+            new TempTokenInfo(MEMBER_AUTH_BASIC_USER_EMAIL, MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, SocialProvider.GOOGLE);
 }

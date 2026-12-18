@@ -77,7 +77,7 @@ class ProposalOrBugReportTest implements ProposalOrBugReportTestUtils {
     @DisplayName("같은 객체에 대한 equals 호출")
     void testEquals_givenSameObject_willReturnTrue() {
         // given
-        ProposalOrBugReport proposalOrBugReport = createProposalOrBugReport();
+        ProposalOrBugReport proposalOrBugReport = testProposalOrBugReport;
 
         // when & then
         //noinspection EqualsWithItself
@@ -88,13 +88,13 @@ class ProposalOrBugReportTest implements ProposalOrBugReportTestUtils {
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(testReportId, createProposalOrBugReport());
+        assertNotEquals(testReportId, testProposalOrBugReport);
     }
 
     @Test
     @DisplayName("다른 프로퍼티를 갖는 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-        ProposalOrBugReport proposalOrBugReport = createProposalOrBugReport();
+        ProposalOrBugReport proposalOrBugReport = testProposalOrBugReport;
         assertNotEquals(proposalOrBugReport, ProposalOrBugReport.create(
                 ReportId.generate(), testReportTitle, testReportContent, testProposalOrBugReportImages));
     }
@@ -102,7 +102,7 @@ class ProposalOrBugReportTest implements ProposalOrBugReportTestUtils {
     @Test
     @DisplayName("같은 객체에 대한 hashcode 동일성 보장")
     void testHashCode_givenSameObject_willReturnSameHashCode() {
-        ProposalOrBugReport proposalOrBugReport = createProposalOrBugReport();
+        ProposalOrBugReport proposalOrBugReport = testProposalOrBugReport;
         assertEquals(proposalOrBugReport.hashCode(), proposalOrBugReport.hashCode());
     }
 }
