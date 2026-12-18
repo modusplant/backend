@@ -3,9 +3,11 @@
 Apply the reflected-change files under Resources to their Notion pages.
 
 Workflow, per reflected-change file:
-1. Search the database named by `Target Notion Database:` (under `API 명세`) for the page titled by
-   `Target Notion Page:`, never guessing or reusing a page URL from a prior run; if `Notion Page State:` is
-   `New (create)`, create the page in that database instead.
+1. Resolve the data source of the database whose title equals `Target Notion Database:`, once per database across
+   all files; if several databases have that title, take the one under `API 명세`. If `Notion Page State:` is
+   `New (create)`, create the page in that database. Otherwise search with `data_source_url` set to that data source
+   and use only the result whose title equals `Target Notion Page:`, never guessing or reusing a page URL from a prior
+   run.
 2. Fetch the page's current content before editing; `document-format.md` never substitutes for it.
 3. Insert or replace only what `## Notion Content` specifies, positioned per `document-format.md`'s skeleton order;
    touch no other section beyond the structural (non-factual) adjustments its Reconciliation Rules allow.

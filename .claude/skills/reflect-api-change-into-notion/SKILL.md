@@ -3,6 +3,8 @@ name: reflect-api-change-into-notion
 description: Detects API-relevant codebase changes in the member/comment/search domains and the security-related auth surface, then produces and applies Notion-ready edit instructions for the corresponding API-specification documents.
 allowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/detected-change/**) Edit(/.claude/skills/reflect-api-change-into-notion/reflected-change/**) Bash(rm .claude/skills/reflect-api-change-into-notion/detected-change/detected_*.md) Bash(rm .claude/skills/reflect-api-change-into-notion/reflected-change/*__*__*.md) Edit(/.claude/temp/reflect-api-change-into-notion-prompt-to-*.md) Bash(rm .claude/temp/reflect-api-change-into-notion-prompt-to-*.md)
 disallowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/SKILL.md) Edit(/.claude/skills/reflect-api-change-into-notion/document-format.md) Edit(/.claude/skills/reflect-api-change-into-notion/prompt-template.md)
+background: false
+context: fork
 ---
 
 # Preconditions
@@ -10,6 +12,12 @@ disallowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/SKILL.md) 
 - This skill only reads source under `src/main/java/` and only writes under its own `detected-change/` and
   `reflected-change/` subdirectories and its own prompt files under `.claude/temp/`, plus Notion pages through the
   `notion-mcp-connector` subagent only; never call a Notion MCP tool directly.
+- Read no file under `detected-change/` or `reflected-change/` other than the ones this run writes.
+- Read only the part of a class that a fact needs: for a Primary class, the hunks of its unpushed changes and the
+  members they reference (an Added class whole); for an Affected class, the members that use a Primary class; for any
+  other class, the members a fact cites (e.g. the error code constants of a failure cause).
+- Issue reads that do not depend on each other as parallel tool calls in one turn, and size each read so that its
+  output comes back inline, because an output saved to a file costs a second read.
 - `@.claude/skills/reflect-api-change-into-notion/document-format.md` is the finalized, canonical Notion page shape.
   Treat it as read-only — only reference it when composing `## Notion Content` blocks below.
 
