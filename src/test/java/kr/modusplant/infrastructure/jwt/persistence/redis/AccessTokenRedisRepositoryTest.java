@@ -3,10 +3,7 @@ package kr.modusplant.infrastructure.jwt.persistence.redis;
 import kr.modusplant.shared.library.redis.RedisHelper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
 import java.time.Duration;
 
@@ -15,13 +12,10 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
 import static org.mockito.Mockito.verify;
 
-@ExtendWith(MockitoExtension.class)
 class AccessTokenRedisRepositoryTest {
-    @Mock
-    private RedisHelper redisHelper;
-
-    @InjectMocks
-    private AccessTokenRedisRepository accessTokenRedisRepository;
+    private final RedisHelper redisHelper = Mockito.mock(RedisHelper.class);
+    private final AccessTokenRedisRepository accessTokenRedisRepository =
+            new AccessTokenRedisRepository(redisHelper);
 
     private static final String TOKEN = "test-access-token";
     private static final long TTL_SECONDS = 3600L;

@@ -5,29 +5,7 @@ paths:
 
 # Test Infra Security Details
 
-## 1. Excluded Classes
-
-- `config/SecurityConfig`
-
----
-
-## 2. Pure Unit Test Path Exceptions
-
-- `component/**`: uses `@SpringBootTest` + `@AutoConfigureMockMvc` + `@MockitoBean`. Evidence: `AuthorizationFlowTest`,
-  `NormalLoginAuthenticationFlowTest`, `NormalLogoutFlowTest`.
-
----
-
-## 3. Servlet Mock Pattern
-
-Filters, handlers, and the entry point outside `component/**` stay pure-POJO:
-`HttpServletRequest`/`HttpServletResponse`/`FilterChain` are inline-mocked via `Mockito.mock()`. Where a written
-response body must be asserted, stub `response.getWriter()` to return a `PrintWriter` wrapping a `StringWriter` and
-assert on the captured JSON.
-
----
-
-## 4. Endpoint Authorization Coverage
+## 1. Endpoint Authorization Coverage
 
 `EndpointAuthorizationCoverageTest` (at the area test root) is a pure reflection/classpath-scan test with no Spring
 context, so `@Profile` is not evaluated and a `LOCAL_PUBLIC_ENDPOINTS` entry counts as public regardless of the active

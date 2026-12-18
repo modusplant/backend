@@ -26,38 +26,9 @@ paths:
 
 ---
 
-## 2. Directory Patterns
+## 2. Workflow & Filter Chain
 
-**Config**:
-- A single `@Configuration` class assembles one `SecurityFilterChain` bean plus its supporting beans (password encoders,
-  `SecureRandom`, authentication manager, providers, handlers, filters, CORS source)
-
-**Filter**:
-- Extend `OncePerRequestFilter` for cross-cutting, always-run concerns (JWT parsing/verification, chain-wide exception
-  translation), or `AbstractAuthenticationProcessingFilter` for a filter dedicated to intercepting one login endpoint
-- Naming: `Jwt*Filter` for token-based components; plain descriptive `*Filter` otherwise (e.g.
-  `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter`)
-
-**Handler**:
-- Naming mirrors the single Spring Security handler interface each implements (`*SuccessHandler`, `*FailureHandler`,
-  `*LogoutHandler`)
-- `WriteResponse*` prefix marks handlers that write a JSON body directly rather than redirecting
-
-**Model**:
-- `Default*` prefix marks the normal-login (non-social-login) principal/token implementations (`DefaultAuthToken`,
-  `DefaultUserDetails`)
-- Login request DTOs use a plain `*Request` suffix (e.g. `NormalLoginRequest`)
-
-**Exception**:
-- All extend `BusinessAuthenticationException`, so the login failure handler can tell a business failure from any other
-  `AuthenticationException` (§3.2)
-- Naming describes the specific business condition (`Banned*`, `Inactive*`, `BadCredential*`, `AccountState*`)
-
----
-
-## 3. Workflow & Filter Chain
-
-### 3.1 Chain Scope & Filter Order
+### 2.1 Chain Scope & Filter Order
 
 `SecurityConfig.defaultChain` registers the single `SecurityFilterChain`, matched by `securityMatcher("/api/**")`. The
 chain is stateless (no HTTP session), CSRF-disabled, and applies CORS through the
@@ -74,9 +45,9 @@ A matched request passes through these filters in order:
 | 5 | `EmailPasswordAuthenticationFilter` | Matches `POST /api/auth/login`; performs normal login and ends the chain |
 | 6 | `AnonymousAuthenticationFilter` | Sets an anonymous authentication when the security context is still empty |
 | 7 | `ExceptionTranslationFilter` | Translates `AuthorizationFilter` denials into `DefaultAuthenticationEntryPoint` (anonymous caller) or `DefaultAccessDeniedHandler` (authenticated caller) |
-| 8 | `AuthorizationFilter` | Applies the rules in §3.3 |
+| 8 | `AuthorizationFilter` | Applies the rules in §2.3 |
 
-### 3.2 Request Paths
+### 2.2 Request Paths
 
 **Outside `/api/**`**
 - Not matched by `securityMatcher`, so no filter of this chain runs.
@@ -149,7 +120,7 @@ A matched request passes through these filters in order:
 - Exceptions thrown from controllers and below are handled by `GlobalExceptionHandler` (`infrastructure/advice`), not by
   the security handlers above.
 
-### 3.3 Authorization Rules
+### 2.3 Authorization Rules
 
 `AuthorizationFilter` evaluates these rules in order:
 1. `/api/admin/**` → `hasAuthority('ADMIN')`

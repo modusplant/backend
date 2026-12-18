@@ -49,10 +49,10 @@ document names start with.
 2. Scope
 3. Structure Design
    - 3.1 End-to-End Flow, drawn as §6 states
-   - 3.2 Package Structure: each package that takes part in the flow of 3.1, with the classes that
-     `.claude/rules/convention-claude-document-format.md` §3 lists for a document that designs class changes: new
-     classes whose role their package does not show, and existing classes whose responsibility the change alters. 3.2
-     exists only when it holds a class, and 3.3 keeps its number without it.
+   - 3.2 Package Structure: each package that takes part in the flow of 3.1, with its new classes whose role their
+     package does not show, each with only the feature or role it adds, and its existing classes whose responsibility
+     the change alters, each with only its new responsibility. 3.2 exists only when it holds a class, and 3.3 keeps its
+     number without it.
    - 3.3 Implementation-Wide Changes: changes that two or more steps make together, such as a rule that every step's
      changes follow. It holds Storage, External Infrastructure Changes, then Claude Document Changes (changes to files
      under `.claude/documents/`): each only when the implementation needs it, numbered consecutively from 3.3.1 in this

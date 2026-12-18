@@ -5,6 +5,12 @@ paths:
 
 # Test Code Conventions
 
+## Parent Document
+
+- `.claude/documents/term/text-normalization-term.md`
+
+---
+
 ## 1. Pure Unit Test Baseline
 
 Unit tests must maintain a pure POJO state. **Do not use** Spring Context (`@SpringBootTest`, `@WebMvcTest`) or Mockito
@@ -17,6 +23,22 @@ These path exceptions apply to every area:
 - JPA entities: use `@RepositoryOnlyContext` and `TestEntityManager`, only to verify behavior that JPA manages (e.g. a
   default value set by `@PrePersist`).
 
+This path exception applies to the whole application:
+
+- `ModusplantApplicationTests`: uses `@SpringBootTest`, necessary to verify that the application context starts.
+
+These path exceptions apply only to the named infra:
+
+- `aop`: these two tests use `@SpringBootTest`; every other aspect test advises its target through `AspectJProxyFactory`
+  without a Spring context.
+  - `ApiLoggingAspectTest`: necessary to verify the trace ID that the tracing of a real request puts in the log.
+  - `RedisFailureConversionAspectIntegrationTest`: necessary to verify that the aspect advises the actual
+    `RedisTemplate` beans.
+- `security`, `component/**`: uses `@SpringBootTest` + `@AutoConfigureMockMvc` + `@MockitoBean` (e.g.
+  `AuthorizationFlowTest`).
+- `prohibited-word`, `listener/`: uses `ApplicationContextRunner`, necessary to verify that the kill switch decides the
+  registration of the listener (`ProhibitedWordAutoAbuseReportEventListenerTest`).
+
 ---
 
 ## 2. Excluded Classes
@@ -28,6 +50,7 @@ Never generate tests for:
 - Classes that contain only constructors
 - Flyway Java migrations under `db/migration`, which run once per database
 - Nested builder classes of JPA entities (`*EntityBuilder`) and composite keys (`*KeyBuilder`)
+- `SecurityConfig` of the `security` infra
 
 ---
 
@@ -35,6 +58,19 @@ Never generate tests for:
 
 Absent mocking exceptions, all dependent classes, except for the explicit instance containing the method under test,
 must be mocked using inline mocking via `Mockito.mock()`. Do not use `@Mock` or `@InjectMocks` annotations.
+
+These mocking exceptions apply:
+
+- `TextNormalizer` is built with the real `Normalizer2` instances of `new Icu4jConfig()`, because its output is the
+  ICU4J normalization result itself.
+- `ProhibitedWordEngine` is created with such a real `TextNormalizer`, because its matches are computed from the
+  normalized views. `ProhibitedWordConfigTest` builds the engine the same way and mocks `JdbcTemplate` to return
+  rows of the `prohibited_word` and `allowed_word` tables.
+
+**Servlet mocks** — tests of the filters, handlers, and entry point of the `security` infra outside `component/**`
+inline-mock `HttpServletRequest`, `HttpServletResponse`, and `FilterChain`. Where a written response body must be
+asserted, stub `response.getWriter()` to return a `PrintWriter` wrapping a `StringWriter`, and assert on the captured
+JSON.
 
 ---
 

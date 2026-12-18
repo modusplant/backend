@@ -9,10 +9,7 @@ import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,12 +18,10 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
 
-@ExtendWith(MockitoExtension.class)
 class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLoginResultTestUtils {
-    @InjectMocks
-    private SocialIdentityTokenHelper socialIdentityTokenHelper;
-    @Mock
-    private JwtTokenProvider tokenProvider;
+    private final JwtTokenProvider tokenProvider = Mockito.mock(JwtTokenProvider.class);
+    private final SocialIdentityTokenHelper socialIdentityTokenHelper =
+            new SocialIdentityTokenHelper(tokenProvider);
 
     @Test
     @DisplayName("임시 토큰 생성 성공")

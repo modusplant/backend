@@ -16,6 +16,7 @@ import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,12 +26,14 @@ import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 
-import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
+import static kr.modusplant.domains.member.common.constant.MemberConstant.*;
 import static kr.modusplant.domains.record.common.constant.RecordConstant.TEST_RECORD_ORIGINAL_FILENAME;
 import static kr.modusplant.domains.record.common.constant.RecordConstant.TEST_RECORD_ULID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
@@ -156,6 +159,8 @@ class JwtTokenProviderTest {
         }
     }
 
+    private static final Map<String, String> TEST_ACCESS_TOKEN_CLAIMS =
+            Map.of("nickname", MEMBER_BASIC_USER_NICKNAME, "role", MEMBER_BASIC_USER_ROLE.name());
     private static final String TEST_VIDEO_KEY =
             "record/" + MEMBER_BASIC_USER_UUID + "/" + TEST_RECORD_ULID + "/video.mp4";
 
@@ -255,6 +260,40 @@ class JwtTokenProviderTest {
     }
 
     @Test
+    @DisplayName("변조된 payload 토큰으로 예외 반환")
+    void testValidateToken_givenTamperedPayload_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String[] parts = tokenProvider.generateAccessToken(MEMBER_BASIC_USER_UUID, TEST_ACCESS_TOKEN_CLAIMS).split("\\.");
+        String tamperedPayload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8)
+                .replace(MEMBER_BASIC_USER_NICKNAME, "hacked");
+        String encodedPayload = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(tamperedPayload.getBytes(StandardCharsets.UTF_8));
+        String tamperedToken = parts[0] + "." + encodedPayload + "." + parts[2];
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("유효하지 않은 서명 토큰으로 예외 반환")
+    void testValidateToken_givenInvalidSignature_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String[] parts = tokenProvider.generateAccessToken(MEMBER_BASIC_USER_UUID, TEST_ACCESS_TOKEN_CLAIMS).split("\\.");
+        String tamperedToken = parts[0] + "." + parts[1] + ".fake-signature";
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
     @DisplayName("유효한 토큰으로 Claims 반환")
     void testGetClaimsFromToken_givenValidToken_willReturnClaims() throws Exception {
         // given
@@ -294,6 +333,67 @@ class JwtTokenProviderTest {
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("액세스 토큰으로 Claims 반환")
+    void testGetClaimsFromToken_givenAccessToken_willReturnClaims() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateAccessToken(MEMBER_BASIC_USER_UUID, TEST_ACCESS_TOKEN_CLAIMS);
+
+        // when
+        Claims result = tokenProvider.getClaimsFromToken(token);
+
+        // then
+        assertThat(result.getIssuer()).isEqualTo("test-issuer");
+        assertThat(result.getAudience()).containsExactly("test-audience");
+        assertThat(result.getSubject()).isEqualTo(MEMBER_BASIC_USER_UUID.toString());
+        assertThat(result.getExpiration().getTime()).isEqualTo(result.getIssuedAt().getTime() + 900000L);
+        assertThat(result).containsAllEntriesOf(TEST_ACCESS_TOKEN_CLAIMS);
+    }
+
+    @Test
+    @DisplayName("토큰으로 UUID 반환")
+    void testGetMemberUuidFromToken_givenToken_willReturnUuid() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when
+        UUID result = tokenProvider.getMemberUuidFromToken(token);
+
+        // then
+        assertThat(result).isEqualTo(MEMBER_BASIC_USER_UUID);
+    }
+
+    @Test
+    @DisplayName("토큰으로 Date 반환")
+    void testGetIssuedAtFromToken_givenToken_willReturnDate() throws Exception {
+        // given
+        initKeys();
+        Date now = new Date();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when
+        Date result = tokenProvider.getIssuedAtFromToken(token);
+
+        // then
+        assertThat(result.getTime()).isCloseTo(now.getTime(), within(5000L));
+    }
+
+    @Test
+    @DisplayName("토큰으로 Date 반환")
+    void testGetExpirationFromToken_givenToken_willReturnDate() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when
+        Date result = tokenProvider.getExpirationFromToken(token);
+
+        // then
+        assertThat(result.getTime()).isEqualTo(tokenProvider.getIssuedAtFromToken(token).getTime() + 3600000L);
     }
 
     private Map<String, String> uploadClaims(String scope) {

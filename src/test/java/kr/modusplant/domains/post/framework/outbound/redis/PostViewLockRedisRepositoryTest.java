@@ -3,10 +3,7 @@ package kr.modusplant.domains.post.framework.outbound.redis;
 import kr.modusplant.domains.post.common.util.domain.vo.PostIdTestUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
@@ -21,16 +18,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-@ExtendWith(MockitoExtension.class)
 class PostViewLockRedisRepositoryTest implements PostIdTestUtils {
-    @Mock
-    private StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate = Mockito.mock(StringRedisTemplate.class);
 
-    @Mock
-    private ValueOperations<String, String> valueOperations;
-
-    @InjectMocks
-    private PostViewLockRedisRepository postViewLockRedisRepository;
+    @SuppressWarnings("unchecked")
+    private final ValueOperations<String, String> valueOperations = Mockito.mock(ValueOperations.class);
+    private final PostViewLockRedisRepository postViewLockRedisRepository =
+            new PostViewLockRedisRepository(stringRedisTemplate);
 
     private static final String KEY_FORMAT = "viewCount:comm_post:%s:member:%s:lock";
     private static final String KEY_FORMAT_ANONYMOUS = "viewCount:comm_post:%s:guest:%s:lock";

@@ -75,11 +75,9 @@ class, which its code shows verbatim or makes plain:
 - The configuration property prefix a class binds to
 - A role that restates the class name, or the Glossary definition of the term the class implements
 
-A fact of the first item that one kind of class shares is a convention of the baseline rule covering that code
-(`convention-main-code.md` for `src/main/java/**`, `convention-test-code.md` for `src/test/**`). A baseline
-rule sets the minimal conventions common to all the code it covers, so a child rule states no fact of any item and
-states only behavior of its own area that either keeps to its baseline rule or has no bearing on it; code that departs
-from a baseline convention is a violation to resolve. A document keeps the behavior that the code does not make plain.
+A fact of the first item that one kind of class shares is a convention, so it belongs in the convention document of that
+code, and code that departs from it is a violation to resolve, not a detail to document. A document keeps the behavior
+that the code does not make plain.
 
 A statement of the error response a request path ends in names the class that throws the exception behind it, in the
 statement itself or in the heading it falls under, because the class that writes the response does not show where the

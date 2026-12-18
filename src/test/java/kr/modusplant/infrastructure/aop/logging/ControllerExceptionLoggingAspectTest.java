@@ -1,44 +1,62 @@
 package kr.modusplant.infrastructure.aop.logging;
 
+import jakarta.servlet.http.HttpServletRequest;
+import kr.modusplant.infrastructure.aop.logging.fixture.ServiceExceptionTestFixture.BizErrorTestService;
+import kr.modusplant.infrastructure.aop.logging.fixture.ServiceExceptionTestFixture.ServiceExceptionTestController;
+import kr.modusplant.infrastructure.aop.logging.fixture.ServiceExceptionTestFixture.SysErrorTestService;
 import nl.altindag.log.LogCaptor;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.test.web.servlet.MockMvc;
+import org.mockito.Mockito;
+import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.BDDMockito.given;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-public class ControllerExceptionLoggingAspectTest {
-    private final MockMvc mockMvc;
+class ControllerExceptionLoggingAspectTest {
+    private final HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
 
-    @Autowired
-    ControllerExceptionLoggingAspectTest(MockMvc mockMvc) {
-        this.mockMvc = mockMvc;
+    @AfterEach
+    void tearDown() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    private void bindRequest(String uri) {
+        given(request.getMethod()).willReturn("GET");
+        given(request.getRequestURI()).willReturn(uri);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+    }
+
+    private static <T> T createAdvisedTarget(T target, Object... aspects) {
+        AspectJProxyFactory proxyFactory = new AspectJProxyFactory(target);
+        proxyFactory.setProxyTargetClass(true);
+        for (Object aspect : aspects) {
+            proxyFactory.addAspect(aspect);
+        }
+        return proxyFactory.getProxy();
     }
 
     @Test
     @DisplayName("컨트롤러 예외 발생 시 에러 로그 기록 활동 수행")
-    void testControllerLogException_givenControllerThrows_willWriteErrorLog() throws Exception {
+    void testControllerLogException_givenControllerThrows_willWriteErrorLog() {
         // given
-        LogCaptor logCaptor = LogCaptor.forClass(ControllerExceptionLoggingAspect.class);
-        logCaptor.setLogLevelToInfo();
+        ServiceExceptionTestController controller = createAdvisedTarget(
+                new ServiceExceptionTestController(new SysErrorTestService(), new BizErrorTestService()),
+                new ApiLoggingAspect(), new ControllerExceptionLoggingAspect());
+        bindRequest("/test/monitor/sys-error");
 
-        // when
-        mockMvc.perform(get("/api/admin/v1/monitor/monitor-error-controller")
-                        .with(user("admin").authorities(new SimpleGrantedAuthority("ADMIN"))))
-                .andExpect(status().is5xxServerError());
+        try (LogCaptor logCaptor = LogCaptor.forClass(ControllerExceptionLoggingAspect.class)) {
+            // when
+            assertThrows(RuntimeException.class, controller::sysError);
 
-        // then
-        boolean logFound = logCaptor.getErrorLogs().stream()
-                .anyMatch(log -> log.contains("method=GET") && log.contains("uri=/api/admin/v1/monitor/monitor-error-controller"));
-        assertThat(logFound).isTrue();
+            // then
+            assertThat(logCaptor.getErrorLogs()).anyMatch(log -> log.contains("[REST ERROR]")
+                    && log.contains("method=GET")
+                    && log.contains("uri=/test/monitor/sys-error"));
+        }
     }
 }

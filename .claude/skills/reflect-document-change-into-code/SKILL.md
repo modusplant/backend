@@ -14,10 +14,9 @@ disallowed-tools: Edit(/CLAUDE.md) Edit(/.claude/documents/**) Edit(/.claude/rul
 Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 - Primary: section 1, with pathspecs `'CLAUDE.md' '.claude/documents/*.md' '.claude/rules/*.md'` and `--name-only`.
-- Affected: the Affected documents of each Primary document. Those naming it in their `Parent Document` section are
-  found by section 2's `git grep -lw`, with the Primary document's path from the repository root as `<identifier>`
-  and the Primary pathspecs; those covered by a Primary rule, by comparing the `paths` globs of the rules under
-  @.claude/rules/. Affected documents are Target Documents too.
+- Affected: the Affected documents of each Primary document, found by section 2's `git grep -lw`, with the Primary
+  document's path from the repository root as `<identifier>` and the Primary pathspecs, and kept only when the path is
+  in their `Parent Document` section. Affected documents are Target Documents too.
 - Termination: if the union of Primary documents is empty, terminate the skill immediately.
 
 # Code Mapping per Document
@@ -43,6 +42,5 @@ Determine which section each document belongs to before checking anything.
 # Glossary
 
 - **Primary document**: a document found by section 1.
-- **Affected document**: a child of a Primary document in the Claude document hierarchy that `CLAUDE.md` defines: a
-  document whose `Parent Document` section names the Primary document, or a rule whose every path glob a Primary rule
-  covers.
+- **Affected document**: a child of a Primary document in the Claude document hierarchy that `CLAUDE.md` defines,
+  whose `Parent Document` section names the Primary document.

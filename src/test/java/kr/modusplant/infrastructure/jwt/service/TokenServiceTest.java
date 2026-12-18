@@ -22,10 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
 import java.time.Instant;
 import java.util.Date;
@@ -40,20 +37,15 @@ import static org.mockito.BDDMockito.*;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-@ExtendWith(MockitoExtension.class)
 class TokenServiceTest implements MemberEntityTestUtils, MemberAuthEntityTestUtils, RefreshTokenEntityTestUtils {
-    @InjectMocks
-    private TokenService tokenService;
-    @Mock
-    private JwtTokenProvider jwtTokenProvider;
-    @Mock
-    private MemberJpaRepository memberJpaRepository;
-    @Mock
-    private MemberAuthJpaRepository memberAuthJpaRepository;
-    @Mock
-    private RefreshTokenJpaRepository refreshTokenJpaRepository;
-    @Mock
-    private AccessTokenRedisRepository accessTokenRedisRepository;
+    private final JwtTokenProvider jwtTokenProvider = Mockito.mock(JwtTokenProvider.class);
+    private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
+    private final MemberAuthJpaRepository memberAuthJpaRepository = Mockito.mock(MemberAuthJpaRepository.class);
+    private final RefreshTokenJpaRepository refreshTokenJpaRepository = Mockito.mock(RefreshTokenJpaRepository.class);
+    private final AccessTokenRedisRepository accessTokenRedisRepository = Mockito.mock(AccessTokenRedisRepository.class);
+    private final TokenService tokenService =
+            new TokenService(jwtTokenProvider, memberJpaRepository, memberAuthJpaRepository,
+                    refreshTokenJpaRepository, accessTokenRedisRepository);
 
     private MemberEntity memberEntity;
     private RefreshTokenEntity refreshTokenEntity;
