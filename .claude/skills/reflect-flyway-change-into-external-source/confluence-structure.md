@@ -94,7 +94,7 @@ One section per table, in this order (markdown view of the page; edit through th
 - Column rows follow the derived column order.
 - `## 디폴트 처리되는 컬럼` is present only when at least one column has a default; its rows follow the main table's column
   order.
-- `## 세부 사항` is never created or edited by this skill.
+- `## 세부 사항` is never created or edited.
 - Each section ends with a horizontal rule, except where the page's existing last section has none; keep that page's
   ending as it is.
 

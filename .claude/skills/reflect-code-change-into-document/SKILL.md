@@ -2,6 +2,8 @@
 name: reflect-code-change-into-document
 description: Updates the Claude Code documentation to match unpushed `.java` changes under `src/main/` and `src/test/`, plus the Docker, CI/CD, and observability docs for their matching files.
 disallowed-tools: Edit(/src/**)
+background: false
+context: fork
 ---
 
 # Detailed Action Items

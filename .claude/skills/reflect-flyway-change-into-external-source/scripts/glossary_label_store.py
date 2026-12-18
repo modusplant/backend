@@ -45,6 +45,15 @@ def append(name, fields):
     path.write_text(content + "\t".join(fields) + "\n", encoding="utf-8")
 
 
+def rewrite(name, rows):
+    path = GLOSSARY_DIR / f"{name}.tsv"
+    # 줄바꿈만 바뀐 diff가 생기지 않도록, 파일의 기존 줄바꿈 문자를 유지한다.
+    newline = "\r\n" if b"\r\n" in path.read_bytes() else "\n"
+    lines = ["\t".join(HEADERS[name])] + ["\t".join(fields) for fields in rows]
+    with path.open("w", encoding="utf-8", newline="") as file:
+        file.write(newline.join(lines) + newline)
+
+
 def require_identifier(value):
     if not IDENTIFIER.match(value):
         raise GlossaryError(f"invalid identifier '{value}'")
