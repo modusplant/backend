@@ -128,10 +128,10 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
     }
 
     @Test
-    @DisplayName("존재하는 댓글 id로 삭제 처리 시 markAsDeleted 후 저장됨")
-    public void testDeleteComment_givenExistingComment_willMarkAndSave() {
+    @DisplayName("존재하는 채택 댓글 id로 삭제 처리 시 markAsDeleted와 markAsNotChosen 후 저장됨")
+    public void testDeleteComment_givenExistingChosenComment_willMarkAndSave() {
         // given
-        CommentEntity commentEntity = createCommentEntityBuilder().build();
+        CommentEntity commentEntity = createCommentEntityBuilder().isChosen(true).build();
         given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
 
         // when
@@ -140,6 +140,7 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
         // then
         assertThat(commentEntity.getIsDeleted()).isTrue();
         assertThat(commentEntity.getIsDeletedByAuthor()).isNotEqualTo(true);
+        assertThat(commentEntity.getIsChosen()).isFalse();
         verify(commentRepository, times(1)).save(commentEntity);
     }
 

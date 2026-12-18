@@ -98,6 +98,10 @@ public class CommentEntity {
         this.isChosen = true;
     }
 
+    public void markAsNotChosen() {
+        this.isChosen = false;
+    }
+
     public void updateContent(String content) { this.content = content; }
 
     public void updateEditedAt() { this.editedAt = LocalDateTime.now(); }

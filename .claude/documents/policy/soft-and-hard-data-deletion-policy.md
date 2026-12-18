@@ -62,7 +62,8 @@ Every other hard-deleted row is removed without a copy, including:
 - Draft and published post: its abuse-report dashboard and auto abuse report are deleted, its content's S3 files are
   deleted synchronously, then the post row is deleted.
 - The post's comment-choice cache key (`choose:post:{ulid}:comment-path`) is not deleted and expires by its TTL; outside
-  member withdrawal, the key is deleted only when a comment-choice transaction rolls back.
+  member withdrawal, the key is deleted only when a comment-choice transaction rolls back or a comment abuse-report
+  approval of the chosen comment commits.
 
 **Post abuse-report approval**: the dashboard is marked `BLINDED` and its read model is captured for the response before
 the event is published. Then, after verifying that the approving member (`memberId` on the event) has the `ADMIN` role,
@@ -70,8 +71,10 @@ the reported post goes through the same steps as post deletion, without the auth
 approval transaction.
 
 **Comment abuse-report approval**: after verifying that the approving member (`memberId` on the event) has the `ADMIN`
-role, the reported comment is soft-deleted (section 3), without the author check, synchronously within the approval
-transaction. Its auto abuse report is kept, because the comment row stays.
+role, the reported comment is soft-deleted (section 3), without the author check, and its `is_chosen` is set to `false`,
+synchronously within the approval transaction. Its auto abuse report is kept, because the comment row stays. After the
+transaction commits, the post's comment-choice cache key is deleted when it holds the comment's path, synchronously, so
+another comment of the post can be chosen.
 
 **Comment abuse-report dismissal**: after verifying that the dismissing member (`memberId` on the event) has the `ADMIN`
 role, the reported comment is restored (section 3) unless its author deleted it, synchronously within the dismissal
@@ -112,7 +115,8 @@ Comment deletion sets `comm_comment.is_deleted` to `true`; deletion by the comme
 `comm_comment.is_deleted_by_author` to `true`, while comment abuse-report approval leaves that column as it is. The rest
 of the row is left as it is, and the post's comment list keeps returning it with `isDeleted` set.
 
-Comment restoration sets both `comm_comment.is_deleted` and `comm_comment.is_deleted_by_author` to `false`. Only comment
+Comment restoration sets both `comm_comment.is_deleted` and `comm_comment.is_deleted_by_author` to `false`, and leaves
+`comm_comment.is_chosen` as it is, so a comment unchosen by an abuse-report approval stays unchosen. Only comment
 abuse-report dismissal restores a comment, and never one whose `is_deleted_by_author` is `true`, because the author's
 deletion takes precedence over the dismissal.
 

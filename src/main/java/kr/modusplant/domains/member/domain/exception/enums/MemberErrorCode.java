@@ -10,10 +10,10 @@ import org.springframework.http.HttpStatus;
 public enum MemberErrorCode implements ErrorCode {
     EXISTS_CHOSEN_COMMENT(HttpStatus.CONFLICT.value(), "exists_chosen_comment", "채택된 댓글이 이미 존재합니다"),
     EXISTS_COMMENT_ABUSE_REPORT(HttpStatus.CONFLICT.value(), "exists_comment_abuse_report", "댓글 신고가 이미 존재합니다"),
-    EXISTS_COMMENT_ABUSE_REPORT_BLINDED(HttpStatus.CONFLICT.value(), "exists_comment_abuse_report_blinded", "댓글 신고가 이미 수리되었습니다"),
+    EXISTS_COMMENT_ABUSE_REPORT_BLINDED(HttpStatus.CONFLICT.value(), "exists_comment_abuse_report_blinded", "댓글 신고가 이미 승인되었습니다"),
     EXISTS_COMMENT_ABUSE_REPORT_DISMISSED(HttpStatus.CONFLICT.value(), "exists_comment_abuse_report_dismissed", "댓글 신고가 이미 반려되었습니다"),
     EXISTS_POST_ABUSE_REPORT(HttpStatus.CONFLICT.value(), "exists_post_abuse_report", "게시글 신고가 이미 존재합니다"),
-    EXISTS_POST_ABUSE_REPORT_BLINDED(HttpStatus.CONFLICT.value(), "exists_post_abuse_report_blinded", "게시글 신고가 이미 수리되었습니다"),
+    EXISTS_POST_ABUSE_REPORT_BLINDED(HttpStatus.CONFLICT.value(), "exists_post_abuse_report_blinded", "게시글 신고가 이미 승인되었습니다"),
     EXISTS_POST_ABUSE_REPORT_DISMISSED(HttpStatus.CONFLICT.value(), "exists_post_abuse_report_dismissed", "게시글 신고가 이미 반려되었습니다"),
     EXISTS_PROPOSAL_OR_BUG_REPORT_CHECKED(HttpStatus.CONFLICT.value(), "exists_proposal_or_bug_report_checked", "건의 및 버그 제보가 이미 확인되었습니다"),
 

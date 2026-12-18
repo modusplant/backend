@@ -63,6 +63,7 @@ public class CommentRepositoryJpaAdapter implements CommentCommandRepository {
         if (comment.isPresent()) {
             CommentEntity actualComment = comment.get();
             actualComment.markAsDeleted();
+            actualComment.markAsNotChosen();
             commentRepository.save(actualComment);
         }
     }

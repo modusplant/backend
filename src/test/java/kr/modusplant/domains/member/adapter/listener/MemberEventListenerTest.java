@@ -1,6 +1,7 @@
 package kr.modusplant.domains.member.adapter.listener;
 
 import kr.modusplant.domains.member.adapter.helper.MemberValidationHelper;
+import kr.modusplant.domains.member.common.util.domain.event.CommentAbuseReportApproveEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.event.CommentAbuseReportEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.event.CommentChooseRollbackEventTestUtils;
 import kr.modusplant.domains.member.common.util.domain.event.MemberWithdrawEventTestUtils;
@@ -32,7 +33,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentAbuseReportEventTestUtils,
-        CommentChooseRollbackEventTestUtils, MemberWithdrawEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
+        CommentAbuseReportApproveEventTestUtils, CommentChooseRollbackEventTestUtils, MemberWithdrawEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
         ReportTimeTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
@@ -152,6 +153,27 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
 
         // when & then
         assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentChooseRollbackEvent));
+    }
+
+    @Test
+    @DisplayName("댓글 신고 승인 이벤트로 채택 캐시 제거 시 활동 수행")
+    void testRemoveChosenCommentCache_givenCommentAbuseReportApproveEvent_willProcessAction() {
+        // when
+        memberEventListener.removeChosenCommentCache(testCommentAbuseReportApproveEvent);
+
+        // then
+        verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
+    }
+
+    @Test
+    @DisplayName("캐시 제거 실패 상태로 댓글 신고 승인 이벤트의 채택 캐시 제거 시 활동 수행")
+    void testRemoveChosenCommentCache_givenCacheFailureOnCommentAbuseReportApproveEvent_willProcessAction() {
+        // given
+        doThrow(new RuntimeException()).when(activitySubjectPostCacheRepository)
+                .removeChooseCache(testActivitySubjectCommentId);
+
+        // when & then
+        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentAbuseReportApproveEvent));
     }
 
     @Test

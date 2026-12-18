@@ -374,7 +374,7 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("수리되지 않은 게시글일 때 approvePostAbuse로 게시글 신고 수리 후 읽기 모델 반환")
+    @DisplayName("승인되지 않은 게시글일 때 approvePostAbuse로 게시글 신고 승인 후 읽기 모델 반환")
     void testApprovePostAbuse_givenNotApprovedPost_willReturnReadModel() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
@@ -409,7 +409,7 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("이미 수리된 게시글일 때 approvePostAbuse로 예외 반환")
+    @DisplayName("이미 승인된 게시글일 때 approvePostAbuse로 예외 반환")
     void testApprovePostAbuse_givenAlreadyApprovedPost_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
@@ -569,7 +569,7 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("수리되지 않은 댓글일 때 approveCommentAbuse로 댓글 신고 수리 후 읽기 모델 반환")
+    @DisplayName("승인되지 않은 댓글일 때 approveCommentAbuse로 댓글 신고 승인 후 읽기 모델 반환")
     void testApproveCommentAbuse_givenNotApprovedComment_willReturnReadModel() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
@@ -604,7 +604,7 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("이미 수리된 댓글일 때 approveCommentAbuse로 예외 반환")
+    @DisplayName("이미 승인된 댓글일 때 approveCommentAbuse로 예외 반환")
     void testApproveCommentAbuse_givenAlreadyApprovedComment_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());

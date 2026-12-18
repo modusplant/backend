@@ -147,6 +147,19 @@ public class CommentEntityTest implements CommentEntityTestUtils {
     }
 
     @Test
+    @DisplayName("markAsNotChosen으로 isChosen을 false로 전환")
+    void testMarkAsNotChosen_givenChosenComment_willConvertIsChosenToFalse() {
+        // given
+        commentEntity.markAsChosen();
+
+        // when
+        commentEntity.markAsNotChosen();
+
+        // then
+        assertEquals(false, commentEntity.getIsChosen());
+    }
+
+    @Test
     @DisplayName("같은 객체에 대한 equals 호출")
     void testEquals_givenSameObject_willReturnTrue() {
         //noinspection EqualsWithItself

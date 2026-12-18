@@ -178,7 +178,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재할 때 approvePostAbuseReport로 수리 수행 후 읽기 모델 반환")
+    @DisplayName("엔티티가 존재할 때 approvePostAbuseReport로 승인 수행 후 읽기 모델 반환")
     void testApprovePostAbuseReport_givenFoundEntity_willApproveAndReturnReadModel() {
         // given
         PostAbuseReportDashboardEntity uncheckedEntity = createPostAbuseReportDashboardUncheckedEntityBuilder().build();
@@ -347,7 +347,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재할 때 approveCommentAbuseReport로 수리 수행 후 읽기 모델 반환")
+    @DisplayName("엔티티가 존재할 때 approveCommentAbuseReport로 승인 수행 후 읽기 모델 반환")
     void testApproveCommentAbuseReport_givenFoundEntity_willApproveAndReturnReadModel() {
         // given
         CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();
