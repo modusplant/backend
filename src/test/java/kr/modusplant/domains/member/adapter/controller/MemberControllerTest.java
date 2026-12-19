@@ -1,6 +1,7 @@
 package kr.modusplant.domains.member.adapter.controller;
 
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
+import kr.modusplant.domains.account.social.domain.exception.SocialActionRequiredException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.task.SocialAccessRevokeTask;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
@@ -95,6 +96,7 @@ import static kr.modusplant.domains.member.common.util.usecase.record.MemberProf
 import static kr.modusplant.domains.member.common.util.usecase.record.MemberProfileOverrideRecordTestUtils.testMemberProfileOverrideRecordV3;
 import static kr.modusplant.domains.member.common.util.usecase.record.MemberProfileOverrideRecordTestUtils.testMemberProfileOverrideRecordV4;
 import static kr.modusplant.domains.member.common.util.usecase.record.MemberRoleGetRecordTestUtils.testMemberRoleGetRecord;
+import static kr.modusplant.domains.member.common.util.usecase.record.MemberWithdrawalRecordTestUtils.testBasicMemberWithdrawalRecord;
 import static kr.modusplant.domains.member.common.util.usecase.record.MemberWithdrawalRecordTestUtils.testKakaoMemberWithdrawalRecord;
 import static kr.modusplant.domains.member.common.util.usecase.record.PostAbuseReportRecordTestUtils.testPostAbuseReportRecord;
 import static kr.modusplant.domains.member.common.util.usecase.record.ProposalOrBugReportImagePrepareRecord_V2TestUtils.testProposalOrBugReportImagePrepareRecord_V2;
@@ -106,6 +108,7 @@ import static kr.modusplant.domains.member.common.util.usecase.response.Proposal
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportPrepareResponseTestUtils.testProposalOrBugReportPrepareResponse;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.*;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.EMPTY_VALUE;
 import static kr.modusplant.shared.kernel.common.util.NicknameTestUtils.testNormalUserNickname;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
@@ -1293,7 +1296,7 @@ class MemberControllerTest implements
     @DisplayName("reportPostAbuse로 게시글 신고")
     void testReportPostAbuse_givenValidPostAbuseReportRecord_willDoNothing() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
@@ -1313,7 +1316,7 @@ class MemberControllerTest implements
     @DisplayName("존재하지 않는 회원으로 인해 reportPostAbuse로 게시글 신고 실패")
     void testReportPostAbuse_givenNotFoundMemberId_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willThrow(notFoundEntityExceptionForMember).given(memberValidationHelper).validateIfMemberExists(any());
 
         // when
@@ -1328,7 +1331,7 @@ class MemberControllerTest implements
     @DisplayName("존재하지 않는 대상 게시글 아이디로 인해 reportPostAbuse로 게시글 신고 실패")
     void testReportPostAbuse_givenNotFoundActivitySubjectPostId_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willThrow(notFoundEntityExceptionForActivitySubjectPost).given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
 
@@ -1344,7 +1347,7 @@ class MemberControllerTest implements
     @DisplayName("발행되지 않은 대상 게시글로 인해 reportPostAbuse로 게시글 신고 실패")
     void testReportPostAbuse_givenNotPublishedActivitySubjectPost_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
@@ -1377,7 +1380,7 @@ class MemberControllerTest implements
     @DisplayName("이미 존재하는 게시글 신고로 인해 reportPostAbuse로 게시글 신고 실패")
     void testReportPostAbuse_givenExistedPostAbuse_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
@@ -1395,7 +1398,7 @@ class MemberControllerTest implements
     @DisplayName("reportCommentAbuse로 댓글 신고")
     void testReportCommentAbuse_givenValidCommentAbuseReportRecord_willDoNothing() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
         given(reportRepository.isMemberAbuseComment(any(), any())).willReturn(false);
@@ -1413,7 +1416,7 @@ class MemberControllerTest implements
     @DisplayName("존재하지 않는 회원으로 인해 reportCommentAbuse로 댓글 신고 실패")
     void testReportCommentAbuse_givenNotFoundMemberId_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willThrow(notFoundEntityExceptionForMember).given(memberValidationHelper).validateIfMemberExists(any());
 
         // when
@@ -1428,7 +1431,7 @@ class MemberControllerTest implements
     @DisplayName("존재하지 않는 대상 댓글 아이디로 인해 reportCommentAbuse로 댓글 신고 실패")
     void testReportCommentAbuse_givenNotFoundActivitySubjectCommentId_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willThrow(notFoundEntityExceptionForActivitySubjectComment).given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
 
@@ -1459,7 +1462,7 @@ class MemberControllerTest implements
     @DisplayName("이미 존재하는 댓글 신고로 인해 reportCommentAbuse로 댓글 신고 실패")
     void testReportCommentAbuse_givenExistedCommentAbuse_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
         given(reportRepository.isMemberAbuseComment(any(), any())).willReturn(true);
@@ -1476,7 +1479,7 @@ class MemberControllerTest implements
     @DisplayName("withdraw로 회원 탈퇴")
     void testWithdraw_givenMemberId_willWithdrawMember() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN)).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
         given(memberJpaRepository.existsByUuid(MEMBER_BASIC_USER_UUID)).willReturn(true);
         willDoNothing().given(memberSocialTranslator).validateIfSocialAccountDeletable(SocialProvider.KAKAO.getValue(), MEMBER_BASIC_USER_UUID);
         given(memberSocialTranslator.getSocialAccessToken(any(), any())).willReturn(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
@@ -1493,10 +1496,45 @@ class MemberControllerTest implements
     }
 
     @Test
+    @DisplayName("일반 회원으로 withdraw로 활동 수행")
+    void testWithdraw_givenBasicMember_willProcessAction() {
+        // given
+        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
+
+        // when
+        memberController.withdraw(testBasicMemberWithdrawalRecord);
+
+        // then
+        verify(memberSocialTranslator, times(1)).validateIfSocialAccountAbsent(MEMBER_BASIC_USER_UUID);
+        verify(memberSocialTranslator, times(0)).getSocialAccessToken(any(), any());
+        verify(memberRepository, times(1)).withdraw(any(), any(), any());
+        verify(applicationEventPublisher, times(0)).publishEvent(any(SocialAccessRevokeTask.class));
+        verify(applicationEventPublisher, times(1)).publishEvent(any(AccessTokenBlacklistTask.class));
+    }
+
+    @Test
+    @DisplayName("인증 정보가 없는 소셜 회원으로 withdraw로 예외 반환")
+    void testWithdraw_givenSocialMemberWithoutAuthInfo_willThrowException() {
+        // given
+        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
+        willThrow(new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_WITHDRAWAL_REQUIRED))
+                .given(memberSocialTranslator).validateIfSocialAccountAbsent(MEMBER_BASIC_USER_UUID);
+
+        // when
+        SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class,
+                () -> memberController.withdraw(testBasicMemberWithdrawalRecord));
+
+        // then
+        assertThat(socialActionRequiredException.getErrorCode()).isEqualTo(SocialIdentityErrorCode.SOCIAL_WITHDRAWAL_REQUIRED);
+        verify(memberRepository, times(0)).withdraw(any(), any(), any());
+        verify(applicationEventPublisher, times(0)).publishEvent(any(Object.class));
+    }
+
+    @Test
     @DisplayName("탈퇴할 수 없는 소셜 계정으로 인해 withdraw로 예외 반환")
     void testWithdraw_givenNotDeletableSocialAccount_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN)).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
         willThrow(new SocialAccountConflictException(SocialIdentityErrorCode.PROVIDER_MISMATCH))
                 .given(memberSocialTranslator).validateIfSocialAccountDeletable(SocialProvider.KAKAO.getValue(), MEMBER_BASIC_USER_UUID);
 
@@ -1514,7 +1552,7 @@ class MemberControllerTest implements
     @DisplayName("존재하지 않는 회원으로 인해 withdraw로 오류 발생")
     void testWithdraw_givenNotFoundMemberId_willThrowException() {
         // given
-        given(jwtTokenProvider.getMemberUuidFromToken(any())).willReturn(MEMBER_BASIC_USER_UUID);
+        given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willThrow(notFoundEntityExceptionForMember).given(memberValidationHelper).validateIfMemberExists(any());
 
         // when
@@ -1532,7 +1570,7 @@ class MemberControllerTest implements
         @DisplayName("인증 제공자가 null인 요청으로 예외 반환")
         void testWithdraw_givenInvalidAuthCodeOrAuthProviderWithNullProvider_willThrowException() {
             // given
-            given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN)).willReturn(MEMBER_BASIC_USER_UUID);
+            given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
             given(memberJpaRepository.existsByUuid(MEMBER_BASIC_USER_UUID)).willReturn(true);
 
             // when
@@ -1553,7 +1591,7 @@ class MemberControllerTest implements
         @DisplayName("인증 코드가 null인 요청으로 예외 반환")
         void testWithdraw_givenInvalidAuthCodeOrAuthProviderWithNullCode_willThrowException() {
             // given
-            given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN)).willReturn(MEMBER_BASIC_USER_UUID);
+            given(jwtTokenProvider.getMemberUuidFromToken(MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN, ACCESS)).willReturn(MEMBER_BASIC_USER_UUID);
             given(memberJpaRepository.existsByUuid(MEMBER_BASIC_USER_UUID)).willReturn(true);
 
             // when

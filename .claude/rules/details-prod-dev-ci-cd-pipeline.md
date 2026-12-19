@@ -26,67 +26,23 @@ Test → Build and Push Image ─┬→ Deploy to Prod (EC2) → Create GitHub R
                              └→ Deploy to Dev (Mac mini)
 ```
 
-## 4. Common Pipeline
+## 4. Pipeline Behavior
 
-### Test
+**Common pipeline**:
+- The tests run against the dev DB, Redis, and Wasabi, with dummy values for the OAuth and mail providers and for the
+  JWT signing keystore. They need FFmpeg.
+- The image build applies the Flyway migrations to the dev DB and generates the jOOQ classes from it, even when the
+  workflow run deploys to prod.
+- Both deploy steps run the image tagged with the commit SHA.
 
-| Step | Description |
-|---|---|
-| Checkout Source Code | Fetch the repository. |
-| Set up JDK 21 | Install Temurin JDK 21 with Gradle caching. |
-| Install FFmpeg | Install the FFmpeg and FFprobe binaries that the Spring context started by the tests requires. |
-| Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
-| Load dev environment variables from SSM | Load dev DB, Redis, Wasabi, admin, and Firebase values into the environment. |
-| Grant execute permission to gradlew | Make the Gradle wrapper executable. |
-| Run Gradle tests | Run the test suite against dev resources, with dummy values for OAuth and mail providers and for the JWT signing keystore. |
+**Prod pipeline**:
+- The deploy step writes the prod SSM parameters to `/opt/modusplant/.env.prod` on EC2 and deletes the file when the
+  step ends, whether it succeeds or fails.
 
-### Build and Push Image
+**Dev pipeline**:
+- The deploy step uses the `.env.dev` that resides on the dev server and never writes it.
 
-| Step | Description |
-|---|---|
-| Checkout Source Code | Fetch the repository. |
-| Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
-| Load GHCR token and dev DB credentials from SSM | Load the GHCR access token and the dev DB credentials. |
-| Set up JDK 21 | Install Temurin JDK 21 with Gradle caching. |
-| Grant execute permission to gradlew | Make the Gradle wrapper executable. |
-| Migrate dev DB, generate jOOQ code, and build bootJar | Apply Flyway migrations to the dev DB, generate jOOQ classes from it, build the jar, and place it at `build/docker/modusplant-backend.jar`. |
-| Set up Docker Buildx | Enable multi-platform image builds. |
-| Log in to GitHub Container Registry | Authenticate to `ghcr.io`. |
-| Resolve Docker image tags | Tag with `latest` and the commit SHA, plus the git tag on tag pushes. |
-| Build and push ARM64 image to GHCR | Build a `linux/arm64` image to `ghcr.io/modusplant/backend` and push all tags. |
-
-## 5. Prod Pipeline
-
-### Deploy to Prod (EC2)
-
-| Step | Description |
-|---|---|
-| Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
-| Load prod deploy parameters from SSM | Load the GHCR token, EC2 address and SSH key, and log paths. |
-| Write prod EC2 SSH key to temporary file | Write the SSH key to a `600`-mode file. |
-| Deploy to prod EC2 via SSH | On EC2: write prod SSM parameters to the `600`-mode `/opt/modusplant/.env.prod`, pull the commit-SHA image, and swap the `modusplant-be` container with `prod` profile (see Container Swap and Rollback); delete the env file when the step ends whenever. |
-| Remove temporary SSH key file | Delete the SSH key file, even on failure. |
-
-### Create GitHub Release
-
-| Step | Description |
-|---|---|
-| Checkout Source Code | Fetch the repository. |
-| Create GitHub Release with auto notes | Create a release for the tag with generated notes; skip if it already exists. |
-
-## 6. Dev Pipeline
-
-### Deploy to Dev (Mac mini)
-
-| Step | Description |
-|---|---|
-| Configure AWS credentials (for SSM) | Authenticate to AWS for SSM Parameter Store access. |
-| Load dev deploy parameters from SSM | Load the GHCR token, dev server address and SSH key, and log paths. |
-| Write dev server SSH key to temporary file | Write the SSH key to a `600`-mode file. |
-| Deploy to dev Mac mini via SSH | On the home server: pull the commit-SHA image and swap the `modusplant-be` container with `dev` profile using the host-resident `.env.dev` (see Container Swap and Rollback). |
-| Remove temporary SSH key file | Delete the SSH key file, even on failure. |
-
-## 7. Container Swap and Rollback
+## 5. Container Swap and Rollback
 
 Both deploy steps swap the `modusplant-be` container as follows:
 

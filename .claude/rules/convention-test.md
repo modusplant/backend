@@ -138,15 +138,11 @@ Reuse or create Test Utility classes when instantiating domain objects or models
 A test helper lives under the *area root* of the class it supports, mirroring the main-source sub-path (persistence /
 framework-plumbing segments such as `framework/outbound/jpa` or `model` may be flattened to their leaf, e.g. `entity`):
 
-| Class under test (`src/main/java/kr/modusplant/...`) | Area root | TestUtils (`src/test/java/kr/modusplant/...`) |
-|---|---|---|
-| `domains/[DOMAIN]/[SUB_PATH]/[ClassName].java` | `domains/[DOMAIN]` | `domains/[DOMAIN]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
-| `infrastructure/[INFRA]/[SUB_PATH]/[ClassName].java` | `infrastructure/[INFRA]` | `infrastructure/[INFRA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
-| `shared/[AREA]/[SUB_PATH]/[ClassName].java` | `shared/[AREA]` | `shared/[AREA]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
-| `shared/library/[LIB]/[SUB_PATH]/[ClassName].java` | `shared/library/[LIB]` | `shared/library/[LIB]/common/util/[SUB_PATH]/[ClassName]TestUtils.java` |
+- Class under test: `src/main/java/kr/modusplant/<area root>/<sub-path>/<ClassName>.java`
+- TestUtils: `src/test/java/kr/modusplant/<area root>/common/util/<sub-path>/<ClassName>TestUtils.java`
 
-The area root is the first package level that owns a `common/` folder: one segment under `domains/` and
-`infrastructure/`; one under `shared/`, except `shared/library/[LIB]`. Shared parameter constants follow the same
+The area root is the first package level that owns a `common/` folder: one segment under `domains/`, `infrastructure/`,
+or `shared/` (e.g. `domains/comment`), except `shared/library/<library>`. Shared parameter constants follow the same
 mapping into `.../common/constant/`.
 
 ### Common Constraints for TestUtils

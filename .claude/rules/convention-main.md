@@ -5,6 +5,12 @@ paths:
 
 # Main Code Conventions
 
+## Parent Document
+
+- `.claude/documents/term/communication-content-comment-term.md`
+
+---
+
 ## 1. Common Patterns
 
 ### 1.1 Dependencies
@@ -51,8 +57,8 @@ blacklisting) in the matching `task/` directories.
 
 **Error Codes** — an `*ErrorCode` enum takes its HTTP status from `HttpStatus.*.value()`, and its message ends with
 neither a period nor whitespace (e.g. `게시글을 찾을 수 없습니다`). A domain failure that no shared kernel exception
-(`shared/exception/`) fits (e.g. a soft-deleted reply target) throws a domain-local exception extending the shared
-`BusinessException`.
+(`shared/exception/`) fits (e.g. a soft-deleted target comment) throws a domain-local exception extending the
+shared `BusinessException`.
 
 **Pending Files** — the code that issues a presigned upload URL registers its file key through
 `PendingFileService.trackPendingFiles`, and the code that saves the data referring to the file removes the key through
@@ -177,7 +183,9 @@ The layer may depend on `shared.library`, because it belongs to `shared`.
 - Auditing timestamp columns via `@CreatedDate` / `@LastModifiedDate`; an entity with either carries
   `@EntityListeners(AuditingEntityListener.class)`, without which the columns stay unset
 - No setters; state changes go through intent-named mutation methods
-- Associations declare `foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT)`
+- Associations declare `foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT)` and cascade only `PERSIST` and `MERGE`,
+  never `CascadeType.REMOVE`, `CascadeType.ALL`, `orphanRemoval`, or `@OnDelete`, because the flow that deletes a row
+  deletes its related rows explicitly
 - An entity with more than 4 fields has a manual static nested builder
 - `equals`/`hashCode` via Apache Commons `EqualsBuilder`/`HashCodeBuilder`
 

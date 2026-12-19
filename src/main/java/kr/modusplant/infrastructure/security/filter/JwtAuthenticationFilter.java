@@ -7,6 +7,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.security.exception.BadCredentialException;
@@ -57,7 +58,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String accessToken = rawAccessToken.substring(7);
-        if (!tokenProvider.validateToken(accessToken)) {
+        if (!tokenProvider.validateToken(accessToken, JwtTokenType.ACCESS)) {
             SecurityContextHolder.clearContext();
             throw new BadCredentialException(SecurityErrorCode.EXPIRED_TOKEN);
         }
@@ -68,7 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private DefaultUserDetails constructUserDetails(String accessToken) {
-        Claims tokenClaims = tokenProvider.getClaimsFromToken(accessToken);
+        Claims tokenClaims = tokenProvider.getClaimsFromToken(accessToken, JwtTokenType.ACCESS);
 
         return DefaultUserDetails.builder()
                 .uuid(UUID.fromString(tokenClaims.getSubject()))

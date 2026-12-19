@@ -16,6 +16,7 @@ import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMappe
 import kr.modusplant.domains.member.usecase.port.repository.*;
 import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.response.*;
+import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
@@ -329,13 +330,15 @@ public class MemberController {
         String accessToken = record.accessToken();
         String authCode = record.authCode();
         String authProvider = record.authProvider();
-        MemberId memberId = MemberId.fromUuid(jwtTokenProvider.getMemberUuidFromToken(accessToken));
+        MemberId memberId = MemberId.fromUuid(jwtTokenProvider.getMemberUuidFromToken(accessToken, JwtTokenType.ACCESS));
         validateBeforeWithdraw(memberId, authCode, authProvider);
 
         String socialAccessToken = null;
         if (!StringUtils.isBlank(authCode) && !StringUtils.isBlank(authProvider)) {
             memberSocialTranslator.validateIfSocialAccountDeletable(authProvider, memberId.getValue());
             socialAccessToken = memberSocialTranslator.getSocialAccessToken(authCode, authProvider);
+        } else {
+            memberSocialTranslator.validateIfSocialAccountAbsent(memberId.getValue());
         }
         memberRepository.withdraw(memberId, record.reason(), MemberWithdrawOpinion.create(record.opinion()));
 

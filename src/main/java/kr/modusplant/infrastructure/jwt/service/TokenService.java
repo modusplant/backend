@@ -28,6 +28,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.REFRESH;
+
 
 /**
  * JWT 토큰 관리 횡단 관심사 서비스
@@ -62,7 +65,7 @@ public class TokenService {
                 RefreshTokenEntity.builder()
                         .member(memberJpaRepository.findByUuid(memberUuid).orElseThrow())                   // memberUuid로 member 가져오기
                         .refreshToken(refreshToken)
-                        .expiredAt(convertToLocalDateTime(jwtTokenProvider.getExpirationFromToken(refreshToken)))
+                        .expiredAt(convertToLocalDateTime(jwtTokenProvider.getExpirationFromToken(refreshToken, REFRESH)))
                         .build()
         );
 
@@ -72,11 +75,11 @@ public class TokenService {
     // 토큰 삭제
     public void removeToken(String refreshToken) {
         // 토큰 검증
-        jwtTokenProvider.validateToken(refreshToken);
+        jwtTokenProvider.validateToken(refreshToken, REFRESH);
         validateNotFoundRefreshToken(refreshToken);
 
         // refresh token 조회
-        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken);
+        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken, REFRESH);
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(() -> new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER));
         RefreshTokenEntity refreshTokenEntity = refreshTokenJpaRepository.findByMemberAndRefreshToken(memberEntity, refreshToken).orElseThrow(TokenNotFoundException::new);
 
@@ -87,7 +90,7 @@ public class TokenService {
     // 토큰 검증 및 재발급
     public TokenPair verifyAndReissueToken(String refreshToken) {
         // refresh token 유효성 검증
-        if (!jwtTokenProvider.validateToken(refreshToken)) {
+        if (!jwtTokenProvider.validateToken(refreshToken, REFRESH)) {
             throw new InvalidTokenException();
         }
         // 토큰 갱신
@@ -95,7 +98,7 @@ public class TokenService {
         validateNotFoundRefreshToken(refreshToken);
 
         // token에서 회원 정보 가져오기
-        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken);
+        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken, REFRESH);
 
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new);
         Role role = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new).getRole();
@@ -108,7 +111,7 @@ public class TokenService {
                         .uuid(refreshTokenJpaRepository.findByRefreshToken(refreshToken).orElseThrow().getUuid())
                         .member(memberEntity)
                         .refreshToken(reissuedRefreshToken)
-                        .expiredAt(convertToLocalDateTime(jwtTokenProvider.getExpirationFromToken(reissuedRefreshToken)))
+                        .expiredAt(convertToLocalDateTime(jwtTokenProvider.getExpirationFromToken(reissuedRefreshToken, REFRESH)))
                         .build()
         );
 
@@ -121,8 +124,8 @@ public class TokenService {
 
     // access token 블랙리스트
     public void blacklistAccessToken(String accessToken) {
-        if (jwtTokenProvider.validateToken(accessToken)) {
-            Instant expiration = jwtTokenProvider.getExpirationFromToken(accessToken).toInstant();
+        if (jwtTokenProvider.validateToken(accessToken, ACCESS)) {
+            Instant expiration = jwtTokenProvider.getExpirationFromToken(accessToken, ACCESS).toInstant();
             Long expirationSeconds = Duration.between(Instant.now(), expiration).getSeconds();
             accessTokenRedisRepository.addToBlacklist(accessToken, expirationSeconds);
         }

@@ -7,12 +7,12 @@ paths:
 
 ## Parent Document
 
-- `.claude/documents/policy/prohibited-word-filtering-policy.md`
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
+- `.claude/documents/policy/prohibited-word-policy.md`
 
 ---
 
 ## 1. Package Structure
 
-- `Email`, `Nickname`, `Password` — kernel value objects shared across domains
-- `ProhibitedWordInspector` — the prohibited word check that `NicknameValidator` runs
+- `ProhibitedWordInspector` — the prohibited word inspection that `NicknameValidator` runs
 - `NicknameValidator` — rejects a nickname containing a prohibited word

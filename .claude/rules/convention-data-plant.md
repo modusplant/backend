@@ -1,23 +1,9 @@
 ---
 paths:
   - "src/main/resources/csv/**"
-  - "src/main/java/db/migration/data/reference/V5_0_1__Insert_plant_table_default_data.java"
-  - "src/main/java/db/migration/data/reference/V5_2_1__Insert_plant_variety_table_default_data.java"
-  - "src/main/resources/db/migration/schema/V0.17.0__Create_plant_table.sql"
-  - "src/main/resources/db/migration/schema/V4.0.0__Alter_kor_name_to_korean_name.sql"
-  - "src/main/resources/db/migration/schema/V5.0.0__Recreate_plant_table.sql"
-  - "src/main/resources/db/migration/schema/V5.0.2__Create_index_on_plant_korean_name.sql"
-  - "src/main/resources/db/migration/schema/V5.0.3__Alter_add_created_at_and_updated_at_to_plant.sql"
-  - "src/main/resources/db/migration/schema/V5.2.0__Create_plant_variety_table.sql"
-  - "src/main/resources/db/migration/schema/V5.2.2__Alter_add_created_at_and_updated_at_to_plant_variety.sql"
-  - "src/main/resources/db/migration/schema/V7.1.0__Create_plant_variety_category_tables.sql"
-  - "src/main/resources/db/migration/schema/V7.2.0__Create_plant_variety_addition_table.sql"
-  - "src/main/resources/db/migration/data/seed/V7.1.1__Refine_plant_name.sql"
-  - "src/main/resources/db/migration/data/seed/V7.1.2__Correct_mismatched_plant_name.sql"
-  - "src/main/resources/db/migration/data/seed/V7.1.3__Unify_plant_name_spelling.sql"
-  - "src/main/resources/db/migration/data/seed/V7.1.4__Delete_duplicate_plant.sql"
-  - "src/main/resources/db/migration/data/seed/V7.2.1__Insert_plant_variety_addition.sql"
-  - "src/main/resources/db/migration/data/seed/V7.3.1__Correct_plant_variety_addition_code.sql"
+  - "src/main/resources/db/migration/**/*plant*"
+  - "src/main/resources/db/migration/**/*korean_name*"
+  - "src/main/java/db/migration/**/*plant*"
   - "src/main/java/kr/modusplant/infrastructure/config/CacheConfig.java"
 ---
 
@@ -91,8 +77,8 @@ A plant name is a value of `plant.korean_name`, `plant_variety.variety_name`, or
   - states each correction's reason in a Korean comment.
 - Seed SQL must also succeed when the plant tables are empty, because the Gradle Flyway run executes it without the
   Java migrations that load the CSVs.
-- Add the exact path of every new migration or source file that touches these tables to this document's `paths`
-  frontmatter, which lists files individually because other data shares their directories.
+- Include `plant` in the file name of every new migration that touches these tables, because the `paths` frontmatter of
+  this document matches migrations by that word. Add any other new source file that touches these tables to `paths`.
 
 ---
 

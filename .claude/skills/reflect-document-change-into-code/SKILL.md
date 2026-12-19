@@ -32,7 +32,7 @@ Determine which section each document belongs to before checking anything.
   - @.claude/rules/details-local-docker-environment.md: Local Docker-related files (e.g. @docker-compose.yml) only.
   - @.claude/rules/details-prod-dev-ci-cd-pipeline.md: CI/CD-related files (e.g.
     @.github/workflows/modusplant-backend-ci-cd.yml) only.
-  - @.claude/documents/architecture/observability-tagging-architecture.md: Grafana-related files (e.g.
+  - @.claude/documents/tech-stack/observability-implementation.md: Grafana-related files (e.g.
     @src/main/resources/logback-spring.xml) only.
 
 # Update Strategy

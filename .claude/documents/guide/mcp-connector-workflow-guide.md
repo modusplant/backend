@@ -1,7 +1,7 @@
 # MCP Connector Workflow Guide
 
 How an MCP connector agent runs the workflow a caller sends it. The caller writes and sends the prompt file per
-@.claude/rules/convention-subagent-call.md. Each connector names its MCP tools, its external content, and its summary
+`.claude/rules/convention-subagent-call.md`. Each connector names its MCP tools, its external content, and its summary
 fields; the rules below are otherwise shared.
 
 ---

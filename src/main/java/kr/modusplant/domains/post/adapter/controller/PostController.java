@@ -19,7 +19,7 @@ import kr.modusplant.domains.post.usecase.request.PostRequest;
 import kr.modusplant.domains.post.usecase.response.*;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -101,28 +101,30 @@ public class PostController {
     @Transactional
     public void createPost(PostRequest postRequest, boolean isPublished, UUID currentMemberUuid) throws IOException {
         PostAuthorId postAuthorId = PostAuthorId.fromUuid(currentMemberUuid);
-        ProhibitedWordInspectionResult titleInspectionResult = prohibitedWordHolder.inspectProhibitedWord(postRequest.title());
-        ProhibitedWordInspectionResult contentTextInspectionResult = prohibitedWordHolder.inspectProhibitedWord(postRequest.contentText());
+        ProhibitedWordInspectionAndMaskingResult titleResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(postRequest.title());
+        ProhibitedWordInspectionAndMaskingResult contentTextResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(postRequest.contentText());
         Post post;
         if (isPublished) {  // 발행 게시글 생성
             PrimaryCategoryId primaryCategoryId = PrimaryCategoryId.create(postRequest.primaryCategoryId());
             SecondaryCategoryId secondaryCategoryId = SecondaryCategoryId.create(postRequest.secondaryCategoryId());
-            ContentProcessRecord contentProcessRecord = contentDataProcessorPort.generateContentJson(contentTextInspectionResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), List.of());
-            post = Post.createPublished(postAuthorId, primaryCategoryId, secondaryCategoryId,  PostContent.create(titleInspectionResult.maskedText(), contentProcessRecord.content(), contentProcessRecord.thumbnailPath()));
+            ContentProcessRecord contentProcessRecord = contentDataProcessorPort.generateContentJson(contentTextResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), List.of());
+            post = Post.createPublished(postAuthorId, primaryCategoryId, secondaryCategoryId,  PostContent.create(titleResult.maskedText(), contentProcessRecord.content(), contentProcessRecord.thumbnailPath()));
         } else {            // 임시저장 게시글 생성
             PrimaryCategoryId primaryCategoryId = postRequest.primaryCategoryId() != null ? PrimaryCategoryId.create(postRequest.primaryCategoryId()) : null;
             SecondaryCategoryId secondaryCategoryId = postRequest.secondaryCategoryId() != null ? SecondaryCategoryId.create(postRequest.secondaryCategoryId()) : null;
             ContentProcessRecord result = (postRequest.contentText() == null && postRequest.contentFiles() == null)
                     ? new ContentProcessRecord(null,null)
-                    : contentDataProcessorPort.generateContentJson(contentTextInspectionResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), List.of());
-            post = Post.createDraft(postAuthorId, primaryCategoryId, secondaryCategoryId, PostContent.createDraft(titleInspectionResult.maskedText(), result.content(), result.thumbnailPath()));
+                    : contentDataProcessorPort.generateContentJson(contentTextResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), List.of());
+            post = Post.createDraft(postAuthorId, primaryCategoryId, secondaryCategoryId, PostContent.createDraft(titleResult.maskedText(), result.content(), result.thumbnailPath()));
         }
         PostId savedPostId = postRepository.save(post);
         pendingFileService.untrackPendingFiles(extractFileKeys(postRequest.contentFiles()));
-        if (!(titleInspectionResult.matches().isEmpty() && contentTextInspectionResult.matches().isEmpty())) {
+        if (!(titleResult.matches().isEmpty() && contentTextResult.matches().isEmpty())) {
             applicationEventPublisher.publishEvent(PostProhibitedWordMatchInspectedEvent.create(
-                    savedPostId.getValue(), List.of(titleInspectionResult.matches(), contentTextInspectionResult.matches()),
-                    titleInspectionResult.isMaskCharacterPresent() || contentTextInspectionResult.isMaskCharacterPresent()));
+                    savedPostId.getValue(), List.of(titleResult.matches(), contentTextResult.matches()),
+                    titleResult.isMaskCharacterPresent() || contentTextResult.isMaskCharacterPresent()));
         }
     }
 
@@ -135,28 +137,30 @@ public class PostController {
         // 기존 filekey 목록 미리 추출
         List<String> oldFileKeys = contentDataProcessorPort.extractFileKeysFromContent(post.getPostContent().getContent());
 
-        ProhibitedWordInspectionResult titleInspectionResult = prohibitedWordHolder.inspectProhibitedWord(postRequest.title());
-        ProhibitedWordInspectionResult contentTextInspectionResult = prohibitedWordHolder.inspectProhibitedWord(postRequest.contentText());
+        ProhibitedWordInspectionAndMaskingResult titleResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(postRequest.title());
+        ProhibitedWordInspectionAndMaskingResult contentTextResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(postRequest.contentText());
 
         // 게시글 검증 수행
         if (isPublished) {
-            ContentProcessRecord contentProcessRecord = contentDataProcessorPort.generateContentJson(contentTextInspectionResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), oldFileKeys);
+            ContentProcessRecord contentProcessRecord = contentDataProcessorPort.generateContentJson(contentTextResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), oldFileKeys);
             post.update(
                     PostAuthorId.fromUuid(currentMemberUuid),
                     PrimaryCategoryId.create(postRequest.primaryCategoryId()),
                     SecondaryCategoryId.create(postRequest.secondaryCategoryId()),
-                    PostContent.create(titleInspectionResult.maskedText(), contentProcessRecord.content(), contentProcessRecord.thumbnailPath()),
+                    PostContent.create(titleResult.maskedText(), contentProcessRecord.content(), contentProcessRecord.thumbnailPath()),
                     PostStatus.published()
             );
         } else {
             ContentProcessRecord result = (postRequest.contentText() == null && postRequest.contentFiles() == null)
                     ? new ContentProcessRecord(null,null)
-                    : contentDataProcessorPort.generateContentJson(contentTextInspectionResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), oldFileKeys);
+                    : contentDataProcessorPort.generateContentJson(contentTextResult.maskedText(), postRequest.contentFiles(), postRequest.thumbnailFilename(), oldFileKeys);
             post.updateDraft(
                     PostAuthorId.fromUuid(currentMemberUuid),
                     postRequest.primaryCategoryId() != null ? PrimaryCategoryId.create(postRequest.primaryCategoryId()) : null,
                     postRequest.secondaryCategoryId() != null ? SecondaryCategoryId.create(postRequest.secondaryCategoryId()) : null,
-                    PostContent.createDraft(titleInspectionResult.maskedText(), result.content(), result.thumbnailPath())
+                    PostContent.createDraft(titleResult.maskedText(), result.content(), result.thumbnailPath())
             );
         }
         postRepository.update(post);
@@ -165,8 +169,8 @@ public class PostController {
         pendingFileService.untrackPendingFiles(newFileKeys.stream().filter(fileKey -> !oldFileKeys.contains(fileKey)).toList());
         contentDataProcessorPort.deleteFilesWithFileKeys(oldFileKeys.stream().filter(fileKey -> !newFileKeys.contains(fileKey)).toList());
         applicationEventPublisher.publishEvent(PostProhibitedWordMatchInspectedEvent.create(
-                ulid, List.of(titleInspectionResult.matches(), contentTextInspectionResult.matches()),
-                titleInspectionResult.isMaskCharacterPresent() || contentTextInspectionResult.isMaskCharacterPresent()));
+                ulid, List.of(titleResult.matches(), contentTextResult.matches()),
+                titleResult.isMaskCharacterPresent() || contentTextResult.isMaskCharacterPresent()));
     }
 
     @Transactional

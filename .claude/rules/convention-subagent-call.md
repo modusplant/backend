@@ -6,7 +6,7 @@ paths:
 
 # Subagent Call Conventions
 
-Applies to every skill that sends a prompt to a subagent under @.claude/agents/.
+Applies to every skill that sends a prompt to a subagent under `.claude/agents/`.
 
 ---
 

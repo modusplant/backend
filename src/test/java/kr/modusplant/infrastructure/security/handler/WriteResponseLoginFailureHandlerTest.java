@@ -5,10 +5,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.modusplant.infrastructure.security.exception.BannedException;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.ProviderNotFoundException;
 import org.springframework.security.core.AuthenticationException;
 
 import java.io.PrintWriter;
@@ -40,20 +41,20 @@ class WriteResponseLoginFailureHandlerTest {
     }
 
     @Test
-    @DisplayName("알 수 없는 인증 예외 발생 시 인증 실패 응답 작성 활동 수행")
-    void testOnAuthenticationFailure_givenUnknownAuthenticationException_willWriteAuthenticationFailedResponse() throws Exception {
+    @DisplayName("알 수 없는 인증 예외 발생 시 일반 오류 응답 작성 활동 수행")
+    void testOnAuthenticationFailure_givenUnknownAuthenticationException_willWriteGenericErrorResponse() throws Exception {
         // given
         HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
         StringWriter stringWriter = new StringWriter();
         given(response.getWriter()).willReturn(new PrintWriter(stringWriter));
-        AuthenticationException exception = new BadCredentialsException("bad credentials");
-        given(objectMapper.writeValueAsString(any())).willReturn("{\"code\":\"authentication_failed\"}");
+        AuthenticationException exception = new ProviderNotFoundException("no provider");
+        given(objectMapper.writeValueAsString(any())).willReturn("{\"code\":\"internal_server_error\"}");
 
         // when
         handler.onAuthenticationFailure(request, response, exception);
 
         // then
-        Mockito.verify(response).setStatus(SecurityErrorCode.AUTHENTICATION_FAILED.getHttpStatus());
+        Mockito.verify(response).setStatus(GeneralErrorCode.GENERIC_ERROR.getHttpStatus());
     }
 }

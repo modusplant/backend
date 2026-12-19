@@ -19,7 +19,7 @@ import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -108,8 +108,9 @@ public class CommentController {
         if (!(replyToPath instanceof EmptyReplyToCommentPath)) {
             validateIfReplyToCommentPathIsValid(parentPostId, path, replyToPath);
         }
-        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
-        String maskedContent = contentInspectionResult.maskedText();
+        ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
+        String maskedContent = contentInspectionAndMaskingResult.maskedText();
 
         // 경로 예약은 멱등성 마커를 남긴 뒤에도 실패할 수 있으므로, 롤백 이벤트를 예약보다 먼저 발행한다.
         applicationEventPublisher.publishEvent(
@@ -130,10 +131,10 @@ public class CommentController {
         applicationEventPublisher.publishEvent(
                 CommentRegisterEvent.create(authorId, request.postId(), reservedPath.getValue(), maskedContent)
         );
-        if (!contentInspectionResult.matches().isEmpty()) {
+        if (!contentInspectionAndMaskingResult.matches().isEmpty()) {
             applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                    request.postId(), reservedPath.getValue(), List.of(contentInspectionResult.matches()),
-                    contentInspectionResult.isMaskCharacterPresent()));
+                    request.postId(), reservedPath.getValue(), List.of(contentInspectionAndMaskingResult.matches()),
+                    contentInspectionAndMaskingResult.isMaskCharacterPresent()));
         }
     }
 
@@ -142,13 +143,15 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
-        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
+        ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
 
-        commandRepository.updateContent(parentPostId, path, CommentContent.create(contentInspectionResult.maskedText()));
+        commandRepository.updateContent(parentPostId, path,
+                CommentContent.create(contentInspectionAndMaskingResult.maskedText()));
 
         applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                request.postId(), request.path(), List.of(contentInspectionResult.matches()),
-                contentInspectionResult.isMaskCharacterPresent()));
+                request.postId(), request.path(), List.of(contentInspectionAndMaskingResult.matches()),
+                contentInspectionAndMaskingResult.isMaskCharacterPresent()));
     }
 
     public void delete(String postUlid, String commentPath, UUID authorId) {

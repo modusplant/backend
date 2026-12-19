@@ -5,16 +5,10 @@ paths:
 
 # Main Infra Security Details
 
-## Parent Document
-
-- `.claude/documents/tech-stack/open-authentication-implementation.md`
-
----
-
 ## 1. Package Structure
 
-- `DefaultAuthProvider`, `DefaultUserDetailsService` — authenticate the normal login; `DefaultAuthProvider` is unrelated
-  to the `AuthProvider` enum of social-login provider identifiers
+- `DefaultAuthProvider`, `DefaultUserDetailsService` — authenticate the email-password login; `DefaultAuthProvider` is
+  unrelated to the `AuthProvider` enum of social-login provider identifiers
 - `DefaultAuthenticationEntryPoint` — answers an unauthenticated request
 - `JwtAuthenticationFilter`, `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter` — the servlet
   filters inserted into the security filter chain
@@ -39,12 +33,12 @@ A matched request passes through these filters in order:
 | # | Filter | Role |
 |---|---|---|
 | 1 | `CorsFilter` | Applies the profile-specific CORS configuration |
-| 2 | `SecurityExceptionHandlingFilter` | Wraps every downstream filter in a try/catch: `AuthenticationException` → `DefaultAuthenticationEntryPoint`; `BusinessException` → its error code; any other exception → `AUTHENTICATION_FAILED` |
+| 2 | `SecurityExceptionHandlingFilter` | Wraps every downstream filter in a try/catch: `AuthenticationException` → `DefaultAuthenticationEntryPoint`; `BusinessException` → its error code; any other exception → `GENERIC_ERROR` |
 | 3 | `LogoutFilter` | Matches `/api/auth/logout`; runs the logout handlers and ends the chain |
 | 4 | `JwtAuthenticationFilter` | Authenticates any request carrying an `Authorization` header |
-| 5 | `EmailPasswordAuthenticationFilter` | Matches `POST /api/auth/login`; performs normal login and ends the chain |
+| 5 | `EmailPasswordAuthenticationFilter` | Matches `POST /api/auth/login`; performs the email-password login and ends the chain |
 | 6 | `AnonymousAuthenticationFilter` | Sets an anonymous authentication when the security context is still empty |
-| 7 | `ExceptionTranslationFilter` | Translates `AuthorizationFilter` denials into `DefaultAuthenticationEntryPoint` (anonymous caller) or `DefaultAccessDeniedHandler` (authenticated caller) |
+| 7 | `ExceptionTranslationFilter` | Catches the `AccessDeniedException` that the next filter, `AuthorizationFilter`, throws, and passes it to `DefaultAuthenticationEntryPoint` (anonymous caller) or `DefaultAccessDeniedHandler` (authenticated caller) |
 | 8 | `AuthorizationFilter` | Applies the rules in §2.3 |
 
 ### 2.2 Request Paths
@@ -57,31 +51,27 @@ A matched request passes through these filters in order:
   `EmailPasswordAuthenticationFilter` → `AuthenticationManager` → `DefaultAuthProvider` → `DefaultUserDetailsService` →
   `WriteResponseLoginSuccessHandler`
 - `EmailPasswordAuthenticationFilter` deserializes and validates `NormalLoginRequest`, then passes an unauthenticated
-  `DefaultAuthToken` to the manager. `DefaultUserDetailsService` loads `DefaultUserDetails` by email;
-  `DefaultAuthProvider` checks the password (BCrypt), the linked social provider, and the banned/active state, then
-  returns an authenticated `DefaultAuthToken`.
+  `DefaultAuthToken` to the manager. `DefaultAuthProvider` loads `DefaultUserDetails` by email through
+  `DefaultUserDetailsService`, checks the password (BCrypt), the linked social provider, and the banned/active state,
+  then returns an authenticated `DefaultAuthToken`.
 - `WriteResponseLoginSuccessHandler` resolves the member's role, then issues a token pair through `TokenService` and
-  updates the member's last login time in one transaction, so a login that fails on any of these steps neither stores
-  the refresh token nor changes that time. The transaction commits before the response writing, because the written
-  body stays in the response buffer and an exception after it would append the error body to the success body. The
-  handler then writes the access token in the JSON body and the refresh token as a `Set-Cookie` header. The chain ends
-  here.
+  updates the member's last login time in one transaction. The transaction commits before the response writing, because
+  the written body stays in the response buffer and an exception after it would append the error body to the success
+  body. The handler then writes the access token in the JSON body and the refresh token as a `Set-Cookie` header. The
+  chain ends here.
 
 **Login failure**
 - `EmailPasswordAuthenticationFilter` → (`AuthenticationManager` → `DefaultAuthProvider` → `DefaultUserDetailsService`)
   → `WriteResponseLoginFailureHandler`
-- Any `AuthenticationException` raised during the attempt or in `WriteResponseLoginSuccessHandler` reaches
-  `WriteResponseLoginFailureHandler`, because `AbstractAuthenticationProcessingFilter` calls the success handler inside
-  the same `try` as the attempt; the failure handler writes the error code of a `BusinessAuthenticationException` or
-  `AUTHENTICATION_FAILED` otherwise:
-  - Request body in `EmailPasswordAuthenticationFilter`: `AUTHENTICATION_FAILED` for a body that does not deserialize
-    into `NormalLoginRequest`
-  - Request validation in `EmailPasswordAuthenticationFilter`: `BAD_PASSWORD_FORMAT`, `BAD_EMAIL_FORMAT`, or
-    `AUTHENTICATION_FAILED`
-  - Lookup in `DefaultUserDetailsService`: `AccountStateException` (member auth or member not found)
-  - Checks in `DefaultAuthProvider`: `BAD_PASSWORD`, `FORBIDDEN_GOOGLE_LINKED_ACCOUNT` /
-    `FORBIDDEN_KAKAO_LINKED_ACCOUNT`, `BannedException`, `InactiveException`
-  - Role lookup in `WriteResponseLoginSuccessHandler`: `NOT_FOUND_MEMBER_ROLE`
+- Any `AuthenticationException` raised while `EmailPasswordAuthenticationFilter` attempts the authentication (from
+  deserializing the request body through the `AuthenticationManager` call) or in `WriteResponseLoginSuccessHandler`
+  reaches `WriteResponseLoginFailureHandler`, because `AbstractAuthenticationProcessingFilter` calls the success handler
+  inside the same `try` as that attempt; the failure handler writes the error code of a
+  `BusinessAuthenticationException` or `GENERIC_ERROR` otherwise. These throw one:
+  - `EmailPasswordAuthenticationFilter`, when it deserializes and validates the request body
+  - `DefaultAuthProvider`, when it checks the password, the linked social provider, and the banned/active state
+  - `DefaultUserDetailsService`, when `DefaultAuthProvider` looks up the member through it before those checks
+  - `WriteResponseLoginSuccessHandler`, when it looks up the role of the member
 - Exceptions that are not `AuthenticationException` propagate to `SecurityExceptionHandlingFilter` instead (e.g.
   `NotFoundEntityException` with `NOT_FOUND_MEMBER`, which `TokenService` throws during the token issuance in
   `WriteResponseLoginSuccessHandler` when the member row is absent).
@@ -100,10 +90,19 @@ A matched request passes through these filters in order:
 - Valid token: `JwtAuthenticationFilter` → … → `AuthorizationFilter` → controller. `JwtAuthenticationFilter` builds
   `DefaultUserDetails` from the token claims (subject UUID, nickname, role) and stores an authenticated
   `DefaultAuthToken` in the security context.
-- Invalid token: `JwtAuthenticationFilter` → `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`.
-  `JwtAuthenticationFilter` raises `INVALID_TOKEN_FORMAT` for a header without the `Bearer ` prefix, `EXPIRED_TOKEN`
-  for a token that fails validation, and `BLACKLISTED_TOKEN` for a blacklisted token, all as `BadCredentialException`.
-  This applies to permit-all endpoints as well.
+- Invalid token: `JwtAuthenticationFilter` → `SecurityExceptionHandlingFilter`. This applies to permit-all endpoints
+  as well.
+  - `JwtAuthenticationFilter` checks the header in this order, and the first failed check ends the request:
+    1. A header without the `Bearer ` prefix: `JwtAuthenticationFilter` raises `INVALID_TOKEN_FORMAT`.
+    2. A token with a bad signature, a foreign issuer or audience, or a `typ` other than that of an access token:
+       `JwtTokenProvider`, which `JwtAuthenticationFilter` calls to verify the token, raises `InvalidTokenException`
+       with `CREDENTIAL_NOT_AUTHORIZED`.
+    3. An expired token: `JwtTokenProvider` reports it to `JwtAuthenticationFilter` without an exception, and
+       `JwtAuthenticationFilter` raises `EXPIRED_TOKEN`.
+    4. A blacklisted token: `JwtAuthenticationFilter` raises `BLACKLISTED_TOKEN`.
+  - `JwtAuthenticationFilter` raises its error codes as `BadCredentialException`, which
+    `SecurityExceptionHandlingFilter` passes on to `DefaultAuthenticationEntryPoint`; `SecurityExceptionHandlingFilter`
+    writes the error code of `InvalidTokenException` itself.
 
 **No token, permit-all endpoint**
 - `JwtAuthenticationFilter` (skipped) → `AnonymousAuthenticationFilter` → `AuthorizationFilter` (permits) → controller.
@@ -122,10 +121,12 @@ A matched request passes through these filters in order:
 
 ### 2.3 Authorization Rules
 
-`AuthorizationFilter` evaluates these rules in order:
+`AuthorizationFilter` evaluates these rules in order, and the first rule that matches the request decides whether the
+request is allowed:
 1. `/api/admin/**` → `hasAuthority('ADMIN')`
-2. The permit-all map, keyed by `HttpMethod`: `SecurityConfig.PUBLIC_ENDPOINTS`, merged with
-   `SecurityConfig.LOCAL_PUBLIC_ENDPOINTS` when the `local` profile is active
+2. A path pattern listed under the request's HTTP method in the permit-all map → `permitAll()`. The map, keyed by
+   `HttpMethod`, is `SecurityConfig.PUBLIC_ENDPOINTS`, merged with `SecurityConfig.LOCAL_PUBLIC_ENDPOINTS` when the
+   `local` profile is active.
 3. `anyRequest().authenticated()`
 
 `SecurityExceptionHandlingFilter` and `ExceptionTranslationFilter` share `DefaultAuthenticationEntryPoint`; it and

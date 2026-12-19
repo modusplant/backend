@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.modusplant.infrastructure.security.entrypoint.DefaultAuthenticationEntryPoint;
 import kr.modusplant.infrastructure.security.exception.BannedException;
-import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import org.junit.jupiter.api.DisplayName;
@@ -79,8 +78,8 @@ class SecurityExceptionHandlingFilterTest {
     }
 
     @Test
-    @DisplayName("알 수 없는 예외 발생 시 인증 실패 응답 작성 활동 수행")
-    void testDoFilterInternal_givenUnknownException_willWriteAuthenticationFailedResponse() throws Exception {
+    @DisplayName("알 수 없는 예외 발생 시 일반 오류 응답 작성 활동 수행")
+    void testDoFilterInternal_givenUnknownException_willWriteGenericErrorResponse() throws Exception {
         // given
         HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
@@ -88,13 +87,13 @@ class SecurityExceptionHandlingFilterTest {
         StringWriter stringWriter = new StringWriter();
         given(response.getWriter()).willReturn(new PrintWriter(stringWriter));
         willThrow(new RuntimeException("boom")).given(filterChain).doFilter(request, response);
-        given(objectMapper.writeValueAsString(any())).willReturn("{\"code\":\"authentication_failed\"}");
+        given(objectMapper.writeValueAsString(any())).willReturn("{\"code\":\"internal_server_error\"}");
 
         // when
         filter.doFilterInternal(request, response, filterChain);
 
         // then
-        Mockito.verify(response).setStatus(SecurityErrorCode.AUTHENTICATION_FAILED.getHttpStatus());
+        Mockito.verify(response).setStatus(GeneralErrorCode.GENERIC_ERROR.getHttpStatus());
     }
 
     @Test

@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.normalization.enums.TextNormalizationType;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import kr.modusplant.shared.kernel.inspector.ProhibitedWordInspector;
 import lombok.RequiredArgsConstructor;
@@ -34,12 +34,12 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
         return mask(text, prohibitedWordEngine.match(text));
     }
 
-    public ProhibitedWordInspectionResult inspectProhibitedWord(String text) {
+    public ProhibitedWordInspectionAndMaskingResult inspectAndMaskProhibitedWord(String text) {
         if (StringUtils.isBlank(text)) {
-            return new ProhibitedWordInspectionResult(text, List.of());
+            return new ProhibitedWordInspectionAndMaskingResult(text, List.of());
         }
         List<ProhibitedWordMatch> prohibitedWordMatches = prohibitedWordEngine.match(text);
-        return new ProhibitedWordInspectionResult(mask(text, prohibitedWordMatches), prohibitedWordMatches);
+        return new ProhibitedWordInspectionAndMaskingResult(mask(text, prohibitedWordMatches), prohibitedWordMatches);
     }
 
     public ProhibitedWordAnalysisResult analyzeProhibitedWord(List<List<ProhibitedWordMatch>> prohibitedWordMatchesPerText) {
@@ -82,7 +82,7 @@ public class ProhibitedWordHolder implements ProhibitedWordInspector {
                 codeUnitIndex++;
             }
             int maskedSpanLength = text.codePointCount(maskedSpanStart, codeUnitIndex);
-            maskedText.repeat(ProhibitedWordInspectionResult.MASK_CHARACTER,
+            maskedText.repeat(ProhibitedWordInspectionAndMaskingResult.MASK_CHARACTER,
                     Math.min(MAXIMUM_MASK_LENGTH, Math.min(keywordLengthSum, maskedSpanLength)));
         }
         return maskedText;

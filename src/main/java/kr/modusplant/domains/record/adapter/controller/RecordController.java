@@ -13,7 +13,7 @@ import kr.modusplant.domains.record.usecase.request.RecordCreateRequest;
 import kr.modusplant.domains.record.usecase.request.RecordUploadUrlRequest;
 import kr.modusplant.domains.record.usecase.response.RecordCreateResponse;
 import kr.modusplant.domains.record.usecase.response.RecordUploadUrlResponse;
-import kr.modusplant.infrastructure.jwt.enums.TokenScope;
+import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.shared.enums.VideoContentType;
@@ -77,12 +77,12 @@ public class RecordController {
         pendingFileService.trackPendingFiles(List.of(videoKey));
 
         Map<String, String> privateClaims = Map.of(
-                "scope", TokenScope.UPLOAD_RECORD.getValue(),
                 "memberId", memberId.toString(),
                 "videoKey", videoKey,
                 "originalFilename", request.originalFilename()
         );
-        String uploadToken = jwtTokenProvider.generateToken(recordId, privateClaims, UPLOAD_TOKEN_DURATION_MS);
+        String uploadToken = jwtTokenProvider.generateToken(
+                JwtTokenType.UPLOAD_RECORD, recordId, privateClaims, UPLOAD_TOKEN_DURATION_MS);
 
         Instant expiresAt = Instant.now().plusMillis(UPLOAD_TOKEN_DURATION_MS);
 

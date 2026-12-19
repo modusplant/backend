@@ -249,7 +249,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("자동 전용 행이 존재할 때 reflectPostAbuseReport로 활동 수행")
+    @DisplayName("자동 신고 전용 행이 존재할 때 reflectPostAbuseReport로 활동 수행")
     void testReflectPostAbuseReport_givenAutoOnlyEntity_willProcessAction() {
         // given
         PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardAutoOnlyEntityBuilder().build();
@@ -286,7 +286,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("자동 전용 행이 존재할 때 reflectCommentAbuseReport로 활동 수행")
+    @DisplayName("자동 신고 전용 행이 존재할 때 reflectCommentAbuseReport로 활동 수행")
     void testReflectCommentAbuseReport_givenAutoOnlyEntity_willProcessAction() {
         // given
         CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardAutoOnlyEntityBuilder().build();

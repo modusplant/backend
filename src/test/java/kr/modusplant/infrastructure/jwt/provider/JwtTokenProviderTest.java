@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.*;
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.*;
 import static kr.modusplant.domains.record.common.constant.RecordConstant.TEST_RECORD_ORIGINAL_FILENAME;
 import static kr.modusplant.domains.record.common.constant.RecordConstant.TEST_RECORD_ULID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -92,7 +93,7 @@ class JwtTokenProviderTest {
         restartedProvider.init();
 
         // then
-        assertThat(restartedProvider.validateToken(refreshToken)).isTrue();
+        assertThat(restartedProvider.validateToken(refreshToken, REFRESH)).isTrue();
     }
 
     @Test
@@ -197,7 +198,7 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
 
         // when
-        boolean result = tokenProvider.validateToken(token);
+        boolean result = tokenProvider.validateToken(token, REFRESH);
 
         // then
         assertThat(result).isTrue();
@@ -208,10 +209,10 @@ class JwtTokenProviderTest {
     void testValidateToken_givenExpiredToken_willReturnFalse() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(MEMBER_BASIC_USER_UUID.toString(), Map.of(), -60_000L);
+        String token = tokenProvider.generateToken(ACCESS, MEMBER_BASIC_USER_UUID.toString(), Map.of(), -60_000L);
 
         // when
-        boolean result = tokenProvider.validateToken(token);
+        boolean result = tokenProvider.validateToken(token, ACCESS);
 
         // then
         assertThat(result).isFalse();
@@ -225,7 +226,7 @@ class JwtTokenProviderTest {
         String token = signTokenWith("foreign-issuer", "test-audience");
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -239,7 +240,7 @@ class JwtTokenProviderTest {
         String token = signTokenWith("test-issuer", "foreign-audience");
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -253,7 +254,7 @@ class JwtTokenProviderTest {
         String token = signTokenWith(null, null);
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.validateToken(token))
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -272,7 +273,7 @@ class JwtTokenProviderTest {
         String tamperedToken = parts[0] + "." + encodedPayload + "." + parts[2];
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken))
+        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -287,7 +288,63 @@ class JwtTokenProviderTest {
         String tamperedToken = parts[0] + "." + parts[1] + ".fake-signature";
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken))
+        assertThatThrownBy(() -> tokenProvider.validateToken(tamperedToken, ACCESS))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("refresh token을 access token으로 검증하면 예외 반환")
+    void testValidateToken_givenRefreshTokenAsAccessToken_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("temp token을 access token으로 검증하면 예외 반환")
+    void testValidateToken_givenTempTokenAsAccessToken_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateToken(SOCIAL_TEMP, "1234567890", Map.of("socialProvider", "KAKAO"), 600_000L);
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("typ이 없는 토큰으로 예외 반환")
+    void testValidateToken_givenMissingType_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = signTokenWith("test-issuer", "test-audience");
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.validateToken(token, ACCESS))
+                .isInstanceOf(InvalidTokenException.class)
+                .extracting("errorCode")
+                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("access token을 temp token으로 읽으면 예외 반환")
+    void testGetClaimsFromToken_givenAccessTokenAsTempToken_willThrowException() throws Exception {
+        // given
+        initKeys();
+        String token = tokenProvider.generateAccessToken(MEMBER_BASIC_USER_UUID, TEST_ACCESS_TOKEN_CLAIMS);
+
+        // when & then
+        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token, SOCIAL_TEMP))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -301,7 +358,7 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
 
         // when
-        Claims result = tokenProvider.getClaimsFromToken(token);
+        Claims result = tokenProvider.getClaimsFromToken(token, REFRESH);
 
         // then
         assertThat(result.getSubject()).isEqualTo(MEMBER_BASIC_USER_UUID.toString());
@@ -315,7 +372,7 @@ class JwtTokenProviderTest {
         String token = signTokenWith("foreign-issuer", "test-audience");
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token))
+        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -329,7 +386,7 @@ class JwtTokenProviderTest {
         String token = signTokenWith("test-issuer", "foreign-audience");
 
         // when & then
-        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token))
+        assertThatThrownBy(() -> tokenProvider.getClaimsFromToken(token, ACCESS))
                 .isInstanceOf(InvalidTokenException.class)
                 .extracting("errorCode")
                 .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
@@ -343,7 +400,7 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateAccessToken(MEMBER_BASIC_USER_UUID, TEST_ACCESS_TOKEN_CLAIMS);
 
         // when
-        Claims result = tokenProvider.getClaimsFromToken(token);
+        Claims result = tokenProvider.getClaimsFromToken(token, ACCESS);
 
         // then
         assertThat(result.getIssuer()).isEqualTo("test-issuer");
@@ -361,7 +418,7 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
 
         // when
-        UUID result = tokenProvider.getMemberUuidFromToken(token);
+        UUID result = tokenProvider.getMemberUuidFromToken(token, REFRESH);
 
         // then
         assertThat(result).isEqualTo(MEMBER_BASIC_USER_UUID);
@@ -376,7 +433,7 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
 
         // when
-        Date result = tokenProvider.getIssuedAtFromToken(token);
+        Date result = tokenProvider.getIssuedAtFromToken(token, REFRESH);
 
         // then
         assertThat(result.getTime()).isCloseTo(now.getTime(), within(5000L));
@@ -390,15 +447,14 @@ class JwtTokenProviderTest {
         String token = tokenProvider.generateRefreshToken(MEMBER_BASIC_USER_UUID);
 
         // when
-        Date result = tokenProvider.getExpirationFromToken(token);
+        Date result = tokenProvider.getExpirationFromToken(token, REFRESH);
 
         // then
-        assertThat(result.getTime()).isEqualTo(tokenProvider.getIssuedAtFromToken(token).getTime() + 3600000L);
+        assertThat(result.getTime()).isEqualTo(tokenProvider.getIssuedAtFromToken(token, REFRESH).getTime() + 3600000L);
     }
 
-    private Map<String, String> uploadClaims(String scope) {
+    private Map<String, String> uploadClaims() {
         return Map.of(
-                "scope", scope,
                 "memberId", MEMBER_BASIC_USER_UUID.toString(),
                 "videoKey", TEST_VIDEO_KEY,
                 "originalFilename", TEST_RECORD_ORIGINAL_FILENAME);
@@ -409,7 +465,7 @@ class JwtTokenProviderTest {
     void testGetUploadTokenClaims_givenValidToken_willReturnUploadTokenClaims() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, uploadClaims("uploadRecord"), 600_000L);
+        String token = tokenProvider.generateToken(UPLOAD_RECORD, TEST_RECORD_ULID, uploadClaims(), 600_000L);
 
         // when
         UploadTokenClaims result = tokenProvider.getUploadTokenClaims(token);
@@ -420,25 +476,11 @@ class JwtTokenProviderTest {
     }
 
     @Test
-    @DisplayName("다른 scope의 토큰으로 예외 반환")
-    void testGetUploadTokenClaims_givenWrongScope_willThrowException() throws Exception {
+    @DisplayName("다른 종류의 토큰으로 예외 반환")
+    void testGetUploadTokenClaims_givenOtherTokenType_willThrowException() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, uploadClaims("resetPasswordEmail"), 600_000L);
-
-        // when & then
-        assertThatThrownBy(() -> tokenProvider.getUploadTokenClaims(token))
-                .isInstanceOf(InvalidTokenException.class)
-                .extracting("errorCode")
-                .isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
-    }
-
-    @Test
-    @DisplayName("scope가 없는 토큰으로 예외 반환")
-    void testGetUploadTokenClaims_givenMissingScope_willThrowException() throws Exception {
-        // given
-        initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, Map.of("memberId", MEMBER_BASIC_USER_UUID.toString()), 600_000L);
+        String token = tokenProvider.generateToken(SOCIAL_TEMP, TEST_RECORD_ULID, uploadClaims(), 600_000L);
 
         // when & then
         assertThatThrownBy(() -> tokenProvider.getUploadTokenClaims(token))
@@ -452,7 +494,7 @@ class JwtTokenProviderTest {
     void testGetUploadTokenClaims_givenMalformedToken_willThrowException() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, uploadClaims("uploadRecord"), 600_000L);
+        String token = tokenProvider.generateToken(UPLOAD_RECORD, TEST_RECORD_ULID, uploadClaims(), 600_000L);
         String tampered = token.substring(0, token.length() - 4) + (token.endsWith("AAAA") ? "BBBB" : "AAAA");
 
         // when & then
@@ -469,7 +511,7 @@ class JwtTokenProviderTest {
     void testGetUploadTokenClaims_givenForeignSignature_willThrowException() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, uploadClaims("uploadRecord"), 600_000L);
+        String token = tokenProvider.generateToken(UPLOAD_RECORD, TEST_RECORD_ULID, uploadClaims(), 600_000L);
         initKeys();
 
         // when & then
@@ -484,7 +526,7 @@ class JwtTokenProviderTest {
     void testGetUploadTokenClaims_givenExpiredToken_willThrowException() throws Exception {
         // given
         initKeys();
-        String token = tokenProvider.generateToken(TEST_RECORD_ULID, uploadClaims("uploadRecord"), -60_000L);
+        String token = tokenProvider.generateToken(UPLOAD_RECORD, TEST_RECORD_ULID, uploadClaims(), -60_000L);
 
         // when & then
         assertThatThrownBy(() -> tokenProvider.getUploadTokenClaims(token))

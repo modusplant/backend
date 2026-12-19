@@ -75,8 +75,8 @@ controller: a class routes to each row whose controller uses or returns it.
 
 These files route to every row with an endpoint that their change reaches:
 
-- `infrastructure/security/SecurityConfig.java` — ground truth for every endpoint's `## 인증` fact, in all 6
-  databases.
+- `infrastructure/security/SecurityConfig.java` — ground truth for every endpoint's `## 인증` fact, in every
+  database.
 - `shared/exception/enums/GeneralErrorCode.java` — bean-validation-only failures (a bare `@NotBlank`/`@NotNull` with
   no domain VO behind it) map to `GeneralErrorCode.CONSTRAINT_VIOLATION`/`EMPTY_VALUE` in the `응답(실패) 종류` table,
   not to a domain `*ErrorCode`.

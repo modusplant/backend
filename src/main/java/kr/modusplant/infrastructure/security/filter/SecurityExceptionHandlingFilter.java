@@ -5,10 +5,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.modusplant.infrastructure.security.entrypoint.DefaultAuthenticationEntryPoint;
-import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.util.SecurityLoggerUtils;
 import kr.modusplant.infrastructure.security.util.SecurityResponseUtils;
 import kr.modusplant.shared.exception.BusinessException;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,9 +64,10 @@ public class SecurityExceptionHandlingFilter extends OncePerRequestFilter {
     private void writeGeneralErrorResponse(HttpServletResponse response, Exception ex) throws IOException {
         SecurityLoggerUtils.logUnknownException(ex);
         SecurityResponseUtils.writeResponse(
-                response, SecurityErrorCode.AUTHENTICATION_FAILED.getHttpStatus(),
-                objectMapper.writeValueAsString(DataResponse
-                        .of(SecurityErrorCode.AUTHENTICATION_FAILED))
+                response,
+                GeneralErrorCode.GENERIC_ERROR.getHttpStatus(),
+                objectMapper.writeValueAsString(
+                        DataResponse.of(GeneralErrorCode.GENERIC_ERROR))
         );
     }
 }

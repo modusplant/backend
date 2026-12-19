@@ -79,7 +79,7 @@ public class AsyncConfig implements AsyncConfigurer {
         return createVirtualThreadExecutor("virtual-jwt-");
     }
 
-    /* 금칙어 전용 executor : 가상 스레드 */
+    /* 금지된 말 전용 executor : 가상 스레드 */
     @Bean(name = PROHIBITED_WORD_EXECUTOR)
     public ExecutorService prohibitedWordExecutor() {
         return createVirtualThreadExecutor("virtual-prohibited-word-");

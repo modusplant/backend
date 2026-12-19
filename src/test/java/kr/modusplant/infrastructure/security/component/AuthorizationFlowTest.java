@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.*;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doNothing;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -86,8 +87,8 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     public void testAuthorize_givenMatchingRole_willReturnOkResponse() throws Exception {
         // given
         given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
-        given(tokenProvider.validateToken(rawAccessToken.substring(7))).willReturn(true);
-        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7))).willReturn(accessTokenClaims);
+        given(tokenProvider.validateToken(rawAccessToken.substring(7), ACCESS)).willReturn(true);
+        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7), ACCESS)).willReturn(accessTokenClaims);
         doNothing().when(commentController).register(testCommentRegisterRequest, MEMBER_BASIC_USER_UUID);
 
         // when
@@ -105,8 +106,8 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     public void testAuthorize_givenMismatchingRole_willReturnErrorResponse() throws Exception {
         // given
         given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
-        given(tokenProvider.validateToken(rawAccessToken.substring(7))).willReturn(true);
-        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7))).willReturn(accessTokenClaims);
+        given(tokenProvider.validateToken(rawAccessToken.substring(7), ACCESS)).willReturn(true);
+        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7), ACCESS)).willReturn(accessTokenClaims);
 
         // when & then
         mockMvc.perform(get("/api/admin/v1/monitor/monitor-success")

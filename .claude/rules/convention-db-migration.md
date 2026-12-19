@@ -12,7 +12,7 @@ paths:
 ```
 src/main/resources/db/migration/
 ├ schema/ # DDL only — table/column/constraint/index/function changes
-└ data/seed/ # Small, static, handwritten INSERT statements
+└ data/seed/ # Small, static, handwritten statements that insert, correct, or replace seed data
 
 src/main/java/db/migration/
 └ data/reference/ # Programmatic or bulk data work that plain SQL can't express cleanly
@@ -21,6 +21,10 @@ src/main/java/db/migration/
 
 `schema/`, `data/seed/`, and `data/reference/` (Java) all draw from **one unified version sequence** — Flyway orders
 every migration across all three locations as a single timeline, not per-folder sequences.
+
+A `data/seed` migration empties a table with `TRUNCATE` only when application code never writes the table, because
+`TRUNCATE` also removes the rows that the application wrote, and only when no other table stores the table's
+identifiers, because `RESTART IDENTITY` reassigns them.
 
 ---
 
@@ -31,9 +35,8 @@ Pattern: `V<major>.<minor>.<patch>__Description_With_Underscores.sql`
 - Version is a 3-part dotted, semver-style number — never timestamp-based.
 - Double underscore (`__`) separates the version from the description.
 - The description is `Capitalized_Snake_Case`, starting with a verb that names the migration's action (e.g. `Create`,
-  `Alter`, `Add`, `Remove`, `Insert`, `Delete`, `Rename`, `Migrate`); any other verb may be adopted as needed.
-- Examples: `V0.2.0__Migrate_category_uuid_to_serial.sql`, `V0.12.0__Create_site_member_withdraw_table.sql`,
-  `V1.3.1__Insert_common_code.sql`.
+  `Alter`, `Insert`).
+- Example: `V0.12.0__Create_site_member_withdraw_table.sql`
 
 **Version number** — the part to increase is decided by the kind of change the migration makes:
 
@@ -54,7 +57,15 @@ Pattern: `V<major>.<minor>.<patch>__Description_With_Underscores.sql`
 
 ---
 
-## 4. Build & Runtime Execution Surfaces
+## 4. Foreign Keys
+
+A table declares no foreign key, because the flow that deletes a row deletes its related rows explicitly. The only
+exception is `plant_info_photo.plant_info_id`, which references `plant_info` with `ON DELETE CASCADE`: when a
+`plant_info` row is deleted, the database also deletes the `plant_info_photo` rows that reference it.
+
+---
+
+## 5. Build & Runtime Execution Surfaces
 
 Flyway runs in two places with deliberately different scopes:
 
@@ -72,10 +83,10 @@ Gradle task chain: `flywayMigrate` depends on `processResources`; `jooqCodegen` 
 
 ---
 
-## 5. Environment & Credentials Configuration
+## 6. Environment & Credentials Configuration
 
 Gradle/Flyway/jOOQ build-time credentials are supplied via `JDBC_CONNECTION_URL`, `JDBC_USERNAME`, `JDBC_PASSWORD`
 (environment variables) or `jdbcConnectionUrl`, `jdbcUsername`, `jdbcPassword` (Gradle properties).
 
 These are distinct from Spring's runtime datasource variables — `DB_CONNECTION_URL`, `DB_USERNAME`, `DB_PASSWORD`
-(`application.yml`'s `spring.datasource` block).
+(`application.yml`'s `spring.datasource` block).

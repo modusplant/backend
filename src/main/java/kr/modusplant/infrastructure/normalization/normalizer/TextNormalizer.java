@@ -46,7 +46,6 @@ public class TextNormalizer {
         return nfcNormalizer.normalize(stringIncludingKorean);
     }
 
-    // 인코딩 수준의 변형을 제거하고, 라틴 문자와 닮은 기호, 그리고 다른 문자 집합의 문자를 라틴 문자로 바꿈
     public LightlyNormalizedView normalizeLightly(String originalText) {
         TextNormalizedView.Builder builder = new TextNormalizedView.Builder(originalText.length());
         BreakIterator originalClusters = BreakIterator.getCharacterInstance();
@@ -66,7 +65,6 @@ public class TextNormalizer {
         return new LightlyNormalizedView(builder.build());
     }
 
-    // 단어를 숨기려고 의도적으로 가한 변형(문자 끼워 넣기, 자모를 풀어 쓰거나 반복하거나 늘여 쓰기)을 되돌림
     public AggressivelyNormalizedView normalizeAggressively(LightlyNormalizedView lightlyNormalizedView) {
         TextNormalizedView letterKeptView = keepLetters(lightlyNormalizedView);
         TextNormalizedView repeatCollapsedView = collapseRepeatedJamo(letterKeptView);

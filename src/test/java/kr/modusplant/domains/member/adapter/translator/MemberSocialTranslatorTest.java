@@ -118,7 +118,7 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
                 memberSocialTranslator.validateIfSocialAccountDeletable(SocialProvider.KAKAO.getValue(), testNormalMemberId.getValue()));
 
         // then
-        assertThat(socialActionRequiredException.getErrorCode()).isEqualTo(SOCIAL_LINKAGE_REQUIRED);
+        assertThat(socialActionRequiredException.getErrorCode()).isEqualTo(SOCIAL_UNLINKING_REQUIRED);
     }
 
     @Test
@@ -144,6 +144,45 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
 
         // then
         assertThat(unsupportedSocialProviderException.getErrorCode()).isEqualTo(UNSUPPORTED_SOCIAL_PROVIDER);
+    }
+
+    @Test
+    @DisplayName("일반 회원으로 validateIfSocialAccountAbsent로 활동 수행")
+    void testValidateIfSocialAccountAbsent_givenBasicMember_willProcessAction() {
+        // given
+        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+
+        // when & then
+        assertDoesNotThrow(() -> memberSocialTranslator.validateIfSocialAccountAbsent(testNormalMemberId.getValue()));
+        verify(socialIdentityRepository, times(1)).getSocialMemberProfileByAccountId(testNormalMemberId);
+    }
+
+    @Test
+    @DisplayName("소셜 전용 회원으로 validateIfSocialAccountAbsent로 예외 반환")
+    void testValidateIfSocialAccountAbsent_givenPureSocialMember_willThrowException() {
+        // given
+        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+
+        // when
+        SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class, () ->
+                memberSocialTranslator.validateIfSocialAccountAbsent(testKakaoAccountId.getValue()));
+
+        // then
+        assertThat(socialActionRequiredException.getErrorCode()).isEqualTo(SOCIAL_WITHDRAWAL_REQUIRED);
+    }
+
+    @Test
+    @DisplayName("연동 회원으로 validateIfSocialAccountAbsent로 예외 반환")
+    void testValidateIfSocialAccountAbsent_givenLinkedMember_willThrowException() {
+        // given
+        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+
+        // when
+        SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class, () ->
+                memberSocialTranslator.validateIfSocialAccountAbsent(testNormalMemberId.getValue()));
+
+        // then
+        assertThat(socialActionRequiredException.getErrorCode()).isEqualTo(SOCIAL_UNLINKING_REQUIRED);
     }
 
     @Test

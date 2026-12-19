@@ -1,111 +1,155 @@
 # Open Authentication Implementation
 
-How this project implements the OAuth 2.0 authorization-code flow. The backend implements the backend half of a
-hand-rolled OAuth 2.0 client — no Spring Security OAuth2 support (`oauth2Login()`, `OAuth2AuthenticationToken`,
-`ClientRegistration`) is used anywhere.
+How this project implements social login, linking, and unlinking with Kakao and Google as a client of the OAuth 2.0
+authorization code grant (RFC 6749) and OpenID Connect (OIDC Core 1.0). The frontend and the backend each implement a
+part of the client by hand, without the OAuth 2.0 client support of Spring Security.
 
-Applies to `domains/account/social/**` (Kakao/Google login, sign-up, linking, unlinking), `infrastructure/security/**`
-(filter chain reuse), `infrastructure/jwt/**` (token issuance, temp-token, blacklist), and `domains/member`'s
-`MemberSocialTranslator` touchpoint. The frontend repository (`modusplant_frontend`) originates and completes part of
-this flow and is described narratively below for workflow completeness; its details may drift from what's written here.
+Applies to social login and sign-up, the linking and unlinking of a social account, and the withdrawal of a member
+registered through a social provider. The frontend parts describe another repository, so they may drift from it.
 
 ---
 
-## 1. OAuth 2.0 Components
+## Parent Document
 
-### 1.1 Roles (RFC 6749 §1.1)
+- `.claude/documents/term/platform-page-term.md`
 
-| Role | This project's realization | Location |
-|---|---|---|
-| Resource owner | The end user, who grants consent on the provider's consent screen | — |
-| Client | One client registration (`client_id`) per provider, split across two tiers: the frontend sends the authorization request and hosts the redirection endpoint; the backend performs the token request through a provider-specific client selected by a factory | `SocialAuthClient`, `SocialAuthClientFactory` — `domains/account/social/usecase/port/client`; `SocialAuthClientFactoryImpl`, `GoogleAuthClient`, `KakaoAuthClient` — `framework/outbound/client` |
-| Authorization server | Kakao and Google (external); this project issues no OAuth tokens | — |
-| Resource server | Kakao API server only, reached solely to unlink the app from the user's Kakao account; no Google resource server (e.g. userinfo) is called, and the backend itself does not accept provider-issued tokens | `KakaoAuthClient.revokeAccess` |
+---
 
-### 1.2 Protocol Endpoints (RFC 6749 §3)
+## 1. Roles (RFC 6749 §1.1)
+
+**Implemented**:
+- **Resource owner**: the end user, who grants consent on the provider's consent screen.
+- **Client**: one client registration per provider, split across two tiers. The frontend sends the authorization request
+  and hosts the redirection endpoint; the backend sends the token request and the revocation request.
+- **Authorization server**: Kakao and Google.
+- **Resource server**: the Kakao API server only, reached solely to unlink the app from the user's Kakao account.
+
+---
+
+## 2. Protocol Endpoints (RFC 6749 §3)
+
+**Implemented**:
 
 | Endpoint | Host | Caller |
 |---|---|---|
-| Authorization endpoint | `kauth.kakao.com/oauth/authorize`, `accounts.google.com/o/oauth2/v2/auth` | Frontend (full-page redirect, no provider SDK) |
-| Redirection endpoint | Frontend page `{origin}/oauth/{provider}/callback` | Provider (redirect carrying `code` and `state`) |
-| Token endpoint | `oauth2.googleapis.com/token`, `kauth.kakao.com/oauth/token` | `GoogleAuthClient.getTokenInfo`, `KakaoAuthClient.getTokenInfo` |
-| Revocation endpoint | `oauth2.googleapis.com/revoke` (Google only) | `GoogleAuthClient.revokeAccess` |
-| Unlink API (non-OAuth) | `kapi.kakao.com/v1/user/unlink` (Kakao resource server) | `KakaoAuthClient.revokeAccess` |
+| Authorization endpoint | `kauth.kakao.com/oauth/authorize`, `accounts.google.com/o/oauth2/v2/auth` | Frontend |
+| Redirection endpoint | OAuth callback page `{origin}/oauth/{provider}/callback` | Provider, through the browser |
+| Token endpoint | `kauth.kakao.com/oauth/token`, `oauth2.googleapis.com/token` | Backend |
+| Revocation endpoint (RFC 7009) | `oauth2.googleapis.com/revoke` | Backend |
+| Unlink API of Kakao, outside OAuth 2.0 | `kapi.kakao.com/v1/user/unlink` | Backend |
 
 ---
 
-## 2. Authorization-Code Workflow
+## 3. Authorization Request and Response (RFC 6749 §4.1.1, §4.1.2)
 
-1. The frontend builds the provider's authorization URL itself, encoding the user's intent into `state`, and sends the
-   browser there with a full-page redirect.
-2. The provider redirects back to the frontend callback page with an authorization `code` and the `state` value.
-3. The callback page decodes the intent and posts the `code` to the matching backend entry point: `LOGIN` → social
-   login; `LINK` → settings linking; `UNLINK`/`UNLINK_AND_SIGNOUT` → settings unlinking; `SIGNOUT` → the code is held
-   until the withdrawal request is submitted.
-4. The backend's provider-specific client exchanges the `code` for tokens at the provider's token endpoint and parses
-   the ID token into a normalized user-info value.
-5. The backend classifies the result against existing account state into one of three outcomes — the account already
-   exists and matches (login), the account exists as a non-social account (needs linking), or no account exists (needs
-   signup). An account registered with the other provider is rejected after revoking the fresh provider access token.
-6. A needs-signup/needs-link outcome issues a temp token, opening a short pending window; a login outcome issues a
-   session access/refresh token pair directly.
-7. The frontend routes to its social-signup page (`/signup/social`) and completes the pending window with a follow-up
-   call that consumes the temp token: signup completion (`POST /api/v1/auth/social-signup`), link completion
-   (`POST /api/v1/auth/social-link`), or abort (`DELETE /api/v1/auth/social-connect`, which revokes with the provider
-   access token carried in the temp token). None of these obtains a new authorization code.
-8. Independently of the login-time flow, an already-authenticated user can link or unlink a social account from account
-   settings (`/api/v1/members/social/{provider}`); that path is Bearer-token gated rather than temp-token gated — a
-   second, separate entry point into the same linking capability.
-9. Settings-based linking/unlinking and account withdrawal each require a fresh authorization code, exchanged at request
-   time, rather than reusing any previously obtained provider token.
-10. Account withdrawal is the only path that reaches this flow from outside `domains/account/social`: the withdrawal
-    request carries the code obtained with the `SIGNOUT` intent, and `domains/member`'s `MemberSocialTranslator` first
-    verifies through the `social-identity` domain's `SocialIdentityRepository` that the account is a pure social
-    account of the requested provider, then calls `SocialIdentityLinkController` to exchange the fresh code for a
-    provider access token. The token is revoked by the `social-identity` domain's `SocialEventListener` on a
-    `SocialAccessRevokeTask` handled asynchronously after the withdrawal transaction commits; a revocation failure is
-    logged only.
+**Implemented**:
+- **Authorization request**: the frontend builds the authorization URL itself and sends the browser there with a
+  full-page redirect, without a provider SDK.
+- **`redirect_uri`** (RFC 6749 §3.1.2): the frontend sends its configured `redirect_uri`. When none is configured, it
+  builds one from the origin of the request URL and the path of the OAuth callback page.
+- **`scope`** (RFC 6749 §3.3, OIDC Core §3.1.2.1): the frontend requests `openid email profile` from Google; `openid`
+  makes Google issue the ID token that the backend depends on.
+- **`state` as a carrier of intent**: the frontend encodes the user's intent (login, linking, unlinking, unlinking
+  followed by withdrawal, or withdrawal) into `state` as Base64-encoded JSON.
+- **Authorization response**: the provider redirects the browser to the OAuth callback page with `code` and `state`.
+  The OAuth callback page decodes `state` to learn the user's intent, and assumes login when `state` is missing or
+  cannot be decoded.
+- **Authorization error response** (RFC 6749 §4.1.2.1): when the provider returns `error`, the OAuth callback page shows
+  one general error message and moves the user to the login page, whatever the value of `error` and the user's intent.
+- **Delivery of the `code` to the backend**: for login, linking, and unlinking, the OAuth callback page sends the
+  `code` to the backend operation that matches the intent. For unlinking followed by withdrawal, it sends the `code` to
+  the unlinking operation. For withdrawal alone, the OAuth callback page only stores the `code` in the browser, and the
+  account settings page sends the stored `code` to the backend in the withdrawal request.
+
+**Not implemented**:
+- **`scope` for Kakao**: no `scope` is sent, so Kakao issues an ID token only while OpenID Connect is activated for the
+  Kakao app.
+- **`scope` check**: the backend does not check which scopes were granted.
 
 ---
 
-## 3. Project-Specific Mechanisms
+## 4. Access Token Request (RFC 6749 §4.1.3)
 
-- **Session issuance**: OAuth-originated sessions are minted by `TokenService` (`infrastructure/jwt/service`) through
-  `JwtTokenProvider` and `JwtCookieProvider` (`infrastructure/jwt/provider`) — the same token format, signing key,
-  issuer, and audience as password-based login.
-- **Temp-token anatomy**: a JWS whose `sub` is the provider identifier, carrying `email`, `providerId`,
-  `socialProvider`, and `socialAccessToken` claims (signed, not encrypted); 30-minute lifetime; cookie is
-  `HttpOnly`/`Secure`/`SameSite=Lax`, scoped to `Path=/api/v1/auth`; carries no explicit token-type claim, and is never
-  sent as an `Authorization` header, so the request-level JWT filter never evaluates it as an access token.
-- **Access-token blacklist**: Redis-backed (`infrastructure/jwt/persistence/redis`), checked by
-  `JwtAuthenticationFilter` (`infrastructure/security`) on every authenticated request regardless of whether the session
-  originated from OAuth or password login.
-- **Filter chain integration**: OAuth endpoints are plain public or Bearer-authenticated entries in the security filter
-  chain's endpoint configuration — there is no OAuth-specific filter logic.
-- **Frontend token handling**: the frontend stores its access token in a frontend-managed, non-httpOnly cookie read out
-  of the JSON response body (not a cookie set by the backend); the refresh token is a backend-managed, httpOnly cookie
-  the frontend never reads directly, only relies on the browser to send automatically. The frontend server proxies
-  `/api/*` to the backend and its requests use `credentials: 'include'`, so backend-set cookies (refresh token, temp
-  token) are first-party to the browser.
-- **Password login disabled once linked** (product policy): once an account is linked to a social provider,
-  password-based login for that account is rejected server-side.
+**Implemented**:
+- **Code exchange**: the backend exchanges the `code` at the token endpoint of the provider, server to server.
+- **`redirect_uri` match**: the backend sends its configured `redirect_uri`, and the provider enforces that it equals
+  the one of the authorization request. A `redirect_uri` contains the origin of the OAuth callback page, which is the
+  developer's own machine (e.g. `http://localhost:3000`) for a frontend that runs locally and the deployed domain
+  otherwise, so a separate `redirect_uri` can be configured for the local frontend.
+- **Client authentication with Google** (RFC 6749 §2.3): `client_id` and `client_secret` are sent in the request body.
+- **Fresh code per operation**: linking, unlinking, and withdrawal of a logged-in member each exchange a new `code`
+  instead of reusing a provider access token or an ID token obtained earlier.
+
+**Not implemented**:
+- **Client authentication with Kakao** (RFC 6749 §2.3): only `client_id` is sent, without a client secret.
 
 ---
 
-## 4. OAuth 2.0 / OIDC Spec Conformance
+## 5. Access Token Response (RFC 6749 §5)
 
-| Concept | Spec reference | This implementation | Status |
-|---|---|---|---|
-| Client authentication | RFC 6749 §2.3 | Google token requests send `client_secret`; Kakao token requests send only `client_id` (no client authentication) | Implemented (provider-dependent) |
-| `redirect_uri` | RFC 6749 §3.1.2, §4.1.3 | The frontend derives it from the page origin (`{origin}/oauth/{provider}/callback`); the backend sends its configured `redirect_uri` on exchange and the provider enforces the match. The backend value is the `local-redirect-uri` override when the caller runs in local mode and the property is set, else `redirect-uri`; local mode is fixed per REST controller (`LocalSocialIdentityRestController` only, which the frontend targets via its `/api/v1/local/...` endpoints when `NEXT_PUBLIC_ENVIRONMENT=local`) or derived from the active `local` profile (`MemberSocialTranslator`) | Delegated to provider |
-| Scope | RFC 6749 §3.3, OIDC Core §3.1.2.1 | Set by the frontend and not enforced server-side. Google: `openid email profile`, carrying the `openid` value OIDC requires for the `id_token` the backend depends on. Kakao: no `scope` parameter, so ID-token issuance depends on OpenID Connect being activated for the Kakao app | Implemented (Google only) |
-| Authorization code grant | RFC 6749 §4.1 | Frontend obtains the authorization code; backend exchanges it server-side | Implemented |
-| Implicit grant | RFC 6749 §4.2 (legacy) | Not used; the flow is authorization-code only | Not applicable |
-| Token response | RFC 6749 §5.1 | Only `access_token` and `id_token` are mapped (`SocialToken`); `token_type`, `expires_in`, `refresh_token`, and `scope` are discarded | Partially implemented |
-| Token error response | RFC 6749 §5.2 | On HTTP 400/401/500, `error`/`error_description` are parsed (`OAuthErrorResponse`) and rethrown as `OAuthRequestFailException` by `GoogleAuthClient` and `KakaoAuthClient` | Implemented |
-| Provider refresh token | RFC 6749 §6 | Any provider refresh token in the token response is discarded; none is stored or used | Not implemented |
-| CSRF/replay protections (`state`, PKCE, `nonce`) | RFC 6749 §10.12, RFC 7636, OIDC Core §3.1.2.1 | The frontend's `state` is a Base64-encoded JSON intent (`LOGIN`, `LINK`, `UNLINK`, `UNLINK_AND_SIGNOUT`, `SIGNOUT`) used only to route the callback, with no signature, randomness, or stored-value check (an unparsable value falls back to `LOGIN`); PKCE and `nonce` are absent on both frontend and backend | Not implemented |
-| Bearer access-token usage | RFC 6750 §2.1 | The provider access token is sent as `Authorization: Bearer` only to the Kakao unlink API | Implemented (Kakao only) |
-| Token revocation | RFC 7009 | Google: revocation endpoint. Kakao: the unlink API, which disconnects the app from the user's account rather than revoking a single token | Implemented (Google only) |
-| ID token validation (signature, `iss`, `aud`, `exp`, `email_verified`) | OIDC Core §3.1.3.7, §5.1 | `SocialIdTokenParser` decodes the ID token payload and reads `sub`, `email`, and the nickname claim (`nickname` for Kakao, `name` for Google) without verifying the signature or these fields | Not implemented |
-| `sub` as stable identifier | OIDC Core §5.7 | `sub` is stored as the provider identifier with a provider-specific length check, but existing accounts are looked up by the (unverified) `email` claim; `sub` is compared only after the email match | Partially implemented |
+**Implemented**:
+- **Successful response** (RFC 6749 §5.1): `access_token` and `id_token` are read.
+- **Temp token**: while a social sign-up or linking is pending, the backend does not store the `access_token` but puts
+  it into a temp token, a JWT that the backend, not the provider, issues and signs with its own private key. The browser
+  holds the temp token in a cookie until the sign-up or linking is completed or aborted.
+- **Error response** (RFC 6749 §5.2): `error` and `error_description` are read from a response with HTTP status 400,
+  401, or 500, and the operation fails with the provider's `error`.
+
+**Not implemented**:
+- **Access token refresh** (RFC 6749 §6): no provider refresh token is stored or used.
+
+---
+
+## 6. ID Token (OIDC Core §2, §3.1.3.7, §5)
+
+**Implemented**:
+- **Claims**: the backend decodes the payload of the ID token and reads `sub`, `email`, and the nickname (`nickname`
+  from Kakao, `name` from Google).
+- **`sub` as the user identifier** (OIDC Core §5.7): `sub` is stored as the identifier of the user at the provider, and
+  a login is rejected when it differs from the stored one.
+
+**Not implemented**:
+- **ID token validation** (OIDC Core §3.1.3.7): the signature, `iss`, `aud`, and `exp` are not verified.
+- **`email_verified`** (OIDC Core §5.1): the claim is not checked.
+- **`sub` comparison on unlinking and withdrawal** (OIDC Core §5.7): `sub` is not compared with the stored one.
+  Unlinking compares only `email`, and withdrawal compares neither, so withdrawal accepts a `code` issued for another
+  account at the same provider. The app is then disconnected from that other account, and the member's own account at
+  the provider stays connected.
+- **`sub` as the only lookup key** (OIDC Core §5.7): an existing account is looked up by `email`, and `sub` is compared
+  only after the email matches, so the account is not found once the email changes at the provider.
+
+---
+
+## 7. Protected Resource Access (RFC 6750)
+
+**Implemented**:
+- **Bearer token in the `Authorization` header** (RFC 6750 §2.1): the provider access token is sent this way to the
+  unlink API of Kakao.
+
+---
+
+## 8. Token Revocation (RFC 7009)
+
+**Implemented**:
+- **Google**: the provider access token is sent to the revocation endpoint.
+- **Kakao**: no single token is revoked; the unlink API disconnects the app from the user's Kakao account instead.
+- **Revoking operations**: the revocation with Google or the unlinking with Kakao takes place when the user aborts a
+  pending sign-up or linking, logs in with a provider other than the one the account is registered with or linked to,
+  unlinks the account, or withdraws.
+
+---
+
+## 9. Security Considerations
+
+**Implemented**:
+- **Explicit typing of the temp token** (RFC 8725 §3.11, §3.12): the temp token carries a `typ` of its own, so the
+  backend, which signs every token it issues with the same key, issuer, and audience, rejects any other token where it
+  expects a temp token, and a temp token where it expects any other token.
+
+**Not implemented**:
+- **Confidentiality of the access token** (RFC 6749 §10.3): the temp token is signed but not encrypted, so anyone
+  who obtains its cookie can decode the provider access token.
+- **CSRF protection by `state`** (RFC 6749 §10.12): `state` carries no signature or random value, and neither tier
+  compares it with a stored one.
+- **PKCE** (RFC 7636): neither tier sends `code_challenge` or `code_verifier`.
+- **`nonce`** (OIDC Core §3.1.2.1): neither tier sends or checks it.

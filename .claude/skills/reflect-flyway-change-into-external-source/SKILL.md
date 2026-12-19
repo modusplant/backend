@@ -6,13 +6,9 @@ disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-sourc
 
 # Preconditions
 
-- This skill does no work itself beyond asking the user: it invokes the sub-skills below via the Skill tool, each of
-  which runs in its own subagent, and reads only the handoff file defined in
+- This skill does no work itself beyond asking the user: it invokes the sub-skills named in the workflow via the
+  Skill tool, each of which runs in its own subagent, and reads only the handoff file defined in
   @.claude/skills/reflect-flyway-change-into-external-source/run-file-format.md.
-- Sub-skills:
-  - `reflect-flyway-change-into-external-source-draft` — derives the page edits and writes the run files.
-  - `reflect-flyway-change-into-external-source-revise` — applies a revision request to the pending edits.
-  - `reflect-flyway-change-into-external-source-apply` — applies the approved edits, then records them.
 
 # Workflow
 

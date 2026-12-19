@@ -52,19 +52,15 @@ from the innermost to the outermost.
 
 ### Predefined Area Names
 
-- Domains: `email-identity`, `identity`, `normal-identity`, `social-identity` (all part of the larger `account` domain),
-  `comment`, `member`, `notification`, `post`, `record`, `search`, `term`.
-- Path mapping for the `account` domain, where the domain name differs from its directory name:
+An area is named after its directory under the path of its package in the table above (e.g. `comment`, `security`),
+except these areas:
+
+- Domains under `domains/account/`, which are all part of the larger `account` domain:
   - `identity` → `domains/account/identity/`
   - `email-identity` → `domains/account/email/`
   - `normal-identity` → `domains/account/normal/`
   - `social-identity` → `domains/account/social/`
-- Infras: `advice`, `aop`, `async`, `config`, `http`, `jwt`, `monitor`, `normalization`, `security`, `semaphore`,
-  `trace`, `web`, `prohibited-word`.
-- Path mapping for the infra whose name differs from its directory name:
-  - `prohibited-word` → `infrastructure/prohibitedword/`
-- Shared: `api`, `constant`, `enums`, `exception`, `generator`, `kernel`, `persistence`, `util`.
-- Libraries: `aws`, `ffmpeg`, `jackson`, `jooq`, `jpa`, `redis`.
+- Infra `prohibited-word` → `infrastructure/prohibitedword/`
 
 ### Project Conventions
 - **Regex constants**: Regular expressions in main and test code live in `shared/constant/Regex` — `REGEX_*` for
@@ -79,37 +75,48 @@ from the innermost to the outermost.
 
 - `.claude/documents/<type>/*.md` — on-demand reference docs, grouped by directory. Before reading one, decide whether
   it is needed from its document name (`<type>/<file-name>`, e.g. `policy/soft-and-hard-data-deletion-policy.md`):
-  - `architecture/` — explanations of specific concerns that span the backend architecture
   - `guide/` — guides addressed to AI for carrying out specific purposes
-  - `policy/` — policies currently applied to this project
-  - `tech-stack/` — how this project implements specific technologies
-  - `term/` — glossaries of terms that several documents use
-- `.claude/rules/<prefix>-<target>.md` — rules, where the prefix states what the rule holds:
-  - `convention` — constraints on code and documents. Each convention document keeps the conventions of its own target
-    independently of every other convention document and of every details document.
-  - `details` — implementation details specific to one area, written independently of the convention documents. A
-    details document states no convention, not even an exception to one.
+  - `policy/` — policies currently applied to this project, without the code details that implement them
+  - `tech-stack/` — how this project implements specific technologies, following their official specifications and
+    telling the implemented specifications from the unimplemented ones that the project may need later. Only this type
+    of document under `.claude/documents/` may also describe configuration outside the project (e.g. a monitoring
+    stack). It describes no code-level details.
+  - `term/` — glossaries of terms that several documents use, named `<prefix>-<target>-term.md`, or `<target>-term.md`
+    without a prefix. Its only prefix is `communication-content`, and the root document of the prefix,
+    `<prefix>-term.md`, holds the terms that all of its targets use.
+- `.claude/rules/<type>-<prefix>-<target>.md`, or `.claude/rules/<type>-<target>.md` without a prefix — rules:
+  - `convention` — constraints that govern everything in the project they apply to, code and documents alike. Its
+    prefixes are `claude-document`, `data`, and `main`.
+  - `details` — implementation details specific to one area, stating no convention, not even an exception to one. Its
+    prefixes are `main` and `test`.
+  - A prefix groups the documents of one type on related targets. The root document of a prefix, `<type>-<prefix>.md`,
+    holds what is common to all of those targets; a prefix may have no root document, or only a root document.
 - `.claude/specifications/<goal>/*.md` — spec documents, one directory per implementation goal.
 
 ## Claude Document Hierarchy
 
-A Claude document hierarchy is a parent document and the child documents under it, among `CLAUDE.md` and the
-documents under `.claude/` outside `.claude/temp/` and `.claude/specifications/`. A child may depend on its parent; a
-parent does not depend on its children, so it states every fact it needs itself, even one taken from a child, which
-then drops that fact. Each level is the parent of each document of a lower level that falls under it:
+A Claude document hierarchy is a parent document and the child documents that depend on it, among `CLAUDE.md`,
+`CLAUDE.local.md`, and the documents under `.claude/` outside `.claude/temp/` and `.claude/specifications/`.
 
-1. `CLAUDE.md`, `CLAUDE.local.md` — every other document.
-2. A term document under `.claude/documents/term/` — each document that uses its terms.
-3. A policy document under `.claude/documents/policy/` whose `Applies to` area contains the areas of other policy
-   documents — those policy documents.
-4. A policy document under `.claude/documents/policy/` or a tech-stack document under `.claude/documents/tech-stack/` —
-   each details document (`.claude/rules/details-*.md`) on the area its `Applies to` statement names.
+| Level | Document |
+|---|---|
+| 1 | `CLAUDE.md`, `CLAUDE.local.md` |
+| 2 | Term documents (용어 문서) (`.claude/documents/term/*.md`) |
+| 3 | Convention documents (컨벤션 문서) (`.claude/rules/convention-*.md`) |
+| 4 | Policy documents (정책 문서) (`.claude/documents/policy/*.md`), tech-stack documents (기술 스택 문서) (`.claude/documents/tech-stack/*.md`) |
+| 5 | Details documents (세부 사항 문서) (`.claude/rules/details-*.md`) |
 
-A convention document (`.claude/rules/convention-*.md`) is a child of only the level 1 documents and the term documents
-whose terms it uses, and a parent of no document, even when its path globs cover those of another rule.
-
-A child whose content depends on a parent names that parent in a `Parent Document` section, one `` - `<path>` `` item
-per parent, where `<path>` is the parent's path from the repository root
-(e.g. `.claude/documents/policy/prohibited-word-filtering-policy.md`). The section is the document's first section,
-right after its title and any introduction, unnumbered and at the level of its other sections. The level 1 documents
-are not named, because they always load with the child. A document with no parent left to name has no such section.
+- **Dependency boundary**: The level 1 documents form one boundary, the term documents without a prefix form one, and
+  the documents that share a type and a prefix form one. Every other document is a boundary of its own.
+- **Direction**: A document may depend on any document of a higher level (a smaller number), but on a document of its
+  own level only within the same dependency boundary, except that a term document may depend on any other term
+  document, within its dependency boundary or across one. A document outside the table has only the level 1 documents
+  as its parents.
+- **No cycle**: Dependencies between documents form no cycle, within one dependency boundary or across boundaries.
+- **No duplication**: A child does not repeat its parent's content beyond the minimum it needs to be readable. A parent
+  does not rely on its children, so a fact that it needs lives in the parent, and the children drop it.
+- **Declaration**: The level 1 documents are parents of every other document and are never named, because they always
+  load. Any other document is a parent only when the child names it in its `Parent Document` section, one
+  `` - `<path>` `` item per parent, with the path from the repository root (e.g.
+  `.claude/documents/policy/prohibited-word-policy.md`). The section comes first, right after the title and any
+  introduction, unnumbered and at the level of the other sections, and is left out when there is no parent to name.

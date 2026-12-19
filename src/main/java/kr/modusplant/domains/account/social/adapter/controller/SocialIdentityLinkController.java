@@ -81,7 +81,7 @@ public class SocialIdentityLinkController {
         if (socialCredentials.isPureBasic()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.NORMAL_USER_CANNOT_WITHDRAW);
         } else if (socialCredentials.isLinked()) {
-            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_LINKAGE_REQUIRED);
+            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_UNLINKING_REQUIRED);
         } else if (socialCredentials.isPureSocial() && matches(provider, socialCredentials)) {
             clientFactory.getClient(provider).revokeAccess(socialAccessToken);
         } else {

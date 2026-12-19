@@ -56,6 +56,17 @@ public class MemberSocialTranslator {
         }
     }
 
+    public void validateIfSocialAccountAbsent(UUID memberId) {
+        SocialCredentials socialCredentials = socialIdentityRepository
+                .getSocialMemberProfileByAccountId(AccountId.fromUuid(memberId))
+                .getSocialCredentials();
+        if (socialCredentials.isPureSocial()) {
+            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_WITHDRAWAL_REQUIRED);
+        } else if (socialCredentials.isLinked()) {
+            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_UNLINKING_REQUIRED);
+        }
+    }
+
     private void validateSocialAccountDeletion(UUID memberId, SocialProvider provider) {
         SocialCredentials socialCredentials = socialIdentityRepository
                 .getSocialMemberProfileByAccountId(AccountId.fromUuid(memberId))
@@ -63,7 +74,7 @@ public class MemberSocialTranslator {
         if (socialCredentials.isPureBasic()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.NORMAL_USER_CANNOT_WITHDRAW);
         } else if (socialCredentials.isLinked()) {
-            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_LINKAGE_REQUIRED);
+            throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_UNLINKING_REQUIRED);
         } else if (!socialCredentials.isPureSocial() || !matches(provider, socialCredentials)) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.PROVIDER_MISMATCH);
         }

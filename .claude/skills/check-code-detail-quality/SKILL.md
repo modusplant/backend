@@ -1,6 +1,6 @@
 ---
 name: check-code-detail-quality
-description: Checks the unpushed changes under src/main/ against .claude/rules/convention-main-code.md and each document under .claude/documents/policy/, with one Haiku subagent per document, then returns either a pass or a rejection with the aggregated reasons.
+description: Checks the unpushed changes under src/main/ against .claude/rules/convention-main.md and each document under .claude/documents/policy/, with one Haiku subagent per document, then returns either a pass or a rejection with the aggregated reasons.
 background: false
 context: fork
 ---
@@ -19,7 +19,7 @@ context: fork
 
 # Standard Documents
 
-- `.claude/rules/convention-main-code.md`
+- `.claude/rules/convention-main.md`
 - Every `.md` file directly under `.claude/documents/policy/`
 
 # Workflow
@@ -29,8 +29,9 @@ context: fork
 3. Launch one subagent per Standard Document with the Agent tool, all in a single message so they run in parallel
    (`subagent_type: Explore`, `model: haiku`; no `fork`, no `isolation`). Each prompt carries:
    - the Target Class list and the two git commands that resolved it, so the subagent reads the actual diff
-   - the instruction to read its one Standard Document in full, then judge the changes against each rule in it that the
-     changes fall under, treating a rule no change falls under as satisfied
+   - the instruction to read its one Standard Document in full, and the documents that its `Parent Document` section
+     names only to understand the terms it uses, then judge the changes against each rule in the Standard Document that
+     the changes fall under, treating a rule no change falls under as satisfied
    - the reply format of step 4
 4. Each subagent replies with exactly one of:
    - `PASS` — the changes satisfy every rule. Nothing else is sent.

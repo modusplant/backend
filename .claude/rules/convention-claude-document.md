@@ -25,6 +25,7 @@ code shows, because a reader who works on the class reads its code anyway, and e
 
 - No cell padding: `| a | b |`.
 - Separator rows are `|---|---|`, keeping any `:` alignment markers (`|:---|---:|`).
+- A table is not indented and has one blank line above and one below it, even when it details a list item.
 
 ---
 
@@ -87,13 +88,55 @@ exception came from; a response that a catch-all branch writes for any exception
 
 ## 5. Prose and Lists
 
-- Wrap lines at 120 characters, breaking at a space outside inline code; a single longer token stays on one line.
+- Keep each line within 120 characters; a line may break earlier. Break only at a space outside inline code, so a
+  single word or inline code span longer than the limit stays on one line.
 - Continuation lines and nested lists indent to the parent marker's content column: 2 spaces under `-`, 3 under `1.`.
-- Exempt: YAML frontmatter, headings, table rows, non-tree code blocks (their indentation is part of the code), and line
-  breaks in Korean text.
+- A table, list, or code block that details a single list item goes directly after that item instead of after the whole
+  list, and one that details several items goes outside the list. A list or code block that details a single list item
+  is indented to the item's content column.
+- Exempt from the 120-character limit: YAML frontmatter, headings, table rows, the inside of non-tree code blocks, and
+  Korean text.
+- Exempt from the indentation of continuation lines and nested lists: YAML frontmatter and the inside of non-tree code
+  blocks, whose indentation is part of their syntax.
 
 ---
 
 ## 6. Spacing
 
 - One space between tokens, no trailing whitespace, and no runs of blank lines.
+
+---
+
+## 7. Policy, Tech-Stack, and Term Documents
+
+**All three** (`.claude/documents/policy/`, `.claude/documents/tech-stack/`, `.claude/documents/term/`):
+- Name no code identifier: no class, method, table, column, configuration key, Redis key, error code, stored status
+  value, or source path. A name that an official specification or an external provider defines (e.g. `redirect_uri`)
+  is an official term, not a code identifier.
+- The `Applies to` statement names the covered features in the same terms, not the classes that implement them.
+
+**Policy and tech-stack documents**:
+- State only what code can implement, whether backend or frontend, and the reason for it; a tech-stack document may also
+  state configuration outside the project (e.g. a monitoring stack). The order, timing, and mechanism by which the code
+  implements it belong to the details document of the area.
+- Every section falls under the subject that the file name states.
+
+**Policy document**:
+- Sections group the policies by context, and each policy is one `- **<Name>**: <policy>` item.
+- An item keeps its meaning when read alone, so it names its own subject and condition instead of pointing to another
+  item, section, or policy document.
+- Policy values (e.g. limits, thresholds) and examples stay in the item they belong to.
+
+**Tech-stack document**:
+- Sections follow the order of the official specification and name the specification section they cover.
+- Each section lists its specifications under `**Implemented**` and `**Not implemented**`, leaving out a list that
+  would be empty. A partially implemented specification is split between the two.
+- `**Not implemented**` lists only specifications or elements that the project may need later, meaning that adding them
+  to the current implementation would have an effect. It leaves out an alternative that the current implementation makes
+  pointless and one that is excluded on purpose.
+
+**Term document**:
+- Each term is one `- **<Term>** (<Korean name>): <definition>` item. When one item defines several terms, each term has
+  its own Korean name.
+- Korean names separated by commas in one pair of parentheses mean the same.
+- Further parentheses that the introduction of the document explains may follow the Korean name.
