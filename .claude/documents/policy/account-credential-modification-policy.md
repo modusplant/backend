@@ -22,5 +22,6 @@ Applies to the change of an email or a password that a logged-in member requests
 
 - **Existing account**: A change is rejected when the account does not exist.
 - **Current email**: An email change is rejected when the submitted current email differs from the stored one.
+- **New email**: An email change is rejected when another account already holds the new email.
 - **Current password**: A password change is rejected when the submitted current password does not match the stored
   hash.

@@ -166,9 +166,14 @@ public class MemberAdminRestController {
             @PathVariable
             @NotBlank(message = "게시글 식별자가 비어 있습니다.")
             @Pattern(regexp = REGEX_ULID, message = "유효하지 않은 ULID 형식입니다. ")
-            String postUlid) {
+            String postUlid,
+
+            @Parameter(hidden = true)
+            @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
+            @AuthenticationPrincipal(expression = "uuid")
+            UUID memberId) {
         PostAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid));
+                memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid, memberId));
         return ResponseEntity.ok().body(DataResponse.ok(readModel));
     }
 

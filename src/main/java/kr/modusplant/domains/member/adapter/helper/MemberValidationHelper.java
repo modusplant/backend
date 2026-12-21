@@ -5,7 +5,9 @@ import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.domain.vo.ReportId;
 import kr.modusplant.domains.member.usecase.port.repository.*;
+import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.NotAccessibleException;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.kernel.Nickname;
 import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import kr.modusplant.shared.library.jpa.exception.ExistsEntityException;
@@ -27,6 +29,13 @@ public class MemberValidationHelper {
     public void validateIfMemberExists(MemberId memberId) {
         if (!memberRepository.isIdExist(memberId)) {
             throw new NotFoundEntityException(NOT_FOUND_MEMBER_ID, "memberId");
+        }
+    }
+
+    public void validateIfMemberIsAdmin(MemberId memberId) {
+        if (memberRepository.getRole(memberId) != Role.ADMIN) {
+            throw new NotAccessibleException(
+                    GeneralErrorCode.ADMIN_ROLE_REQUIRED_TO_ACCESS, "memberId", memberId.getValue().toString());
         }
     }
 

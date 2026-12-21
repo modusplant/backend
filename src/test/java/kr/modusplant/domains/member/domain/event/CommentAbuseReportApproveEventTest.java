@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
-import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_ADMIN_UUID;
 import static kr.modusplant.domains.member.common.util.domain.event.CommentAbuseReportApproveEventTestUtils.testCommentAbuseReportApproveEvent;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.EMPTY_VALUE;
@@ -31,7 +30,7 @@ class CommentAbuseReportApproveEventTest {
         void testCreate_givenBlankPostUlid_willThrowException() {
             // given & when
             EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    CommentAbuseReportApproveEvent.create("", TEST_COMMENT_PATH, MEMBER_BASIC_ADMIN_UUID));
+                    CommentAbuseReportApproveEvent.create("", TEST_COMMENT_PATH));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);
@@ -42,18 +41,7 @@ class CommentAbuseReportApproveEventTest {
         void testCreate_givenBlankPath_willThrowException() {
             // given & when
             EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    CommentAbuseReportApproveEvent.create(TEST_POST_ULID, " ", MEMBER_BASIC_ADMIN_UUID));
-
-            // then
-            assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);
-        }
-
-        @Test
-        @DisplayName("memberId가 null일 때 예외 반환")
-        void testCreate_givenNullMemberId_willThrowException() {
-            // given & when
-            EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
-                    CommentAbuseReportApproveEvent.create(TEST_POST_ULID, TEST_COMMENT_PATH, null));
+                    CommentAbuseReportApproveEvent.create(TEST_POST_ULID, " "));
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(EMPTY_VALUE);

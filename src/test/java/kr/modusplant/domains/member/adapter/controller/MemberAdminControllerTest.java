@@ -20,6 +20,7 @@ import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboard
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboardResponse;
 import kr.modusplant.shared.exception.ExistsValueException;
+import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
@@ -32,6 +33,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 
+import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_ADMIN_UUID;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_MAXIMUM_SIZE;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUtils.testReportId;
@@ -57,6 +59,7 @@ import static kr.modusplant.domains.member.common.util.usecase.response.PostAbus
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportDashboardResponseTestUtils.testProposalOrBugReportDashboardResponseWithFalseHasNext;
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportDashboardResponseTestUtils.testProposalOrBugReportDashboardResponseWithTrueHasNext;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.*;
+import static kr.modusplant.shared.exception.enums.GeneralErrorCode.ADMIN_ROLE_REQUIRED_TO_ACCESS;
 import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -618,5 +621,77 @@ class MemberAdminControllerTest {
         // then
         assertThat(existsValueException.getErrorCode()).isEqualTo(EXISTS_COMMENT_ABUSE_REPORT_BLINDED);
         verify(reportDashboardRepository, never()).approveCommentAbuseReport(any());
+    }
+
+    @Test
+    @DisplayName("관리자가 아닌 회원일 때 dismissPostAbuse로 예외 반환")
+    void testDismissPostAbuse_givenNonAdminMember_willThrowException() {
+        // given
+        willThrow(new NotAccessibleException(ADMIN_ROLE_REQUIRED_TO_ACCESS, "memberId", MEMBER_BASIC_ADMIN_UUID.toString()))
+                .given(memberValidationHelper).validateIfMemberIsAdmin(any());
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(
+                NotAccessibleException.class,
+                () -> memberAdminController.dismissPostAbuse(testPostAbuseReportDismissRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(ADMIN_ROLE_REQUIRED_TO_ACCESS);
+        verify(reportDashboardRepository, never()).dismissPostAbuseReport(any());
+        verify(applicationEventPublisher, never()).publishEvent(any(PostAbuseReportDismissEvent.class));
+    }
+
+    @Test
+    @DisplayName("관리자가 아닌 회원일 때 approvePostAbuse로 예외 반환")
+    void testApprovePostAbuse_givenNonAdminMember_willThrowException() {
+        // given
+        willThrow(new NotAccessibleException(ADMIN_ROLE_REQUIRED_TO_ACCESS, "memberId", MEMBER_BASIC_ADMIN_UUID.toString()))
+                .given(memberValidationHelper).validateIfMemberIsAdmin(any());
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(
+                NotAccessibleException.class,
+                () -> memberAdminController.approvePostAbuse(testPostAbuseReportApproveRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(ADMIN_ROLE_REQUIRED_TO_ACCESS);
+        verify(reportDashboardRepository, never()).approvePostAbuseReport(any());
+        verify(applicationEventPublisher, never()).publishEvent(any(PostAbuseReportApproveEvent.class));
+    }
+
+    @Test
+    @DisplayName("관리자가 아닌 회원일 때 dismissCommentAbuse로 예외 반환")
+    void testDismissCommentAbuse_givenNonAdminMember_willThrowException() {
+        // given
+        willThrow(new NotAccessibleException(ADMIN_ROLE_REQUIRED_TO_ACCESS, "memberId", MEMBER_BASIC_ADMIN_UUID.toString()))
+                .given(memberValidationHelper).validateIfMemberIsAdmin(any());
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(
+                NotAccessibleException.class,
+                () -> memberAdminController.dismissCommentAbuse(testCommentAbuseReportDismissRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(ADMIN_ROLE_REQUIRED_TO_ACCESS);
+        verify(reportDashboardRepository, never()).dismissCommentAbuseReport(any());
+        verify(applicationEventPublisher, never()).publishEvent(any(CommentAbuseReportDismissEvent.class));
+    }
+
+    @Test
+    @DisplayName("관리자가 아닌 회원일 때 approveCommentAbuse로 예외 반환")
+    void testApproveCommentAbuse_givenNonAdminMember_willThrowException() {
+        // given
+        willThrow(new NotAccessibleException(ADMIN_ROLE_REQUIRED_TO_ACCESS, "memberId", MEMBER_BASIC_ADMIN_UUID.toString()))
+                .given(memberValidationHelper).validateIfMemberIsAdmin(any());
+
+        // when
+        NotAccessibleException notAccessibleException = assertThrows(
+                NotAccessibleException.class,
+                () -> memberAdminController.approveCommentAbuse(testCommentAbuseReportApproveRecord));
+
+        // then
+        assertThat(notAccessibleException.getErrorCode()).isEqualTo(ADMIN_ROLE_REQUIRED_TO_ACCESS);
+        verify(reportDashboardRepository, never()).approveCommentAbuseReport(any());
+        verify(applicationEventPublisher, never()).publishEvent(any(CommentAbuseReportApproveEvent.class));
     }
 }

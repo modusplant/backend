@@ -1,4 +1,6 @@
 package kr.modusplant.domains.member.usecase.record;
 
-public record PostAbuseReportDismissRecord(String postUlid) {
+import java.util.UUID;
+
+public record PostAbuseReportDismissRecord(String postUlid, UUID memberId) {
 }

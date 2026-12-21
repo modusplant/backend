@@ -1,7 +1,9 @@
 package kr.modusplant.domains.member.adapter.helper;
 
 import kr.modusplant.domains.member.usecase.port.repository.*;
+import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.NotAccessibleException;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import kr.modusplant.shared.library.jpa.exception.ExistsEntityException;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
@@ -54,6 +56,34 @@ class MemberValidationHelperTest {
             
             // then
             assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_MEMBER_ID);
+        }
+    }
+
+    @Nested
+    @DisplayName("회원의 관리자 역할 검증")
+    class ValidateIfMemberIsAdminTest {
+        @Test
+        @DisplayName("회원이 관리자일 때 역할 검증 활동 수행")
+        void testValidateIfMemberIsAdmin_givenAdminMember_willProcessAction() {
+            // given
+            given(memberRepository.getRole(testMemberId)).willReturn(Role.ADMIN);
+
+            // when & then
+            assertDoesNotThrow(() -> memberValidationHelper.validateIfMemberIsAdmin(testMemberId));
+        }
+
+        @Test
+        @DisplayName("회원이 관리자가 아닐 때 예외 반환")
+        void testValidateIfMemberIsAdmin_givenNonAdminMember_willThrowException() {
+            // given
+            given(memberRepository.getRole(testMemberId)).willReturn(Role.USER);
+
+            // when
+            NotAccessibleException exception = assertThrows(NotAccessibleException.class,
+                    () -> memberValidationHelper.validateIfMemberIsAdmin(testMemberId));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.ADMIN_ROLE_REQUIRED_TO_ACCESS);
         }
     }
 

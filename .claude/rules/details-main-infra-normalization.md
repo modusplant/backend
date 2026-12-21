@@ -109,7 +109,7 @@ The aggressively normalized view passes these steps in order:
 | 2 | Remove every remaining Hangul Compatibility Jamo and ASCII lowercase letter |
 
 - A code unit belongs to the token holding the start of its lightly normalized range. Step 1 ends a run at a
-  token boundary and attaches no consonant jamo across one as a trailing consonant (`ㅂ ㅠㅅㅂ` keeps `ㅂㅠㅅㅂ`, 
+  token boundary and attaches no consonant jamo across one as a trailing consonant (`ㅂ ㅠㅅㅂ` keeps `ㅂㅠㅅㅂ`,
   `시바 ㄹ놈` keeps `시바ㄹ놈`).
 - Step 1 reads a run as step 3 of §4 does, but composes the part that forms Hangul syllables and keeps the rest as
   Hangul Compatibility Jamo (`ㅅㅂㅠ` → `ㅅ뷰`, `ㄱㅏㄳㅣ` → `갃ㅣ`).

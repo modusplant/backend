@@ -115,7 +115,7 @@ class MemberAdminRestControllerTest {
 
         // when
         ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> responseEntity =
-                memberAdminRestController.dismissPostAbuseReport(TEST_POST_ULID);
+                memberAdminRestController.dismissPostAbuseReport(TEST_POST_ULID, MEMBER_BASIC_ADMIN_UUID);
 
         // then
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);

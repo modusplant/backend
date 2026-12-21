@@ -26,6 +26,7 @@ Terms of prohibited words, of the analysis that weighs them, and of the reports 
 - **Auto-only row** (자동 신고 전용 행): a dashboard row without abuse reports, which only an auto abuse report put on the
   dashboard.
 - **Dashboard row** (대시보드 행): the entry of one post or comment on the abuse-report dashboard, which the admin reviews.
+- **Decision time** (결정 시점): the time at which an admin dismisses or approves a dashboard row.
 - **Inspection** (검사): the process that finds the prohibited words in a text that a user submits.
 - **Keyword** (키워드): a normalized spelling of a prohibited word or an allowed word, which is searched for in the
   normalized forms of a text; an obfuscated spelling matches the keyword it stands for (`시.발` matches the keyword `시발`).

@@ -82,7 +82,7 @@ except these areas:
     of document under `.claude/documents/` may also describe configuration outside the project (e.g. a monitoring
     stack). It describes no code-level details.
   - `term/` — glossaries of terms that several documents use, named `<prefix>-<target>-term.md`, or `<target>-term.md`
-    without a prefix. Its only prefix is `communication-content`, and the root document of the prefix,
+    without a prefix. Its prefixes are `communication-content` and `data`. The root document of a prefix, if any,
     `<prefix>-term.md`, holds the terms that all of its targets use.
 - `.claude/rules/<type>-<prefix>-<target>.md`, or `.claude/rules/<type>-<target>.md` without a prefix — rules:
   - `convention` — constraints that govern everything in the project they apply to, code and documents alike. Its

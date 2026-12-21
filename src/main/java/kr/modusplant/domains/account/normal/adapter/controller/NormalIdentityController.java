@@ -87,9 +87,12 @@ public class NormalIdentityController {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if (!storedEmail.equals(Email.create(request.currentEmail()))) {
             throw new InvalidValueException(GeneralErrorCode.INVALID_INPUT, "currentEmail");
-        } else {
-            updateRepository.updateEmail(AccountId.create(memberUuid), Email.create(request.newEmail()));
         }
+        Email newEmail = Email.create(request.newEmail());
+        if (readRepository.existsByEmail(newEmail)) {
+            throw new ExistsValueException(KernelErrorCode.EXISTS_EMAIL, "newEmail");
+        }
+        updateRepository.updateEmail(AccountId.create(memberUuid), newEmail);
     }
 
     @Transactional

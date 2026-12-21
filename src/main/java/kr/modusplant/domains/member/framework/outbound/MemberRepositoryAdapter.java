@@ -139,7 +139,7 @@ public class MemberRepositoryAdapter implements MemberRepository {
                                     Math.min(from + RedisUtils.KEY_BATCH_SIZE, publishedPostUlidArray.length))));
         }
 
-        // 게시글·댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 게시글·댓글 참조)
+        // 댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 댓글 참조)
         memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
         if (postUlidArray.length != 0) {
             activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(postUlidArray);

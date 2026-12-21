@@ -1,0 +1,60 @@
+---
+paths:
+  - "src/main/java/kr/modusplant/domains/comment/**"
+---
+
+# Main Domain Comment Details
+
+## Parent Document
+
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
+- `.claude/documents/term/communication-content-term.md`
+- `.claude/documents/term/communication-content-comment-term.md`
+- `.claude/documents/policy/comment-policy.md`
+- `.claude/documents/policy/prohibited-word-policy.md`
+- `.claude/documents/policy/soft-and-hard-data-deletion-policy.md`
+
+---
+
+## 1. Package Structure
+
+- `CommentEventListener` — removes the idempotency marker of a registration that is rolled back
+- `CommentAdminEventListener` — soft-deletes or restores a comment on an admin's decision on its abuse report
+- `CommentCacheRedisRepository` — detects a duplicate request and issues sibling comment orders
+
+---
+
+## 2. Write Workflow
+
+**Register**:
+1. The request values are converted to VOs.
+2. The author's write permission within the post, the existence of the parent comment (for a 2-depth comment), and the
+   target comment (when given) are validated.
+3. The content is masked.
+4. The comment path is reserved in Redis (§3); a duplicate request ends here.
+5. The comment is saved with the masked content.
+6. `CommentRegisterEvent` is published with the masked content, then `CommentProhibitedWordMatchInspectedEvent` when
+   the inspection of the content found a match.
+
+**Content update**: the caller is verified as the author of the comment before the content is masked and stored.
+`CommentProhibitedWordMatchInspectedEvent` is then published.
+
+---
+
+## 3. Path Reservation
+
+- A reservation sets the idempotency marker of the request, then issues the next sibling comment order as the last
+  value of the path of the new comment.
+- One counter per post and parent comment path issues the sibling comment orders; the root comments of a post share one.
+  A missing counter starts from the largest sibling comment order stored in the DB, and each issue extends its lifetime
+  to one hour.
+- `CommentRegisterRollbackEvent`, which makes `CommentEventListener` remove the marker on a rollback, is published
+  before the reservation, because a reservation can fail after it sets the marker.
+
+---
+
+## 4. Abuse-Report Decisions
+
+- `CommentAdminEventListener` runs synchronously within the transaction of the decision.
+- An approval sets `is_deleted` to `true` and `is_chosen` to `false`, and leaves `is_deleted_by_author` as it is.
+- A dismissal sets `is_deleted` to `false`, unless `is_deleted_by_author` is `true`.

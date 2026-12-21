@@ -170,6 +170,7 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
 
         given(readRepository.getMemberEmail(testNormalMemberId)).willReturn(testNormalUserEmail);
         given(readRepository.getAuthProvider(testNormalMemberId)).willReturn(AuthProvider.BASIC);
+        given(readRepository.existsByEmail(Email.create(request.newEmail()))).willReturn(false);
         doNothing().when(updateRepository).updateEmail(testNormalMemberId, Email.create(request.newEmail()));
 
         // when
@@ -237,6 +238,24 @@ public class NormalIdentityControllerTest implements EmailTestUtils,
                 () -> controller.modifyEmail(testNormalMemberId.getValue(), testEmailModificationRequest));
 
         assertThat(exception.getErrorCode()).isEqualTo(GeneralErrorCode.INVALID_INPUT);
+        verify(updateRepository, never()).updateEmail(any(), any());
+    }
+
+    @Test
+    @DisplayName("다른 계정이 쓰는 새 이메일로 이메일 변경 시 예외 반환")
+    public void testModifyEmail_givenExistingNewEmail_willThrowException() {
+        // given
+        EmailModificationRequest request = testEmailModificationRequest;
+        given(readRepository.getMemberEmail(testNormalMemberId)).willReturn(testNormalUserEmail);
+        given(readRepository.getAuthProvider(testNormalMemberId)).willReturn(AuthProvider.BASIC);
+        given(readRepository.existsByEmail(Email.create(request.newEmail()))).willReturn(true);
+
+        // when
+        ExistsValueException exception = assertThrows(ExistsValueException.class,
+                () -> controller.modifyEmail(testNormalMemberId.getValue(), request));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(KernelErrorCode.EXISTS_EMAIL);
         verify(updateRepository, never()).updateEmail(any(), any());
     }
 

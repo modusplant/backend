@@ -23,10 +23,12 @@ import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
+import kr.modusplant.shared.exception.ExistsValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
+import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import kr.modusplant.shared.kernel.validator.NicknameValidator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -69,7 +71,7 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         SocialLoginResult result = socialIdentityController.handleSocialLogin(SocialProvider.KAKAO,code, false);
 
         // then
-        assertEquals(result,testKakaoNeedSignupResult);
+        assertEquals(testKakaoNeedSignupResult, result);
         assertThat(result).isInstanceOf(NeedSignupResult.class);
         verify(clientFactory).getClient(SocialProvider.KAKAO);
         verify(authClient).getTokenInfo(code, false);
@@ -96,7 +98,7 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         SocialLoginResult result = socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, code, false);
 
         // then
-        assertEquals(result,testKakaoNeedLinkResult);
+        assertEquals(testKakaoNeedLinkResult, result);
         assertThat(result).isInstanceOf(NeedLinkResult.class);
         verify(clientFactory).getClient(SocialProvider.KAKAO);
         verify(authClient).getTokenInfo(code, false);
@@ -147,7 +149,7 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         SocialLoginResult result = socialIdentityController.handleSocialLogin(SocialProvider.GOOGLE, code,false);
 
         // then
-        assertEquals(result, testGoogleLoginResult);
+        assertEquals(testGoogleLoginResult, result);
         assertThat(result).isInstanceOf(LoginResult.class);
         verify(socialIdentityRepository).getSocialMemberProfileByEmail(testGoogleSocialProfile.getEmail());
         verify(socialIdentityRepository).updateLoggedInAtAndGetProfile(testGoogleSocialMemberProfile.getAccountId());
@@ -188,11 +190,10 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
                 SocialCredentials.createGoogle(tempTokenInfo.providerId()),
                 Email.create(tempTokenInfo.email()),Nickname.create(signUpRequest.nickname()),Role.USER);
         SocialMemberProfile newSocialMemberProfile = testGoogleSocialMemberProfileWithBasicEmail;
-        LoginResult loginResult = testBasicSocialLoginResult;
         given(socialIdentityRepository.getSocialMemberProfileByEmail(Email.create(tempTokenInfo.email()))).willReturn(Optional.empty());
         given(socialIdentityMapper.toSocialAuthProvider(tempTokenInfo.socialProvider())).willReturn(AuthProvider.GOOGLE);
         given(socialIdentityRepository.saveSocialMember(socialMemberProfile,signUpRequest.introduction(),testAgreedTerms)).willReturn(newSocialMemberProfile);
-        given(socialIdentityMapper.toLoginResult(newSocialMemberProfile)).willReturn(loginResult);
+        given(socialIdentityMapper.toLoginResult(newSocialMemberProfile)).willReturn(testBasicSocialLoginResult);
 
         // when
         LoginResult result = socialIdentityController.createNewMember(signUpRequest,tempTokenInfo);
@@ -233,15 +234,30 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
     }
 
     @Test
+    @DisplayName("이미 존재하는 닉네임으로 예외 반환")
+    void testCreateNewMember_givenExistingNickname_willThrowException() {
+        // given
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(any())).willReturn(Optional.empty());
+        given(socialIdentityRepository.existsByNickname(Nickname.create(testSocialSignUpRequest.nickname()))).willReturn(true);
+
+        // when
+        ExistsValueException exception = org.junit.jupiter.api.Assertions.assertThrows(ExistsValueException.class,
+                () -> socialIdentityController.createNewMember(testSocialSignUpRequest, testGoogleTempTokenInfo));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(KernelErrorCode.EXISTS_NICKNAME);
+        verify(socialIdentityRepository, never()).saveSocialMember(any(), any(), any());
+    }
+
+    @Test
     @DisplayName("TempToken 정보가 주어졌을 때 연동 진행")
     void testLinkBasicSocialMember_givenTempTokenInfo_willReturnLoginResult() {
         AuthProvider linkedAuthProvider = AuthProvider.BASIC_KAKAO;
         TempTokenInfo tokenInfo = testKakaoTempTokenInfoWithBasicEmail;
         SocialMemberProfile memberProfile = testBasicKakaoSocialMemberProfile;
-        LoginResult loginResult = testBasicSocialLoginResult;
         given(socialIdentityMapper.toLinkedAuthProvider(tokenInfo.socialProvider())).willReturn(linkedAuthProvider);
         given(socialIdentityRepository.updateSocialLinkedMember(memberProfile.getSocialCredentials(),memberProfile.getEmail())).willReturn(memberProfile);
-        given(socialIdentityMapper.toLoginResult(memberProfile)).willReturn(loginResult);
+        given(socialIdentityMapper.toLoginResult(memberProfile)).willReturn(testBasicSocialLoginResult);
 
         // when
         LoginResult result = socialIdentityController.linkBasicSocialMember(tokenInfo);
