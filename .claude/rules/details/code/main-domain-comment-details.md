@@ -50,6 +50,9 @@ paths:
   to one hour.
 - `CommentRegisterRollbackEvent`, which makes `CommentEventListener` remove the marker on a rollback, is published
   before the reservation, because a reservation can fail after it sets the marker.
+- When the removal of the marker fails, `CommentCacheRedisRepository` stores the marker again with a lifetime of 5
+  seconds. A Redis failure that makes this storing fail too is not handled, so the marker then expires 5 seconds after
+  the reservation.
 
 ---
 

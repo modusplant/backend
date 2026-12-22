@@ -33,7 +33,8 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
     private static final List<String> ALL_COMMENT_FORMAT_LIST =
             List.of("comment:idempotency:*", "comment:sibling-order:*");
 
-    private static final Duration TTL = Duration.ofHours(1);
+    private static final Duration IDEMPOTENCY_TTL = Duration.ofSeconds(5);
+    private static final Duration SIBLING_ORDER_TTL = Duration.ofHours(1);
 
     @Override
     public Optional<CommentPath> reservePath(ParentPostId parentPostId,
@@ -45,7 +46,7 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         String idempotencyKey =
                 IDEMPOTENCY_KEY_FORMAT.formatted(postIdValue, pathValue, commentAuthorId.getValue());
 
-        Boolean reserveSucceeded = stringRedisTemplate.opsForValue().setIfAbsent(idempotencyKey, "", TTL);
+        Boolean reserveSucceeded = stringRedisTemplate.opsForValue().setIfAbsent(idempotencyKey, "", IDEMPOTENCY_TTL);
         if (reserveSucceeded == null) {
             throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
         }
@@ -66,7 +67,12 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
     public void removeIdempotencyMarker(ParentPostId parentPostId, CommentPath requestedPath, CommentAuthorId commentAuthorId) {
         String idempotencyKey = IDEMPOTENCY_KEY_FORMAT.formatted(
                 parentPostId.getValue(), requestedPath.getValue(), commentAuthorId.getValue());
-        stringRedisTemplate.delete(idempotencyKey);
+        try {
+            stringRedisTemplate.delete(idempotencyKey);
+        } catch (ConnectionFailedException e) {
+            stringRedisTemplate.opsForValue().set(idempotencyKey, "", IDEMPOTENCY_TTL);
+            throw e;
+        }
     }
 
     @Override
@@ -93,14 +99,14 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         if (!stringRedisTemplate.hasKey(counterKey)) {
             int maximumSiblingPathOrder = getMaximumSiblingPathOrderFromDB.getAsInt();
             stringRedisTemplate.opsForValue()
-                    .setIfAbsent(counterKey, String.valueOf(maximumSiblingPathOrder), TTL);
+                    .setIfAbsent(counterKey, String.valueOf(maximumSiblingPathOrder), SIBLING_ORDER_TTL);
         }
 
         Long nextPathOrder = stringRedisTemplate.opsForValue().increment(counterKey);
         if (nextPathOrder == null) {
             throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
         }
-        stringRedisTemplate.expire(counterKey, TTL); // 슬라이딩 TTL 갱신
+        stringRedisTemplate.expire(counterKey, SIBLING_ORDER_TTL); // 슬라이딩 TTL 갱신
 
         return nextPathOrder;
     }

@@ -31,10 +31,13 @@ Applies to the registration of a comment and the display of the comments of a po
   the requested path, so concurrent registrations of sibling comments never take the same path.
 - **Increasing order**: The sibling comment order assigned to a new comment is greater than that of every stored sibling
   comment.
-- **Duplicate request**: A registration whose post, requested path, and author equal those of a registration within the
-  last hour succeeds without saving a comment.
+- **Duplicate request**: A registration sent within 5 seconds of a registration with the same post, requested path, and
+  author succeeds without saving a comment. A duplicate request does not extend this period, so that a user can register
+  the comment again soon after a failure ends.
 - **Failed registration**: When a registration fails, the same request sent again is not treated as a duplicate
-  request.
+  request. As an exception, when the record of the failed registration cannot be removed, the same request is treated as
+  a duplicate request until 5 seconds pass after the failed registration. While a cache server failure continues, this
+  period can end earlier.
 
 ---
 
