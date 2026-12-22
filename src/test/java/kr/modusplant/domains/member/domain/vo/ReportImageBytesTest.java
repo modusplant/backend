@@ -1,5 +1,6 @@
 package kr.modusplant.domains.member.domain.vo;
 
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -9,11 +10,15 @@ import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_R
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportImageBytesTestUtils.testReportImageBytes1;
 import static kr.modusplant.domains.member.common.util.domain.vo.nullobject.EmptyReportImageBytesTestUtils.testEmptyReportImageBytes;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ReportImageBytesTest {
+    @SuppressWarnings("unused")
+    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
+
     @Test
     @DisplayName("create으로 회원 프로필 이미지 바이트 반환")
     void testCreate_givenValidValue_willReturnReportImageBytes() {

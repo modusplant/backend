@@ -34,6 +34,6 @@ class MemberJpaMapperImplTest implements MemberTestUtils, MemberEntityTestUtils 
     @Test
     @DisplayName("toMember로 회원 반환")
     void testToMember_givenValidMemberEntity_willReturnMember() {
-        assertThat(memberJpaMapper.toMember(createMemberBasicUserEntityWithUuid())).isEqualTo(createMember());
+        assertThat(memberJpaMapper.toMember(createMemberBasicUserEntityWithUuid())).isEqualTo(testMember);
     }
 }

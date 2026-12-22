@@ -1,11 +1,14 @@
 package kr.modusplant.infrastructure.semaphore;
 
+import kr.modusplant.shared.api.jdbc.ThrottledDataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -14,10 +17,7 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.*;
 
 @SuppressWarnings("unchecked")
 class SemaphoreUtilsTest {
@@ -129,6 +129,51 @@ class SemaphoreUtilsTest {
         // then
         verify(semaphore).release();
         verify(log).error(ERROR_MESSAGE, "first", "second", exception);
+    }
+
+    @Test
+    @DisplayName("작업이 동시에 여는 커넥션들로 같은 세마포어에서 활동 수행")
+    void testAcquireAndProcess_givenConcurrentConnections_willProcessActionWithSameSemaphore() throws Exception {
+        // given
+        DataSource dataSource = Mockito.mock(DataSource.class);
+        given(dataSource.getConnection()).willAnswer(invocation -> Mockito.mock(Connection.class));
+        ThrottledDataSource throttledDataSource = new ThrottledDataSource(dataSource, 1);
+        given(semaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+        given(supplier.get()).willAnswer(invocation -> {
+            try (Connection ignoredFirst = throttledDataSource.getConnection();
+                 Connection ignoredSecond = throttledDataSource.getConnection()) {
+                return "result";
+            }
+        });
+
+        // when
+        Optional<String> result = acquireAndProcessSupplier();
+
+        // then
+        assertThat(result).contains("result");
+        verify(semaphore, times(2)).tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        verify(semaphore, times(2)).release();
+    }
+
+    @Test
+    @DisplayName("작업 예외 이후의 커넥션으로 세마포어 활동 미수행")
+    void testAcquireAndProcess_givenConnectionAfterTaskException_willNotProcessActionWithSemaphore() throws Exception {
+        // given
+        DataSource dataSource = Mockito.mock(DataSource.class);
+        given(dataSource.getConnection()).willAnswer(invocation -> Mockito.mock(Connection.class));
+        ThrottledDataSource throttledDataSource = new ThrottledDataSource(dataSource, 2);
+        given(semaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+        given(supplier.get()).willThrow(new RuntimeException("Fail"));
+
+        // when
+        acquireAndProcessSupplier();
+
+        // then
+        try (Connection ignoredFirst = throttledDataSource.getConnection();
+             Connection ignoredSecond = throttledDataSource.getConnection()) {
+            verify(semaphore, times(1)).tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        }
+        verify(semaphore, times(1)).release();
     }
 
     private Optional<String> acquireAndProcessSupplier() {

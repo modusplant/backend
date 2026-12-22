@@ -37,7 +37,8 @@ public class RedisHelper {
     }
 
     public <T> Optional<T> getObject(String key, Class<T> clazz) {
-        return Optional.ofNullable(clazz.cast(redisTemplate.opsForValue().get(key)));
+        return Optional.ofNullable(clazz.cast(
+                redisTemplate.opsForValue().get(key)));
     }
 
     /** ===== [공통] ===== */

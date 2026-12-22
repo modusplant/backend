@@ -3,9 +3,10 @@ package kr.modusplant.shared.constant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.regex.Matcher;
+
 import static kr.modusplant.shared.constant.Regex.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class RegexTest {
 
@@ -104,6 +105,60 @@ class RegexTest {
     }
 
     @Test
+    @DisplayName("유효한 트레이스 ID 문자열로 참 반환")
+    void testPatternTraceId_givenValidTraceIdString_willReturnTrue() {
+        assertTrue(PATTERN_TRACE_ID.matcher("4bf92f3577b34da6a3ce929d0e0e4736").matches());
+        assertTrue(PATTERN_TRACE_ID.matcher("0".repeat(32)).matches());
+    }
+
+    @Test
+    @DisplayName("유효하지 않은 트레이스 ID 문자열로 거짓 반환")
+    void testPatternTraceId_givenInvalidTraceIdString_willReturnFalse() {
+        // 31자리 이하
+        assertFalse(PATTERN_TRACE_ID.matcher("4bf92f3577b34da6a3ce929d0e0e473").matches());
+        // 33자리 이상
+        assertFalse(PATTERN_TRACE_ID.matcher("4bf92f3577b34da6a3ce929d0e0e47360").matches());
+        // 대문자 포함
+        assertFalse(PATTERN_TRACE_ID.matcher("4BF92F3577B34DA6A3CE929D0E0E4736").matches());
+        // 하이픈이 포함된 UUID 형식
+        assertFalse(PATTERN_TRACE_ID.matcher("4bf92f35-77b3-4da6-a3ce-929d0e0e4736").matches());
+    }
+
+    @Test
+    @DisplayName("traceId 필드가 있는 로그 문자열에서 트레이스 ID 추출")
+    void testPatternTraceIdLogField_givenLogWithTraceIdField_willExtractTraceId() {
+        Matcher matcher = PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] traceId=4bf92f3577b34da6a3ce929d0e0e4736 | method=GET");
+
+        assertTrue(matcher.find());
+        assertEquals("4bf92f3577b34da6a3ce929d0e0e4736", matcher.group(1));
+
+        // 값 바로 뒤에 쉼표가 오는 로그
+        Matcher commaMatcher = PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST ERROR] traceId=4bf92f3577b34da6a3ce929d0e0e4736, method=GET");
+
+        assertTrue(commaMatcher.find());
+        assertEquals("4bf92f3577b34da6a3ce929d0e0e4736", commaMatcher.group(1));
+    }
+
+    @Test
+    @DisplayName("traceId 필드가 없는 로그 문자열에서 거짓 반환")
+    void testPatternTraceIdLogField_givenLogWithoutTraceIdField_willReturnFalse() {
+        assertFalse(PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] method=GET | uri=/api").find());
+        // 값 없이 필드명만 존재
+        assertFalse(PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] traceId= | method=GET").find());
+    }
+
+    @Test
+    @DisplayName("traceId 필드의 값이 트레이스 ID가 아닌 로그 문자열에서 거짓 반환")
+    void testPatternTraceIdLogField_givenLogWithInvalidTraceId_willReturnFalse() {
+        // 트레이스 ID가 없을 때 기록되는 값
+        assertFalse(PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] traceId=N/A | method=GET").find());
+        // 33자리 이상
+        assertFalse(PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] traceId=4bf92f3577b34da6a3ce929d0e0e47360 | method=GET").find());
+        // 하이픈이 포함된 UUID 형식
+        assertFalse(PATTERN_TRACE_ID_LOG_FIELD.matcher("[REST API] traceId=4bf92f35-77b3-4da6-a3ce-929d0e0e4736 | method=GET").find());
+    }
+
+    @Test
     @DisplayName("유효한 검증 코드 문자열로 참 반환")
     void testPatternVerifyCode_givenValidVerifyCodeString_willReturnTrue() {
         assertTrue(PATTERN_VERIFY_CODE.matcher("12cA56").matches());
@@ -145,5 +200,19 @@ class RegexTest {
         // Major, Minor, Patch에 숫자가 아닌 문자 포함
         assertFalse(PATTERN_VERSION.matcher("v1.a.4").matches());
         assertFalse(PATTERN_VERSION.matcher("v1.5.4!").matches());
+        // 점 이외의 구분자 사용
+        assertFalse(PATTERN_VERSION.matcher("v1-5-4").matches());
+        assertFalse(PATTERN_VERSION.matcher("v12345").matches());
+    }
+
+    @Test
+    @DisplayName("유효한 버전 문자열에서 Major, Minor, Patch 추출")
+    void testPatternVersion_givenValidVersionString_willExtractMajorMinorPatch() {
+        Matcher matcher = PATTERN_VERSION.matcher("v148.21.14");
+
+        assertTrue(matcher.matches());
+        assertEquals("148", matcher.group(1));
+        assertEquals("21", matcher.group(2));
+        assertEquals("14", matcher.group(3));
     }
 }

@@ -37,20 +37,24 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
 
     @SuppressWarnings({"UnreachableCode"})
     public Long read(PostId postId) {
-        String result = stringRedisTemplate.opsForValue().get(generatedKey(postId.getValue()));
+        String key = generatedKey(postId.getValue());
+        String result = stringRedisTemplate.opsForValue().get(key);
         return result == null ? null : Long.parseLong(result);
     }
 
     public Long increaseIfPresent(PostId postId) {
-        return stringRedisTemplate.execute(INCREASE_IF_PRESENT_SCRIPT, List.of(generatedKey(postId.getValue())));
+        String key = generatedKey(postId.getValue());
+        return stringRedisTemplate.execute(INCREASE_IF_PRESENT_SCRIPT, List.of(key));
     }
 
     public Long increaseFromBase(PostId postId, Long baseViewCount) {
-        return stringRedisTemplate.execute(INCREASE_FROM_BASE_SCRIPT, List.of(generatedKey(postId.getValue())), String.valueOf(baseViewCount));
+        String key = generatedKey(postId.getValue());
+        return stringRedisTemplate.execute(INCREASE_FROM_BASE_SCRIPT, List.of(key), String.valueOf(baseViewCount));
     }
 
     public void writeIfAbsent(PostId postId, Long viewCount) {
-        stringRedisTemplate.opsForValue().setIfAbsent(generatedKey(postId.getValue()), String.valueOf(viewCount));
+        String key = generatedKey(postId.getValue());
+        stringRedisTemplate.opsForValue().setIfAbsent(key, String.valueOf(viewCount));
     }
 
     public Map<String, Long> findAll() {

@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 class ThrottledConnectionTest {
     private final Connection connection = Mockito.mock(Connection.class);
     private final Semaphore semaphore = Mockito.mock(Semaphore.class);
-    private final ThrottledConnection throttledConnection = new ThrottledConnection(connection, semaphore);
+    private final ThrottledConnection throttledConnection = new ThrottledConnection(connection, semaphore::release);
 
     @Test
     @DisplayName("인자 없이 Statement 반환")

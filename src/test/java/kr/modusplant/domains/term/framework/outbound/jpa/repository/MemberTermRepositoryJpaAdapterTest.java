@@ -44,7 +44,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.save(any())).willReturn(savedEntity);
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.save(createSiteMemberTerm())).isEqualTo(createSiteMemberTerm());
+        assertThat(siteMemberTermRepositoryJpaAdapter.save(testSiteMemberTerm)).isEqualTo(testSiteMemberTerm);
     }
 
     @Test
@@ -61,10 +61,10 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.getReferenceById(MEMBER_BASIC_USER_UUID)).willReturn(existingEntity);
 
         // when
-        SiteMemberTerm result = siteMemberTermRepositoryJpaAdapter.save(createSiteMemberTerm());
+        SiteMemberTerm result = siteMemberTermRepositoryJpaAdapter.save(testSiteMemberTerm);
 
         // then
-        assertThat(result).isEqualTo(createSiteMemberTerm());
+        assertThat(result).isEqualTo(testSiteMemberTerm);
     }
 
     @Test
@@ -79,7 +79,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.findById(MEMBER_BASIC_USER_UUID)).willReturn(Optional.of(entity));
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.of(createSiteMemberTerm()));
+        assertThat(siteMemberTermRepositoryJpaAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.of(testSiteMemberTerm));
     }
 
     @Test
@@ -104,7 +104,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.findAll()).willReturn(List.of(entity));
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.findAll()).containsExactly(createSiteMemberTerm());
+        assertThat(siteMemberTermRepositoryJpaAdapter.findAll()).containsExactly(testSiteMemberTerm);
     }
 
     @Test

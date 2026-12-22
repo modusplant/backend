@@ -39,7 +39,7 @@ class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
         void testRegister_givenValidRequest_willReturnResponse() {
             // given
             given(siteMemberTermRepository.isIdExist(any())).willReturn(false);
-            given(siteMemberTermRepository.save(any())).willReturn(createSiteMemberTerm());
+            given(siteMemberTermRepository.save(any())).willReturn(testSiteMemberTerm);
 
             // when & then
             assertThat(siteMemberTermController.register(testSiteMemberTermCreateRequest)).isEqualTo(testSiteMemberTermResponse);
@@ -67,8 +67,8 @@ class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
         @DisplayName("존재하는 회원 약관으로 응답 반환")
         void testUpdate_givenValidRequest_willReturnResponse() {
             // given
-            given(siteMemberTermRepository.findById(any())).willReturn(Optional.of(createSiteMemberTerm()));
-            given(siteMemberTermRepository.save(any())).willReturn(createSiteMemberTerm());
+            given(siteMemberTermRepository.findById(any())).willReturn(Optional.of(testSiteMemberTerm));
+            given(siteMemberTermRepository.save(any())).willReturn(testSiteMemberTerm);
 
             // when & then
             assertThat(siteMemberTermController.update(testSiteMemberTermUpdateRequest)).isEqualTo(testSiteMemberTermResponse);
@@ -109,7 +109,7 @@ class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
         @DisplayName("유효한 ID로 응답 반환")
         void testGetSiteMemberTerm_givenValidId_willReturnResponse() {
             // given
-            given(siteMemberTermRepository.findById(any())).willReturn(Optional.of(createSiteMemberTerm()));
+            given(siteMemberTermRepository.findById(any())).willReturn(Optional.of(testSiteMemberTerm));
 
             // when & then
             assertThat(siteMemberTermController.getSiteMemberTerm(testSiteMemberTermId)).isEqualTo(testSiteMemberTermResponse);
@@ -134,7 +134,7 @@ class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
     @DisplayName("사이트 회원 약관이 존재할 때 응답 목록 반환")
     void testGetSiteMemberTermList_givenTermsExist_willReturnResponseList() {
         // given
-        given(siteMemberTermRepository.findAll()).willReturn(List.of(createSiteMemberTerm()));
+        given(siteMemberTermRepository.findAll()).willReturn(List.of(testSiteMemberTerm));
 
         // when & then
         assertThat(siteMemberTermController.getSiteMemberTermList()).containsExactly(testSiteMemberTermResponse);

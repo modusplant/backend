@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.post.common.constant.PostConstant.*;
+import static kr.modusplant.shared.constant.Regex.PATTERN_ULID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostIdTest implements PostTestUtils {
@@ -31,7 +32,7 @@ class PostIdTest implements PostTestUtils {
             assertNotNull(postId);
             assertNotNull(postId.getValue());
             assertEquals(26, postId.getValue().length());
-            assertTrue(postId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
+            assertTrue(PATTERN_ULID.matcher(postId.getValue()).matches());
         }
     }
 
@@ -44,7 +45,7 @@ class PostIdTest implements PostTestUtils {
         void testCreate_givenUlid_willReturnPostId() {
             assertFalse(StringUtils.isBlank(testPostId.getValue()));
             assertFalse(testPostId.getValue().length() != 26);
-            assertTrue(testPostId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
+            assertTrue(PATTERN_ULID.matcher(testPostId.getValue()).matches());
             assertNotNull(testPostId);
             assertEquals(TEST_POST_ULID, testPostId.getValue());
         }

@@ -3,6 +3,7 @@ package kr.modusplant.domains.comment.adapter.controller;
 import kr.modusplant.domains.comment.adapter.helper.CommentValidationHelper;
 import kr.modusplant.domains.comment.domain.aggregate.Comment;
 import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
+import kr.modusplant.domains.comment.domain.event.CommentRegisterRollbackEvent;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyReplyToCommentPath;
@@ -17,8 +18,8 @@ import kr.modusplant.domains.comment.usecase.response.CommentCursorPageResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +47,7 @@ public class CommentController {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
-    public List<CommentOfPostResponse> gatherByPost_V1(String postUlid, UUID authorId) {
+    public List<CommentOfPostResponse> gatherByPost_v1(String postUlid, UUID authorId) {
         commentValidationHelper.validateIfParentPostExists(ParentPostId.create(postUlid));
 
         return queryRepository.findByPost(ParentPostId.create(postUlid), CommentViewerId.create(authorId))
@@ -55,7 +56,7 @@ public class CommentController {
     }
 
     @Transactional(readOnly = true)
-    public CommentCursorPageResponse gatherByPost_V2(String postUlid, String lastPath, Integer size, UUID authorId) {
+    public CommentCursorPageResponse gatherByPost_v2(String postUlid, String lastPath, Integer size, UUID authorId) {
         ParentPostId parentPostId = ParentPostId.create(postUlid);
         CommentPageSize pageSize = CommentPageSize.create(size);
         CommentViewerId commentViewerId = CommentViewerId.create(authorId);
@@ -107,11 +108,14 @@ public class CommentController {
         if (!(replyToPath instanceof EmptyReplyToCommentPath)) {
             validateIfReplyToCommentPathIsValid(parentPostId, path, replyToPath);
         }
-        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
-        String maskedContent = contentInspectionResult.maskedText();
+        ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
+        String maskedContent = contentInspectionAndMaskingResult.maskedText();
 
+        // 경로 예약은 멱등성 마커를 남긴 뒤에도 실패할 수 있으므로, 롤백 이벤트를 예약보다 먼저 발행한다.
+        applicationEventPublisher.publishEvent(
+                CommentRegisterRollbackEvent.create(authorId, request.postId(), request.path()));
         // 멱등성 검증 후, 같은 부모 아래의 다음 형제 경로 순서 값을 Redis에서 예약받는다.
-        // DB 하한값 조회(findMaximumSiblingPathOrder)는 Redis 예약 키가 전혀 없을 때만 실행되도록 지연 전달한다.
         Optional<CommentPath> optionalReservedPath =
                 cacheRepository.reservePath(parentPostId, path, commentAuthorId,
                         () -> queryRepository.findMaximumSiblingPathOrder(parentPostId, path));
@@ -127,10 +131,10 @@ public class CommentController {
         applicationEventPublisher.publishEvent(
                 CommentRegisterEvent.create(authorId, request.postId(), reservedPath.getValue(), maskedContent)
         );
-        if (!contentInspectionResult.matches().isEmpty()) {
+        if (!contentInspectionAndMaskingResult.matches().isEmpty()) {
             applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                    request.postId(), reservedPath.getValue(), List.of(contentInspectionResult.matches()),
-                    contentInspectionResult.isMaskCharacterPresent()));
+                    request.postId(), reservedPath.getValue(), List.of(contentInspectionAndMaskingResult.matches()),
+                    contentInspectionAndMaskingResult.isMaskCharacterPresent()));
         }
     }
 
@@ -139,13 +143,15 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
-        ProhibitedWordInspectionResult contentInspectionResult = prohibitedWordHolder.inspectProhibitedWord(request.content());
+        ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
+                prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
 
-        commandRepository.updateContent(parentPostId, path, CommentContent.create(contentInspectionResult.maskedText()));
+        commandRepository.updateContent(parentPostId, path,
+                CommentContent.create(contentInspectionAndMaskingResult.maskedText()));
 
         applicationEventPublisher.publishEvent(CommentProhibitedWordMatchInspectedEvent.create(
-                request.postId(), request.path(), List.of(contentInspectionResult.matches()),
-                contentInspectionResult.isMaskCharacterPresent()));
+                request.postId(), request.path(), List.of(contentInspectionAndMaskingResult.matches()),
+                contentInspectionAndMaskingResult.isMaskCharacterPresent()));
     }
 
     public void delete(String postUlid, String commentPath, UUID authorId) {
@@ -154,7 +160,7 @@ public class CommentController {
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostIdVo, commentPathVO, commentAuthorId);
 
-        commandRepository.deleteComment(ParentPostId.create(postUlid), CommentPath.create(commentPath));
+        commandRepository.deleteCommentByAuthor(ParentPostId.create(postUlid), CommentPath.create(commentPath));
     }
 
     private void validateIfParentCommentExists(ParentPostId parentPostId, CommentPath path) {

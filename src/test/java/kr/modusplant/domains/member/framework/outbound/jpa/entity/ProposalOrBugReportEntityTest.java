@@ -1,16 +1,20 @@
 package kr.modusplant.domains.member.framework.outbound.jpa.entity;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.ProposalBugReportEntityTestUtils;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_ULID;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ProposalOrBugReportEntityTest implements ProposalBugReportEntityTestUtils {
+    @SuppressWarnings("unused")
+    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private ProposalOrBugReportEntity testProposalOrBugReportEntity;
 
     @BeforeEach
@@ -23,7 +27,7 @@ class ProposalOrBugReportEntityTest implements ProposalBugReportEntityTestUtils 
     @Test
     @DisplayName("getETagSource를 통해 ETag 소스 반환")
     void testGetETagSource_givenNothing_willReturnETagSource() {
-        assertEquals(testProposalOrBugReportEntity.getETagSource(), TEST_REPORT_ULID + "-" + null);
+        assertEquals(TEST_REPORT_ULID + "-" + null, testProposalOrBugReportEntity.getETagSource());
     }
 
     @Test
@@ -37,7 +41,7 @@ class ProposalOrBugReportEntityTest implements ProposalBugReportEntityTestUtils 
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(testProposalOrBugReportEntity, testMemberId);
+        assertNotEquals(testMemberId, testProposalOrBugReportEntity);
     }
 
     @Test

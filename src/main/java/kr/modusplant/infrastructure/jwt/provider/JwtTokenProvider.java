@@ -2,11 +2,11 @@ package kr.modusplant.infrastructure.jwt.provider;
 
 import io.jsonwebtoken.*;
 import jakarta.annotation.PostConstruct;
-import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
-import kr.modusplant.infrastructure.jwt.enums.TokenScope;
+import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyCreationException;
 import kr.modusplant.infrastructure.jwt.exception.TokenKeyStorageException;
+import kr.modusplant.infrastructure.jwt.model.UploadTokenClaims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.asn1.x500.X500Name;
@@ -154,6 +154,7 @@ public class JwtTokenProvider {
         Date exp = new Date(iat.getTime() + accessDuration);
 
         return Jwts.builder()
+                .header().type(JwtTokenType.ACCESS.getValue()).and()
                 .claims(privateClaims)
                 .issuer(iss)
                 .subject(String.valueOf(uuid))
@@ -171,6 +172,7 @@ public class JwtTokenProvider {
         Date exp = new Date(iat.getTime() + refreshDuration);
 
         return Jwts.builder()
+                .header().type(JwtTokenType.REFRESH.getValue()).and()
                 .issuer(iss)
                 .subject(String.valueOf(uuid))
                 .audience().add(aud).and()
@@ -181,11 +183,12 @@ public class JwtTokenProvider {
     }
 
     // 공통 Token 생성
-    public String generateToken(String subject, Map<String, String> privateClaims, long durationMs) {
+    public String generateToken(JwtTokenType tokenType, String subject, Map<String, String> privateClaims, long durationMs) {
         Date now = new Date();
         Date iat = new Date(now.getTime());
         Date exp = new Date(iat.getTime() + durationMs);
         return Jwts.builder()
+                .header().type(tokenType.getValue()).and()
                 .claims(privateClaims)
                 .issuer(iss)
                 .subject(subject)
@@ -197,9 +200,9 @@ public class JwtTokenProvider {
     }
 
     // 토큰 검증하기
-    public boolean validateToken(String token) {
+    public boolean validateToken(String token, JwtTokenType expectedType) {
         try {
-            jwtParser.parseSignedClaims(token);
+            parseSignedClaims(token, expectedType);
             return true;
         } catch (ExpiredJwtException e) {
             return false;
@@ -209,33 +212,37 @@ public class JwtTokenProvider {
     }
 
     // 토큰에서 정보 가져오기
-    public Claims getClaimsFromToken(String token) {
+    public Claims getClaimsFromToken(String token, JwtTokenType expectedType) {
         try {
-            return jwtParser.parseSignedClaims(token).getPayload();
+            return parseSignedClaims(token, expectedType).getPayload();
         } catch (JwtException e) {
             throw new InvalidTokenException();
         }
     }
 
-    public UUID getMemberUuidFromToken(String token) {
-        return UUID.fromString(getClaimsFromToken(token).getSubject());
+    public UUID getMemberUuidFromToken(String token, JwtTokenType expectedType) {
+        return UUID.fromString(getClaimsFromToken(token, expectedType).getSubject());
     }
 
-    public Date getIssuedAtFromToken(String token) {
-        return getClaimsFromToken(token).getIssuedAt();
+    public Date getIssuedAtFromToken(String token, JwtTokenType expectedType) {
+        return getClaimsFromToken(token, expectedType).getIssuedAt();
     }
 
-    public Date getExpirationFromToken(String token) {
-        return getClaimsFromToken(token).getExpiration();
+    public Date getExpirationFromToken(String token, JwtTokenType expectedType) {
+        return getClaimsFromToken(token, expectedType).getExpiration();
+    }
+
+    private Jws<Claims> parseSignedClaims(String token, JwtTokenType expectedType) {
+        Jws<Claims> jws = jwtParser.parseSignedClaims(token);
+        if (!expectedType.getValue().equals(jws.getHeader().getType())) {
+            throw new InvalidTokenException();
+        }
+        return jws;
     }
 
     // uploadToken 검증 및 클레임 추출
     public UploadTokenClaims getUploadTokenClaims(String token) {
-        Claims claims = getClaimsFromToken(token);
-        String scope = claims.get("scope", String.class);
-        if (!TokenScope.UPLOAD_RECORD.getValue().equals(scope)) {
-            throw new InvalidTokenException();
-        }
+        Claims claims = getClaimsFromToken(token, JwtTokenType.UPLOAD_RECORD);
         return new UploadTokenClaims(
                 claims.getSubject(),
                 UUID.fromString(claims.get("memberId", String.class)),

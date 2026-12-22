@@ -16,6 +16,7 @@ import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMappe
 import kr.modusplant.domains.member.usecase.port.repository.*;
 import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.response.*;
+import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
@@ -37,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -257,13 +257,18 @@ public class MemberController {
         List<String> contentTypes = record.contentTypes();
         validateBeforePrepareProposalOrBugReportImage(memberId, filenames, contentTypes);
 
+        List<ProposalOrBugReportImageFileName> proposalOrBugReportImageFileNames = filenames.stream()
+                .map(ProposalOrBugReportImageFileName::create)
+                .toList();
+        if (proposalOrBugReportImageFileNames.stream().distinct().count() != proposalOrBugReportImageFileNames.size()) {
+            throw new InvalidValueException(DUPLICATED_REPORT_IMAGE_FILE_NAME, "filenames");
+        }
+
         ReportId reportId = ReportId.generate();
         List<ProposalOrBugReportPrepareResponse.ProposalOrBugReportImagePrepareResponse> imagePrepareResponse = new ArrayList<>();
-        for (int i = 0; i < filenames.size(); i++) {
-            ProposalOrBugReportImageFileName proposalOrBugReportImageFileName =
-                    ProposalOrBugReportImageFileName.create(filenames.get(i));
+        for (int i = 0; i < proposalOrBugReportImageFileNames.size(); i++) {
             ReportImagePath reportImagePath =
-                    ReportImagePath.create(memberId, reportId, proposalOrBugReportImageFileName);
+                    ReportImagePath.create(memberId, reportId, proposalOrBugReportImageFileNames.get(i));
             imagePrepareResponse.add(
                     proposalOrBugReportMapper.toProposalOrBugReportImagePrepareResponse(
                             reportImagePath,
@@ -325,13 +330,15 @@ public class MemberController {
         String accessToken = record.accessToken();
         String authCode = record.authCode();
         String authProvider = record.authProvider();
-        MemberId memberId = MemberId.fromUuid(jwtTokenProvider.getMemberUuidFromToken(accessToken));
+        MemberId memberId = MemberId.fromUuid(jwtTokenProvider.getMemberUuidFromToken(accessToken, JwtTokenType.ACCESS));
         validateBeforeWithdraw(memberId, authCode, authProvider);
 
         String socialAccessToken = null;
         if (!StringUtils.isBlank(authCode) && !StringUtils.isBlank(authProvider)) {
             memberSocialTranslator.validateIfSocialAccountDeletable(authProvider, memberId.getValue());
             socialAccessToken = memberSocialTranslator.getSocialAccessToken(authCode, authProvider);
+        } else {
+            memberSocialTranslator.validateIfSocialAccountAbsent(memberId.getValue());
         }
         memberRepository.withdraw(memberId, record.reason(), MemberWithdrawOpinion.create(record.opinion()));
 
@@ -380,6 +387,9 @@ public class MemberController {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectPostId", activitySubjectPostId.getValue());
         }
+        if (!activitySubjectCommentId.getActivitySubjectCommentPath().isRootPath()) {
+            throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
+        }
         if (activitySubjectCommentRepository.isWrittenByMember(memberId, activitySubjectCommentId)) {
             throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
         }
@@ -412,8 +422,6 @@ public class MemberController {
             throw new InvalidValueException(MISMATCHED_REPORT_IMAGE_SIZE, List.of("filenames", "contentTypes"));
         } else if (filenames.size() > 3) {
             throw new InvalidValueException(PROPOSAL_OR_BUG_REPORT_IMAGE_NUMBER_OUT_OF_RANGE, "filenames");
-        } else if (filenames.size() != new HashSet<>(filenames).size()) {
-            throw new InvalidValueException(DUPLICATED_REPORT_IMAGE_FILE_NAME, "filenames");
         }
     }
 
@@ -421,6 +429,9 @@ public class MemberController {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
+            throw new NotAccessibleException(
+                    NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE, "activitySubjectPostId", activitySubjectPostId.getValue());
+        } else if (activitySubjectPostRepository.isWrittenByMember(memberId, activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE, "activitySubjectPostId", activitySubjectPostId.getValue());
         } else if (reportRepository.isMemberAbusePost(memberId, activitySubjectPostId)) {
@@ -432,7 +443,11 @@ public class MemberController {
     private void validateBeforeReportCommentAbuse(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
-        if (reportRepository.isMemberAbuseComment(memberId, activitySubjectCommentId)) {
+        if (activitySubjectCommentRepository.isWrittenByMember(memberId, activitySubjectCommentId)) {
+            throw new NotAccessibleException(
+                    NOT_ACCESSIBLE_COMMENT_REPORT_FOR_ABUSE,
+                    "activitySubjectCommentPath", activitySubjectCommentId.getActivitySubjectCommentPath().getValue());
+        } else if (reportRepository.isMemberAbuseComment(memberId, activitySubjectCommentId)) {
             throw new ExistsEntityException(EXISTS_COMMENT_ABUSE_REPORT, "commentAbuseReport");
         }
     }

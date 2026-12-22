@@ -2,17 +2,16 @@ package kr.modusplant.shared.api.jdbc;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.concurrent.Semaphore;
 
 public class ThrottledConnection implements Connection {
 
     private final Connection delegatedConnection;
-    private final Semaphore semaphore;
+    private final Runnable permitRelease;
     private boolean closed = false;
 
-    public ThrottledConnection(Connection delegatedConnection, Semaphore semaphore) {
+    public ThrottledConnection(Connection delegatedConnection, Runnable permitRelease) {
         this.delegatedConnection = delegatedConnection;
-        this.semaphore = semaphore;
+        this.permitRelease = permitRelease;
     }
 
     @Override
@@ -21,7 +20,7 @@ public class ThrottledConnection implements Connection {
             try {
                 delegatedConnection.close();
             } finally {
-                semaphore.release();
+                permitRelease.run();
                 closed = true;
             }
         }

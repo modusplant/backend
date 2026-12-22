@@ -69,7 +69,7 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(createMemberBasicUserEntityWithUuid()));
 
         // when & then
-        assertThat(memberRepositoryAdapter.getById(testMemberId)).isEqualTo(createMember());
+        assertThat(memberRepositoryAdapter.getById(testMemberId)).isEqualTo(testMember);
     }
 
     @Test
@@ -127,7 +127,7 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         given(memberJpaRepository.findByNickname(any())).willReturn(Optional.of(createMemberBasicUserEntityWithUuid()));
 
         // when & then
-        assertThat(memberRepositoryAdapter.getByNickname(testNormalUserNickname)).isEqualTo(Optional.of(createMember()));
+        assertThat(memberRepositoryAdapter.getByNickname(testNormalUserNickname)).isEqualTo(Optional.of(testMember));
     }
 
     @Test

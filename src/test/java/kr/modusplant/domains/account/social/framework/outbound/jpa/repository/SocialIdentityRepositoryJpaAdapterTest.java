@@ -16,6 +16,7 @@ import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberProf
 import kr.modusplant.domains.term.common.util.framework.outbound.jpa.entity.MemberTermEntityTestUtils;
 import kr.modusplant.domains.term.framework.outbound.jpa.entity.MemberTermEntity;
 import kr.modusplant.domains.term.framework.outbound.jpa.repository.MemberTermJpaRepository;
+import kr.modusplant.shared.kernel.Nickname;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -80,6 +81,21 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
 
         // then
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("이미 존재하는 닉네임 확인 시 true 반환")
+    void testExistsByNickname_givenExistingNickname_willReturnTrue() {
+        // given
+        Nickname nickname = testBasicSocialMemberProfile.getNickname();
+        given(memberJpaRepository.existsByNickname(nickname.getValue())).willReturn(true);
+
+        // when
+        boolean result = socialIdentityRepositoryJpaAdapter.existsByNickname(nickname);
+
+        // then
+        assertThat(result).isTrue();
+        verify(memberJpaRepository).existsByNickname(nickname.getValue());
     }
 
     @Test

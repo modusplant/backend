@@ -25,7 +25,7 @@ public enum SocialIdentityErrorCode implements ErrorCode {
     ALREADY_LINKED(HttpStatus.CONFLICT.value(), "already_linked","이미 소셜 연동된 계정입니다"),
     NOT_LINKED(HttpStatus.CONFLICT.value(), "not_linked", "소셜 계정이 연동되어 있지 않습니다"),
     SOCIAL_WITHDRAWAL_REQUIRED(HttpStatus.BAD_REQUEST.value(), "social_withdrawal_required", "소셜 계정 탈퇴가 필요합니다"),
-    SOCIAL_LINKAGE_REQUIRED(HttpStatus.BAD_REQUEST.value(), "social_linkage_required", "소셜 연동 해제가 필요합니다"),
+    SOCIAL_UNLINKING_REQUIRED(HttpStatus.BAD_REQUEST.value(), "social_unlinking_required", "소셜 연동 해제가 필요합니다"),
     EMAIL_MISMATCH(HttpStatus.CONFLICT.value(), "email_mismatch", "소셜 계정 이메일과 현재 이메일이 일치하지 않습니다"),
     PROVIDER_MISMATCH(HttpStatus.CONFLICT.value(), "provider_mismatch", "소셜 계정의 제공자가 실제 연동된 계정과 일치하지 않습니다"),
     NORMAL_USER_CANNOT_WITHDRAW(HttpStatus.CONFLICT.value(), "normal_user_cannot_withdraw", "일반 회원은 소셜 계정을 탈퇴할 수 없습니다"),

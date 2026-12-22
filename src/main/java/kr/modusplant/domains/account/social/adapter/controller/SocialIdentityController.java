@@ -15,9 +15,11 @@ import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
+import kr.modusplant.shared.exception.ExistsValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
+import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import kr.modusplant.shared.kernel.validator.NicknameValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -91,6 +93,9 @@ public class SocialIdentityController {
         }
         Nickname nickname = Nickname.create(signUpRequest.nickname());
         nicknameValidator.validate(nickname);
+        if (socialIdentityRepository.existsByNickname(nickname)) {
+            throw new ExistsValueException(KernelErrorCode.EXISTS_NICKNAME, "nickname");
+        }
         SocialMemberProfile memberProfile = SocialMemberProfile.createNewMember(
                 SocialCredentials.create(socialIdentityMapper.toSocialAuthProvider(tempTokenInfo.socialProvider()), tempTokenInfo.providerId()),
                 Email.create(tempTokenInfo.email()),

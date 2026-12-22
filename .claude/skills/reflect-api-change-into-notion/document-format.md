@@ -1,6 +1,6 @@
 # Notion API Document Format
 
-This file defines the single canonical structure every page in the 6 target Notion API-specification databases must
+This file defines the single canonical structure every page in the target Notion API-specification databases must
 follow.
 
 Section and column names below are literal strings that must appear verbatim in Notion.

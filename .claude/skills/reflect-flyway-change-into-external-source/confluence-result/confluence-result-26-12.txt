@@ -6,3 +6,6 @@
 2026-12-15T23:40:43+09:00	CommentAbuseReportDashboardEntity.java	admin-activity
 2026-12-16T18:56:41+09:00	V7.5.12__Rename_detected_at_to_analyzed_at_in_auto_abuse_report_tables.sql	post
 2026-12-16T18:56:41+09:00	V7.5.12__Rename_detected_at_to_analyzed_at_in_auto_abuse_report_tables.sql	user-activity
+2026-12-17T18:37:12+09:00	V7.5.13__Alter_content_length_of_comm_comment.sql	user-activity
+2026-12-17T18:37:12+09:00	V8.0.0__Add_is_deleted_by_author_column_to_comment.sql	user-activity
+2026-12-17T18:37:12+09:00	CommentEntity.java	user-activity

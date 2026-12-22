@@ -39,11 +39,12 @@ class PostFileTypeTest {
             "jpg, IMAGE",
             "png, IMAGE",
             "heif, IMAGE",
-            "gif, IMAGE",
+            "heic, IMAGE",
+            "gif, UNKNOWN",
             "mp4, VIDEO",
             "mov, VIDEO",
-            "wmv, VIDEO",
-            "avi, VIDEO"
+            "wmv, UNKNOWN",
+            "avi, UNKNOWN"
     })
     @DisplayName("확장자로 FileType을 반환한다 (대소문자 무관)")
     void testFromExtension_givenExtension_willReturnFileType(String extension, PostFileType expected) {

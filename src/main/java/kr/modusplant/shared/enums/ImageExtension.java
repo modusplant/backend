@@ -13,7 +13,6 @@ public enum ImageExtension {
     JPEG("jpeg"),
     JPG("jpg"),
     PNG("png"),
-    GIF("gif"),
     HEIF("heif"),
     HEIC("heic");
 

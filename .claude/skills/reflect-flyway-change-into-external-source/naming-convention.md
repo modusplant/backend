@@ -25,10 +25,11 @@ Access the glossary through the scripts below, each run from the project root as
 | `draft_glossary_label.py column <table> <column>...` | `FOUND` as above, or `DRAFT<TAB><table><TAB><column><TAB><candidate><TAB>pattern=<pattern><TAB>unresolved=<fragments>` |
 | `add_glossary_label.py table <table> <label>` | `ADDED<TAB>...`, or `EXISTS<TAB>...` with the current label (never overwrites) |
 | `add_glossary_label.py column <column> <table or -> <label>` | Same as `add_glossary_label.py table`; `-` registers a label for every table |
+| `move_glossary_label.py <old-table> <new-table>` | Moves the table label and the table-specific column labels of `<old-table>` to `<new-table>`: `MOVED<TAB><old-table><TAB><new-table><TAB>[<column><TAB>]<label>` per moved label, `EXISTS<TAB>...` with the current label of `<new-table>` (never overwrites; the old label stays), or `NONE<TAB><old-table>` when nothing is keyed by `<old-table>` |
 
 - A draft candidate marks each fragment without a token as `?<fragment>`; replace it before proposing the label.
-- Exit code `0` on success (including `MISSING` and `EXISTS`); exit code `1` with an `ERROR<TAB><message>` line on
-  invalid arguments, an invalid identifier or label, or a malformed file.
+- Exit code `0` on success (including `MISSING`, `EXISTS`, and `NONE`); exit code `1` with an `ERROR<TAB><message>`
+  line on invalid arguments, an invalid identifier or label, or a malformed file.
 
 ## Rendering Rules
 
@@ -44,4 +45,4 @@ Access the glossary through the scripts below, each run from the project root as
   - `NOW()`, `CURRENT_TIMESTAMP`, `@CreatedDate`, `@LastModifiedDate` → `현재 시각`.
   - Booleans → `true` / `false`.
   - String literals → without quotes (e.g. `'v1.0.0'` → `v1.0.0`).
-  - Numbers and enum constants → as written (e.g. `0`, `0L`, `USER`, `UNCHECKED`).
+  - Numbers and enum constants → as written (e.g. `0`, `0L`, `USER`, `UNCHECKED`).

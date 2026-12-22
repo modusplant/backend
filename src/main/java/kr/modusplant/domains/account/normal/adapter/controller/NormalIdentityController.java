@@ -87,9 +87,12 @@ public class NormalIdentityController {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if (!storedEmail.equals(Email.create(request.currentEmail()))) {
             throw new InvalidValueException(GeneralErrorCode.INVALID_INPUT, "currentEmail");
-        } else {
-            updateRepository.updateEmail(AccountId.create(memberUuid), Email.create(request.newEmail()));
         }
+        Email newEmail = Email.create(request.newEmail());
+        if (readRepository.existsByEmail(newEmail)) {
+            throw new ExistsValueException(KernelErrorCode.EXISTS_EMAIL, "newEmail");
+        }
+        updateRepository.updateEmail(AccountId.create(memberUuid), newEmail);
     }
 
     @Transactional
@@ -99,7 +102,7 @@ public class NormalIdentityController {
         } else if (readRepository.getAuthProvider(AccountId.create(memberUuid)) != AuthProvider.BASIC) {
             throw new InvalidValueException(GeneralErrorCode.MISMATCH_INPUT_TYPE, "authProvider");
         } else if(!isPasswordsMatch(AccountId.create(memberUuid), Password.create(request.currentPw()))) {
-            throw new InvalidValueException(SecurityErrorCode.BAD_PASSWORD, request.currentPw());
+            throw new InvalidValueException(SecurityErrorCode.BAD_PASSWORD, "currentPw");
         } else {
             updateRepository.updatePassword(AccountId.create(memberUuid), Password.create(request.newPw()));
         }

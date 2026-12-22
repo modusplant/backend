@@ -4,11 +4,8 @@ import kr.modusplant.shared.library.aws.persistence.jpa.entity.PendingFileEntity
 import kr.modusplant.shared.library.aws.persistence.jpa.repository.PendingFileJpaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,14 +17,11 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-@ExtendWith(MockitoExtension.class)
 class PendingFileServiceTest {
 
-    @InjectMocks
-    private PendingFileService pendingFileService;
-
-    @Mock
-    private PendingFileJpaRepository pendingFileJpaRepository;
+    private final PendingFileJpaRepository pendingFileJpaRepository = Mockito.mock(PendingFileJpaRepository.class);
+    private final PendingFileService pendingFileService =
+            new PendingFileService(pendingFileJpaRepository);
 
     @DisplayName("fileKey와 domain 저장 활동 수행")
     @Test

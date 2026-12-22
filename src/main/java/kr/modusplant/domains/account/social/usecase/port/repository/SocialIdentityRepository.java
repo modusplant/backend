@@ -6,6 +6,7 @@ import kr.modusplant.domains.account.social.domain.vo.AgreedTerms;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
 import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
 import kr.modusplant.shared.kernel.Email;
+import kr.modusplant.shared.kernel.Nickname;
 
 import java.util.Optional;
 
@@ -22,4 +23,6 @@ public interface SocialIdentityRepository {
     SocialMemberProfile updateSocialLinkedMember(SocialCredentials socialCredentials, Email email);
 
     void updateSocialUnlinkedMember(AccountId accountId);
+
+    boolean existsByNickname(Nickname nickname);
 }

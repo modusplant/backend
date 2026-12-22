@@ -1,5 +1,6 @@
 package kr.modusplant.infrastructure.semaphore;
 
+import kr.modusplant.shared.api.jdbc.BulkheadExecutionContext;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
@@ -43,7 +44,7 @@ public final class SemaphoreUtils {
         }
 
         try {
-            return Optional.ofNullable(task.get());
+            return Optional.ofNullable(BulkheadExecutionContext.executeWithinBulkhead(semaphore, timeoutMs, task));
         } catch (Exception e) {
             Object[] newArgs = Arrays.copyOf(args, args.length + 1);
             newArgs[args.length] = e;

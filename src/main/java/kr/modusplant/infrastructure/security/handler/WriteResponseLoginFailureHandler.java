@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
-import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.util.SecurityLoggerUtils;
 import kr.modusplant.infrastructure.security.util.SecurityResponseUtils;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.library.jackson.DataResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.AuthenticationException;
@@ -33,9 +33,10 @@ public class WriteResponseLoginFailureHandler implements AuthenticationFailureHa
         } else {
             SecurityLoggerUtils.logUnknownException(exception);
             SecurityResponseUtils.writeResponse(
-                    response, SecurityErrorCode.AUTHENTICATION_FAILED.getHttpStatus(),
-                    objectMapper.writeValueAsString(DataResponse
-                            .of(SecurityErrorCode.AUTHENTICATION_FAILED))
+                    response,
+                    GeneralErrorCode.GENERIC_ERROR.getHttpStatus(),
+                    objectMapper.writeValueAsString(
+                            DataResponse.of(GeneralErrorCode.GENERIC_ERROR))
             );
         }
     }

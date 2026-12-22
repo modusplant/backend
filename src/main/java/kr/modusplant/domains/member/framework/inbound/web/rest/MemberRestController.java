@@ -430,7 +430,7 @@ public class MemberRestController {
 
             @Parameter(
                     description = "채택할 댓글의 경로",
-                    example = "1.2",
+                    example = "1",
                     schema = @Schema(type = "string", pattern = REGEX_MATERIALIZED_PATH)
             )
             @PathVariable(required = false)

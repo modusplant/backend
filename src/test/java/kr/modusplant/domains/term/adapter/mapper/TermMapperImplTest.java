@@ -14,13 +14,13 @@ class TermMapperImplTest implements TermTestUtils {
     @Test
     @DisplayName("toTermResponse로 응답 반환")
     void testToTermResponse_givenValidTerm_willReturnResponse() {
-        assertThat(termMapper.toTermResponse(createTerm())).isEqualTo(testTermResponse);
+        assertThat(termMapper.toTermResponse(testTerm)).isEqualTo(testTermResponse);
     }
 
     @Test
     @DisplayName("toTermListResponse로 응답 리스트 반환")
     void testToTermListResponse_givenValidTermList_willReturnResponseList() {
-        assertThat(termMapper.toTermListResponse(java.util.List.of(createTerm())))
+        assertThat(termMapper.toTermListResponse(java.util.List.of(testTerm)))
                 .containsExactly(testTermResponse);
     }
 }

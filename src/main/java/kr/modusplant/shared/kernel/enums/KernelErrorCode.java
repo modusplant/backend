@@ -20,9 +20,9 @@ public enum KernelErrorCode implements ErrorCode {
     NOT_FOUND_PASSWORD(HttpStatus.BAD_REQUEST.value(), "not_found_password", "존재하지 않는 비밀번호입니다"),
 
     // Exists
-    EXISTS_EMAIL(HttpStatus.BAD_REQUEST.value(), "exists_email","이메일이 이미 존재합니다"),
-    EXISTS_NICKNAME(HttpStatus.BAD_REQUEST.value(), "exists_nickname", "닉네임이 이미 존재합니다"),
-    EXISTS_PASSWORD(HttpStatus.BAD_REQUEST.value(), "exists_password", "비밀번호가 이미 존재합니다"),
+    EXISTS_EMAIL(HttpStatus.CONFLICT.value(), "exists_email","이메일이 이미 존재합니다"),
+    EXISTS_NICKNAME(HttpStatus.CONFLICT.value(), "exists_nickname", "닉네임이 이미 존재합니다"),
+    EXISTS_PASSWORD(HttpStatus.CONFLICT.value(), "exists_password", "비밀번호가 이미 존재합니다"),
 
     // Invalid
     INVALID_EMAIL_FORMAT(HttpStatus.BAD_REQUEST.value(), "invalid_email_format", "이메일의 형식이 유효하지 않습니다"),

@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.UUID;
 
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
@@ -59,9 +60,9 @@ class JwtAuthenticationFilterTest {
         UUID uuid = UUID.randomUUID();
         Claims claims = Mockito.mock(Claims.class);
         given(request.getHeader("Authorization")).willReturn("Bearer validToken");
-        given(tokenProvider.validateToken("validToken")).willReturn(true);
+        given(tokenProvider.validateToken("validToken", ACCESS)).willReturn(true);
         given(tokenRedisRepository.isBlacklisted("validToken")).willReturn(false);
-        given(tokenProvider.getClaimsFromToken("validToken")).willReturn(claims);
+        given(tokenProvider.getClaimsFromToken("validToken", ACCESS)).willReturn(claims);
         given(claims.getSubject()).willReturn(uuid.toString());
         given(claims.get("nickname")).willReturn("nickname");
         given(claims.get("roles")).willReturn("ROLE_USER");
@@ -97,7 +98,7 @@ class JwtAuthenticationFilterTest {
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
         FilterChain filterChain = Mockito.mock(FilterChain.class);
         given(request.getHeader("Authorization")).willReturn("Bearer invalidToken");
-        given(tokenProvider.validateToken("invalidToken")).willReturn(false);
+        given(tokenProvider.validateToken("invalidToken", ACCESS)).willReturn(false);
 
         // when & then
         assertThatThrownBy(() -> filter.doFilterInternal(request, response, filterChain))
@@ -113,7 +114,7 @@ class JwtAuthenticationFilterTest {
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
         FilterChain filterChain = Mockito.mock(FilterChain.class);
         given(request.getHeader("Authorization")).willReturn("Bearer blacklistedToken");
-        given(tokenProvider.validateToken("blacklistedToken")).willReturn(true);
+        given(tokenProvider.validateToken("blacklistedToken", ACCESS)).willReturn(true);
         given(tokenRedisRepository.isBlacklisted("blacklistedToken")).willReturn(true);
 
         // when & then

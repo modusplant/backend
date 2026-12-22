@@ -30,7 +30,7 @@ public class MemberProfileImageFileName {
         if (separatedFileName.length != 2 || StringUtils.isBlank(separatedFileName[0])) {
             throw new InvalidValueException(INVALID_MEMBER_PROFILE_IMAGE_FILE_NAME, "fileNameWithExtension");
         }
-        if (!ImageExtension.POSSIBLE_IMAGE_EXTENSIONS.contains(separatedFileName[1])) {
+        if (!ImageExtension.POSSIBLE_IMAGE_EXTENSIONS.contains(separatedFileName[1].toLowerCase(Locale.ROOT))) {
             throw new UnsupportedFileException();
         }
         return new MemberProfileImageFileName(

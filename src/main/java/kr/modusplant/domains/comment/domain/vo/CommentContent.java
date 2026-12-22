@@ -19,7 +19,7 @@ public class CommentContent {
         if (StringUtils.isBlank(value)) {
             throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_CONTENT, "content");
         }
-        if (value.length() > 600) {
+        if (value.length() > 300) {
             throw new InvalidValueException(CommentErrorCode.INVALID_COMMENT_CONTENT, "content");
         }
         return new CommentContent(value);

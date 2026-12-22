@@ -63,6 +63,35 @@ public class CommentRepositoryJpaAdapter implements CommentCommandRepository {
         if (comment.isPresent()) {
             CommentEntity actualComment = comment.get();
             actualComment.markAsDeleted();
+            actualComment.markAsNotChosen();
+            commentRepository.save(actualComment);
+        }
+    }
+
+    @Override
+    public void deleteCommentByAuthor(ParentPostId parentPostId, CommentPath path) {
+        CommentCompositeKey id = CommentCompositeKey.builder()
+                .post(parentPostId.getValue())
+                .path(path.getValue())
+                .build();
+        Optional<CommentEntity> comment = commentRepository.findById(id);
+        if (comment.isPresent()) {
+            CommentEntity actualComment = comment.get();
+            actualComment.markAsDeletedByAuthor();
+            commentRepository.save(actualComment);
+        }
+    }
+
+    @Override
+    public void restoreComment(ParentPostId parentPostId, CommentPath path) {
+        CommentCompositeKey id = CommentCompositeKey.builder()
+                .post(parentPostId.getValue())
+                .path(path.getValue())
+                .build();
+        Optional<CommentEntity> comment = commentRepository.findById(id);
+        if (comment.isPresent()) {
+            CommentEntity actualComment = comment.get();
+            actualComment.markAsNotDeleted();
             commentRepository.save(actualComment);
         }
     }

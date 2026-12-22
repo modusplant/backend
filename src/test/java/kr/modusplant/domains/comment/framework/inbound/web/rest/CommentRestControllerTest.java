@@ -59,7 +59,7 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
     @Test
     @DisplayName("postUlid 기반 조회 시 캐시 가능한 경우 ResponseEntity 반환")
-    void testGatherByPost_V1_givenCacheableResult_willReturnResponseEntity() {
+    void testGatherByPost_v1_givenCacheableResult_willReturnResponseEntity() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), true);
         given(cacheService.getCacheData(testIfNoneMatch, testIfModifiedSince, ParentPostId.create(TEST_POST_ULID), null, null))
@@ -67,7 +67,7 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
         // when
         ResponseEntity<DataResponse<List<CommentOfPostResponse>>> result =
-                restController.gatherByPost_V1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, null);
+                restController.gatherByPost_v1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, null);
 
         // then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.NOT_MODIFIED);
@@ -77,18 +77,18 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
     @Test
     @DisplayName("postUlid 기반 조회 시 캐시 불가능한 경우 ResponseEntity 반환")
-    void testGatherByPost_V1_givenNotCacheableResultWithAuthenticatedMember_willReturnResponseEntity() {
+    void testGatherByPost_v1_givenNotCacheableResultWithAuthenticatedMember_willReturnResponseEntity() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), false);
         given(cacheService.getCacheData(testIfNoneMatch, testIfModifiedSince, ParentPostId.create(TEST_POST_ULID), null, null))
                 .willReturn(cacheData);
-        given(controller.gatherByPost_V1(TEST_POST_ULID, MEMBER_BASIC_USER_UUID))
+        given(controller.gatherByPost_v1(TEST_POST_ULID, MEMBER_BASIC_USER_UUID))
                 .willReturn(List.of(testCommentOfPostResponse));
         DefaultUserDetails userDetails = DefaultUserDetails.builder().uuid(MEMBER_BASIC_USER_UUID).build();
 
         // when
         ResponseEntity<DataResponse<List<CommentOfPostResponse>>> result =
-                restController.gatherByPost_V1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, userDetails);
+                restController.gatherByPost_v1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, userDetails);
 
         // then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -98,29 +98,29 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
     @Test
     @DisplayName("postUlid 기반 조회 시 비로그인 사용자는 null uuid로 위임하는 활동 수행")
-    void testGatherByPost_V1_givenAnonymousUser_willProcessAction() {
+    void testGatherByPost_v1_givenAnonymousUser_willProcessAction() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), false);
         given(cacheService.getCacheData(any(), any(), any(ParentPostId.class), any(), any())).willReturn(cacheData);
-        given(controller.gatherByPost_V1(TEST_POST_ULID, null)).willReturn(List.of(testCommentOfPostResponse));
+        given(controller.gatherByPost_v1(TEST_POST_ULID, null)).willReturn(List.of(testCommentOfPostResponse));
 
         // when
-        restController.gatherByPost_V1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, null);
+        restController.gatherByPost_v1(TEST_POST_ULID, testIfNoneMatch, testIfModifiedSince, null);
 
         // then
-        then(controller).should(times(1)).gatherByPost_V1(TEST_POST_ULID, null);
+        then(controller).should(times(1)).gatherByPost_v1(TEST_POST_ULID, null);
     }
 
     @Test
     @DisplayName("postUlid 기반 커서 조회 시 캐시 가능한 경우 ResponseEntity 반환")
-    void testGatherByPost_V2_givenCacheableResult_willReturnResponseEntity() {
+    void testGatherByPost_v2_givenCacheableResult_willReturnResponseEntity() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), true);
         given(cacheService.getCacheData(testIfNoneMatch, testIfModifiedSince, ParentPostId.create(TEST_POST_ULID), null, TEST_COMMENT_PAGE_SIZE))
                 .willReturn(cacheData);
 
         // when
-        ResponseEntity<DataResponse<CommentCursorPageResponse>> result = restController.gatherByPost_V2(
+        ResponseEntity<DataResponse<CommentCursorPageResponse>> result = restController.gatherByPost_v2(
                 TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, testIfNoneMatch, testIfModifiedSince, null);
 
         // then
@@ -131,17 +131,17 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
     @Test
     @DisplayName("postUlid 기반 커서 조회 시 캐시 불가능한 경우 ResponseEntity 반환")
-    void testGatherByPost_V2_givenNotCacheableResultWithAuthenticatedMember_willReturnResponseEntity() {
+    void testGatherByPost_v2_givenNotCacheableResultWithAuthenticatedMember_willReturnResponseEntity() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), false);
         given(cacheService.getCacheData(testIfNoneMatch, testIfModifiedSince, ParentPostId.create(TEST_POST_ULID), TEST_COMMENT_PATH, TEST_COMMENT_PAGE_SIZE))
                 .willReturn(cacheData);
-        given(controller.gatherByPost_V2(TEST_POST_ULID, TEST_COMMENT_PATH, TEST_COMMENT_PAGE_SIZE, MEMBER_BASIC_USER_UUID))
+        given(controller.gatherByPost_v2(TEST_POST_ULID, TEST_COMMENT_PATH, TEST_COMMENT_PAGE_SIZE, MEMBER_BASIC_USER_UUID))
                 .willReturn(testCommentCursorPageResponse);
         DefaultUserDetails userDetails = DefaultUserDetails.builder().uuid(MEMBER_BASIC_USER_UUID).build();
 
         // when
-        ResponseEntity<DataResponse<CommentCursorPageResponse>> result = restController.gatherByPost_V2(
+        ResponseEntity<DataResponse<CommentCursorPageResponse>> result = restController.gatherByPost_v2(
                 TEST_POST_ULID, TEST_COMMENT_PATH, TEST_COMMENT_PAGE_SIZE, testIfNoneMatch, testIfModifiedSince, userDetails);
 
         // then
@@ -152,18 +152,18 @@ public class CommentRestControllerTest implements ParentPostIdTestUtils,
 
     @Test
     @DisplayName("postUlid 기반 커서 조회 시 비로그인 사용자는 null uuid로 위임하는 활동 수행")
-    void testGatherByPost_V2_givenAnonymousUser_willProcessAction() {
+    void testGatherByPost_v2_givenAnonymousUser_willProcessAction() {
         // given
         CommentCacheData cacheData = new CommentCacheData("etag", LocalDateTime.now(), false);
         given(cacheService.getCacheData(any(), any(), any(ParentPostId.class), any(), any())).willReturn(cacheData);
-        given(controller.gatherByPost_V2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, null))
+        given(controller.gatherByPost_v2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, null))
                 .willReturn(testCommentCursorPageResponse);
 
         // when
-        restController.gatherByPost_V2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, testIfNoneMatch, testIfModifiedSince, null);
+        restController.gatherByPost_v2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, testIfNoneMatch, testIfModifiedSince, null);
 
         // then
-        then(controller).should(times(1)).gatherByPost_V2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, null);
+        then(controller).should(times(1)).gatherByPost_v2(TEST_POST_ULID, null, TEST_COMMENT_PAGE_SIZE, null);
     }
 
     @Test

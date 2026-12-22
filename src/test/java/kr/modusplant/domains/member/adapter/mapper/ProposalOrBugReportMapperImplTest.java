@@ -1,6 +1,7 @@
 package kr.modusplant.domains.member.adapter.mapper;
 
 import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMapper;
+import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -10,9 +11,12 @@ import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_R
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUtils.testReportId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportImagePathTestUtils.testReportImagePath1;
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportPrepareResponseTestUtils.*;
+import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ProposalOrBugReportMapperImplTest {
+    @SuppressWarnings("unused")
+    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private final ProposalOrBugReportMapper proposalOrBugReportMapper = new ProposalOrBugReportMapperImpl();
 
     @Test

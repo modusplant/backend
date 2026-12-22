@@ -32,7 +32,7 @@ class MemberTermJpaMapperImplTest implements SiteMemberTermTestUtils, MemberEnti
         given(memberJpaRepository.findById(any())).willReturn(Optional.of(createMemberBasicUserEntityWithUuid()));
 
         // when
-        MemberTermEntity entity = memberTermJpaMapper.toMemberTermNewEntity(createSiteMemberTerm());
+        MemberTermEntity entity = memberTermJpaMapper.toMemberTermNewEntity(testSiteMemberTerm);
 
         // then
         assertThat(entity.getAgreedTermsOfUseVersion()).isEqualTo(MEMBER_TERM_USER_AGREED_TERMS_OF_USE_VERSION);
@@ -48,7 +48,7 @@ class MemberTermJpaMapperImplTest implements SiteMemberTermTestUtils, MemberEnti
 
         // when
         SiteMemberNotFoundException exception = assertThrows(SiteMemberNotFoundException.class,
-                () -> memberTermJpaMapper.toMemberTermNewEntity(createSiteMemberTerm()));
+                () -> memberTermJpaMapper.toMemberTermNewEntity(testSiteMemberTerm));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(TermErrorCode.SITE_MEMBER_NOT_FOUND);
@@ -65,6 +65,6 @@ class MemberTermJpaMapperImplTest implements SiteMemberTermTestUtils, MemberEnti
         given(entity.getAgreedCommunityPolicyVersion()).willReturn(MEMBER_TERM_USER_AGREED_COMMUNITY_POLICY_VERSION);
 
         // when & then
-        assertThat(memberTermJpaMapper.toSiteMemberTerm(entity)).isEqualTo(createSiteMemberTerm());
+        assertThat(memberTermJpaMapper.toSiteMemberTerm(entity)).isEqualTo(testSiteMemberTerm);
     }
 }

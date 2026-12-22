@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Preconditions
 
 - Run this skill only after code changes under @src/main/ are complete and ready for verification and documentation.
-- This skill performs no work itself: it invokes the five skills below via the Skill tool, strictly in the order given,
+- This skill performs no work itself: it invokes the skills below via the Skill tool, strictly in the order given,
   inside the current conversation — never by spawning a subagent for a step itself. A step whose own frontmatter runs it
   as a fork (`context: fork`) is still invoked via the Skill tool.
 
@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 1. Invoke `check-code-detail-quality`.
 2. Invoke `reflect-code-change-into-test`.
-3. Invoke `reflect-code-change-into-document`.
+3. Invoke `reflect-code-change-into-details`.
 4. Invoke `reflect-api-change-into-notion`.
 5. Invoke `reflect-flyway-change-into-external-source`.
 

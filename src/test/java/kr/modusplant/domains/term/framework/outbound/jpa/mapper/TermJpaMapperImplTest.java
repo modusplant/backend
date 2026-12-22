@@ -39,6 +39,6 @@ class TermJpaMapperImplTest implements TermTestUtils, TermEntityTestUtils {
     @Test
     @DisplayName("toTerm으로 약관 반환")
     void testToTerm_givenValidTermEntity_willReturnTerm() {
-        assertThat(termJpaMapper.toTerm(createTermsOfUseEntityWithUuid())).isEqualTo(createTerm());
+        assertThat(termJpaMapper.toTerm(createTermsOfUseEntityWithUuid())).isEqualTo(testTerm);
     }
 }

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.platform.commons.util.StringUtils;
 
 import static kr.modusplant.domains.notification.common.constant.NotificationConstant.TEST_NOTIFICATION_ULID;
+import static kr.modusplant.shared.constant.Regex.PATTERN_ULID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NotificationIdTest implements NotificationTestUtils {
@@ -31,7 +32,7 @@ class NotificationIdTest implements NotificationTestUtils {
             assertNotNull(notificationId);
             assertNotNull(notificationId.getValue());
             assertEquals(26, notificationId.getValue().length());
-            assertTrue(notificationId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
+            assertTrue(PATTERN_ULID.matcher(notificationId.getValue()).matches());
         }
     }
 
@@ -44,7 +45,7 @@ class NotificationIdTest implements NotificationTestUtils {
         void testCreate_givenUlid_willReturnNotificationId() {
             assertFalse(StringUtils.isBlank(testNotificationId.getValue()));
             assertFalse(testNotificationId.getValue().length() != 26);
-            assertTrue(testNotificationId.getValue().matches("^[0-9A-HJKMNP-TV-Z]{26}$"));
+            assertTrue(PATTERN_ULID.matcher(testNotificationId.getValue()).matches());
             assertNotNull(testNotificationId);
             assertEquals(TEST_NOTIFICATION_ULID, testNotificationId.getValue());
         }

@@ -1,10 +1,7 @@
 package kr.modusplant.domains.member.adapter.listener;
 
 import kr.modusplant.domains.member.adapter.helper.MemberValidationHelper;
-import kr.modusplant.domains.member.domain.event.CommentAbuseReportEvent;
-import kr.modusplant.domains.member.domain.event.CommentChooseRollbackEvent;
-import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
-import kr.modusplant.domains.member.domain.event.PostAbuseReportEvent;
+import kr.modusplant.domains.member.domain.event.*;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentPath;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
@@ -63,6 +60,19 @@ public class MemberEventListener {
         } catch (Exception e) {
             log.error("[Member Domain] 댓글 채택 캐시 제거 실패 - postUlid = {}, commentPath = {}",
                     event.getPostUlid(), event.getCommentPath());
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void removeChosenCommentCache(CommentAbuseReportApproveEvent event) {
+        try {
+            activitySubjectPostCacheRepository.removeChooseCache(
+                    ActivitySubjectCommentId.create(
+                            ActivitySubjectPostId.create(event.getPostUlid()),
+                            ActivitySubjectCommentPath.create(event.getPath())));
+        } catch (Exception e) {
+            log.error("[Member Domain] 댓글 채택 캐시 제거 실패 - postUlid = {}, commentPath = {}",
+                    event.getPostUlid(), event.getPath());
         }
     }
 

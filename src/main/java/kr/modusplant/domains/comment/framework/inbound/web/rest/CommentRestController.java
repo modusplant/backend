@@ -64,7 +64,7 @@ public class CommentRestController {
             description = "게시글 식별자에 맞는 컨텐츠 댓글을 조회합니다."
     )
     @GetMapping("/v1/communication/comments/post/{ulid}")
-    public ResponseEntity<DataResponse<List<CommentOfPostResponse>>> gatherByPost_V1(
+    public ResponseEntity<DataResponse<List<CommentOfPostResponse>>> gatherByPost_v1(
             @Parameter(schema = @Schema(
                     description = "해당 댓글이 달린 게시글의 식별자",
                     example = "01JY3PPG5YJ41H7BPD0DSQW2RD")
@@ -92,7 +92,7 @@ public class CommentRestController {
             UUID nullableCurrentMemberUuid = userDetails != null ? userDetails.getUuid() : null;
 
             return buildFixedCacheResponsePart(cacheData)
-                    .body(DataResponse.ok(controller.gatherByPost_V1(postUlid, nullableCurrentMemberUuid)));
+                    .body(DataResponse.ok(controller.gatherByPost_v1(postUlid, nullableCurrentMemberUuid)));
         }
     }
 
@@ -106,7 +106,7 @@ public class CommentRestController {
             description = "게시글 식별자에 맞는 컨텐츠 댓글을 조회합니다."
     )
     @GetMapping("/v2/communication/comments/post/{ulid}")
-    public ResponseEntity<DataResponse<CommentCursorPageResponse>> gatherByPost_V2(
+    public ResponseEntity<DataResponse<CommentCursorPageResponse>> gatherByPost_v2(
             @Parameter(schema = @Schema(
                     description = "해당 댓글이 달린 게시글의 식별자",
                     example = "01JY3PPG5YJ41H7BPD0DSQW2RD")
@@ -154,7 +154,7 @@ public class CommentRestController {
             UUID nullableCurrentMemberUuid = userDetails != null ? userDetails.getUuid() : null;
 
             return buildFixedCacheResponsePart(cacheData)
-                    .body(DataResponse.ok(controller.gatherByPost_V2(postUlid, lastPath, size, nullableCurrentMemberUuid)));
+                    .body(DataResponse.ok(controller.gatherByPost_v2(postUlid, lastPath, size, nullableCurrentMemberUuid)));
         }
     }
 

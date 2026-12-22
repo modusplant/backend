@@ -1,21 +1,45 @@
 # Prohibited Word Abuse Report Terms
 
-Terms of the reports on posts and comments for admin review, by members or by the prohibited-word analysis, and the
-areas that use them.
+Terms of prohibited words, of the analysis that weighs them, and of the reports on posts and comments for admin review.
+
+---
+
+## Parent Document
+
+- `.claude/documents/term/text-normalization-term.md`
 
 ---
 
 ## 1. Glossary
 
-- **Abuse report**: a report that a member submits on a post or comment for admin review, as distinct from an auto
-  abuse report.
-- **Analysis time**: the time at which a prohibited-word analysis produces its result, which is later than the save of
-  the write it inspects.
-- **Auto abuse report**: a report that the prohibited-word analysis writes for admin review when a write of its target
-  contains prohibited words severe enough to report, and keeps until a later write contains no such words and its saved
-  text holds no `*`, stored in `comm_post_auto_abu_rep` or `comm_comment_auto_abu_rep`.
-- **Auto marking, auto unmarking**: setting `is_auto_detected` to true and `auto_detected_at` to the analysis time on a
-  dashboard row, or `is_auto_detected` to false and `auto_detected_at` to null.
-- **Auto-only row**: a dashboard row without abuse reports, which only an auto abuse report put on the dashboard.
-- **Dashboard row**: one row of `comm_post_abuse_report_dashboard` or `comm_comment_abuse_report_dashboard`, which the
-  admin reviews per target.
+- **Abuse report** (수동 신고): a report that a member submits on a post or comment for admin review, as distinct from
+  an auto abuse report.
+- **Allowed word** (허용된 말): a normal word that contains a prohibited word (`시발점`).
+- **Analysis** (분석): the process that scores the matches that the inspection of one write found, and decides by the
+  score whether the write gets an auto abuse report.
+- **Analysis time** (분석 시점): the time at which an analysis produces its result, which is later than the save of the
+  write it analyzes.
+- **Auto abuse report** (자동 신고): a report that the server, not a member, writes on a post or comment for admin review
+  after a reportable analysis.
+- **Auto marking** (자동 신고 표시), **auto unmarking** (자동 신고 표시 해제): recording on a dashboard row that its target has an
+  auto abuse report, with the analysis time, or removing that record.
+- **Auto-only row** (자동 신고 전용 행): a dashboard row without abuse reports, which only an auto abuse report put on the
+  dashboard.
+- **Dashboard row** (대시보드 행): the entry of one post or comment on the abuse-report dashboard, which the admin reviews.
+- **Decision time** (결정 시점): the time at which an admin dismisses or approves a dashboard row.
+- **Inspection** (검사): the process that finds the prohibited words in a text that a user submits.
+- **Keyword** (키워드): a normalized spelling of a prohibited word or an allowed word, which is searched for in the
+  normalized forms of a text; an obfuscated spelling matches the keyword it stands for (`시.발` matches the keyword `시발`).
+- **Mask character** (마스크 문자): `*`, which masking saves in place of a matched prohibited word.
+- **Masking** (마스킹): the process that replaces the prohibited words that an inspection found in a text with mask
+  characters.
+- **Match** (매치): an occurrence of a prohibited word that an inspection finds in a text through one of its keywords;
+  a prohibited word matches a text when an inspection finds such an occurrence.
+- **Normal word** (일반 단어), **normal text** (일반 텍스트): a word or a text that does not mean any prohibited word, even when
+  it contains the spelling of one (`시발점`, `5개년`).
+- **Prohibited word** (금지된 말): a string registered for an inspection to find: a profanity, a sexual term, or a
+  non-verbal string that stands for one.
+- **Reportable analysis** (자동 신고 가능 분석), **clean analysis** (자동 신고 청소 분석): an analysis whose score reaches the
+  threshold, or one whose score stays below it.
+- **Report time** (신고 시점): the time at which an abuse report is saved; an auto abuse report has none.
+- **Severity** (심각도): the weight of one prohibited word in the score of an analysis, 1 or more.

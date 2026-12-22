@@ -18,6 +18,7 @@ import kr.modusplant.domains.term.framework.outbound.jpa.repository.MemberTermJp
 import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.kernel.Email;
+import kr.modusplant.shared.kernel.Nickname;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -91,5 +92,10 @@ public class SocialIdentityRepositoryJpaAdapter implements SocialIdentityReposit
         memberAuthEntity.updateAuthProvider(AuthProvider.BASIC);
         memberAuthEntity.updateProviderId(null);
         memberAuthJpaRepository.save(memberAuthEntity);
+    }
+
+    @Override
+    public boolean existsByNickname(Nickname nickname) {
+        return memberJpaRepository.existsByNickname(nickname.getValue());
     }
 }

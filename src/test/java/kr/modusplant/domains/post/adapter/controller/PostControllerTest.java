@@ -308,8 +308,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
-                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
-                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 본문").matches()));
         assertThat(eventCaptor.getValue().getMatches()).allSatisfy(matches -> assertThat(matches).hasSize(1));
     }
 
@@ -332,8 +332,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
-                prohibitedWordHolder.inspectProhibitedWord("제목").matches(),
-                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("제목").matches(),
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 본문").matches()));
         assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
@@ -373,8 +373,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
-                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
-                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 본문").matches()));
         assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
@@ -500,8 +500,8 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
-                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
-                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 본문").matches()));
     }
 
     @Test
@@ -523,13 +523,13 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
         assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(
-                prohibitedWordHolder.inspectProhibitedWord("시발 제목").matches(),
-                prohibitedWordHolder.inspectProhibitedWord("시발 본문").matches()));
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 제목").matches(),
+                prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 본문").matches()));
         assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isTrue();
     }
 
     @Test
-    @DisplayName("가려진 단어가 남은 임시저장 게시글을 수정하여 발행")
+    @DisplayName("마스크 문자가 남은 임시저장 게시글을 수정하여 발행")
     void testUpdatePost_givenDraftUpdateRequestWithMaskCharacter_willUpdatePublishedPost() throws IOException {
         // given
         PostRequest request = new PostRequest(

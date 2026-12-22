@@ -1,6 +1,7 @@
 package kr.modusplant.shared.library.aws.service;
 
 import kr.modusplant.shared.exception.InvalidValueException;
+import kr.modusplant.shared.exception.UnsupportedFileException;
 import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
 import org.junit.jupiter.api.BeforeEach;
@@ -185,6 +186,26 @@ class AmazonS3ServiceTest {
     }
 
     @Test
+    @DisplayName("대문자 확장자를 가진 파일 키와 contentType으로 문자열 반환")
+    void testGeneratePutPresignedUrl_givenFileKeyWithUpperCaseExtension_willReturnString() throws Exception {
+        // given
+        String fileKey = "test-file-key.HEIC";
+        String expected = ENDPOINT + "/" + BUCKET_NAME + "/" + fileKey;
+        PresignedPutObjectRequest mockPresignedRequest = mock(PresignedPutObjectRequest.class);
+        given(mockPresignedRequest.url()).willReturn(URI.create(expected).toURL());
+        given(uploadS3Presigner.presignPutObject(any(PutObjectPresignRequest.class))).willReturn(mockPresignedRequest);
+
+        // when
+        String result = amazonS3Service.generatePutPresignedUrl(fileKey, "image/heic");
+
+        // then
+        assertThat(result).isEqualTo(expected);
+        ArgumentCaptor<PutObjectPresignRequest> captor = ArgumentCaptor.forClass(PutObjectPresignRequest.class);
+        verify(uploadS3Presigner, times(1)).presignPutObject(captor.capture());
+        assertThat(captor.getValue().putObjectRequest().key()).isEqualTo(fileKey);
+    }
+
+    @Test
     @DisplayName("범위를 벗어나는 contentType으로 예외 반환")
     void testGeneratePutPresignedUrl_givenFileKeyAndContentTypeOutOfRange_willThrowException() {
         // given & when
@@ -194,6 +215,18 @@ class AmazonS3ServiceTest {
 
         // then
         assertThat(invalidValueException.getErrorCode()).isEqualTo(INPUT_OUT_OF_RANGE);
+    }
+
+    @Test
+    @DisplayName("지원되지 않는 이미지 contentType으로 예외 반환")
+    void testGeneratePutPresignedUrl_givenUnsupportedContentType_willThrowException() {
+        // given & when
+        UnsupportedFileException exception = assertThrows(UnsupportedFileException.class,
+                () -> amazonS3Service.generatePutPresignedUrl("test-file-key.png", "image/gif"));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(UNSUPPORTED_FILE);
+        verify(uploadS3Presigner, never()).presignPutObject(any(PutObjectPresignRequest.class));
     }
 
     @Test
@@ -215,7 +248,7 @@ class AmazonS3ServiceTest {
         assertThat(actualRequest.bucket()).isEqualTo(BUCKET_NAME);
         assertThat(actualRequest.key()).isEqualTo(fileKey);
         assertThat(actualRequest.contentType()).isEqualTo("video/mp4");
-        assertThat(actualRequest.contentLength()).isEqualTo((long) fileContent.length);
+        assertThat(actualRequest.contentLength()).isEqualTo(fileContent.length);
         assertThat(bodyCaptor.getValue().optionalContentLength()).isEqualTo(java.util.Optional.of((long) fileContent.length));
     }
 

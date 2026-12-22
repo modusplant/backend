@@ -46,20 +46,22 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
         if (memberUuid == null) {
             return;
         }
+        List<String> keys =
+                List.of(generateMemberPostsKey(memberUuid.toString()), generatePostViewersKey(postId.getValue()));
+        String currentSeconds = String.valueOf(getCurrentSeconds());
         stringRedisTemplate.execute(
-                RECORD_VIEW_SCRIPT,
-                List.of(generateMemberPostsKey(memberUuid.toString()), generatePostViewersKey(postId.getValue())),
-                postId.getValue(), memberUuid.toString(), String.valueOf(getCurrentSeconds()),
-                String.valueOf(RETENTION_SECONDS));
+                RECORD_VIEW_SCRIPT, keys,
+                postId.getValue(), memberUuid.toString(), currentSeconds, String.valueOf(RETENTION_SECONDS));
     }
 
     public List<PostId> getRecentlyViewPostIds(UUID memberUuid, int page, int size) {
         long offset = (long) page * size;
+        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
+        double retentionStartSeconds = getRetentionStartSeconds();
 
         // 보존 기간 안의 기록만 최신 순으로 조회 (score 높은 것부터)
         Set<String> ulids = stringRedisTemplate.opsForZSet().reverseRangeByScore(
-                generateMemberPostsKey(memberUuid.toString()), getRetentionStartSeconds(), Double.POSITIVE_INFINITY,
-                offset, size);
+                memberPostsKey, retentionStartSeconds, Double.POSITIVE_INFINITY, offset, size);
 
         return ulids != null
                 ? ulids.stream().map(PostId::create).toList()
@@ -67,14 +69,16 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
     }
 
     public long getTotalRecentlyViewPosts(UUID memberUuid) {
+        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
+        double retentionStartSeconds = getRetentionStartSeconds();
         Long totalCount = stringRedisTemplate.opsForZSet().count(
-                generateMemberPostsKey(memberUuid.toString()), getRetentionStartSeconds(), Double.POSITIVE_INFINITY);
+                memberPostsKey, retentionStartSeconds, Double.POSITIVE_INFINITY);
         return totalCount != null ? totalCount : 0;
     }
 
     public void removeViewPost(UUID memberUuid, PostId postId) {
-        stringRedisTemplate.opsForZSet()
-                .remove(generateMemberPostsKey(memberUuid.toString()), postId.getValue());
+        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
+        stringRedisTemplate.opsForZSet().remove(memberPostsKey, postId.getValue());
     }
 
     public void removeMemberFromAllPostView(UUID memberUuid) {

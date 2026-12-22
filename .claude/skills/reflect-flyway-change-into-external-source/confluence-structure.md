@@ -6,18 +6,19 @@
 - cloudId: `a9962cac-b27a-410d-9cee-0268a2bae694`
 - Space key: `MODUSPLANT`
 - Folder: `테이블 정의서`
+- Page URL: `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/<page id>`
 
 ## Pages
 
-| page-slug | Page title | Page id | URL |
-|---|---|---|---|
-| `member` | `테이블 정의서(회원)` | `819373` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819373` |
-| `post` | `테이블 정의서(게시글)` | `819806` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819806` |
-| `admin-activity` | `테이블 정의서(관리자 활동)` | `819471` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819471` |
-| `environment-and-plant` | `테이블 정의서(환경 및 식물)` | `819650` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819650` |
-| `user-activity` | `테이블 정의서(회원 활동)` | `24870913` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/24870913` |
-| `server-function` | `테이블 정의서(서버 기능)` | `819225` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/819225` |
-| `policy-implementation` | `테이블 정의서(정책 구현)` | `24051715` | `https://modusplant-project.atlassian.net/wiki/spaces/mp/pages/24051715` |
+| page-slug | Page title | Page id |
+|---|---|---|
+| `member` | `테이블 정의서(회원)` | `819373` |
+| `post` | `테이블 정의서(게시글)` | `819806` |
+| `admin-activity` | `테이블 정의서(관리자 활동)` | `819471` |
+| `environment-and-plant` | `테이블 정의서(환경 및 식물)` | `819650` |
+| `user-activity` | `테이블 정의서(회원 활동)` | `24870913` |
+| `server-function` | `테이블 정의서(서버 기능)` | `819225` |
+| `policy-implementation` | `테이블 정의서(정책 구현)` | `24051715` |
 
 ## Table Index
 
@@ -94,7 +95,7 @@ One section per table, in this order (markdown view of the page; edit through th
 - Column rows follow the derived column order.
 - `## 디폴트 처리되는 컬럼` is present only when at least one column has a default; its rows follow the main table's column
   order.
-- `## 세부 사항` is never created or edited by this skill.
+- `## 세부 사항` is never created or edited.
 - Each section ends with a horizontal rule, except where the page's existing last section has none; keep that page's
   ending as it is.
 

@@ -37,5 +37,7 @@ public interface CommentQueryRepository {
 
     boolean isCommentDeleted(ParentPostId parentPostId, CommentPath path);
 
+    boolean isCommentDeletedByAuthor(ParentPostId parentPostId, CommentPath path);
+
     boolean isCommentWrittenByAuthor(ParentPostId parentPostId, CommentPath path, CommentAuthorId commentAuthorId);
 }

@@ -22,9 +22,9 @@ app:
         connection-size: 8
       bulkhead: # 벌크헤드 패턴으로 격리된 개별 기능에 사용하는 최대 커넥션 수
         admin:
-          connection-size: 1
+          connection-size: 2
         notification:
-          connection-size: 3
+          connection-size: 2
 
 # Debugging & Logging
 logging:

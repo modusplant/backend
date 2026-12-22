@@ -1,8 +1,8 @@
 package kr.modusplant.domains.comment.framework.outbound.jpa.repository;
 
+import kr.modusplant.domains.comment.common.util.domain.aggregate.CommentTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentAuthorIdTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentPathTestUtils;
-import kr.modusplant.domains.comment.common.util.domain.vo.CommentTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.ParentPostIdTestUtils;
 import kr.modusplant.domains.comment.common.util.framework.outbound.jpa.compositekey.CommentCompositeKeyTestUtils;
 import kr.modusplant.domains.comment.common.util.framework.outbound.jpa.entity.CommentEntityTestUtils;
@@ -128,10 +128,10 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
     }
 
     @Test
-    @DisplayName("존재하는 댓글 id로 삭제 처리 시 markAsDeleted 후 저장됨")
-    public void testDeleteComment_givenExistingComment_willMarkAndSave() {
+    @DisplayName("존재하는 채택 댓글 id로 삭제 처리 시 markAsDeleted와 markAsNotChosen 후 저장됨")
+    public void testDeleteComment_givenExistingChosenComment_willMarkAndSave() {
         // given
-        CommentEntity commentEntity = createCommentEntityBuilder().build();
+        CommentEntity commentEntity = createCommentEntityBuilder().isChosen(true).build();
         given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
 
         // when
@@ -139,7 +139,67 @@ public class CommentRepositoryJpaAdapterTest implements ParentPostIdTestUtils,
 
         // then
         assertThat(commentEntity.getIsDeleted()).isTrue();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isNotEqualTo(true);
+        assertThat(commentEntity.getIsChosen()).isFalse();
         verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하는 댓글 id로 작성자 삭제 처리 시 markAsDeletedByAuthor 후 저장됨")
+    public void testDeleteCommentByAuthor_givenExistingComment_willMarkAndSave() {
+        // given
+        CommentEntity commentEntity = createCommentEntityBuilder().build();
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
+
+        // when
+        jpaAdapter.deleteCommentByAuthor(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        assertThat(commentEntity.getIsDeleted()).isTrue();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isTrue();
+        verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글 id로 작성자 삭제 처리 시 아무 동작도 하지 않음")
+    public void testDeleteCommentByAuthor_givenNonExistentComment_willDoNothing() {
+        // given
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.empty());
+
+        // when
+        jpaAdapter.deleteCommentByAuthor(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        verify(commentRepository, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("존재하는 댓글 id로 복구 처리 시 markAsNotDeleted 후 저장됨")
+    public void testRestoreComment_givenExistingComment_willMarkAndSave() {
+        // given
+        CommentEntity commentEntity = createCommentEntityBuilder().isDeleted(true).isDeletedByAuthor(true).build();
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.of(commentEntity));
+
+        // when
+        jpaAdapter.restoreComment(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        assertThat(commentEntity.getIsDeleted()).isFalse();
+        assertThat(commentEntity.getIsDeletedByAuthor()).isFalse();
+        verify(commentRepository, times(1)).save(commentEntity);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글 id로 복구 처리 시 아무 동작도 하지 않음")
+    public void testRestoreComment_givenNonExistentComment_willDoNothing() {
+        // given
+        given(commentRepository.findById(TEST_COMMENT_ID)).willReturn(Optional.empty());
+
+        // when
+        jpaAdapter.restoreComment(ParentPostIdTestUtils.testParentPostId, testCommentPath);
+
+        // then
+        verify(commentRepository, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
     @Test

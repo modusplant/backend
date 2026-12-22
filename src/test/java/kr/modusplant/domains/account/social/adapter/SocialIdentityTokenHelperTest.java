@@ -9,11 +9,9 @@ import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mockito;
 
+import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.SOCIAL_TEMP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
@@ -21,21 +19,19 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
 
-@ExtendWith(MockitoExtension.class)
 class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLoginResultTestUtils {
-    @InjectMocks
-    private SocialIdentityTokenHelper socialIdentityTokenHelper;
-    @Mock
-    private JwtTokenProvider tokenProvider;
+    private final JwtTokenProvider tokenProvider = Mockito.mock(JwtTokenProvider.class);
+    private final SocialIdentityTokenHelper socialIdentityTokenHelper =
+            new SocialIdentityTokenHelper(tokenProvider);
 
     @Test
     @DisplayName("임시 토큰 생성 성공")
     void testGenerateTempToken_givenTokenValue_willReturnTempToken() {
         // given
         String tempToken = "temp-token";
-        SocialPendingResult pendingResult = createKakaoNeedSignupResult();
+        SocialPendingResult pendingResult = testKakaoNeedSignupResult;
         long durationMs = 1000L;
-        given(tokenProvider.generateToken(anyString(),any(),anyLong())).willReturn(tempToken);
+        given(tokenProvider.generateToken(eq(SOCIAL_TEMP),anyString(),any(),anyLong())).willReturn(tempToken);
 
         // when
         String result = socialIdentityTokenHelper.generateTempToken(pendingResult,durationMs);
@@ -43,6 +39,7 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         // then
         assertThat(result).isEqualTo(tempToken);
         then(tokenProvider).should().generateToken(
+                eq(SOCIAL_TEMP),
                 eq(pendingResult.providerId()),
                 argThat(claims ->
                         claims.get("email").equals(pendingResult.email()) &&
@@ -58,10 +55,10 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
     @DisplayName("임시 토큰에서 값 추출하기")
     void testGetTempTokenInfoFromClaims_givenTempToken_willReturnTempTokenInfo() {
         // given
-        TempTokenInfo tempTokenInfo = createKakaoTempTokenInfo();
+        TempTokenInfo tempTokenInfo = testKakaoTempTokenInfo;
         String tempToken = "temp-token";
         Claims claims = mock(Claims.class);
-        given(tokenProvider.getClaimsFromToken(tempToken)).willReturn(claims);
+        given(tokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP)).willReturn(claims);
         given(claims.get("email",String.class)).willReturn(tempTokenInfo.email());
         given(claims.get("providerId",String.class)).willReturn(tempTokenInfo.providerId());
         given(claims.get("socialProvider", String.class)).willReturn(tempTokenInfo.socialProvider().name());
@@ -82,14 +79,14 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         String tempToken = "temp-token";
         String socialAccessToken = "kakao-access-token";
         Claims claims = mock(Claims.class);
-        given(tokenProvider.getClaimsFromToken(tempToken)).willReturn(claims);
+        given(tokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP)).willReturn(claims);
         given(claims.get("socialAccessToken",String.class)).willReturn(socialAccessToken);
 
         // when
         String result = socialIdentityTokenHelper.getSocialAccessTokenFromClaims(tempToken);
 
         // then
-        assertEquals(result,socialAccessToken);
+        assertEquals(socialAccessToken, result);
     }
 
     @Test
@@ -98,14 +95,14 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         // given
         String tempToken = "temp-token";
         Claims claims = mock(Claims.class);
-        given(tokenProvider.getClaimsFromToken(tempToken)).willReturn(claims);
+        given(tokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP)).willReturn(claims);
         given(claims.get("socialProvider", String.class)).willReturn(SocialProvider.KAKAO.name());
 
         // when
         SocialProvider result = socialIdentityTokenHelper.getSocialProviderFromClaims(tempToken);
 
         // then
-        assertEquals(result,SocialProvider.KAKAO);
+        assertEquals(SocialProvider.KAKAO, result);
 
     }
 

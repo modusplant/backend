@@ -2,7 +2,7 @@ package kr.modusplant.infrastructure.prohibitedword;
 
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionResult;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordMatch;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -274,10 +274,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("금지된 말 포함 문자열로 ProhibitedWordInspectionResult 반환")
-    void testInspectProhibitedWord_givenStringWithProhibitedWord_willReturnProhibitedWordInspectionResult() {
+    @DisplayName("금지된 말 포함 문자열로 ProhibitedWordInspectionAndMaskingResult 반환")
+    void testInspectAndMaskProhibitedWord_givenStringWithProhibitedWord_willReturnProhibitedWordInspectionAndMaskingResult() {
         // given & when
-        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord("시발 안녕");
+        ProhibitedWordInspectionAndMaskingResult result = prohibitedWordHolder.inspectAndMaskProhibitedWord("시발 안녕");
 
         // then
         assertThat(result.maskedText()).isEqualTo("** 안녕");
@@ -286,10 +286,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("빈 문자열로 ProhibitedWordInspectionResult 반환")
-    void testInspectProhibitedWord_givenBlankString_willReturnProhibitedWordInspectionResult() {
+    @DisplayName("빈 문자열로 ProhibitedWordInspectionAndMaskingResult 반환")
+    void testInspectAndMaskProhibitedWord_givenBlankString_willReturnProhibitedWordInspectionAndMaskingResult() {
         // given & when
-        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord(" ");
+        ProhibitedWordInspectionAndMaskingResult result = prohibitedWordHolder.inspectAndMaskProhibitedWord(" ");
 
         // then
         assertThat(result.maskedText()).isEqualTo(" ");
@@ -297,10 +297,10 @@ class ProhibitedWordHolderTest {
     }
 
     @Test
-    @DisplayName("null로 ProhibitedWordInspectionResult 반환")
-    void testInspectProhibitedWord_givenNull_willReturnProhibitedWordInspectionResult() {
+    @DisplayName("null로 ProhibitedWordInspectionAndMaskingResult 반환")
+    void testInspectAndMaskProhibitedWord_givenNull_willReturnProhibitedWordInspectionAndMaskingResult() {
         // given & when
-        ProhibitedWordInspectionResult result = prohibitedWordHolder.inspectProhibitedWord(null);
+        ProhibitedWordInspectionAndMaskingResult result = prohibitedWordHolder.inspectAndMaskProhibitedWord(null);
 
         // then
         assertThat(result.maskedText()).isNull();

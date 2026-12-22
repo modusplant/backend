@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CommentConstant {
     public static final String TEST_COMMENT_PATH = "1.2";
+    public static final String TEST_ROOT_COMMENT_PATH = "1";
     public static final String TEST_COMMENT_REPLY_TO_PATH = "1.1";
     public static final String TEST_COMMENT_CONTENT = "테스트 댓글 내용";
     public static final Integer TEST_COMMENT_LIKE_COUNT = 1;

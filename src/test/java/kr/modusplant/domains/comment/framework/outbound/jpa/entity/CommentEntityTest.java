@@ -70,6 +70,7 @@ public class CommentEntityTest implements CommentEntityTestUtils {
                 .authMember(member)
                 .likeCount(null)
                 .isDeleted(null)
+                .isDeletedByAuthor(null)
                 .isChosen(null)
                 .build();
 
@@ -81,6 +82,7 @@ public class CommentEntityTest implements CommentEntityTestUtils {
         // then
         assertThat(commentEntity.getLikeCount()).isEqualTo(0);
         assertThat(commentEntity.getIsDeleted()).isEqualTo(false);
+        assertThat(commentEntity.getIsDeletedByAuthor()).isEqualTo(false);
         assertThat(commentEntity.getIsChosen()).isEqualTo(false);
     }
 
@@ -95,6 +97,46 @@ public class CommentEntityTest implements CommentEntityTestUtils {
     }
 
     @Test
+    @DisplayName("markAsDeletedByAuthor로 isDeleted와 isDeletedByAuthor를 true로 전환")
+    void testMarkAsDeletedByAuthor_givenNothing_willConvertIsDeletedAndIsDeletedByAuthorToTrue() {
+        // given & when
+        commentEntity.markAsDeletedByAuthor();
+
+        // then
+        assertEquals(true, commentEntity.getIsDeleted());
+        assertEquals(true, commentEntity.getIsDeletedByAuthor());
+    }
+
+    @Test
+    @DisplayName("markAsNotDeleted로 isDeleted와 isDeletedByAuthor를 false로 전환")
+    void testMarkAsNotDeleted_givenCommentDeletedByAuthor_willConvertIsDeletedAndIsDeletedByAuthorToFalse() {
+        // given
+        commentEntity.markAsDeletedByAuthor();
+
+        // when
+        commentEntity.markAsNotDeleted();
+
+        // then
+        assertEquals(false, commentEntity.getIsDeleted());
+        assertEquals(false, commentEntity.getIsDeletedByAuthor());
+    }
+
+    @Test
+    @DisplayName("작성자가 삭제한 뒤 복구된 댓글에 대한 markAsDeleted로 isDeletedByAuthor를 false로 유지")
+    void testMarkAsDeleted_givenCommentRestoredAfterDeletionByAuthor_willKeepIsDeletedByAuthorFalse() {
+        // given
+        commentEntity.markAsDeletedByAuthor();
+        commentEntity.markAsNotDeleted();
+
+        // when
+        commentEntity.markAsDeleted();
+
+        // then
+        assertEquals(true, commentEntity.getIsDeleted());
+        assertEquals(false, commentEntity.getIsDeletedByAuthor());
+    }
+
+    @Test
     @DisplayName("markAsChosen으로 isChosen을 true로 전환")
     void testMarkAsChosen_givenNothing_willConvertIsChosenToTrue() {
         // given & when
@@ -102,6 +144,19 @@ public class CommentEntityTest implements CommentEntityTestUtils {
 
         // then
         assertEquals(true, commentEntity.getIsChosen());
+    }
+
+    @Test
+    @DisplayName("markAsNotChosen으로 isChosen을 false로 전환")
+    void testMarkAsNotChosen_givenChosenComment_willConvertIsChosenToFalse() {
+        // given
+        commentEntity.markAsChosen();
+
+        // when
+        commentEntity.markAsNotChosen();
+
+        // then
+        assertEquals(false, commentEntity.getIsChosen());
     }
 
     @Test

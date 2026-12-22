@@ -14,8 +14,8 @@ import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJ
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
-import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordAnalysisResultTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
@@ -87,7 +87,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("대시보드가 없을 때 신고 대상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("대시보드가 없을 때 자동 신고 가능 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenReportableAndNoDashboard_willProcessAction() {
             // when
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -122,7 +122,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 신고 대상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 자동 신고 가능 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenReportableAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -139,7 +139,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 나중의 신고 대상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 나중의 자동 신고 가능 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenLaterReportable_willProcessAction() {
             // given
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -156,7 +156,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 이전의 신고 대상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 이전의 자동 신고 가능 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenEarlierReportable_willProcessAction() {
             // given
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT));
@@ -172,7 +172,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 이전의 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 이전의 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenEarlierClean_willProcessAction() {
             // given
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT));
@@ -188,7 +188,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("자동 신고가 없을 때 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고가 없을 때 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanAndNoAutoAbuseReport_willProcessAction() {
             // given
             persistReportedDashboard(AbuseReportStatus.UNCHECKED);
@@ -204,7 +204,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("자동 전용 행이 있을 때 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고 전용 행이 있을 때 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -220,7 +220,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -239,7 +239,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("자동 전용 행이 있을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고 전용 행이 있을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
             autoReportPostAbuse(postUlid, createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -261,7 +261,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -279,7 +279,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 정상 분석으로 autoReportPostAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportPostAbuse 호출 시 활동 수행")
         void testAutoReportPostAbuse_givenCleanWithMaskCharacterAndNoAutoAbuseReport_willProcessAction() {
             // given & when
             autoReportPostAbuse(postUlid, createCleanProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT), true);
@@ -354,7 +354,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
     @DisplayName("댓글 자동 신고")
     class CommentAutoAbuseReport {
         @Test
-        @DisplayName("대시보드가 없을 때 신고 대상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("대시보드가 없을 때 자동 신고 가능 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenReportableAndNoDashboard_willProcessAction() {
             // when
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -377,7 +377,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 신고 대상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 자동 신고 가능 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenReportableAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -394,7 +394,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 나중의 신고 대상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 나중의 자동 신고 가능 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenLaterReportable_willProcessAction() {
             // given
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -411,7 +411,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 이전의 신고 대상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 이전의 자동 신고 가능 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenEarlierReportable_willProcessAction() {
             // given
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT));
@@ -427,7 +427,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("저장된 자동 신고보다 이전의 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("저장된 자동 신고보다 이전의 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenEarlierClean_willProcessAction() {
             // given
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_LATER_ANALYZED_AT));
@@ -443,7 +443,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("자동 신고가 없을 때 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고가 없을 때 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanAndNoAutoAbuseReport_willProcessAction() {
             // given
             persistReportedDashboard(AbuseReportStatus.UNCHECKED);
@@ -459,7 +459,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("자동 전용 행이 있을 때 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고 전용 행이 있을 때 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -475,7 +475,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -494,7 +494,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("자동 전용 행이 있을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고 전용 행이 있을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndAutoOnlyRow_willProcessAction(AbuseReportStatus status) {
             // given
             autoReportCommentAbuse(createReportableProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT));
@@ -516,7 +516,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
 
         @ParameterizedTest
         @EnumSource(AbuseReportStatus.class)
-        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("신고된 대시보드가 있을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndReportedDashboard_willProcessAction(AbuseReportStatus status) {
             // given
             persistReportedDashboard(status);
@@ -534,7 +534,7 @@ class AutoAbuseReportJpaStoreTest implements PostAbuseReportDashboardEntityTestU
         }
 
         @Test
-        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 정상 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
+        @DisplayName("자동 신고가 없을 때 마스크 문자가 남은 자동 신고 청소 분석으로 autoReportCommentAbuse 호출 시 활동 수행")
         void testAutoReportCommentAbuse_givenCleanWithMaskCharacterAndNoAutoAbuseReport_willProcessAction() {
             // given & when
             autoReportCommentAbuse(createCleanProhibitedWordAnalysisResult(TEST_REPORT_ANALYZED_AT), true);

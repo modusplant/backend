@@ -166,20 +166,25 @@ public class MemberAdminRestController {
             @PathVariable
             @NotBlank(message = "게시글 식별자가 비어 있습니다.")
             @Pattern(regexp = REGEX_ULID, message = "유효하지 않은 ULID 형식입니다. ")
-            String postUlid) {
+            String postUlid,
+
+            @Parameter(hidden = true)
+            @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
+            @AuthenticationPrincipal(expression = "uuid")
+            UUID memberId) {
         PostAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid));
+                memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid, memberId));
         return ResponseEntity.ok().body(DataResponse.ok(readModel));
     }
 
     @Operation(
-            summary = "게시글 신고 수리 API",
-            description = "게시글 신고를 수리합니다."
+            summary = "게시글 신고 승인 API",
+            description = "게시글 신고를 승인합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/approve")
     public ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> approvePostAbuseReport(
             @Parameter(
-                    description = "수리할 게시글의 식별자",
+                    description = "승인할 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
             )
             @PathVariable
@@ -262,20 +267,25 @@ public class MemberAdminRestController {
             @PathVariable
             @NotBlank(message = "댓글 경로가 비어 있습니다.")
             @Pattern(regexp = REGEX_MATERIALIZED_PATH, message = "유효하지 않은 댓글 경로 형식입니다. ")
-            String path) {
+            String path,
+
+            @Parameter(hidden = true)
+            @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
+            @AuthenticationPrincipal(expression = "uuid")
+            UUID memberId) {
         CommentAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path));
+                memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path, memberId));
         return ResponseEntity.ok().body(DataResponse.ok(readModel));
     }
 
     @Operation(
-            summary = "댓글 신고 수리 API",
-            description = "댓글 신고를 수리합니다."
+            summary = "댓글 신고 승인 API",
+            description = "댓글 신고를 승인합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/path/{path}/approve")
     public ResponseEntity<DataResponse<CommentAbuseReportDashboardReadModel>> approveCommentAbuseReport(
             @Parameter(
-                    description = "수리할 댓글이 속한 게시글의 식별자",
+                    description = "승인할 댓글이 속한 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
             )
             @PathVariable
@@ -284,7 +294,7 @@ public class MemberAdminRestController {
             String postUlid,
 
             @Parameter(
-                    description = "수리할 댓글의 경로",
+                    description = "승인할 댓글의 경로",
                     schema = @Schema(type = "string", pattern = REGEX_MATERIALIZED_PATH)
             )
             @PathVariable

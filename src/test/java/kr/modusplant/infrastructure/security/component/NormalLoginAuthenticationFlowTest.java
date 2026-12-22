@@ -5,10 +5,10 @@ import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.Me
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.infrastructure.jwt.model.TokenPair;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
-import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.infrastructure.security.common.util.NormalLoginRequestTestUtils;
 import kr.modusplant.infrastructure.security.common.util.SiteMemberUserDetailsTestUtils;
 import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

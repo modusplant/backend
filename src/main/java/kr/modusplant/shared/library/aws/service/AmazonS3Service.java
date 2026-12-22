@@ -3,6 +3,7 @@ package kr.modusplant.shared.library.aws.service;
 import kr.modusplant.shared.enums.ImageContentType;
 import kr.modusplant.shared.enums.VideoContentType;
 import kr.modusplant.shared.exception.InvalidValueException;
+import kr.modusplant.shared.exception.UnsupportedFileException;
 import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -21,6 +22,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.INPUT_OUT_OF_RANGE;
@@ -131,8 +133,11 @@ public class AmazonS3Service {
     }
 
     public String generatePutPresignedUrl(String fileKey, String contentType) {
-        if (!ImageContentType.getImageExtensionValues(contentType)
-                .contains(StringUtils.substringAfterLast(fileKey, "."))) {
+        List<String> imageExtensionValues = ImageContentType.getImageExtensionValues(contentType);
+        if (imageExtensionValues.isEmpty()) {
+            throw new UnsupportedFileException();
+        }
+        if (!imageExtensionValues.contains(StringUtils.substringAfterLast(fileKey, ".").toLowerCase(Locale.ROOT))) {
             throw new InvalidValueException(INPUT_OUT_OF_RANGE, List.of("fileKey", "contentType"));
         }
 

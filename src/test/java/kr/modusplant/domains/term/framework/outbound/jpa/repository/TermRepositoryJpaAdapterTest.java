@@ -44,7 +44,7 @@ class TermRepositoryJpaAdapterTest implements TermTestUtils, TermEntityTestUtils
         );
 
         // when & then
-        assertThat(termRepositoryJpaAdapter.save(newTerm)).isEqualTo(createTerm());
+        assertThat(termRepositoryJpaAdapter.save(newTerm)).isEqualTo(testTerm);
     }
 
     @Test
@@ -56,9 +56,9 @@ class TermRepositoryJpaAdapterTest implements TermTestUtils, TermEntityTestUtils
 
         Term updatedTerm = Term.create(
                 testTermId,
-                createTerm().getTermName(),
+                testTerm.getTermName(),
                 TermContent.create("수정된 약관 내용"),
-                createTerm().getTermVersion()
+                testTerm.getTermVersion()
         );
 
         // when
@@ -76,7 +76,7 @@ class TermRepositoryJpaAdapterTest implements TermTestUtils, TermEntityTestUtils
 
         // when
         TermNotFoundException exception = assertThrows(TermNotFoundException.class,
-                () -> termRepositoryJpaAdapter.save(createTerm()));
+                () -> termRepositoryJpaAdapter.save(testTerm));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(TermErrorCode.TERM_NOT_FOUND);
@@ -89,7 +89,7 @@ class TermRepositoryJpaAdapterTest implements TermTestUtils, TermEntityTestUtils
         given(termJpaRepository.findById(TEST_TERMS_OF_USE_UUID)).willReturn(Optional.of(createTermsOfUseEntityWithUuid()));
 
         // when & then
-        assertThat(termRepositoryJpaAdapter.findById(testTermId)).isEqualTo(Optional.of(createTerm()));
+        assertThat(termRepositoryJpaAdapter.findById(testTermId)).isEqualTo(Optional.of(testTerm));
     }
 
     @Test
@@ -109,7 +109,7 @@ class TermRepositoryJpaAdapterTest implements TermTestUtils, TermEntityTestUtils
         given(termJpaRepository.findAll()).willReturn(List.of(createTermsOfUseEntityWithUuid()));
 
         // when & then
-        assertThat(termRepositoryJpaAdapter.findAll()).containsExactly(createTerm());
+        assertThat(termRepositoryJpaAdapter.findAll()).containsExactly(testTerm);
     }
 
     @Test

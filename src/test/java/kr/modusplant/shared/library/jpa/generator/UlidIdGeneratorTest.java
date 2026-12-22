@@ -10,14 +10,13 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.regex.Pattern;
 
+import static kr.modusplant.shared.constant.Regex.PATTERN_ULID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UlidIdGeneratorTest {
     private static final UlidIdGenerator generator = new UlidIdGenerator();
-    private static final Pattern ULID_PATTERN = Pattern.compile("^[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{26}$", Pattern.CASE_INSENSITIVE);
 
     @Nested
     @DisplayName("generate 메서드 테스트")
@@ -29,7 +28,7 @@ class UlidIdGeneratorTest {
             String ulid = generator.generate();
 
             // then
-            assertTrue(ULID_PATTERN.matcher(ulid).matches());
+            assertTrue(PATTERN_ULID.matcher(ulid).matches());
         }
 
         @Test
@@ -39,7 +38,7 @@ class UlidIdGeneratorTest {
             String ulid = generator.generate(null, null, null, EventType.INSERT);
 
             // then
-            assertTrue(ULID_PATTERN.matcher(ulid).matches());
+            assertTrue(PATTERN_ULID.matcher(ulid).matches());
         }
     }
 

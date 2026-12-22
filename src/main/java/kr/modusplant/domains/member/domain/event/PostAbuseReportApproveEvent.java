@@ -7,20 +7,15 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.UUID;
-
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class PostAbuseReportApproveEvent {
     private final String postUlid;
-    private final UUID memberId;
 
-    public static PostAbuseReportApproveEvent create(String postUlid, UUID memberId) {
+    public static PostAbuseReportApproveEvent create(String postUlid) {
         if (StringUtils.isBlank(postUlid)) {
             throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "postUlid");
-        } else if (memberId == null) {
-            throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "memberId");
         }
-        return new PostAbuseReportApproveEvent(postUlid, memberId);
+        return new PostAbuseReportApproveEvent(postUlid);
     }
 }

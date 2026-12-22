@@ -2,11 +2,11 @@ package kr.modusplant.infrastructure.prohibitedword.common.util;
 
 import kr.modusplant.infrastructure.config.Icu4jConfig;
 import kr.modusplant.infrastructure.normalization.normalizer.TextNormalizer;
-import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordTestUtils;
-import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
+import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAnalyzer;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordEngine;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
-import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordAnalyzer;
+import kr.modusplant.infrastructure.prohibitedword.common.util.model.ProhibitedWordTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.property.ProhibitedWordAutoAbuseReportProperties;
 
 import java.util.List;
 

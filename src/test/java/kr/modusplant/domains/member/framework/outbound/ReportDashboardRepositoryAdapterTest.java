@@ -1,11 +1,7 @@
 package kr.modusplant.domains.member.framework.outbound;
 
 import kr.modusplant.domains.member.common.util.domain.aggregate.ProposalOrBugReportTestUtils;
-import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntityTestUtils;
-import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportEntityTestUtils;
-import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportDashboardEntityTestUtils;
-import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportEntityTestUtils;
-import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.ProposalBugReportEntityTestUtils;
+import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.*;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.domain.vo.ReportPageSize;
@@ -29,9 +25,7 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Optional;
 
-import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_CREATED_AT;
-import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_DISMISSED_AT;
-import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
+import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils.testActivitySubjectPostId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUtils.testReportId;
@@ -178,7 +172,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재할 때 approvePostAbuseReport로 수리 수행 후 읽기 모델 반환")
+    @DisplayName("엔티티가 존재할 때 approvePostAbuseReport로 승인 수행 후 읽기 모델 반환")
     void testApprovePostAbuseReport_givenFoundEntity_willApproveAndReturnReadModel() {
         // given
         PostAbuseReportDashboardEntity uncheckedEntity = createPostAbuseReportDashboardUncheckedEntityBuilder().build();
@@ -255,7 +249,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("자동 전용 행이 존재할 때 reflectPostAbuseReport로 활동 수행")
+    @DisplayName("자동 신고 전용 행이 존재할 때 reflectPostAbuseReport로 활동 수행")
     void testReflectPostAbuseReport_givenAutoOnlyEntity_willProcessAction() {
         // given
         PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardAutoOnlyEntityBuilder().build();
@@ -292,7 +286,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("자동 전용 행이 존재할 때 reflectCommentAbuseReport로 활동 수행")
+    @DisplayName("자동 신고 전용 행이 존재할 때 reflectCommentAbuseReport로 활동 수행")
     void testReflectCommentAbuseReport_givenAutoOnlyEntity_willProcessAction() {
         // given
         CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardAutoOnlyEntityBuilder().build();
@@ -347,7 +341,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재할 때 approveCommentAbuseReport로 수리 수행 후 읽기 모델 반환")
+    @DisplayName("엔티티가 존재할 때 approveCommentAbuseReport로 승인 수행 후 읽기 모델 반환")
     void testApproveCommentAbuseReport_givenFoundEntity_willApproveAndReturnReadModel() {
         // given
         CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();

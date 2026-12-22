@@ -6,13 +6,9 @@ import static kr.modusplant.domains.account.social.common.constant.SocialStringC
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_CODE;
 
 public interface SocialAuthRequestTestUtils {
-    default SocialAuthRequest createTestKakaoLoginRequest() {
-        SocialAuthRequest request = new SocialAuthRequest(TEST_SOCIAL_KAKAO_CODE);
-        return request;
-    }
+    SocialAuthRequest testKakaoLoginRequest =
+            new SocialAuthRequest(TEST_SOCIAL_KAKAO_CODE);
 
-    default SocialAuthRequest createTestGoogleLoginRequest() {
-        SocialAuthRequest request = new SocialAuthRequest(TEST_SOCIAL_GOOGLE_CODE);
-        return request;
-    }
+    SocialAuthRequest testGoogleLoginRequest =
+            new SocialAuthRequest(TEST_SOCIAL_GOOGLE_CODE);
 }

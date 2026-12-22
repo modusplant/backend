@@ -8,7 +8,6 @@ import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUti
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportTitleTestUtils.testReportTitle;
 
 public interface ProposalOrBugReportTestUtils {
-    default ProposalOrBugReport createProposalOrBugReport() {
-        return ProposalOrBugReport.create(testReportId, testReportTitle, testReportContent, testProposalOrBugReportImages);
-    }
+    ProposalOrBugReport testProposalOrBugReport =
+            ProposalOrBugReport.create(testReportId, testReportTitle, testReportContent, testProposalOrBugReportImages);
 }

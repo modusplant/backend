@@ -20,30 +20,30 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 # Resolving Target Areas
 
 - For each Target Class, match its path against `domains/$AREA_NAME/` or `infrastructure/$AREA_NAME/`, using the path
-  mappings of @CLAUDE.md's `Predefined Domain & Infra Names` where applicable, to resolve its
+  mappings of @CLAUDE.md's `Predefined Area Names` where applicable, to resolve its
   `$AREA_NAME`; set `$AREA_KIND` to `domain` or `infra` accordingly.
 - Any Target Class whose path matches neither pattern is dropped from processing; report it by name as unmatched.
 - Group the remaining classes into one bucket per resolved `($AREA_NAME, $AREA_KIND)` pair. Process each bucket in turn
-  as described below — batched per area, so the Area Test Rule and Test Conventions steps run once per bucket and cover
+  as described below — batched per area, so the Area Details and Test Conventions steps run once per bucket and cover
   every class in it.
 - Termination: if every Target Class was dropped as unmatched, end bucket processing here, record the full unmatched
   list, and go straight to `# Final Test Verification`.
 
-# Loading the Area Test Rule
+# Loading the Area Details
 
 For each resolved `$AREA_NAME`/`$AREA_KIND` bucket:
 
-Read @.claude/rules/test-$AREA_KIND-$AREA_NAME-details.md and use its sections everywhere they are referenced below. If
-that file does not exist, check if @.claude/rules/main-$AREA_KIND-$AREA_NAME-details.md file is present. If the file
-exists, derive these facts yourself from @.claude/rules/main-$AREA_KIND-$AREA_NAME-details.md and the area's actual
-@src/main / @src/test package layout, applying the same classification rules, then proceed. If neither file exists, skip
-this bucket entirely: report which area and which of its classes were skipped, and guide the user to create its test
-rule file first. Continue with the remaining buckets.
+- If `$AREA_KIND` is `domain`, read @.claude/rules/details/code/main-domain-$AREA_NAME-details.md as the bucket's
+  details document, only if it exists.
+- If `$AREA_KIND` is `infra`, read @.claude/rules/details/code/test-infra-$AREA_NAME-details.md and
+  @.claude/rules/details/code/main-infra-$AREA_NAME-details.md as the bucket's details documents, each only if it
+  exists.
 
 # Test Conventions
 
-Apply @.claude/rules/test-architecture-details.md to every class in the bucket, with the bucket's test rule supplying
-its per-area values (§9 there). Only look up a TestUtils target path if actually needed for the test at hand.
+Apply @.claude/rules/convention/code/test-convention.md to every class in the bucket; it is the only source of test
+conventions, and the bucket's details documents only tell how the area behaves. Only look up a TestUtils
+target path if actually needed for the test at hand.
 
 # Main Code Defects
 
@@ -58,7 +58,7 @@ its per-area values (§9 there). Only look up a TestUtils target path if actuall
 - Run the full test suite in the foreground — no `run_in_background`, with `timeout: 600000`, since the default
   2-minute timeout moves the run to the background — and never end the turn with `Monitor` or a waiting message,
   because ending the turn ends this subagent's run and stops its background commands.
-- Resolve every failing test, regardless of what `# Loading the Area Test Rule` specifies, except a test that fails
+- Resolve every failing test, regardless of what `# Loading the Area Details` specifies, except a test that fails
   because of a reported @src/main/ defect.
 
 # Return the Result
@@ -72,9 +72,8 @@ its per-area values (§9 there). Only look up a TestUtils target path if actuall
   3. If a Termination ended bucket processing, its reason, as `Bucket processing terminated: Primary set is empty` or
      `Bucket processing terminated: every Target Class is unmatched`.
   4. Per processed area: which classes (marked Primary or Affected) got tests created, modified, or deleted.
-  5. Skipped areas (missing test and main rule files) and the classes left unprocessed within them.
-  6. Unmatched classes dropped during Resolving Target Areas.
-  7. If the final test run failed, every failing test under `Failing tests:`, as below. Add the `Main` line only when
+  5. Unmatched classes dropped during Resolving Target Areas.
+  6. If the final test run failed, every failing test under `Failing tests:`, as below. Add the `Main` line only when
      the failure comes from a @src/main/ defect.
      ```
      - Main: `<src/main path>:<line>` (<Class>#<method>)
