@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 1. Invoke `check-code-detail-quality`.
 2. Invoke `reflect-code-change-into-test`.
-3. Invoke `reflect-code-change-into-document`.
+3. Invoke `reflect-code-change-into-details`.
 4. Invoke `reflect-api-change-into-notion`.
 5. Invoke `reflect-flyway-change-into-external-source`.
 

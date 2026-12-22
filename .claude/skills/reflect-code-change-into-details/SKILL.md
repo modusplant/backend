@@ -1,17 +1,16 @@
 ---
-name: reflect-code-change-into-document
-description: Updates the Claude Code documentation to match unpushed changes to the files outside it, such as `.java` classes under `src/main/` and `src/test/` and configuration files, then deletes the code comments in those changes that restate the documentation.
-disallowed-tools: Edit(/src/main/resources/db/migration/**) Edit(/.claude/rules/convention/**) Edit(/.claude/documents/policy/**) Read(/.claude/documents/policy/**)
+name: reflect-code-change-into-details
+description: Updates the details documents and skills to match unpushed changes to the files outside the Claude Code documentation, such as `.java` classes under `src/main/` and `src/test/` and configuration files, then deletes the code comments in those changes that restate those documents.
+disallowed-tools: Edit(/src/main/resources/db/migration/**) Edit(/CLAUDE.md) Edit(/CLAUDE.local.md) Edit(/.claude/rules/convention/**) Edit(/.claude/documents/**) Read(/.claude/documents/policy/**)
 background: false
 context: fork
 ---
 
 # Workflow
 
-1. Update the documentation corresponding to each Target File, per `Document Mapping per Target File` and
-   `Update Strategy`.
+1. Update the documents mapped to each Target File, per `Document Mapping per Target File` and `Update Strategy`.
 2. After every document update is finished, or when no document needed one, delete the code comments that restate the
-   documentation, per `Comment Deletion`.
+   mapped documents, per `Comment Deletion`.
 
 # Target Files
 
@@ -21,7 +20,7 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
   leave out the Claude Code documentation itself. These are the Primary files, and the `.java` files among them are the
   Primary classes.
 - Affected: section 2, seeded by the Primary classes under `src/main/` only, with pathspec `'src/main/java/*.java'`,
-  counting behavior that a Claude Code document describes. Affected classes are Target Files too.
+  counting behavior that a details document or a skill describes. Affected classes are Target Files too.
 - A file that git ignores (e.g. `docker-compose.override.yml`) is never a Primary file, so its changes are not detected.
 
 # Termination
@@ -31,16 +30,15 @@ final report, instead of a verdict of `Result`.
 
 # Document Mapping per Target File
 
-Determine the documents of each Target File before checking anything. Every Target File maps to @CLAUDE.md, plus:
+Determine the documents of each Target File before checking anything. Only details documents
+(`.claude/rules/details/**/*.md`) and files under @.claude/skills/ are mapped and updated:
 
-- `.java` class: each of these documents relevant to the class's area, whether a domain under `domains` (e.g. `member`,
-  `search`) or other top-level architecture (e.g. `infrastructure`, `shared`):
-  - details documents (`.claude/rules/details/**/*.md`)
-  - tech-stack documents (`.claude/documents/tech-stack/*.md`)
-  - files under @.claude/skills/
-- Any other Target File:
-  - each details document whose `paths` frontmatter matches the file or whose content refers to the file as `@<path>`
-  - each tech-stack document whose `Applies to` statement covers what the file configures
+- `.java` class: each details document and each file under @.claude/skills/ relevant to the class's area, whether a
+  domain under `domains` (e.g. `member`, `search`) or other top-level architecture (e.g. `infrastructure`, `shared`).
+- Any other Target File: each details document whose `paths` frontmatter matches the file or whose content refers to the
+  file as `@<path>`.
+
+Do not update any other document, even when the diff changes a fact that it describes.
 
 Convention documents (`.claude/rules/convention/**/*.md`) and policy documents (`.claude/documents/policy/*.md`) hold
 the constraints and policies that the code follows instead of describing the code, so do not look them up or read them.
