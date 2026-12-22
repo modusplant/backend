@@ -1,7 +1,7 @@
 ---
 name: reflect-api-change-into-notion
 description: Detects API-relevant codebase changes in the member/comment/search domains and the security-related auth surface, then produces and applies Notion-ready edit instructions for the corresponding API-specification documents.
-allowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/detected-change/**) Edit(/.claude/skills/reflect-api-change-into-notion/reflected-change/**) Bash(rm .claude/skills/reflect-api-change-into-notion/detected-change/detected_*.md) Bash(rm .claude/skills/reflect-api-change-into-notion/reflected-change/*__*__*.md) Edit(/.claude/temp/reflect-api-change-into-notion-prompt-to-*.md) Bash(rm .claude/temp/reflect-api-change-into-notion-prompt-to-*.md)
+allowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/detected-change/**) Edit(/.claude/skills/reflect-api-change-into-notion/reflected-change/**) Bash(rm .claude/skills/reflect-api-change-into-notion/detected-change/detected_*.md) Bash(rm .claude/skills/reflect-api-change-into-notion/reflected-change/*__*__*.md) Edit(/.claude/temp/reflect-api-change-into-notion-prompt-to-*.md) Bash(rm .claude/temp/reflect-api-change-into-notion-prompt-to-*.md) Bash(python3 .claude/skills/reflect-api-change-into-notion/scripts/find_affected_classes.py *)
 disallowed-tools: Edit(/.claude/skills/reflect-api-change-into-notion/SKILL.md) Edit(/.claude/skills/reflect-api-change-into-notion/document-format.md) Edit(/.claude/skills/reflect-api-change-into-notion/prompt-template.md)
 background: false
 context: fork
@@ -14,8 +14,9 @@ context: fork
   `notion-mcp-connector` subagent only; never call a Notion MCP tool directly.
 - Read no file under `detected-change/` or `reflected-change/` other than the ones this run writes.
 - Read only the part of a class that a fact needs: for a Primary class, the hunks of its unpushed changes and the
-  members they reference (an Added class whole); for an Affected class, the members that use a Primary class; for any
-  other class, the members a fact cites (e.g. the error code constants of a failure cause).
+  members they reference (an Added class whole); for an Affected class, the members that use the changed members of a
+  Primary class, traced along each route of the class with searches for the member names; for any other class, the
+  members a fact cites (e.g. the error code constants of a failure cause).
 - Issue reads that do not depend on each other as parallel tool calls in one turn, and size each read so that its
   output comes back inline, because an output saved to a file costs a second read.
 - `@.claude/skills/reflect-api-change-into-notion/document-format.md` is the finalized, canonical Notion page shape.
@@ -26,19 +27,29 @@ context: fork
 Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 - Primary: section 1, with pathspec `'src/main/java/*.java'` and `--name-only`.
-- Affected: section 2, with pathspec `'src/main/java/*.java'`, counting API-observable behavior. The lookup runs before
-  the Watched API Surface filter, so a Primary class outside the mapping table still seeds it. Affected classes are
-  Target Classes too.
 - Termination: if the union of Primary classes is empty, terminate the skill immediately.
+- Affected: an `AFFECTED` class of the command below that a changed member of a Primary class reaches along one of its
+  routes, counting API-observable behavior. Affected classes are Target Classes too.
+
+  ```bash
+  python3 .claude/skills/reflect-api-change-into-notion/scripts/find_affected_classes.py <Primary class path>...
+  ```
+
+  - Pass every Primary class in one call, including those outside the mapping table. The docstring of the script
+    describes its output. If it prints `ERROR`, report the message and terminate the skill.
+  - The script looks up the users of each Primary class by its simple name. From a Primary class under
+    `framework/outbound/` other than a JPA entity, it also looks up the interfaces that the class implements, because
+    a controller names only the port, and it repeats the lookup from every such class it finds.
 
 # Watched API Surface
 
-After the Target Classes cascade resolves a list, keep a class only if its path is a Cross-cutting file, or falls under
-a watched root of the "DB → Watched Roots" table and matches a pattern of the "Layer → Notion Section" table, both
-below; drop every other class (e.g. `domains/post/**`, `domains/notification/**`, `domains/account/social/**`, and
-persistence classes under a watched root are all out of scope). The check compares paths only and reads no file.
+A class is kept only if its path is a Cross-cutting file, or falls under a watched root of the "DB → Watched Roots"
+table and matches a pattern of the "Layer → Notion Section" table, both below; every other class is dropped (e.g.
+`domains/post/**`, `domains/notification/**`, `domains/account/social/**`, and persistence classes under a watched root
+are all out of scope). The script applies this filter, reading the patterns from the tables and the Cross-cutting list
+below: it prints a kept Primary class as `PRIMARY`, a dropped one as `DROPPED`, and only the kept Affected classes.
 
-- Termination — Post-Filter: if filtering leaves zero classes, terminate immediately. State which classes were dropped
+- Termination — Post-Filter: if no Target Class is left, terminate immediately. State which Primary classes were dropped
   and why. Do not create a `detected-change` file for an empty set.
 
 # Codebase → Notion Mapping
