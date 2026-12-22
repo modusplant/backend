@@ -9,6 +9,7 @@ paths:
 
 - `.claude/documents/term/text-normalization-term.md`
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
+- `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/policy/abuse-report-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/tech-stack/bulkhead-pattern-implementation.md`

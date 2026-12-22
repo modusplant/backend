@@ -9,6 +9,7 @@ paths:
 
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/data-member-term.md`
+- `.claude/documents/term/platform-page-term.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/tech-stack/open-authentication-implementation.md`
 

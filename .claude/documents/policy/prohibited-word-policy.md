@@ -13,7 +13,6 @@ nicknames that users submit.
 - `.claude/documents/term/text-normalization-term.md`
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/communication-content-term.md`
-- `.claude/documents/term/communication-content-post-term.md`
 
 ---
 

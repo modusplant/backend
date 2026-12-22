@@ -5,6 +5,12 @@ paths:
 
 # Main Infra Security Details
 
+## Parent Document
+
+- `.claude/rules/details/code/main-infra-jwt-details.md`
+
+---
+
 ## 1. Package Structure
 
 - `DefaultAuthProvider`, `DefaultUserDetailsService` — authenticate the email-password login; `DefaultAuthProvider` is

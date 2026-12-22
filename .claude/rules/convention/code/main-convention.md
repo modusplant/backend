@@ -7,6 +7,7 @@ paths:
 
 ## Parent Document
 
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
 
 ---

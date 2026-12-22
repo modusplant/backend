@@ -4,6 +4,12 @@ Terms of the comments that members write on posts to communicate with each other
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/communication-content-term.md`
+
+---
+
 ## 1. Glossary
 
 - **Child comment** (자식 댓글): a comment directly under its parent comment.

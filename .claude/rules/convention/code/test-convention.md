@@ -8,6 +8,7 @@ paths:
 ## Parent Document
 
 - `.claude/documents/term/text-normalization-term.md`
+- `.claude/documents/term/prohibited-word-abuse-report-term.md`
 
 ---
 
