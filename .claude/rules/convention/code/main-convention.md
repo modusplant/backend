@@ -24,6 +24,7 @@ registers a converter for each of those types.
 
 **Exempt Classes** — a class of any area or layer may depend on these classes regardless of the two rules above:
 - `*Event`, because the consumers of an event can belong to any area
+- `*Task`, because the publishers of a task can belong to any area
 - `*ErrorCode`, because the same failure can occur in any area
 
 ### 1.2 Classes
@@ -139,14 +140,17 @@ The layer may depend on `shared.library`, because it belongs to `shared`.
 - Receives usecase inputs, converts them to domain VOs, calls the repository ports, and returns the results
 
 **Helper** (`adapter/helper/`) — `@Component`:
-- `*ValidationHelper`: precondition checks through the repository ports
+- `*ValidationHelper`: precondition checks through the repository ports of its own domain
 - `*IOHelper`: external I/O (e.g. S3)
 
 **Event Listener** (`adapter/listener/`) — `@Component`
 
 **Mapper** (`adapter/mapper/`) — `@Component`; implements the mapper port
 
-**Translator** (`adapter/translator/`) — `@Component`; abstracts calls to external systems
+**Translator** (`adapter/translator/`) — `@Component`; abstracts calls to external systems and other domains:
+- Code of this layer that uses a class of another domain, other than the exempt classes of §1.1, sits in a translator,
+  including a precondition check through a repository port of that domain.
+- `domains/account/shared/` is common to the domains under `domains/account/`, so it is not another domain to them.
 
 ### 2.4 framework/
 
