@@ -33,16 +33,17 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 For each resolved `$AREA_NAME`/`$AREA_KIND` bucket:
 
-- If `$AREA_KIND` is `domain`, read @.claude/rules/details/main-domain-$AREA_NAME.md as the bucket's details document,
-  only if it exists.
-- If `$AREA_KIND` is `infra`, read @.claude/rules/details/test-infra-$AREA_NAME.md and
-  @.claude/rules/details/main-infra-$AREA_NAME.md as the bucket's details documents, each only if it exists.
+- If `$AREA_KIND` is `domain`, read @.claude/rules/details/code/main-domain-$AREA_NAME-details.md as the bucket's
+  details document, only if it exists.
+- If `$AREA_KIND` is `infra`, read @.claude/rules/details/code/test-infra-$AREA_NAME-details.md and
+  @.claude/rules/details/code/main-infra-$AREA_NAME-details.md as the bucket's details documents, each only if it
+  exists.
 
 # Test Conventions
 
-Apply @.claude/rules/convention/test.md to every class in the bucket; it is the only source of test conventions,
-and the bucket's details documents only tell how the area behaves. Only look up a TestUtils target path if actually
-needed for the test at hand.
+Apply @.claude/rules/convention/code/test-convention.md to every class in the bucket; it is the only source of test
+conventions, and the bucket's details documents only tell how the area behaves. Only look up a TestUtils
+target path if actually needed for the test at hand.
 
 # Main Code Defects
 

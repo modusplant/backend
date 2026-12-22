@@ -29,8 +29,9 @@ Determine which section each document belongs to before checking anything.
 - A file under @.claude/documents/ or @.claude/rules/ relevant to other top-level architecture (e.g. `infrastructure`,
   `shared`): that area's code.
 - Not associated with any domain:
-  - @.claude/rules/details/local-docker-environment.md: Local Docker-related files (e.g. @docker-compose.yml) only.
-  - @.claude/rules/details/prod-dev-ci-cd-pipeline.md: CI/CD-related files (e.g.
+  - @.claude/rules/details/local-docker-environment-details.md: Local Docker-related files (e.g.
+    @docker-compose.yml) only.
+  - @.claude/rules/details/prod-dev-ci-cd-pipeline-details.md: CI/CD-related files (e.g.
     @.github/workflows/modusplant-backend-ci-cd.yml) only.
   - @.claude/documents/tech-stack/observability-implementation.md: Grafana-related files (e.g.
     @src/main/resources/logback-spring.xml) only.

@@ -31,17 +31,17 @@ Determine the documents of each Target File before checking anything. Every Targ
 
 - `.java` class: each of these documents relevant to the class's area, whether a domain under `domains` (e.g. `member`,
   `search`) or other top-level architecture (e.g. `infrastructure`, `shared`):
-  - details documents (`.claude/rules/details/*.md`)
+  - details documents (`.claude/rules/details/**/*.md`)
   - tech-stack documents (`.claude/documents/tech-stack/*.md`)
   - files under @.claude/skills/
 - Any other Target File:
   - each details document whose `paths` frontmatter matches the file or whose content refers to the file as `@<path>`
   - each tech-stack document whose `Applies to` statement covers what the file configures
 
-Convention documents (`.claude/rules/convention/*.md`) and policy documents (`.claude/documents/policy/*.md`) hold the
-constraints and policies that the code follows instead of describing the code, so do not look them up or read them. A
-convention that applies to the documents being updated (e.g. `convention/claude-document.md`) still governs their
-format.
+Convention documents (`.claude/rules/convention/**/*.md`) and policy documents (`.claude/documents/policy/*.md`) hold
+the constraints and policies that the code follows instead of describing the code, so do not look them up or read them.
+A convention that applies to the documents being updated (e.g. `convention/document/document-convention.md`) still
+governs their format.
 
 # Update Strategy
 
