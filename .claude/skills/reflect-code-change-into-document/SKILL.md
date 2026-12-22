@@ -1,14 +1,17 @@
 ---
 name: reflect-code-change-into-document
-description: Updates the Claude Code documentation to match unpushed changes to the files outside it, such as `.java` classes under `src/main/` and `src/test/` and configuration files.
-disallowed-tools: Edit(/src/**) Edit(/.claude/rules/convention/**) Edit(/.claude/documents/policy/**) Read(/.claude/documents/policy/**)
+description: Updates the Claude Code documentation to match unpushed changes to the files outside it, such as `.java` classes under `src/main/` and `src/test/` and configuration files, then deletes the code comments in those changes that restate the documentation.
+disallowed-tools: Edit(/src/main/resources/db/migration/**) Edit(/.claude/rules/convention/**) Edit(/.claude/documents/policy/**) Read(/.claude/documents/policy/**)
 background: false
 context: fork
 ---
 
-# Detailed Action Items
+# Workflow
 
-- Update the documentation corresponding to each Target File.
+1. Update the documentation corresponding to each Target File, per `Document Mapping per Target File` and
+   `Update Strategy`.
+2. After every document update is finished, or when no document needed one, delete the code comments that restate the
+   documentation, per `Comment Deletion`.
 
 # Target Files
 
@@ -23,7 +26,8 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
 
 # Termination
 
-If there is no Primary file, terminate the skill immediately.
+If there is no Primary file, terminate the skill immediately and return exactly `SKIP: no target file` as the whole
+final report, instead of a verdict of `Result`.
 
 # Document Mapping per Target File
 
@@ -49,3 +53,24 @@ governs their format.
   statement that readers could otherwise understand in more than one way.
 - Fact-driven: update a document only when the diff changes a fact that it describes, because a file may also hold
   settings that no document covers (e.g. `build.gradle`, `application*.yml`).
+
+# Comment Deletion
+
+- Candidates: the comments that the unpushed changes add or modify in the Primary files, including every comment of an
+  untracked file. A comment that the unpushed changes leave as it was is not a candidate, even in a Primary file.
+- Condition: delete a candidate only when a document mapped to its file states the same content, whether or not step 1
+  updated that document. When the document states only part of the comment, delete only that part and keep the rest
+  readable on its own.
+- Comments only: change nothing but the comment and the blank space its deletion leaves behind. Code, annotation text
+  (e.g. Swagger descriptions, `@DisplayName`), and string literals stay as they are.
+- Exceptions, which are never deleted:
+  - a comment in a Flyway SQL migration, because Flyway includes comments in the checksum, so validation would fail on
+    a database that already ran the migration
+  - the Javadoc of an empty dummy method that declares an endpoint served by a Spring Security filter
+
+# Result
+
+Return exactly one of these as the whole final report:
+
+- `SUCCESS` — both steps of `Workflow` are finished, even if they changed nothing. The report is this single word.
+- `FAIL: <reason>` — a step could not be finished. `<reason>` is one short sentence.
