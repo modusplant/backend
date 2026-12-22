@@ -1,6 +1,6 @@
 ---
 name: check-code-detail-quality
-description: Checks the unpushed changes under src/main/ against .claude/rules/convention-main.md and each document under .claude/documents/policy/, with one Haiku subagent per document, then returns either a pass or a rejection with the aggregated reasons.
+description: Checks the unpushed changes under src/main/ against .claude/rules/convention/main.md and each document under .claude/documents/policy/, with one Haiku subagent per document, then returns either a pass or a rejection with the aggregated reasons.
 background: false
 context: fork
 ---
@@ -19,7 +19,7 @@ context: fork
 
 # Standard Documents
 
-- `.claude/rules/convention-main.md`
+- `.claude/rules/convention/main.md`
 - Every `.md` file directly under `.claude/documents/policy/`
 
 # Workflow

@@ -1,7 +1,7 @@
 ---
 name: reflect-code-change-into-document
 description: Updates the Claude Code documentation to match unpushed changes to the files outside it, such as `.java` classes under `src/main/` and `src/test/` and configuration files.
-disallowed-tools: Edit(/src/**) Edit(/.claude/rules/convention-*) Edit(/.claude/documents/policy/**) Read(/.claude/documents/policy/**)
+disallowed-tools: Edit(/src/**) Edit(/.claude/rules/convention/**) Edit(/.claude/documents/policy/**) Read(/.claude/documents/policy/**)
 background: false
 context: fork
 ---
@@ -31,16 +31,16 @@ Determine the documents of each Target File before checking anything. Every Targ
 
 - `.java` class: each of these documents relevant to the class's area, whether a domain under `domains` (e.g. `member`,
   `search`) or other top-level architecture (e.g. `infrastructure`, `shared`):
-  - details documents (`.claude/rules/details-*.md`)
+  - details documents (`.claude/rules/details/*.md`)
   - tech-stack documents (`.claude/documents/tech-stack/*.md`)
   - files under @.claude/skills/
 - Any other Target File:
   - each details document whose `paths` frontmatter matches the file or whose content refers to the file as `@<path>`
   - each tech-stack document whose `Applies to` statement covers what the file configures
 
-Convention documents (`.claude/rules/convention-*.md`) and policy documents (`.claude/documents/policy/*.md`) hold the
+Convention documents (`.claude/rules/convention/*.md`) and policy documents (`.claude/documents/policy/*.md`) hold the
 constraints and policies that the code follows instead of describing the code, so do not look them up or read them. A
-convention that applies to the documents being updated (e.g. `convention-claude-document.md`) still governs their
+convention that applies to the documents being updated (e.g. `convention/claude-document.md`) still governs their
 format.
 
 # Update Strategy

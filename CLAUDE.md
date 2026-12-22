@@ -84,12 +84,12 @@ except these areas:
   - `term/` — glossaries of terms that several documents use, named `<prefix>-<target>-term.md`, or `<target>-term.md`
     without a prefix. Its prefixes are `communication-content` and `data`. The root document of a prefix, if any,
     `<prefix>-term.md`, holds the terms that all of its targets use.
-- `.claude/rules/<type>-<prefix>-<target>.md`, or `.claude/rules/<type>-<target>.md` without a prefix — rules:
+- `.claude/rules/<type>/<prefix>-<target>.md`, or `.claude/rules/<type>/<target>.md` without a prefix — rules:
   - `convention` — constraints that govern everything in the project they apply to, code and documents alike. Its
     prefixes are `claude-document`, `data`, and `main`.
   - `details` — implementation details specific to one area, stating no convention, not even an exception to one. Its
     prefixes are `main` and `test`.
-  - A prefix groups the documents of one type on related targets. The root document of a prefix, `<type>-<prefix>.md`,
+  - A prefix groups the documents of one type on related targets. The root document of a prefix, `<type>/<prefix>.md`,
     holds what is common to all of those targets; a prefix may have no root document, or only a root document.
 - `.claude/specifications/<goal>/*.md` — spec documents, one directory per implementation goal.
 
@@ -102,9 +102,9 @@ A Claude document hierarchy is a parent document and the child documents that de
 |---|---|
 | 1 | `CLAUDE.md`, `CLAUDE.local.md` |
 | 2 | Term documents (용어 문서) (`.claude/documents/term/*.md`) |
-| 3 | Convention documents (컨벤션 문서) (`.claude/rules/convention-*.md`) |
+| 3 | Convention documents (컨벤션 문서) (`.claude/rules/convention/*.md`) |
 | 4 | Policy documents (정책 문서) (`.claude/documents/policy/*.md`), tech-stack documents (기술 스택 문서) (`.claude/documents/tech-stack/*.md`) |
-| 5 | Details documents (세부 사항 문서) (`.claude/rules/details-*.md`) |
+| 5 | Details documents (세부 사항 문서) (`.claude/rules/details/*.md`) |
 
 - **Dependency boundary**: The level 1 documents form one boundary, the term documents without a prefix form one, and
   the documents that share a type and a prefix form one. Every other document is a boundary of its own.
