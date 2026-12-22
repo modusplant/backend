@@ -9,7 +9,6 @@ paths:
 
 - `.claude/documents/term/text-normalization-term.md`
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
-- `.claude/rules/convention/data/data-prohibited-word-convention.md`
 - `.claude/documents/policy/abuse-report-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/tech-stack/bulkhead-pattern-implementation.md`
@@ -21,7 +20,7 @@ paths:
 - `ProhibitedWordEngine` — per-view tries over the keywords of prohibited words and allowed words; returns the
   keyword matches that §4 and §5 keep
 - `ProhibitedWordAnalyzer` — performs the analysis of one write
-- `ProhibitedWordHolder` — entry point of the engine and the analyzer for inspection, masking, and analysis
+- `ProhibitedWordHolder` — inspects, masks, and analyzes text through the engine and the analyzer
 - `ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and reflects the analysis
   through `AutoAbuseReportJpaStore`
 - `AutoAbuseReportJpaStore` — reflects one analysis, and whether the saved text holds a mask character, in the auto
@@ -53,8 +52,8 @@ The keyword of a word for a view is not always the word's text in that view:
 
 **`ProhibitedWordEngine`** — built once at application startup from the `prohibited_word` and `allowed_word` tables:
 - `create` normalizes every word into its keywords for each view and builds the tries of each view from them once (§2).
-  It fails listing every prohibited word whose `script` differs from the one that the data convention derives from its
-  lightly normalized text, which `ProhibitedWordScript.of` implements.
+  It fails listing every prohibited word whose `script` differs from the one that `data-prohibited-word-convention.md`
+  derives from its lightly normalized text, which `ProhibitedWordScript.of` implements.
 - `match` builds the five views of the original text, searches each view's text with that view's tries, and returns a
   match for each keyword match of a prohibited word that §4 and §5 keep.
 - A search walks a trie from every code-unit index of the view's text, with no case folding. Each keyword the

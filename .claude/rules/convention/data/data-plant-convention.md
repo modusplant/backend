@@ -5,6 +5,7 @@ paths:
   - "src/main/resources/db/migration/**/*korean_name*"
   - "src/main/java/db/migration/**/*plant*"
   - "src/main/java/kr/modusplant/infrastructure/config/CacheConfig.java"
+  - "src/main/java/kr/modusplant/domains/search/**/SearchPlant*.java"
 ---
 
 # Plant Dictionary Data Conventions
@@ -78,7 +79,8 @@ A plant name is a value of `plant.korean_name`, `plant_variety.variety_name`, or
 - Seed SQL must also succeed when the plant tables are empty, because the Gradle Flyway run executes it without the
   Java migrations that load the CSVs.
 - Include `plant` in the file name of every new migration that touches these tables, because the `paths` frontmatter of
-  this document matches migrations by that word. Add any other new source file that touches these tables to `paths`.
+  this document matches migrations by that word. Add any other new source file that touches these tables or uses the
+  plant name cache (§4) to `paths`, unless a pattern there already matches it.
 
 ---
 

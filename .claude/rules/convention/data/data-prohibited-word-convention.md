@@ -2,6 +2,7 @@
 paths:
   - "src/main/resources/db/migration/**/*prohibited_word*"
   - "src/main/resources/db/migration/**/*allowed_word*"
+  - "src/main/java/kr/modusplant/infrastructure/prohibitedword/**"
 ---
 
 # Prohibited Word Data Conventions

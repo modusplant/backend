@@ -118,8 +118,12 @@ A Claude document hierarchy is a parent document and the child documents that de
 - **No cycle**: Dependencies between documents form no cycle, within one dependency boundary or across boundaries.
 - **No duplication**: A child does not repeat its parent's content beyond the minimum it needs to be readable. A parent
   does not rely on its children, so a fact that it needs lives in the parent, and the children drop it.
-- **Declaration**: The level 1 documents are parents of every other document and are never named, because they always
-  load. Any other document is a parent only when the child names it in its `Parent Document` section, one
-  `` - `<path>` `` item per parent, with the path from the repository root (e.g.
+- **Automatic parent**: A document that loads automatically is regarded as a parent in these two cases, so it is
+  neither looked up nor named in the `Parent Document` section:
+  - A level 1 document is a parent of every other document.
+  - A convention document that loads along with a details document when a file is read is a parent of that details
+    document.
+- **Declaration**: A document other than an automatic parent is a parent only when the child names it in its
+  `Parent Document` section, one `` - `<path>` `` item per parent, with the path from the repository root (e.g.
   `.claude/documents/policy/prohibited-word-policy.md`). The section comes first, right after the title and any
   introduction, unnumbered and at the level of the other sections, and is left out when there is no parent to name.
