@@ -3,7 +3,9 @@
 Policy that defines which delete type each kind of persisted data receives, what is archived, and which related data
 each deletion removes.
 
-Applies to every feature that deletes or restores stored data, including the files and cached data that belong to it.
+Applies to every feature that deletes or restores stored data, including the files and cached data that belong to it. It
+does not apply to data that the server keeps briefly only to control how it processes requests (e.g. a record for
+detecting a duplicate request).
 
 ---
 
