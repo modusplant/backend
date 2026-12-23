@@ -17,8 +17,11 @@ public record PostSummaryResponse(
         @Schema(description = "게시글이 속한 2차 항목", example = "물꽂이 + 잎꽂이")
         String secondaryCategory,
 
-        @Schema(description = "게시글을 작성한 회원의 닉네임", example = "제트드랍")
+        @Schema(description = "게시글을 작성한 회원의 닉네임(탈퇴한 회원이면 null)", example = "제트드랍")
         String nickname,
+
+        @Schema(description = "게시글을 작성한 회원의 탈퇴 여부", example = "false")
+        boolean isWithdrawn,
 
         @Schema(description = "게시글의 제목", example = "이거 과습인가요?")
         String title,

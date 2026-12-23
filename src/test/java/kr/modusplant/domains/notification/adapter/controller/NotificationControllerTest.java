@@ -125,6 +125,40 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
         }
 
         @Test
+        @DisplayName("게시글 저자가 탈퇴했을 때 알림 미생성 활동 수행")
+        void testCreatePostLikeNotification_givenWithdrawnRecipient_willProcessAction() {
+            // given
+            NotificationPreview preview = new NotificationPreview(TEST_NOTIFICATION_RECIPIENT_ID, "게시글 제목");
+
+            given(postInfoRepository.getNotificationPreviewByPostId(any())).willReturn(preview);
+            given(memberInfoRepository.isWithdrawn(TEST_NOTIFICATION_RECIPIENT_ID)).willReturn(true);
+
+            // when
+            List<Notification> savedNotifications = notificationController.createPostLikeNotification(testPostLikeEvent);
+
+            // then
+            verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
+            assertThat(savedNotifications).isEmpty();
+        }
+
+        @Test
+        @DisplayName("좋아요를 누른 회원이 탈퇴했을 때 알림 미생성 활동 수행")
+        void testCreatePostLikeNotification_givenWithdrawnActor_willProcessAction() {
+            // given
+            NotificationPreview preview = new NotificationPreview(TEST_NOTIFICATION_RECIPIENT_ID, "게시글 제목");
+
+            given(postInfoRepository.getNotificationPreviewByPostId(any())).willReturn(preview);
+            given(memberInfoRepository.isWithdrawn(testPostLikeEvent.getMemberId())).willReturn(true);
+
+            // when
+            List<Notification> savedNotifications = notificationController.createPostLikeNotification(testPostLikeEvent);
+
+            // then
+            verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
+            assertThat(savedNotifications).isEmpty();
+        }
+
+        @Test
         @DisplayName("본인 좋아요 시 알림 미생성 활동 수행")
         void testCreatePostLikeNotification_givenSelfLike_willProcessAction() {
             // given

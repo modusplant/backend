@@ -30,7 +30,7 @@ public class ProposalOrBugReportDashboardJooqRepository {
     public @Nonnull ProposalOrBugReportDashboardReadModel getReadModelByReportId(String reportId) {
         return dsl.select(getDashboardFields())
                 .from(PROP_BUG_REP)
-                .leftJoin(SITE_MEMBER)
+                .join(SITE_MEMBER)
                 .on(PROP_BUG_REP.MEMB_UUID.eq(SITE_MEMBER.UUID))
                 .where(PROP_BUG_REP.ULID.eq(reportId))
                 .fetchOptional(getDashboardRecordMapper())
@@ -50,7 +50,7 @@ public class ProposalOrBugReportDashboardJooqRepository {
 
         return dsl.select(getDashboardFields())
                 .from(PROP_BUG_REP)
-                .leftJoin(SITE_MEMBER)
+                .join(SITE_MEMBER)
                 .on(PROP_BUG_REP.MEMB_UUID.eq(SITE_MEMBER.UUID))
                 .where(ulidCondition)
                 .and(statusCondition)
@@ -69,6 +69,7 @@ public class ProposalOrBugReportDashboardJooqRepository {
                 PROP_BUG_REP.CREATED_AT,
                 getDisplayTimeFieldFromPropBugRep(),
                 SITE_MEMBER.NICKNAME,
+                SITE_MEMBER.IS_WITHDRAWN,
                 getStatusFieldFromPropBugRep(),
                 getStatusValueFieldFromPropBugRep()
         };
@@ -84,6 +85,7 @@ public class ProposalOrBugReportDashboardJooqRepository {
                 record.get(PROP_BUG_REP.CREATED_AT),
                 record.get(getDisplayTimeFieldFromPropBugRep()),
                 record.get(SITE_MEMBER.NICKNAME),
+                record.get(SITE_MEMBER.IS_WITHDRAWN),
                 record.get(getStatusFieldFromPropBugRep()),
                 record.get(getStatusValueFieldFromPropBugRep())
         );

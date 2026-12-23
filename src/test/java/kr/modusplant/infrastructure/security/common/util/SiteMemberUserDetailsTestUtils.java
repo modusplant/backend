@@ -22,5 +22,5 @@ public interface SiteMemberUserDetailsTestUtils {
             .uuid(MEMBER_BASIC_USER_UUID)
             .nickname(MEMBER_BASIC_USER_NICKNAME)
             .provider(AuthProvider.BASIC)
-            .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")));
+            .authorities(List.of(new SimpleGrantedAuthority("USER")));
 }

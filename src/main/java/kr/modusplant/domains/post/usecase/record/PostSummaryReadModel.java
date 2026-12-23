@@ -9,6 +9,7 @@ public record PostSummaryReadModel(
         String primaryCategory,
         String secondaryCategory,
         String nickname,
+        boolean isWithdrawn,
         String title,
         JsonNode content,
         String thumbnailPath,

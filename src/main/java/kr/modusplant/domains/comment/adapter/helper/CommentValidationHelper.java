@@ -1,6 +1,8 @@
 package kr.modusplant.domains.comment.adapter.helper;
 
 import kr.modusplant.domains.comment.domain.exception.DeletedReplyToCommentException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnCommentAuthorException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnReplyToCommentAuthorException;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
@@ -50,6 +52,18 @@ public class CommentValidationHelper {
     public void validateIfCommentIsNotDeleted(ParentPostId parentPostId, CommentPath path) {
         if (queryRepository.isCommentDeleted(parentPostId, path)) {
             throw new DeletedReplyToCommentException();
+        }
+    }
+
+    public void validateIfCommentAuthorIsNotWithdrawn(ParentPostId parentPostId, CommentPath path) {
+        if (queryRepository.isCommentAuthorWithdrawn(parentPostId, path)) {
+            throw new WithdrawnCommentAuthorException();
+        }
+    }
+
+    public void validateIfReplyToCommentAuthorIsNotWithdrawn(ParentPostId parentPostId, CommentPath path) {
+        if (queryRepository.isReplyToCommentAuthorWithdrawn(parentPostId, path)) {
+            throw new WithdrawnReplyToCommentAuthorException();
         }
     }
 

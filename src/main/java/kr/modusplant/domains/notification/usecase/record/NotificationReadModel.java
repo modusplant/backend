@@ -11,6 +11,7 @@ public record NotificationReadModel(
         UUID recipientId,
         UUID actorId,
         String actorNickname,
+        boolean actorIsWithdrawn,
         NotificationActionType action,
         NotificationStatusType status,
         String postUlid,

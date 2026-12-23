@@ -118,7 +118,7 @@ public class NormalLoginAuthenticationFlowTest implements
                         .content(objectMapper.writeValueAsString(testLoginRequest)).characterEncoding("UTF-8"))
 
                 // then
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
     }
 }

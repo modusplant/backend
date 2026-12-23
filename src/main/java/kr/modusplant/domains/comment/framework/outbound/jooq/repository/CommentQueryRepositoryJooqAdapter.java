@@ -76,6 +76,7 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
         return List.of(
                 memberProf.IMAGE_PATH,
                 siteMember.NICKNAME,
+                siteMember.IS_WITHDRAWN,
                 commComment.PATH,
                 commComment.CONTENT,
                 commComment.LIKE_COUNT,
@@ -87,7 +88,8 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                 commComment.REPLY_TO_PATH,
                 replyToComment.PATH,
                 replyToMember.NICKNAME,
-                replyToComment.IS_DELETED);
+                replyToComment.IS_DELETED,
+                replyToMember.IS_WITHDRAWN);
     }
 
     private Table<?> getCommentOfPostTable(CommentViewerId commentViewerId) {
@@ -99,7 +101,7 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
 
         return commComment
                 .join(siteMember).on(commComment.AUTH_MEMB_UUID.eq(siteMember.UUID))
-                .join(memberProf).on(commComment.AUTH_MEMB_UUID.eq(memberProf.UUID))
+                .leftJoin(memberProf).on(commComment.AUTH_MEMB_UUID.eq(memberProf.UUID))
                 .leftJoin(commentLike).on(likeJoinCondition)
                 .leftJoin(replyToComment).on(
                         replyToComment.POST_ULID.eq(commComment.POST_ULID)
@@ -117,6 +119,7 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
         return new CommentOfPostReadModel(
                 record.getValue(memberProf.IMAGE_PATH),
                 record.getValue(siteMember.NICKNAME),
+                record.getValue(siteMember.IS_WITHDRAWN),
                 record.getValue(commComment.PATH),
                 record.getValue(commComment.CONTENT),
                 record.getValue(commComment.LIKE_COUNT),
@@ -128,7 +131,8 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                 record.getValue(commComment.REPLY_TO_PATH),
                 record.getValue(replyToComment.PATH) != null, // 답글 대상 행이 없으면 NULL → false
                 record.getValue(replyToMember.NICKNAME),
-                Boolean.TRUE.equals(record.getValue(replyToComment.IS_DELETED)) // 답글 대상이 없으면 NULL → false
+                Boolean.TRUE.equals(record.getValue(replyToComment.IS_DELETED)), // 답글 대상이 없으면 NULL → false
+                Boolean.TRUE.equals(record.getValue(replyToMember.IS_WITHDRAWN)) // 답글 대상이 없으면 NULL → false
         );
     }
 
@@ -199,6 +203,17 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
     }
 
     @Override
+    public Optional<LocalDateTime> findLatestAuthorWithdrawnAtByPost(ParentPostId parentPostId) {
+        return Optional.ofNullable(
+                dsl.select(DSL.max(siteMember.WITHDRAWN_AT))
+                        .from(commComment)
+                        .join(siteMember).on(commComment.AUTH_MEMB_UUID.eq(siteMember.UUID))
+                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
+                        .fetchOne(DSL.max(siteMember.WITHDRAWN_AT))
+        );
+    }
+
+    @Override
     public int findMaximumSiblingPathOrder(ParentPostId parentPostId, CommentPath path) {
         String pathValue = path.getValue();
         int dotIndex = pathValue.indexOf('.');
@@ -251,6 +266,33 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                         .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                         .and(commComment.PATH.eq(path.getValue()))
                         .and(commComment.IS_DELETED_BY_AUTHOR.isTrue())
+        );
+    }
+
+    @Override
+    public boolean isCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path) {
+        return dsl.fetchExists(
+                dsl.selectOne()
+                        .from(commComment)
+                        .join(siteMember).on(commComment.AUTH_MEMB_UUID.eq(siteMember.UUID))
+                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
+                        .and(commComment.PATH.eq(path.getValue()))
+                        .and(siteMember.IS_WITHDRAWN.isTrue())
+        );
+    }
+
+    @Override
+    public boolean isReplyToCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path) {
+        return dsl.fetchExists(
+                dsl.selectOne()
+                        .from(commComment)
+                        .join(replyToComment).on(
+                                replyToComment.POST_ULID.eq(commComment.POST_ULID)
+                                        .and(replyToComment.PATH.eq(commComment.REPLY_TO_PATH)))
+                        .join(replyToMember).on(replyToComment.AUTH_MEMB_UUID.eq(replyToMember.UUID))
+                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
+                        .and(commComment.PATH.eq(path.getValue()))
+                        .and(replyToMember.IS_WITHDRAWN.isTrue())
         );
     }
 

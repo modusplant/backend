@@ -64,7 +64,8 @@ public class NotificationController {
     @Transactional
     public List<Notification> createPostLikeNotification(PostLikeEvent event) {
         NotificationPreview notificationPreview = postInfoRepository.getNotificationPreviewByPostId(PostId.create(event.getPostUlid()));
-        if (notificationPreview.authorUuid() == null || notificationPreview.authorUuid().equals(event.getMemberId())) {
+        if (!canRecipientBeNoticed(notificationPreview.authorUuid(), event.getMemberId())
+                || memberInfoRepository.isWithdrawn(event.getMemberId())) {
             return List.of();
         }
         Notification notification = notificationMapper.toPostNotification(
@@ -82,7 +83,8 @@ public class NotificationController {
         NotificationPreview notificationPreview = commentInfoRepository.getNotificationPreviewByPostIdAndCommentPath(
                 PostId.create(event.getPostUlid()), CommentPath.create(event.getCommentPath())
         );
-        if (notificationPreview.authorUuid() == null || notificationPreview.authorUuid().equals(event.getMemberId())) {
+        if (!canRecipientBeNoticed(notificationPreview.authorUuid(), event.getMemberId())
+                || memberInfoRepository.isWithdrawn(event.getMemberId())) {
             return List.of();
         }
         Notification notification = notificationMapper.toCommentNotification(
@@ -98,6 +100,9 @@ public class NotificationController {
 
     @Transactional
     public List<Notification> createCommentNotification(CommentRegisterEvent event) {
+        if (memberInfoRepository.isWithdrawn(event.getAuthorId())) {
+            return List.of();
+        }
         String nickname = memberInfoRepository.getNicknameByUuid(event.getAuthorId());
         Actor actor = Actor.fromUuidWithNickname(event.getAuthorId(), nickname);
         PostId postId = PostId.create(event.getPostUlid());
@@ -110,7 +115,7 @@ public class NotificationController {
         if (NotificationActionType.valueOf(event.getAction()) == NotificationActionType.COMMENT_REPLY_ADDED) {
             CommentPath parentPath = commentPath.extractParentPath();
             UUID parentCommentAuthorUuid = commentInfoRepository.getAuthorIdByPostIdAndCommentPath(postId, parentPath);
-            if (parentCommentAuthorUuid != null && !parentCommentAuthorUuid.equals(actor.getId())) {
+            if (canRecipientBeNoticed(parentCommentAuthorUuid, actor.getId())) {
                 savedNotifications.add(notificationRepository.saveWithLimit(
                         notificationMapper.toCommentNotification(
                                 RecipientId.fromUuid(parentCommentAuthorUuid), actor,
@@ -127,7 +132,7 @@ public class NotificationController {
         }
 
         // 게시글 작성자 알림 생성
-        if (postAuthorUuid != null && !postAuthorUuid.equals(actor.getId())) {
+        if (canRecipientBeNoticed(postAuthorUuid, actor.getId())) {
             savedNotifications.add(notificationRepository.saveWithLimit(
                     notificationMapper.toCommentNotification(
                             RecipientId.fromUuid(postAuthorUuid), actor,
@@ -140,4 +145,7 @@ public class NotificationController {
         return savedNotifications;
     }
 
+    private boolean canRecipientBeNoticed(UUID recipientUuid, UUID actorUuid) {
+        return recipientUuid != null && !recipientUuid.equals(actorUuid) && !memberInfoRepository.isWithdrawn(recipientUuid);
+    }
 }

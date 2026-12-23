@@ -396,6 +396,9 @@ public class MemberController {
         if (activitySubjectCommentRepository.isDeleted(activitySubjectCommentId)) {
             throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
         }
+        if (activitySubjectCommentRepository.isAuthorWithdrawn(activitySubjectCommentId)) {
+            throw new NotAccessibleException(NOT_ACCESSIBLE_COMMENT_CHOICE, "activitySubjectCommentPath", commentPath);
+        }
         if (activitySubjectPostCacheRepository.hasChosenCommentWithDifferentPath(activitySubjectCommentId)) {
             throw new ExistsValueException(EXISTS_CHOSEN_COMMENT,
                     "activitySubjectCommentPath", activitySubjectCommentId.getActivitySubjectCommentPath().getValue());

@@ -135,7 +135,8 @@ registered through a social provider. The frontend parts describe another reposi
 - **Kakao**: no single token is revoked; the unlink API disconnects the app from the user's Kakao account instead.
 - **Revoking operations**: the revocation with Google or the unlinking with Kakao takes place when the user aborts a
   pending sign-up or linking, logs in with a provider other than the one the account is registered with or linked to,
-  unlinks the account, or withdraws.
+  unlinks the account, or withdraws, and when a social login is rejected because the account of the email is not linked
+  to a provider and its member is withdrawn, banned, or inactive.
 
 ---
 

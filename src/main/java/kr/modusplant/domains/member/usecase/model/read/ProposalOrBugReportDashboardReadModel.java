@@ -13,6 +13,7 @@ public record ProposalOrBugReportDashboardReadModel(
         LocalDateTime createdAt,
         LocalDateTime displayTimestamp,
         String nickname,
+        boolean isWithdrawn,
         String status,
         String statusValue) {
 }

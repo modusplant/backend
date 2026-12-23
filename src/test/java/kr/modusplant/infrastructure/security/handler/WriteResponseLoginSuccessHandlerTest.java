@@ -13,6 +13,7 @@ import kr.modusplant.infrastructure.security.exception.AccountStateException;
 import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.AuthProvider;
+import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -67,7 +68,7 @@ class WriteResponseLoginSuccessHandlerTest {
                 .uuid(memberUuid)
                 .nickname("nickname")
                 .provider(AuthProvider.BASIC)
-                .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+                .authorities(List.of(new SimpleGrantedAuthority("USER")))
                 .build();
         Authentication authentication = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         given(authentication.getPrincipal()).willReturn(userDetails);
@@ -82,6 +83,7 @@ class WriteResponseLoginSuccessHandlerTest {
         handler.onAuthenticationSuccess(request, response, authentication);
 
         // then
+        Mockito.verify(tokenService).issueToken(memberUuid, "nickname", "test123@example.com", Role.USER);
         Mockito.verify(member).updateLoggedInAt(any());
         Mockito.verify(memberRepository).save(member);
         Mockito.verify(response).setHeader(HttpHeaders.SET_COOKIE, "refreshToken=refresh-token");
@@ -122,7 +124,7 @@ class WriteResponseLoginSuccessHandlerTest {
         UUID memberUuid = UUID.randomUUID();
         DefaultUserDetails userDetails = DefaultUserDetails.builder()
                 .uuid(memberUuid)
-                .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+                .authorities(List.of(new SimpleGrantedAuthority("USER")))
                 .build();
         Authentication authentication = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         given(authentication.getPrincipal()).willReturn(userDetails);

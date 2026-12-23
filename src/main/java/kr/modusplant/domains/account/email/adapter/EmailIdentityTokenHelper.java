@@ -2,6 +2,7 @@ package kr.modusplant.domains.account.email.adapter;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import kr.modusplant.domains.account.email.domain.exception.enums.EmailIdentityErrorCode;
@@ -84,7 +85,7 @@ public class EmailIdentityTokenHelper {
             }
         } catch (ExpiredJwtException e) {
             throw new TokenExpiredException();
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             throw new InvalidTokenException();
         }
     }
@@ -110,28 +111,6 @@ public class EmailIdentityTokenHelper {
     }
 
     // TODO : Spring Security 적용 후 필터에서 쿠키 검증 로직 추가된 후 테스트 필요
-    public void validateResetPasswordEmailToken(String email, String emailIdentityToken) {
-        try {
-            Claims claims = getClaims(emailIdentityToken);
-
-            // JWT 범위 검증
-            List<String> scope = downcastToStringList(claims.get(SCOPE));
-            if (!scope.contains(RESET_PASSWORD_EMAIL.getValue())) {
-                throw new InvalidTokenException();
-            }
-
-            // 이메일 일치 검증
-            if (!email.equals(claims.get("email", String.class))) {
-                throw new InvalidValueException(EmailIdentityErrorCode.FORBIDDEN_EMAIL, "email");
-            }
-        } catch (ExpiredJwtException e) {
-            throw new TokenExpiredException();
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-
-    // TODO : Spring Security 적용 후 필터에서 쿠키 검증 로직 추가된 후 테스트 필요
     public void validateResetPasswordInputToken(String emailIdentityToken) {
         try {
             Claims claims = getClaims(emailIdentityToken);
@@ -143,8 +122,8 @@ public class EmailIdentityTokenHelper {
             }
         } catch (ExpiredJwtException e) {
             throw new TokenExpiredException();
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new InvalidTokenException();
         }
     }
 

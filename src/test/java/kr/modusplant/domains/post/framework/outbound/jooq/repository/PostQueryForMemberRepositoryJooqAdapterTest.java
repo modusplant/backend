@@ -54,7 +54,7 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         Page<PostSummaryReadModel> result = repository.findPublishedByAuthMemberWithOffset(testPostAuthorId, PAGE, SIZE);
 
         // then
-        assertPage(result, TEST_POST_SUMMARY_READ_MODEL);
+        assertPage(result);
         String condition = " where (comm_post.is_published = true and comm_post.auth_memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
         assertThat(statements).hasSize(2);
@@ -175,7 +175,7 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         Page<PostSummaryReadModel> result = repository.findLikedByMemberWithOffset(MEMBER_BASIC_USER_UUID, PAGE, SIZE);
 
         // then
-        assertPage(result, TEST_POST_SUMMARY_READ_MODEL);
+        assertPage(result);
         String table = " from comm_post_like join comm_post on comm_post_like.post_ulid = comm_post.ulid";
         String condition = " where (comm_post.is_published = true and comm_post_like.memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
@@ -215,7 +215,7 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
                 repository.findBookmarkedByMemberWithOffset(MEMBER_BASIC_USER_UUID, PAGE, SIZE);
 
         // then
-        assertPage(result, TEST_POST_SUMMARY_READ_MODEL);
+        assertPage(result);
         String table = " from comm_post_bookmark join comm_post on comm_post_bookmark.post_ulid = comm_post.ulid";
         String condition = " where (comm_post.is_published = true and comm_post_bookmark.memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
@@ -259,14 +259,14 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         return createResult(Arrays.stream(readModels)
                 .map(readModel -> new Object[]{
                         readModel.ulid(), readModel.primaryCategory(), readModel.secondaryCategory(), readModel.nickname(),
-                        readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
+                        readModel.isWithdrawn(), readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
                         readModel.likeCount(), readModel.publishedAt(), readModel.commentCount(), readModel.isLiked(),
                         readModel.isBookmarked()})
                 .toArray(Object[][]::new));
     }
 
-    private void assertPage(Page<PostSummaryReadModel> page, PostSummaryReadModel readModel) {
-        assertThat(page.getContent()).containsExactly(readModel);
+    private void assertPage(Page<PostSummaryReadModel> page) {
+        assertThat(page.getContent()).containsExactly(PostReadModelTestUtils.TEST_POST_SUMMARY_READ_MODEL);
         assertThat(page.getNumber()).isEqualTo(PAGE);
         assertThat(page.getTotalElements()).isEqualTo(TOTAL_ELEMENTS);
         assertThat(page.getTotalPages()).isEqualTo(2);

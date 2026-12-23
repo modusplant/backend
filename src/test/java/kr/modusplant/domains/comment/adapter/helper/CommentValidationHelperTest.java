@@ -4,6 +4,8 @@ import kr.modusplant.domains.comment.common.util.domain.vo.CommentAuthorIdTestUt
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentPathTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.ParentPostIdTestUtils;
 import kr.modusplant.domains.comment.domain.exception.DeletedReplyToCommentException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnCommentAuthorException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnReplyToCommentAuthorException;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentAuthorRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
@@ -153,6 +155,56 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
 
         // then
         assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.DELETED_REPLY_TO_COMMENT);
+    }
+
+    @Test
+    @DisplayName("탈퇴하지 않은 댓글 저자 검증 시 활동 수행")
+    void testValidateIfCommentAuthorIsNotWithdrawn_givenNotWithdrawnAuthor_willProcessAction() {
+        // given
+        given(queryRepository.isCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(false);
+
+        // when & then
+        assertDoesNotThrow(() -> helper.validateIfCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
+        then(queryRepository).should(times(1)).isCommentAuthorWithdrawn(testParentPostId, testCommentPath);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 댓글 저자 검증 시 예외 반환")
+    void testValidateIfCommentAuthorIsNotWithdrawn_givenWithdrawnAuthor_willThrowException() {
+        // given
+        given(queryRepository.isCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(true);
+
+        // when
+        WithdrawnCommentAuthorException ex = assertThrows(WithdrawnCommentAuthorException.class,
+                () -> helper.validateIfCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_COMMENT_AUTHOR);
+    }
+
+    @Test
+    @DisplayName("탈퇴하지 않은 답글 대상 댓글 저자 검증 시 활동 수행")
+    void testValidateIfReplyToCommentAuthorIsNotWithdrawn_givenNotWithdrawnAuthor_willProcessAction() {
+        // given
+        given(queryRepository.isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(false);
+
+        // when & then
+        assertDoesNotThrow(() -> helper.validateIfReplyToCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
+        then(queryRepository).should(times(1)).isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 답글 대상 댓글 저자 검증 시 예외 반환")
+    void testValidateIfReplyToCommentAuthorIsNotWithdrawn_givenWithdrawnAuthor_willThrowException() {
+        // given
+        given(queryRepository.isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(true);
+
+        // when
+        WithdrawnReplyToCommentAuthorException ex = assertThrows(WithdrawnReplyToCommentAuthorException.class,
+                () -> helper.validateIfReplyToCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_REPLY_TO_COMMENT_AUTHOR);
     }
 
     @Test

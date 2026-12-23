@@ -36,6 +36,9 @@ public enum CommentErrorCode implements ErrorCode {
     NOT_PUBLISHED_POST(HttpStatus.CONFLICT.value(), "not_published_post", "게시글이 출간된 상태가 아닙니다"),
 
     NOT_WRITTEN_COMMENT_BY_AUTHOR(HttpStatus.FORBIDDEN.value(), "not_written_comment_by_author", "댓글을 작성한 저자가 아닙니다"),
+
+    WITHDRAWN_COMMENT_AUTHOR(HttpStatus.BAD_REQUEST.value(), "withdrawn_comment_author", "댓글을 작성한 회원이 탈퇴했습니다"),
+    WITHDRAWN_REPLY_TO_COMMENT_AUTHOR(HttpStatus.BAD_REQUEST.value(), "withdrawn_reply_to_comment_author", "답글 대상 댓글을 작성한 회원이 탈퇴했습니다"),
     ;
 
     private final int httpStatus;

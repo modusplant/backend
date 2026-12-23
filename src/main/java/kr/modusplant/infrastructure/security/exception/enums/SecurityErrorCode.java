@@ -18,8 +18,9 @@ public enum SecurityErrorCode implements ErrorCode {
     BAD_PASSWORD_FORMAT(HttpStatus.UNAUTHORIZED.value(), "bad_password_format", "비밀번호의 값이 형식에 어긋납니다"),
 
     ACCESS_DENIED(HttpStatus.FORBIDDEN.value(), "access_denied", "접근이 거부되었습니다"),
-    BANNED(HttpStatus.UNAUTHORIZED.value(), "banned", "밴 처리 된 계정입니다"),
-    INACTIVE(HttpStatus.UNAUTHORIZED.value(), "inactive", "비활성화된 계정입니다"),
+    BANNED(HttpStatus.FORBIDDEN.value(), "banned", "밴 처리 된 계정입니다"),
+    INACTIVE(HttpStatus.FORBIDDEN.value(), "inactive", "비활성화된 계정입니다"),
+    WITHDRAWN(HttpStatus.FORBIDDEN.value(), "withdrawn", "탈퇴한 계정입니다"),
 
     EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED.value(), "expired_token", "인증 요건이 만료되었습니다"),
     BLACKLISTED_TOKEN(HttpStatus.UNAUTHORIZED.value(), "blacklisted_token", "인증 요건이 사용될 수 있는 상태가 아닙니다"),

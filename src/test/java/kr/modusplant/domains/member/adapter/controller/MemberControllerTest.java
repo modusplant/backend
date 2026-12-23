@@ -54,7 +54,6 @@ import kr.modusplant.shared.kernel.validator.NicknameValidator;
 import kr.modusplant.shared.library.aws.exception.NotFoundFileKeyOnS3Exception;
 import kr.modusplant.shared.library.aws.exception.enums.AWSErrorCode;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.ExistsEntityException;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
@@ -111,7 +110,6 @@ import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.EMPTY_VALUE;
 import static kr.modusplant.shared.kernel.common.util.NicknameTestUtils.testNormalUserNickname;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
@@ -121,8 +119,6 @@ class MemberControllerTest implements
         MemberTestUtils, MemberProfileTestUtils,
         MemberProfileEntityTestUtils, PostEntityTestUtils, CommentEntityTestUtils,
         ProposalBugReportEntityTestUtils, PostAbuseReportEntityTestUtils, CommentAbuseReportEntityTestUtils {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     @SuppressWarnings("unused")
     private final UlidGeneratorHolder ulidGeneratorHolder = new UlidGeneratorHolder(new UlidIdGenerator());
 
@@ -1127,6 +1123,22 @@ class MemberControllerTest implements
             // given
             givenValidChoice();
             given(activitySubjectCommentRepository.isWrittenByMember(any(), any())).willReturn(true);
+
+            // when
+            NotAccessibleException exception = assertThrows(NotAccessibleException.class,
+                    () -> memberController.chooseComment(testMemberCommentChooseRecord));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(NOT_ACCESSIBLE_COMMENT_CHOICE);
+            verify(activitySubjectCommentRepository, times(0)).choose(any());
+        }
+
+        @Test
+        @DisplayName("탈퇴한 저자의 댓글로 인해 예외 반환")
+        void testChooseComment_givenWithdrawnAuthor_willThrowException() {
+            // given
+            givenValidChoice();
+            given(activitySubjectCommentRepository.isAuthorWithdrawn(any())).willReturn(true);
 
             // when
             NotAccessibleException exception = assertThrows(NotAccessibleException.class,

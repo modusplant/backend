@@ -38,7 +38,7 @@ public class NotificationEntity {
     @Column(name = ACTOR_ID, nullable = false)
     private UUID actorId;
 
-    @Column(name = ACTOR_NICKNAME, length = 16, nullable = false)
+    @Column(name = ACTOR_NICKNAME, length = 16)
     private String actorNickname;
 
     @Enumerated(EnumType.STRING)

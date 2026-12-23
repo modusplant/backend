@@ -5,6 +5,8 @@ import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaR
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
 import java.util.Optional;
@@ -46,6 +48,30 @@ class MemberInfoRepositoryJpaAdapterTest {
         // when & then
         assertThrows(NotFoundEntityException.class, () ->
                 memberInfoRepositoryJpaAdapter.getNicknameByUuid(UUID.randomUUID()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("회원 UUID로 탈퇴 여부 반환")
+    void testIsWithdrawn_givenValidUuid_willReturnBoolean(boolean isWithdrawn) {
+        // given
+        MemberEntity memberEntity = Mockito.mock(MemberEntity.class);
+        given(memberJpaRepository.findByUuid(MEMBER_BASIC_USER_UUID)).willReturn(Optional.of(memberEntity));
+        given(memberEntity.getIsWithdrawn()).willReturn(isWithdrawn);
+
+        // when & then
+        assertThat(memberInfoRepositoryJpaAdapter.isWithdrawn(MEMBER_BASIC_USER_UUID)).isEqualTo(isWithdrawn);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 회원의 탈퇴 여부 조회 시 예외 반환")
+    void testIsWithdrawn_givenNonExistentMember_willThrowException() {
+        // given
+        given(memberJpaRepository.findByUuid(any())).willReturn(Optional.empty());
+
+        // when & then
+        assertThrows(NotFoundEntityException.class, () ->
+                memberInfoRepositoryJpaAdapter.isWithdrawn(UUID.randomUUID()));
     }
 
 }

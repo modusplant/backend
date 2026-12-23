@@ -67,15 +67,20 @@ public class CommentCacheService {
         LocalDateTime latestCommentUpdatedAt = commentQueryRepository.findLatestUpdatedAtByPost(postUlid)
                 .orElse(LocalDateTime.MIN);
 
-        // post와 댓글 변경 시각 중 더 최신 것을 기준으로 함
+        // 댓글 저자의 최신 탈퇴 시각 조회
+        LocalDateTime latestAuthorWithdrawnAt = commentQueryRepository.findLatestAuthorWithdrawnAtByPost(postUlid)
+                .orElse(LocalDateTime.MIN);
+
+        // 게시글 생성 시각, 댓글 변경 시각, 댓글 저자 탈퇴 시각 중 가장 최신 것을 기준으로 함
         LocalDateTime lastModifiedAt = Stream.of(
-                        postEntity.getUpdatedAtAsTruncatedToSeconds(),
-                        latestCommentUpdatedAt.truncatedTo(ChronoUnit.SECONDS))
+                        postEntity.getCreatedAt().truncatedTo(ChronoUnit.SECONDS),
+                        latestCommentUpdatedAt.truncatedTo(ChronoUnit.SECONDS),
+                        latestAuthorWithdrawnAt.truncatedTo(ChronoUnit.SECONDS))
                 .max(Comparator.naturalOrder())
                 .get();
 
-        // ETag 소스도 두 값을 합산하고, 페이지 단위로 구분되도록 페이지네이션 값을 포함
-        String ETagSource = postEntity.getETagSource() + latestCommentUpdatedAt
+        // ETag 소스는 게시글 식별자와 댓글 변경 시각, 댓글 저자 탈퇴 시각을 합산하고, 페이지 단위로 구분되도록 페이지네이션 값을 포함
+        String ETagSource = postEntity.getUlid() + latestCommentUpdatedAt + latestAuthorWithdrawnAt
                 + ETAG_SOURCE_DELIMITER + Objects.requireNonNullElse(lastPath, "null")
                 + ETAG_SOURCE_DELIMITER + Objects.requireNonNullElse(size, "null");
 

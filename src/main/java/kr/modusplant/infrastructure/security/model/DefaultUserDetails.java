@@ -1,5 +1,9 @@
 package kr.modusplant.infrastructure.security.model;
 
+import kr.modusplant.infrastructure.security.exception.BannedException;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
+import kr.modusplant.infrastructure.security.exception.InactiveException;
+import kr.modusplant.infrastructure.security.exception.WithdrawnException;
 import kr.modusplant.shared.enums.AuthProvider;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,6 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -21,6 +26,7 @@ public class DefaultUserDetails implements UserDetails {
     private final AuthProvider provider;
     private final boolean isActive;
     private final boolean isBanned;
+    private final boolean isWithdrawn;
     private final List<GrantedAuthority> authorities;
 
     @Override
@@ -34,6 +40,19 @@ public class DefaultUserDetails implements UserDetails {
     @Override
     public List<GrantedAuthority> getAuthorities() { return authorities; }
 
+    public Optional<BusinessAuthenticationException> getMemberStateException() {
+        if (isWithdrawn) {
+            return Optional.of(new WithdrawnException());
+        }
+        if (isBanned) {
+            return Optional.of(new BannedException());
+        }
+        if (!isActive) {
+            return Optional.of(new InactiveException());
+        }
+        return Optional.empty();
+    }
+
     public static DefaultUserDetailsBuilder builder() { return new DefaultUserDetailsBuilder(); }
 
     public static class DefaultUserDetailsBuilder {
@@ -44,6 +63,7 @@ public class DefaultUserDetails implements UserDetails {
         private AuthProvider provider;
         private boolean isActive;
         private boolean isBanned;
+        private boolean isWithdrawn;
         private List<GrantedAuthority> authorities;
 
         public DefaultUserDetailsBuilder email(String email) {
@@ -81,13 +101,18 @@ public class DefaultUserDetails implements UserDetails {
             return this;
         }
 
+        public DefaultUserDetailsBuilder isWithdrawn(boolean isWithdrawn) {
+            this.isWithdrawn = isWithdrawn;
+            return this;
+        }
+
         public DefaultUserDetailsBuilder authorities(List<GrantedAuthority> authorities) {
             this.authorities = authorities;
             return this;
         }
 
         public DefaultUserDetails build() {
-            return new DefaultUserDetails(this.email, this.password, this.uuid, this.nickname, this.provider, this.isActive, this.isBanned, this.authorities);
+            return new DefaultUserDetails(this.email, this.password, this.uuid, this.nickname, this.provider, this.isActive, this.isBanned, this.isWithdrawn, this.authorities);
         }
     }
 }

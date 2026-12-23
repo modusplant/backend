@@ -14,6 +14,7 @@ public interface CommentResponseTestUtils extends
 
     CommentResponse testCommentResponse = new CommentResponse(
             testParentPostId.getValue(), testCommentPath.getValue(), testNormalUserNickname.getValue(),
+            false,
             testCommentContent.getValue(), false, TEST_COMMENT_CREATED_AT.toString()
     );
 }

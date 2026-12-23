@@ -1,9 +1,9 @@
 # Communication Content Comment Policy
 
-Policy that defines how the path of a comment is formed and assigned, which comment a reply comment can target, and how
-a target comment that is no longer available is displayed.
+Policy that defines how the path of a comment is formed and assigned, which comment a reply comment can target, which
+comment can be chosen, and how a target comment that is no longer available is displayed.
 
-Applies to the registration of a comment and the display of the comments of a post.
+Applies to the registration, update, and choice of a comment and the display of the comments of a post.
 
 ---
 
@@ -44,13 +44,30 @@ Applies to the registration of a comment and the display of the comments of a po
 ## 3. Target Comment
 
 - **Optional target comment**: A 2-depth comment can be registered with or without a target comment.
-- **Available target comment**: A reply comment can be registered only when its target comment exists and is not
-  soft-deleted.
+- **Available target comment**: A reply comment can be registered only when its target comment exists, is not
+  soft-deleted, and was not written by a withdrawn member.
+- **Update of a reply comment**: A reply comment whose target comment was written by a withdrawn member cannot be
+  updated.
+- **Reply under a withdrawn member's root comment**: A 2-depth comment without a target comment can be registered under
+  a root comment written by a withdrawn member.
 
 ---
 
 ## 4. Target Comment Display
 
 - **Deleted target comment**: A target comment counts as deleted when it is soft-deleted or no longer stored.
+- **Existence of a target comment**: A target comment is marked as not existing only when no target comment is stored,
+  because the comment has no target comment or its target comment is no longer stored.
 - **Display of a deleted target comment**: A reply comment whose target comment counts as deleted is displayed without
   the nickname of the target comment's author, and with the path of the target comment as stored.
+- **Display of a withdrawn member's target comment**: A reply comment whose target comment was written by a withdrawn
+  member is displayed without the nickname of the target comment's author, with the path of the target comment as
+  stored, and with the target comment marked as existing and as written by a withdrawn member. The target comment is
+  marked as deleted as well only when it counts as deleted.
+
+---
+
+## 5. Choice
+
+- **Comment of a withdrawn member**: A comment written by a withdrawn member cannot be chosen, and a choice made before
+  the withdrawal of its author is kept.

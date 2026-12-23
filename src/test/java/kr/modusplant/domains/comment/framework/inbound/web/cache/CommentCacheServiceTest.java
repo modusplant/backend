@@ -43,14 +43,13 @@ class CommentCacheServiceTest {
     private final CommentAuthorId testCommentAuthorId = CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID);
 
     private final PostEntity postEntity = Mockito.mock(PostEntity.class);
-    private final LocalDateTime postUpdatedAt = LocalDateTime.of(2025, 6, 1, 12, 0, 0);
-    private final String postEtagSource = "post-etag-source";
-    private final String expectedETagSource = postEtagSource + LocalDateTime.MIN + "|null|null";
+    private final LocalDateTime postCreatedAt = LocalDateTime.of(2025, 6, 1, 12, 0, 0);
+    private final String expectedETagSource = TEST_POST_ULID + LocalDateTime.MIN + LocalDateTime.MIN + "|null|null";
 
     private void givenPostFoundWithNoCommentActivity() {
         given(postJpaRepository.findByUlid(TEST_POST_ULID)).willReturn(Optional.of(postEntity));
-        given(postEntity.getUpdatedAtAsTruncatedToSeconds()).willReturn(postUpdatedAt);
-        given(postEntity.getETagSource()).willReturn(postEtagSource);
+        given(postEntity.getCreatedAt()).willReturn(postCreatedAt);
+        given(postEntity.getUlid()).willReturn(TEST_POST_ULID);
         given(commentQueryRepository.findLatestUpdatedAtByPost(testParentPostId)).willReturn(Optional.empty());
     }
 
@@ -82,7 +81,7 @@ class CommentCacheServiceTest {
         // then
         assertThat(result.isCacheable()).isFalse();
         assertThat(result.entityTag()).isEqualTo("encoded-tag");
-        assertThat(result.lastModifiedAt()).isEqualTo(postUpdatedAt);
+        assertThat(result.lastModifiedAt()).isEqualTo(postCreatedAt);
     }
 
     @Test
@@ -123,7 +122,7 @@ class CommentCacheServiceTest {
         given(passwordEncoder.matches(expectedETagSource, "abc123")).willReturn(true);
         given(passwordEncoder.encode(expectedETagSource)).willReturn("encoded-tag");
 
-        // when: GMT 00:00 -> Asia/Seoul 09:00, before postUpdatedAt(12:00)
+        // when: GMT 00:00 -> Asia/Seoul 09:00, before postCreatedAt(12:00)
         CommentCacheData result = service.getCacheData("\"abc123\"", "Sun, 01 Jun 2025 00:00:00 GMT", testParentPostId, null, null);
 
         // then
@@ -138,7 +137,7 @@ class CommentCacheServiceTest {
         given(passwordEncoder.matches(expectedETagSource, "abc123")).willReturn(true);
         given(passwordEncoder.encode(expectedETagSource)).willReturn("encoded-tag");
 
-        // when: GMT 04:00 -> Asia/Seoul 13:00, after postUpdatedAt(12:00)
+        // when: GMT 04:00 -> Asia/Seoul 13:00, after postCreatedAt(12:00)
         CommentCacheData result = service.getCacheData("\"abc123\"", "Sun, 01 Jun 2025 04:00:00 GMT", testParentPostId, null, null);
 
         // then
@@ -146,15 +145,15 @@ class CommentCacheServiceTest {
     }
 
     @Test
-    @DisplayName("post 변경 시각보다 댓글의 최신 변경 시각이 더 최근이면 그 시각을 기준으로 함")
+    @DisplayName("게시글 생성 시각보다 댓글의 최신 변경 시각이 더 최근이면 그 시각을 기준으로 함")
     void testGetCacheDataByPost_givenLatestCommentActivityAfterPost_willUseCommentTimestamp() {
         // given
-        LocalDateTime latestCommentUpdatedAt = postUpdatedAt.plusDays(1).plusNanos(123_456_789);
+        LocalDateTime latestCommentUpdatedAt = postCreatedAt.plusDays(1).plusNanos(123_456_789);
         given(postJpaRepository.findByUlid(TEST_POST_ULID)).willReturn(Optional.of(postEntity));
-        given(postEntity.getUpdatedAtAsTruncatedToSeconds()).willReturn(postUpdatedAt);
-        given(postEntity.getETagSource()).willReturn(postEtagSource);
+        given(postEntity.getCreatedAt()).willReturn(postCreatedAt);
+        given(postEntity.getUlid()).willReturn(TEST_POST_ULID);
         given(commentQueryRepository.findLatestUpdatedAtByPost(testParentPostId)).willReturn(Optional.of(latestCommentUpdatedAt));
-        given(passwordEncoder.encode(postEtagSource + latestCommentUpdatedAt + "|null|null")).willReturn("encoded-tag");
+        given(passwordEncoder.encode(TEST_POST_ULID + latestCommentUpdatedAt + LocalDateTime.MIN + "|null|null")).willReturn("encoded-tag");
 
         // when
         CommentCacheData result = service.getCacheData(null, null, testParentPostId, null, null);
@@ -167,11 +166,11 @@ class CommentCacheServiceTest {
     @DisplayName("ETag가 일치하고 If-Modified-Since가 초 단위로 절삭된 댓글의 최신 변경 시각과 같으면 캐시 가능한 결과 반환")
     void testGetCacheDataByPost_givenIfModifiedSinceEqualToTruncatedCommentTimestamp_willReturnCacheable() {
         // given
-        LocalDateTime latestCommentUpdatedAt = postUpdatedAt.plusDays(1).plusNanos(123_456_789);
-        String ETagSource = postEtagSource + latestCommentUpdatedAt + "|null|null";
+        LocalDateTime latestCommentUpdatedAt = postCreatedAt.plusDays(1).plusNanos(123_456_789);
+        String ETagSource = TEST_POST_ULID + latestCommentUpdatedAt + LocalDateTime.MIN + "|null|null";
         given(postJpaRepository.findByUlid(TEST_POST_ULID)).willReturn(Optional.of(postEntity));
-        given(postEntity.getUpdatedAtAsTruncatedToSeconds()).willReturn(postUpdatedAt);
-        given(postEntity.getETagSource()).willReturn(postEtagSource);
+        given(postEntity.getCreatedAt()).willReturn(postCreatedAt);
+        given(postEntity.getUlid()).willReturn(TEST_POST_ULID);
         given(commentQueryRepository.findLatestUpdatedAtByPost(testParentPostId)).willReturn(Optional.of(latestCommentUpdatedAt));
         given(passwordEncoder.matches(ETagSource, "abc123")).willReturn(true);
         given(passwordEncoder.encode(ETagSource)).willReturn("encoded-tag");
@@ -185,10 +184,51 @@ class CommentCacheServiceTest {
     }
 
     @Test
+    @DisplayName("댓글이 바뀌지 않고 게시글만 수정되면 캐시 가능한 결과 반환")
+    void testGetCacheDataByPost_givenPostUpdatedWithoutCommentActivity_willReturnCacheable() {
+        // given
+        givenPostFoundWithNoCommentActivity();
+        given(postEntity.getUpdatedAt()).willReturn(postCreatedAt.plusDays(1));
+        given(postEntity.getETagSource()).willReturn(TEST_POST_ULID + "-1");
+        given(passwordEncoder.matches(expectedETagSource, "abc123")).willReturn(true);
+        given(passwordEncoder.encode(expectedETagSource)).willReturn("encoded-tag");
+
+        // when: GMT 03:00 -> Asia/Seoul 12:00, same as postCreatedAt
+        CommentCacheData result = service.getCacheData("\"abc123\"", "Sun, 01 Jun 2025 03:00:00 GMT", testParentPostId, null, null);
+
+        // then
+        assertThat(result.isCacheable()).isTrue();
+        assertThat(result.lastModifiedAt()).isEqualTo(postCreatedAt);
+    }
+
+    @Test
+    @DisplayName("댓글 저자가 탈퇴하기 전의 ETag로 postUlid 기반 캐시 데이터 조회 시 탈퇴 시각을 기준으로 한 캐시 불가능한 결과 반환")
+    void testGetCacheDataByPost_givenETagBeforeAuthorWithdrawal_willReturnNotCacheable() {
+        // given
+        LocalDateTime latestAuthorWithdrawnAt = postCreatedAt.plusDays(1).plusNanos(123_456_789);
+        String withdrawalETagSource = TEST_POST_ULID + LocalDateTime.MIN + latestAuthorWithdrawnAt + "|null|null";
+        givenPostFoundWithNoCommentActivity();
+        given(commentQueryRepository.findLatestAuthorWithdrawnAtByPost(testParentPostId))
+                .willReturn(Optional.of(latestAuthorWithdrawnAt));
+        given(passwordEncoder.matches(expectedETagSource, "abc123")).willReturn(true);
+        given(passwordEncoder.matches(withdrawalETagSource, "abc123")).willReturn(false);
+        given(passwordEncoder.encode(withdrawalETagSource)).willReturn("encoded-tag");
+
+        // when
+        CommentCacheData result = service.getCacheData("\"abc123\"", null, testParentPostId, null, null);
+
+        // then
+        assertThat(result.isCacheable()).isFalse();
+        assertThat(result.entityTag()).isEqualTo("encoded-tag");
+        assertThat(result.lastModifiedAt()).isEqualTo(latestAuthorWithdrawnAt.truncatedTo(ChronoUnit.SECONDS));
+    }
+
+    @Test
     @DisplayName("다른 페이지의 ETag로 postUlid 기반 캐시 데이터 조회 시 캐시 불가능한 결과 반환")
     void testGetCacheDataByPost_givenETagOfOtherPage_willReturnNotCacheable() {
         // given
-        String pageETagSource = postEtagSource + LocalDateTime.MIN + "|" + TEST_COMMENT_PATH + "|" + TEST_COMMENT_PAGE_SIZE;
+        String pageETagSource = TEST_POST_ULID + LocalDateTime.MIN + LocalDateTime.MIN
+                + "|" + TEST_COMMENT_PATH + "|" + TEST_COMMENT_PAGE_SIZE;
         givenPostFoundWithNoCommentActivity();
         given(passwordEncoder.matches(expectedETagSource, "abc123")).willReturn(true);
         given(passwordEncoder.matches(pageETagSource, "abc123")).willReturn(false);

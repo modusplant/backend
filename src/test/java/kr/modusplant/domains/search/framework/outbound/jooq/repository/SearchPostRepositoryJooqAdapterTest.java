@@ -333,7 +333,7 @@ class SearchPostRepositoryJooqAdapterTest implements SearchPostReadModelTestUtil
         return createResult(readModels.stream()
                 .map(readModel -> new Object[]{
                         readModel.ulid(), readModel.primaryCategory(), readModel.secondaryCategory(), readModel.nickname(),
-                        readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
+                        readModel.isWithdrawn(), readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
                         readModel.likeCount(), readModel.publishedAt(), readModel.commentCount(), readModel.isLiked(),
                         readModel.isBookmarked(), readModel.importance(), readModel.maxWordSimilarity()})
                 .toArray(Object[][]::new));

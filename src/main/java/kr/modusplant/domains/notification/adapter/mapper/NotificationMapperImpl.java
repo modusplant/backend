@@ -17,8 +17,9 @@ public class NotificationMapperImpl implements NotificationMapper {
     public NotificationResponse toNotificationResponse(NotificationReadModel readModel) {
         return new NotificationResponse(
                 readModel.ulid(),
-                readModel.actorId(),
-                readModel.actorNickname(),
+                readModel.actorIsWithdrawn() ? null : readModel.actorId(),
+                readModel.actorIsWithdrawn() ? null : readModel.actorNickname(),
+                readModel.actorIsWithdrawn(),
                 readModel.action().name(),
                 readModel.status().getValue(),
                 readModel.postUlid(),

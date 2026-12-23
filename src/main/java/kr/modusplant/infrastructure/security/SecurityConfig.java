@@ -179,7 +179,7 @@ public class SecurityConfig {
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter(HttpSecurity http) {
         try {
-            return new JwtAuthenticationFilter(tokenProvider, tokenRedisRepository);
+            return new JwtAuthenticationFilter(tokenProvider, tokenRedisRepository, defaultUserDetailsService);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

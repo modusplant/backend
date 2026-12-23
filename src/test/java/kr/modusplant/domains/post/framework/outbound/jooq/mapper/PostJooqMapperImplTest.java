@@ -49,6 +49,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("primaryCategory", String.class)).willReturn(primaryCategory);
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.THUMBNAIL_PATH)).willReturn(postEntity.getThumbnailPath());
@@ -67,6 +68,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("primaryCategory", primaryCategory)
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("thumbnailPath", postEntity.getThumbnailPath())
@@ -95,6 +97,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("primaryCategory", String.class)).willReturn(primaryCategory);
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.THUMBNAIL_PATH)).willReturn(postEntity.getThumbnailPath());
@@ -113,6 +116,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("primaryCategory", primaryCategory)
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("thumbnailPath", postEntity.getThumbnailPath())
@@ -147,6 +151,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get("authorUuid", UUID.class)).willReturn(authorUuid);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.LIKE_COUNT)).willReturn(postEntity.getLikeCount());
@@ -168,6 +173,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("authorUuid", authorUuid)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("likeCount", postEntity.getLikeCount())
@@ -202,6 +208,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get("authorUuid", UUID.class)).willReturn(authorUuid);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.LIKE_COUNT)).willReturn(postEntity.getLikeCount());
@@ -223,6 +230,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("authorUuid", authorUuid)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("likeCount", postEntity.getLikeCount())
@@ -255,6 +263,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get("authorUuid", UUID.class)).willReturn(authorUuid);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.IS_PUBLISHED)).willReturn(postEntity.getIsPublished());
@@ -273,6 +282,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("authorUuid", authorUuid)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("isPublished", postEntity.getIsPublished())
@@ -302,6 +312,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
         given(record.get("secondaryCategory", String.class)).willReturn(secondaryCategory);
         given(record.get("authorUuid", UUID.class)).willReturn(authorUuid);
         given(record.get(SITE_MEMBER.NICKNAME)).willReturn(nickname);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_POST.TITLE)).willReturn(postEntity.getTitle());
         given(record.get("content", JsonNode.class)).willReturn(postEntity.getContent());
         given(record.get(COMM_POST.IS_PUBLISHED)).willReturn(false);
@@ -320,6 +331,7 @@ class PostJooqMapperImplTest implements PostEntityTestUtils {
                 .hasFieldOrPropertyWithValue("secondaryCategory", secondaryCategory)
                 .hasFieldOrPropertyWithValue("authorUuid", authorUuid)
                 .hasFieldOrPropertyWithValue("nickname", nickname)
+                .hasFieldOrPropertyWithValue("isWithdrawn", true)
                 .hasFieldOrPropertyWithValue("title", postEntity.getTitle())
                 .hasFieldOrPropertyWithValue("content", postEntity.getContent())
                 .hasFieldOrPropertyWithValue("isPublished", false)

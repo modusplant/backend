@@ -14,6 +14,8 @@ public interface ActivitySubjectCommentRepository {
 
     boolean isWrittenByMember(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId);
 
+    boolean isAuthorWithdrawn(ActivitySubjectCommentId activitySubjectCommentId);
+
     void choose(ActivitySubjectCommentId activitySubjectCommentId);
 
     void like(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId);

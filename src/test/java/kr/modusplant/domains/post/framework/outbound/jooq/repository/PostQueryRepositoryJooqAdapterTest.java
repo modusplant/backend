@@ -191,7 +191,7 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         StatementRecordingDataProvider provider = StatementRecordingDataProvider.create(createResult(new Object[][]{{
                 readModel.ulid(), readModel.primaryCategoryId(), readModel.primaryCategory(),
                 readModel.secondaryCategoryId(), readModel.secondaryCategory(), readModel.authorUuid(),
-                readModel.nickname(), readModel.imagePath(), readModel.title(),
+                readModel.nickname(), readModel.isWithdrawn(), readModel.imagePath(), readModel.title(),
                 JSONB.valueOf(readModel.content().toString()), readModel.likeCount(), readModel.isPublished(),
                 readModel.publishedAt(), readModel.editedAt(), readModel.isLiked(), readModel.isBookmarked()}}));
         PostQueryRepositoryJooqAdapter repository = createRepository(provider);
@@ -230,7 +230,8 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         StatementRecordingDataProvider provider = StatementRecordingDataProvider.create(createResult(new Object[][]{{
                 readModel.ulid(), readModel.primaryCategoryId(), readModel.primaryCategory(),
                 readModel.secondaryCategoryId(), readModel.secondaryCategory(), readModel.authorUuid(),
-                readModel.nickname(), readModel.title(), JSONB.valueOf(readModel.content().toString()),
+                readModel.nickname(), readModel.isWithdrawn(), readModel.title(),
+                JSONB.valueOf(readModel.content().toString()),
                 readModel.thumbnailPath(), readModel.isPublished(), readModel.publishedAt(), readModel.editedAt()}}));
         PostQueryRepositoryJooqAdapter repository = createRepository(provider);
 
@@ -255,7 +256,7 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         return createResult(Arrays.stream(readModels)
                 .map(readModel -> new Object[]{
                         readModel.ulid(), readModel.primaryCategory(), readModel.secondaryCategory(), readModel.nickname(),
-                        readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
+                        readModel.isWithdrawn(), readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.thumbnailPath(),
                         readModel.likeCount(), readModel.publishedAt(), readModel.commentCount(), readModel.isLiked(),
                         readModel.isBookmarked()})
                 .toArray(Object[][]::new));

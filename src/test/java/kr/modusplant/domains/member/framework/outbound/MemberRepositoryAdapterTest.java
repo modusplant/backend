@@ -5,32 +5,28 @@ import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.Me
 import kr.modusplant.domains.member.domain.aggregate.Member;
 import kr.modusplant.domains.member.domain.enums.MemberWithdrawReason;
 import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
-import kr.modusplant.domains.member.domain.event.MemberWithdrawPublishedPostBatchEvent;
-import kr.modusplant.domains.member.framework.outbound.jooq.repository.ActivitySubjectCommentJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.ActivitySubjectPostJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.MemberJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberWithdrawEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.mapper.MemberJpaMapperImpl;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberWithdrawJpaRepository;
-import kr.modusplant.domains.post.framework.outbound.jooq.record.PostIsPublishedAndContentRecord;
+import kr.modusplant.domains.post.framework.outbound.jooq.record.PostUlidAndContentRecord;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
 import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.library.redis.RedisUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
-import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_ROLE;
 import static kr.modusplant.domains.member.common.constant.MemberProfileConstant.MEMBER_PROFILE_BASIC_USER_IMAGE_PATH;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
@@ -39,7 +35,6 @@ import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCod
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_CONTENT_JSON_NODE;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static kr.modusplant.shared.kernel.common.util.NicknameTestUtils.testNormalUserNickname;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,20 +42,16 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntityTestUtils {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final MemberJpaMapperImpl memberJpaMapper = new MemberJpaMapperImpl();
     private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
     private final MemberWithdrawJpaRepository memberWithdrawJpaRepository = Mockito.mock(MemberWithdrawJpaRepository.class);
     private final ActivitySubjectPostJooqRepository activitySubjectPostJooqRepository = Mockito.mock(ActivitySubjectPostJooqRepository.class);
-    private final ActivitySubjectCommentJooqRepository activitySubjectCommentJooqRepository = Mockito.mock(ActivitySubjectCommentJooqRepository.class);
     private final MemberJooqRepository memberJooqRepository = Mockito.mock(MemberJooqRepository.class);
     private final PostJooqRepository postJooqRepository = Mockito.mock(PostJooqRepository.class);
     private final MemberRepositoryAdapter memberRepositoryAdapter = new MemberRepositoryAdapter(
             eventPublisher, memberJpaMapper, memberJpaRepository, memberWithdrawJpaRepository,
-            activitySubjectPostJooqRepository, activitySubjectCommentJooqRepository,
-            memberJooqRepository, postJooqRepository);
+            activitySubjectPostJooqRepository, memberJooqRepository, postJooqRepository);
 
     @Test
     @DisplayName("getById로 가용한 Member 반환(가용할 때)")
@@ -205,46 +196,42 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
     }
 
     @Test
-    @DisplayName("발행된 게시글과 프로필 이미지가 있을 때 withdraw로 회원 탈퇴하면서 이벤트 발행")
-    void testWithdraw_givenExistedPublishedPostsAndProfileImage_willPublishEventsWhileWithdraw() {
+    @DisplayName("임시저장 게시글과 프로필 이미지가 있을 때 withdraw로 임시저장 게시글과 파일을 삭제하면서 회원 탈퇴")
+    void testWithdraw_givenDraftPostAndProfileImage_willDeleteDraftPostAndFilesWhileWithdraw() {
         // given
-        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(
-                List.of(new PostIsPublishedAndContentRecord(TEST_POST_ULID, true, TEST_POST_CONTENT_JSON_NODE)));
-        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
+        MemberEntity memberEntity = createMemberBasicUserEntityWithUuid();
+        given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(memberEntity));
+        given(postJooqRepository.getDraftPostUlidAndContentsByMemberId(any())).willReturn(
+                List.of(new PostUlidAndContentRecord(TEST_POST_ULID, TEST_POST_CONTENT_JSON_NODE)));
         given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(MEMBER_PROFILE_BASIC_USER_IMAGE_PATH);
-        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
-        given(activitySubjectCommentJooqRepository.getChosenCommentPathsByMemberId(any()))
-                .willReturn(Map.of(TEST_POST_ULID, TEST_COMMENT_PATH));
+        given(memberWithdrawJpaRepository.save(any())).willReturn(createWithdrawEntity(memberEntity));
 
         // when
         memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
 
         // then
-        verify(eventPublisher, times(1)).publishEvent(any(ImagesRemoveTask.class));
-        verify(eventPublisher, times(1)).publishEvent(any(MemberWithdrawEvent.class));
-        verify(eventPublisher, times(1)).publishEvent(any(MemberWithdrawPublishedPostBatchEvent.class));
-        verify(memberJooqRepository, times(1)).deleteNotificationsByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectPostJooqRepository, times(1)).deleteRelatedRecordsByPostUlids(any());
-        verify(activitySubjectPostJooqRepository, times(1)).archiveAllByPostUlids(any());
-        verify(activitySubjectCommentJooqRepository, times(1)).deleteRelatedRecordsByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectCommentJooqRepository, times(1)).archiveAllByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectCommentJooqRepository, times(1)).deleteAllByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectPostJooqRepository, times(1)).deleteAllByMemberId(any());
-        verify(activitySubjectPostJooqRepository, times(1)).decreaseLikeCountOfPostsLikedByMemberId(any());
-        verify(activitySubjectCommentJooqRepository, times(1)).decreaseLikeCountOfCommentsLikedByMemberId(any());
-        verify(memberWithdrawJpaRepository, times(1)).save(any());
-        verify(memberJooqRepository, times(1)).updateMemberIdToNullByMemberId(any());
-        verify(memberJooqRepository, times(1)).deleteMemberRelatedRecordsExceptOfPostAndCommentByMemberId(any());
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher, times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues()).filteredOn(MemberWithdrawEvent.class::isInstance).hasSize(1);
+        assertThat(captor.getAllValues()).filteredOn(ImagesRemoveTask.class::isInstance)
+                .map(ImagesRemoveTask.class::cast).singleElement()
+                .satisfies(task -> assertThat(task.getImageFileKeys())
+                        .hasSizeGreaterThan(1).contains(MEMBER_PROFILE_BASIC_USER_IMAGE_PATH));
+        verify(activitySubjectPostJooqRepository, times(1)).deleteRelatedRecordsByPostUlids(new String[]{TEST_POST_ULID});
+        verify(activitySubjectPostJooqRepository, times(1)).deleteAllByPostUlids(new String[]{TEST_POST_ULID});
+        verify(memberJooqRepository, times(1)).deletePersonalRecordsByMemberId(testMemberId.getValue());
+        verify(memberJooqRepository, times(1)).clearNotificationActorNicknameByMemberId(testMemberId.getValue());
     }
 
     @Test
-    @DisplayName("발행된 게시글과 프로필 이미지가 없을 때 withdraw로 회원 탈퇴하면서 이미지 삭제 작업을 발행하지 않음")
-    void testWithdraw_givenNotFoundPublishedPostsAndProfileImage_willSkipPublishingImagesRemoveTaskWhileWithdraw() {
+    @DisplayName("임시저장 게시글과 프로필 이미지가 없을 때 withdraw로 이미지 삭제 작업을 발행하지 않으면서 회원 탈퇴")
+    void testWithdraw_givenNoDraftPostAndProfileImage_willSkipPublishingImagesRemoveTaskWhileWithdraw() {
         // given
-        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of());
-        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
+        MemberEntity memberEntity = createMemberBasicUserEntityWithUuid();
+        given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(memberEntity));
+        given(postJooqRepository.getDraftPostUlidAndContentsByMemberId(any())).willReturn(List.of());
         given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
-        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
+        given(memberWithdrawJpaRepository.save(any())).willReturn(createWithdrawEntity(memberEntity));
 
         // when
         memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
@@ -252,88 +239,54 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         // then
         verify(eventPublisher, never()).publishEvent(any(ImagesRemoveTask.class));
         verify(eventPublisher, times(1)).publishEvent(any(MemberWithdrawEvent.class));
-        verify(eventPublisher, never()).publishEvent(any(MemberWithdrawPublishedPostBatchEvent.class));
-        verify(memberJooqRepository, times(1)).deleteNotificationsByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectPostJooqRepository, never()).deleteRelatedRecordsByPostUlids(any());
-        verify(activitySubjectPostJooqRepository, never()).archiveAllByPostUlids(any());
-        verify(activitySubjectCommentJooqRepository, times(1)).deleteRelatedRecordsByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectCommentJooqRepository, times(1)).archiveAllByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectCommentJooqRepository, times(1)).deleteAllByMemberIdAndPostUlids(any(), any());
-        verify(activitySubjectPostJooqRepository, never()).deleteAllByMemberId(any());
-        verify(activitySubjectPostJooqRepository, times(1)).decreaseLikeCountOfPostsLikedByMemberId(any());
-        verify(activitySubjectCommentJooqRepository, times(1)).decreaseLikeCountOfCommentsLikedByMemberId(any());
-        verify(memberWithdrawJpaRepository, times(1)).save(any());
-        verify(memberJooqRepository, times(1)).updateMemberIdToNullByMemberId(any());
-        verify(memberJooqRepository, times(1)).deleteMemberRelatedRecordsExceptOfPostAndCommentByMemberId(any());
+        verifyNoInteractions(activitySubjectPostJooqRepository);
+        verify(memberJooqRepository, times(1)).deletePersonalRecordsByMemberId(testMemberId.getValue());
+        verify(memberJooqRepository, times(1)).clearNotificationActorNicknameByMemberId(testMemberId.getValue());
     }
 
     @Test
-    @DisplayName("임시저장 게시글이 있을 때 withdraw로 회원 탈퇴하면서 발행된 게시글만 보관하고 모든 게시글의 관련 데이터 삭제")
-    void testWithdraw_givenDraftPost_willDeleteRelatedRecordsOfAllPostsWhileWithdraw() {
+    @DisplayName("withdraw로 회원 행을 보존하면서 탈퇴 상태로 변경")
+    void testWithdraw_givenMember_willMarkMemberAsWithdrawn() {
         // given
-        String draftPostUlid = "DRAFT_POST_ULID";
-        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of(
-                new PostIsPublishedAndContentRecord(TEST_POST_ULID, true, TEST_POST_CONTENT_JSON_NODE),
-                new PostIsPublishedAndContentRecord(draftPostUlid, false, TEST_POST_CONTENT_JSON_NODE)));
-        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
-        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
-        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
+        MemberEntity memberEntity = createMemberBasicUserEntityWithUuid();
+        MemberWithdrawEntity memberWithdrawEntity = createWithdrawEntity(memberEntity);
+        given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(memberEntity));
+        given(postJooqRepository.getDraftPostUlidAndContentsByMemberId(any())).willReturn(List.of());
+        given(memberWithdrawJpaRepository.save(any())).willReturn(memberWithdrawEntity);
 
         // when
         memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
 
         // then
-        verify(activitySubjectPostJooqRepository, times(1))
-                .deleteRelatedRecordsByPostUlids(new String[]{TEST_POST_ULID, draftPostUlid});
-        verify(activitySubjectPostJooqRepository, times(1)).archiveAllByPostUlids(new String[]{TEST_POST_ULID});
+        assertThat(memberEntity.getUuid()).isEqualTo(testMemberId.getValue());
+        assertThat(memberEntity.getIsWithdrawn()).isTrue();
+        assertThat(memberEntity.getWithdrawnAt()).isNotNull().isEqualTo(memberWithdrawEntity.getWithdrawnAt());
+        assertThat(memberEntity.getNickname()).isNull();
     }
 
     @Test
-    @DisplayName("식물 기록 파일 키가 있을 때 withdraw로 회원 탈퇴하면서 파일 키를 포함해 이미지 삭제 작업 발행")
-    void testWithdraw_givenPlantRecordFileKeys_willPublishImagesRemoveTaskWithFileKeysWhileWithdraw() {
+    @DisplayName("가용하지 않은 회원의 식별자로 withdraw 호출 시 예외 반환")
+    void testWithdraw_givenNotAvailableMemberId_willThrowException() {
         // given
-        List<String> plantRecordFileKeys = List.of("record/video.mp4", "record/thumbnail.jpg");
-        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(List.of());
-        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
-        given(memberJooqRepository.getPlantRecordFileKeysByMemberId(any())).willReturn(plantRecordFileKeys);
-        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
-        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
+        given(memberJpaRepository.findByUuid(any())).willReturn(Optional.empty());
 
         // when
-        memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
+        NotFoundEntityException notFoundEntityException =
+                assertThrows(NotFoundEntityException.class, () -> memberRepositoryAdapter.withdraw(
+                        testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion));
 
         // then
-        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(eventPublisher, atLeastOnce()).publishEvent(captor.capture());
-        ImagesRemoveTask imagesRemoveTask = captor.getAllValues().stream()
-                .filter(ImagesRemoveTask.class::isInstance).map(ImagesRemoveTask.class::cast).findFirst().orElseThrow();
-        assertThat(imagesRemoveTask.getImageFileKeys()).containsExactlyInAnyOrderElementsOf(plantRecordFileKeys);
-        verify(memberJooqRepository, times(1)).getPlantRecordFileKeysByMemberId(any());
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_MEMBER_ID);
+        verifyNoInteractions(eventPublisher, memberJooqRepository, memberWithdrawJpaRepository);
     }
 
-    @Test
-    @DisplayName("발행된 게시글이 일괄 크기를 넘을 때 withdraw로 회원 탈퇴하면서 일괄 크기 단위로 나누어 이벤트 발행")
-    void testWithdraw_givenMorePublishedPostsThanBatchSize_willPublishBatchEventsWhileWithdraw() {
-        // given
-        int batchSize = RedisUtils.KEY_BATCH_SIZE;
-        List<PostIsPublishedAndContentRecord> records = IntStream.rangeClosed(1, batchSize + 1)
-                .mapToObj(order -> new PostIsPublishedAndContentRecord(
-                        "POST_ULID_%04d".formatted(order), true, TEST_POST_CONTENT_JSON_NODE))
-                .toList();
-        given(postJooqRepository.getPostIsPublishedAndContentsByMemberId(any())).willReturn(records);
-        given(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(any())).willReturn(List.of());
-        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
-        given(memberJpaRepository.getReferenceById(any())).willReturn(createMemberBasicUserEntityWithUuid());
-
-        // when
-        memberRepositoryAdapter.withdraw(testMemberId, MemberWithdrawReason.UNCOMFORTABLE_TO_USE, testMemberWithdrawOpinion);
-
-        // then
-        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
-        verify(eventPublisher, atLeastOnce()).publishEvent(captor.capture());
-        assertThat(captor.getAllValues()).filteredOn(MemberWithdrawPublishedPostBatchEvent.class::isInstance)
-                .map(MemberWithdrawPublishedPostBatchEvent.class::cast)
-                .extracting(event -> event.getPublishedPostUlids().length)
-                .containsExactly(batchSize, 1);
+    private MemberWithdrawEntity createWithdrawEntity(MemberEntity memberEntity) {
+        MemberWithdrawEntity memberWithdrawEntity = MemberWithdrawEntity.builder()
+                .member(memberEntity)
+                .reason(MemberWithdrawReason.UNCOMFORTABLE_TO_USE.name())
+                .opinion(testMemberWithdrawOpinion.getValue())
+                .build();
+        ReflectionTestUtils.setField(memberWithdrawEntity, "withdrawnAt", LocalDateTime.of(2026, 1, 1, 0, 0));
+        return memberWithdrawEntity;
     }
 }

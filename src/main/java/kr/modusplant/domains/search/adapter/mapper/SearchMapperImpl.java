@@ -18,6 +18,7 @@ public class SearchMapperImpl implements SearchMapper {
                 readModel.primaryCategory(),
                 readModel.secondaryCategory(),
                 readModel.nickname(),
+                readModel.isWithdrawn(),
                 readModel.title(),
                 content,
                 readModel.likeCount(),

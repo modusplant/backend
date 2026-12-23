@@ -5,6 +5,7 @@ import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
 import kr.modusplant.shared.library.jackson.JacksonConfig;
 import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
+import kr.modusplant.shared.enums.BooleanWithUnknown;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.RecordedStatement;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
@@ -106,16 +107,34 @@ class PostAbuseReportDashboardJooqRepositoryTest implements PostAbuseReportDashb
         assertThat(statement.bindings()).hasSize(STATUS_VALUE_BINDINGS.length + 1).endsWith(TEST_REPORT_SIZE + 1L);
     }
 
+    @Test
+    @DisplayName("게시글이 없는 신고 조회 시 탈퇴 여부를 알 수 없는 PostAbuseReportDashboardReadModel 반환")
+    void testGetReadModelByPostId_givenReportWithoutPost_willReturnPostAbuseReportDashboardReadModel() {
+        // given
+        PostAbuseReportDashboardJooqRepository repository =
+                createRepository(StatementRecordingDataProvider.create(createReadModelResult(null)));
+
+        // when
+        PostAbuseReportDashboardReadModel result = repository.getReadModelByPostId(TEST_POST_ULID);
+
+        // then
+        assertThat(result.isWithdrawn()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+    }
+
     private PostAbuseReportDashboardJooqRepository createRepository(StatementRecordingDataProvider provider) {
         return new PostAbuseReportDashboardJooqRepository(provider.createDslContext());
     }
 
     private Result<?> createReadModelResult() {
+        return createReadModelResult(false);
+    }
+
+    private Result<?> createReadModelResult(Boolean isWithdrawn) {
         PostAbuseReportDashboardReadModel readModel = testPostAbuseReportDashboardReadModel;
         return createResult(new Object[][]{{
                 readModel.ulid(), readModel.title(), JSONB.valueOf(readModel.content().toString()), readModel.isPublished(),
                 readModel.reportCount(), readModel.status(), readModel.statusValue(), readModel.firstReportedAt(),
                 readModel.lastReportedAt(), readModel.isAutoDetected(), readModel.autoDetectedAt(),
-                readModel.displayTimestamp(), readModel.nickname()}});
+                readModel.displayTimestamp(), readModel.nickname(), isWithdrawn}});
     }
 }

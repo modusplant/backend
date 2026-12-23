@@ -2,8 +2,7 @@ package kr.modusplant.infrastructure.security.provider;
 
 import kr.modusplant.infrastructure.security.exception.AccountStateException;
 import kr.modusplant.infrastructure.security.exception.BadCredentialException;
-import kr.modusplant.infrastructure.security.exception.BannedException;
-import kr.modusplant.infrastructure.security.exception.InactiveException;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.model.DefaultAuthToken;
 import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
@@ -14,6 +13,8 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Optional;
 
 public class DefaultAuthProvider implements AuthenticationProvider {
 
@@ -53,9 +54,9 @@ public class DefaultAuthProvider implements AuthenticationProvider {
             throw new AccountStateException(SecurityErrorCode.FORBIDDEN_KAKAO_LINKED_ACCOUNT);
         }
 
-        if (userDetails.isBanned()) {
-            throw new BannedException(); }
-        if (!userDetails.isActive()) {
-            throw new InactiveException(); }
+        Optional<BusinessAuthenticationException> memberStateException = userDetails.getMemberStateException();
+        if (memberStateException.isPresent()) {
+            throw memberStateException.get();
+        }
     }
 }

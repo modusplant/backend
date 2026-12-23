@@ -4,10 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import kr.modusplant.domains.member.domain.aggregate.Member;
 import kr.modusplant.domains.member.domain.enums.MemberWithdrawReason;
 import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
-import kr.modusplant.domains.member.domain.event.MemberWithdrawPublishedPostBatchEvent;
 import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.domain.vo.MemberWithdrawOpinion;
-import kr.modusplant.domains.member.framework.outbound.jooq.repository.ActivitySubjectCommentJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.ActivitySubjectPostJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.MemberJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
@@ -16,19 +14,21 @@ import kr.modusplant.domains.member.framework.outbound.jpa.mapper.supers.MemberJ
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberWithdrawJpaRepository;
 import kr.modusplant.domains.member.usecase.port.repository.MemberRepository;
-import kr.modusplant.domains.post.framework.outbound.jooq.record.PostIsPublishedAndContentRecord;
+import kr.modusplant.domains.post.framework.outbound.jooq.record.PostUlidAndContentRecord;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.kernel.Nickname;
 import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
-import kr.modusplant.shared.library.redis.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_MEMBER_ID;
 
@@ -43,7 +43,6 @@ public class MemberRepositoryAdapter implements MemberRepository {
     private final MemberWithdrawJpaRepository memberWithdrawJpaRepository;
 
     private final ActivitySubjectPostJooqRepository activitySubjectPostJooqRepository;
-    private final ActivitySubjectCommentJooqRepository activitySubjectCommentJooqRepository;
     private final MemberJooqRepository memberJooqRepository;
     private final PostJooqRepository postJooqRepository;
 
@@ -97,18 +96,14 @@ public class MemberRepositoryAdapter implements MemberRepository {
         String reason = reasonEnum.name();
         String opinion = opinionVO.getValue();
 
-        List<PostIsPublishedAndContentRecord> posts = postJooqRepository.getPostIsPublishedAndContentsByMemberId(memberId);
-        String[] postUlidArray = posts.stream()
-                .map(PostIsPublishedAndContentRecord::ulid)
-                .toArray(String[]::new);
-        String[] publishedPostUlidArray = posts.stream()
-                .filter(PostIsPublishedAndContentRecord::isPublished)
-                .map(PostIsPublishedAndContentRecord::ulid)
-                .toArray(String[]::new);
+        MemberEntity memberEntity = memberJpaRepository.findByUuid(memberId)
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_MEMBER_ID, "memberId"));
+
+        List<PostUlidAndContentRecord> draftPosts = postJooqRepository.getDraftPostUlidAndContentsByMemberId(memberId);
 
         List<String> fileKeysToDelete = new ArrayList<>();
-        for (PostIsPublishedAndContentRecord post : posts) {
-            JsonNode content = post.content();
+        for (PostUlidAndContentRecord draftPost : draftPosts) {
+            JsonNode content = draftPost.content();
             if (content == null || !content.isArray()) {
                 continue;
             }
@@ -118,8 +113,6 @@ public class MemberRepositoryAdapter implements MemberRepository {
                 }
             }
         }
-        fileKeysToDelete.addAll(memberJooqRepository.getPlantInfoPhotoPathsByMemberId(memberId));
-        fileKeysToDelete.addAll(memberJooqRepository.getPlantRecordFileKeysByMemberId(memberId));
         String memberProfileImageFileKey = memberJooqRepository.getProfileImagePathByMemberId(memberId);
         if (!StringUtils.isBlank(memberProfileImageFileKey)) {
             fileKeysToDelete.add(memberProfileImageFileKey);
@@ -127,44 +120,24 @@ public class MemberRepositoryAdapter implements MemberRepository {
         if (!fileKeysToDelete.isEmpty()) {
             eventPublisher.publishEvent(ImagesRemoveTask.create(fileKeysToDelete));
         }
+        eventPublisher.publishEvent(MemberWithdrawEvent.create(memberId));
 
-        Map<String, String> chosenPostUlidCommentPathMap =
-                activitySubjectCommentJooqRepository.getChosenCommentPathsByMemberId(memberId);
-        eventPublisher.publishEvent(MemberWithdrawEvent.create(memberId, chosenPostUlidCommentPathMap));
-        for (int from = 0; from < publishedPostUlidArray.length; from += RedisUtils.KEY_BATCH_SIZE) {
-            eventPublisher.publishEvent(
-                    MemberWithdrawPublishedPostBatchEvent.create(
-                            Arrays.copyOfRange(
-                                    publishedPostUlidArray, from,
-                                    Math.min(from + RedisUtils.KEY_BATCH_SIZE, publishedPostUlidArray.length))));
+        if (!draftPosts.isEmpty()) {
+            String[] draftPostUlidArray = draftPosts.stream()
+                    .map(PostUlidAndContentRecord::ulid)
+                    .toArray(String[]::new);
+            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(draftPostUlidArray);
+            activitySubjectPostJooqRepository.deleteAllByPostUlids(draftPostUlidArray);
         }
+        memberJooqRepository.deletePersonalRecordsByMemberId(memberId);
+        memberJooqRepository.clearNotificationActorNicknameByMemberId(memberId);
 
-        // 댓글 삭제 전에 수행되어야 하는 작업(하위 쿼리로 댓글 참조)
-        memberJooqRepository.deleteNotificationsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
-        if (postUlidArray.length != 0) {
-            activitySubjectPostJooqRepository.deleteRelatedRecordsByPostUlids(postUlidArray);
-        }
-        if (publishedPostUlidArray.length != 0) {
-            activitySubjectPostJooqRepository.archiveAllByPostUlids(publishedPostUlidArray);
-        }
-        activitySubjectCommentJooqRepository.deleteRelatedRecordsByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
-        activitySubjectCommentJooqRepository.archiveAllByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
-
-        activitySubjectCommentJooqRepository.deleteAllByMemberIdAndPostUlids(memberId, publishedPostUlidArray);
-        if (!posts.isEmpty()) {
-            activitySubjectPostJooqRepository.deleteAllByMemberId(memberId);
-        }
-
-        activitySubjectPostJooqRepository.decreaseLikeCountOfPostsLikedByMemberId(memberId);
-        activitySubjectCommentJooqRepository.decreaseLikeCountOfCommentsLikedByMemberId(memberId);
-
-        memberWithdrawJpaRepository.save(
+        MemberWithdrawEntity memberWithdrawEntity = memberWithdrawJpaRepository.save(
                 MemberWithdrawEntity.builder()
-                        .member(memberJpaRepository.getReferenceById(memberId))
+                        .member(memberEntity)
                         .reason(reason)
                         .opinion(opinion)
                         .build());
-        memberJooqRepository.updateMemberIdToNullByMemberId(memberId);
-        memberJooqRepository.deleteMemberRelatedRecordsExceptOfPostAndCommentByMemberId(memberId);
+        memberEntity.withdraw(memberWithdrawEntity.getWithdrawnAt());
     }
 }

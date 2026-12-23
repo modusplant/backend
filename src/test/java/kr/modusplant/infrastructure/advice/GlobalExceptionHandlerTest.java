@@ -7,6 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import kr.modusplant.infrastructure.jwt.exception.enums.AuthTokenErrorCode;
+import kr.modusplant.infrastructure.security.exception.BannedException;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
+import kr.modusplant.infrastructure.security.exception.InactiveException;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.library.jackson.DataResponse;
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.MethodParameter;
@@ -29,6 +33,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.BDDMockito.given;
@@ -309,6 +314,28 @@ public class GlobalExceptionHandlerTest {
         assertNotNull(errorResponse);
         assertEquals(GeneralErrorCode.GENERIC_ERROR.getHttpStatus(), errorResponse.getStatus());
         assertEquals(GeneralErrorCode.GENERIC_ERROR.getCode(), errorResponse.getCode());
+        assertNotNull(errorResponse.getMessage());
+        assertNull(errorResponse.getData());
+    }
+
+    private static Stream<BusinessAuthenticationException> provideMemberStateExceptions() {
+        return Stream.of(new BannedException(), new InactiveException());
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideMemberStateExceptions")
+    @DisplayName("BusinessAuthenticationException에 응답 반환")
+    public void testHandleBusinessAuthenticationException_givenBusinessAuthenticationException_willReturnResponse(
+            BusinessAuthenticationException ex) {
+        // when
+        ResponseEntity<DataResponse<Void>> response = globalExceptionHandler.handleBusinessAuthenticationException(ex);
+        DataResponse<Void> errorResponse = response.getBody();
+
+        // then
+        assertEquals(ex.getErrorCode().getHttpStatus(), response.getStatusCode().value());
+        assertNotNull(errorResponse);
+        assertEquals(ex.getErrorCode().getHttpStatus(), errorResponse.getStatus());
+        assertEquals(ex.getErrorCode().getCode(), errorResponse.getCode());
         assertNotNull(errorResponse.getMessage());
         assertNull(errorResponse.getData());
     }

@@ -1,7 +1,6 @@
 package kr.modusplant.shared.library.redis;
 
 import kr.modusplant.domains.member.domain.event.MemberWithdrawEvent;
-import kr.modusplant.domains.member.domain.event.MemberWithdrawPublishedPostBatchEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -9,8 +8,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-
-import java.util.Arrays;
 
 import static kr.modusplant.shared.constant.AsyncExecutorName.REDIS_EXECUTOR;
 
@@ -27,19 +24,6 @@ public class RedisEventListener {
             stringRedisTemplate.unlink("searchHistory:member:%s".formatted(event.getMemberId()));
         } catch (Exception e) {
             log.error("[Redis] 회원의 검색 기록 제거 실패 - memberId = {}", event.getMemberId(), e);
-        }
-    }
-
-    @Async(REDIS_EXECUTOR)
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handlePostViewCountRemove(MemberWithdrawPublishedPostBatchEvent event) {
-        try {
-            stringRedisTemplate.unlink(
-                    Arrays.stream(event.getPublishedPostUlids())
-                            .map("viewCount:comm_post:%s:view_count"::formatted)
-                            .toList());
-        } catch (Exception e) {
-            log.error("[Redis] 게시글 조회수 제거 실패 - postUlidCount = {}", event.getPublishedPostUlids().length, e);
         }
     }
 }

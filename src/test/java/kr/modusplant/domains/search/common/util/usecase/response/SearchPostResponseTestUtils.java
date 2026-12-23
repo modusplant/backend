@@ -15,7 +15,7 @@ import static kr.modusplant.domains.search.common.constant.SearchIntegerConstant
 public interface SearchPostResponseTestUtils {
     SearchPostResponse testSearchPostResponse = new SearchPostResponse(
             TEST_POST_ULID, TEST_COMM_PRIMARY_CATEGORY_CATEGORY, TEST_COMM_SECONDARY_CATEGORY_CATEGORY,
-            MEMBER_BASIC_USER_NICKNAME, TEST_POST_TITLE, TEST_POST_CONTENT_JSON_NODE,
+            MEMBER_BASIC_USER_NICKNAME, false, TEST_POST_TITLE, TEST_POST_CONTENT_JSON_NODE,
             TEST_POST_LIKE_COUNT, TEST_POST_PUBLISHED_AT, TEST_SEARCH_POST_COMMENT_COUNT,
             TEST_SEARCH_POST_IS_LIKED, TEST_SEARCH_POST_IS_BOOKMARKED, SearchPostImportance.title().getValue(),
             TEST_SEARCH_KEYWORD_SIMILARITY_1);

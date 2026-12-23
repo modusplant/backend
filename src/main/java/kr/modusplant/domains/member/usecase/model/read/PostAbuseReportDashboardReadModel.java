@@ -17,5 +17,6 @@ public record PostAbuseReportDashboardReadModel(
         Boolean isAutoDetected,
         LocalDateTime autoDetectedAt,
         LocalDateTime displayTimestamp,
-        String nickname) {
+        String nickname,
+        String isWithdrawn) {
 }

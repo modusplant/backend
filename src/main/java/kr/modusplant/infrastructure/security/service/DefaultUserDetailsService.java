@@ -16,6 +16,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -43,7 +44,23 @@ public class DefaultUserDetailsService implements UserDetailsService {
                 .provider(auth.getProvider())
                 .isActive(member.getIsActive())
                 .isBanned(member.getIsBanned())
-                .authorities(List.of(new SimpleGrantedAuthority(member.getRole().getValue())))
+                .isWithdrawn(member.getIsWithdrawn())
+                .authorities(List.of(new SimpleGrantedAuthority(member.getRole().name())))
+                .build();
+    }
+
+    public DefaultUserDetails loadUserByUuid(UUID uuid) {
+        MemberEntity member = memberRepository
+                .findByUuid(uuid).orElseThrow(
+                        () -> new AccountStateException(MemberErrorCode.NOT_FOUND_MEMBER));
+
+        return DefaultUserDetails.builder()
+                .uuid(member.getUuid())
+                .nickname(member.getNickname())
+                .isActive(member.getIsActive())
+                .isBanned(member.getIsBanned())
+                .isWithdrawn(member.getIsWithdrawn())
+                .authorities(List.of(new SimpleGrantedAuthority(member.getRole().name())))
                 .build();
     }
 }

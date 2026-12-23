@@ -21,7 +21,6 @@ import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
 import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,6 @@ import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUti
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_MEMBER_ID;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_PROPOSAL_OR_BUG_REPORT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.*;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode.NOT_FOUND_COMMENT;
 import static kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode.NOT_FOUND_POST;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,9 +48,6 @@ import static org.mockito.Mockito.*;
 
 class ReportRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, CommentAbuseReportEntityTestUtils,
         ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
-
     private final PendingFileService pendingFileService = Mockito.mock(PendingFileService.class);
     private final ApplicationEventPublisher applicationEventPublisher = Mockito.mock(ApplicationEventPublisher.class);
 

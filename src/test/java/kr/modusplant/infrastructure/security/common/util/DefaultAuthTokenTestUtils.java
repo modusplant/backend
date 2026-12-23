@@ -24,7 +24,7 @@ public interface DefaultAuthTokenTestUtils {
                             .provider(AuthProvider.BASIC)
                             .isActive(true)
                             .isBanned(false)
-                            .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+                            .authorities(List.of(new SimpleGrantedAuthority("USER")))
                             .build(),
-                    List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                    List.of(new SimpleGrantedAuthority("USER")));
 }

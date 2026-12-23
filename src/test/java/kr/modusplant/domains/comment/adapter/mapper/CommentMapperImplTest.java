@@ -39,6 +39,7 @@ public class CommentMapperImplTest implements
         // then
         assertThat(result.profileImagePath()).isEqualTo("https://s3/profile.png");
         assertThat(result.nickname()).isEqualTo(testCommentOfPostReadModel.nickname());
+        assertThat(result.isWithdrawn()).isFalse();
         assertThat(result.path()).isEqualTo(testCommentOfPostReadModel.path());
         assertThat(result.content()).isEqualTo(testCommentOfPostReadModel.content());
         assertThat(result.likeCount()).isEqualTo(testCommentOfPostReadModel.likeCount());
@@ -51,6 +52,7 @@ public class CommentMapperImplTest implements
         assertThat(result.replyToIsExisted()).isTrue();
         assertThat(result.replyToNickname()).isEqualTo(testCommentOfPostReadModel.replyToNickname());
         assertThat(result.replyToIsDeleted()).isEqualTo(testCommentOfPostReadModel.replyToIsDeleted());
+        assertThat(result.replyToIsWithdrawn()).isFalse();
     }
 
     @Test
@@ -58,12 +60,13 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenNullProfileImage_willReturnResponseWithNullProfileImagePath() {
         // given
         CommentOfPostReadModel readModel = new CommentOfPostReadModel(
-                null, testCommentOfPostReadModel.nickname(), testCommentOfPostReadModel.path(),
+                null, testCommentOfPostReadModel.nickname(), testCommentOfPostReadModel.isWithdrawn(), testCommentOfPostReadModel.path(),
                 testCommentOfPostReadModel.content(), testCommentOfPostReadModel.likeCount(),
                 testCommentOfPostReadModel.isLiked(), testCommentOfPostReadModel.createdAt(),
                 testCommentOfPostReadModel.updatedAt(), testCommentOfPostReadModel.isDeleted(),
                 testCommentOfPostReadModel.isChosen(), testCommentOfPostReadModel.replyToPath(), testCommentOfPostReadModel.replyToIsExisted(),
-                testCommentOfPostReadModel.replyToNickname(), testCommentOfPostReadModel.replyToIsDeleted());
+                testCommentOfPostReadModel.replyToNickname(), testCommentOfPostReadModel.replyToIsDeleted(),
+                testCommentOfPostReadModel.replyToIsWithdrawn());
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -78,7 +81,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenDeletedReplyToComment_willReturnResponseWithNullReplyToNickname() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), true, testCommentOfPostReadModel.replyToNickname(), true);
+                testCommentOfPostReadModel.replyToPath(), true, testCommentOfPostReadModel.replyToNickname(), true, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -95,7 +98,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenMissingReplyToComment_willReturnResponseWithDeletedReplyTo() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), false, null, false);
+                testCommentOfPostReadModel.replyToPath(), false, null, false, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -111,7 +114,7 @@ public class CommentMapperImplTest implements
     @DisplayName("답글 대상이 없는 읽기 모델을 응답으로 변환")
     public void testToCommentOfPostResponse_givenNoReplyToPath_willReturnResponseWithoutReplyTo() {
         // given
-        CommentOfPostReadModel readModel = createReadModelWithReplyTo(null, false, null, false);
+        CommentOfPostReadModel readModel = createReadModelWithReplyTo(null, false, null, false, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -121,6 +124,64 @@ public class CommentMapperImplTest implements
         assertThat(result.replyToIsExisted()).isFalse();
         assertThat(result.replyToNickname()).isNull();
         assertThat(result.replyToIsDeleted()).isFalse();
+    }
+
+    @Test
+    @DisplayName("저자가 탈퇴한 답글 대상을 가진 읽기 모델을 존재하는 답글 대상으로 응답 변환")
+    public void testToCommentOfPostResponse_givenWithdrawnReplyToAuthor_willReturnResponseWithWithdrawnReplyTo() {
+        // given
+        CommentOfPostReadModel readModel = createReadModelWithReplyTo(
+                testCommentOfPostReadModel.replyToPath(), true, null, false, true);
+
+        // when
+        CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
+
+        // then
+        assertThat(result.isWithdrawn()).isFalse();
+        assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
+        assertThat(result.replyToIsExisted()).isTrue();
+        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToIsDeleted()).isFalse();
+        assertThat(result.replyToIsWithdrawn()).isTrue();
+    }
+
+    @Test
+    @DisplayName("저자가 탈퇴한 삭제된 답글 대상을 가진 읽기 모델을 삭제와 탈퇴가 모두 표시된 응답으로 변환")
+    public void testToCommentOfPostResponse_givenDeletedReplyToCommentOfWithdrawnAuthor_willReturnResponseWithBothFlags() {
+        // given
+        CommentOfPostReadModel readModel = createReadModelWithReplyTo(
+                testCommentOfPostReadModel.replyToPath(), true, null, true, true);
+
+        // when
+        CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
+
+        // then
+        assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
+        assertThat(result.replyToIsExisted()).isTrue();
+        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToIsDeleted()).isTrue();
+        assertThat(result.replyToIsWithdrawn()).isTrue();
+    }
+
+    @Test
+    @DisplayName("탈퇴한 저자의 읽기 모델을 내용이 유지된 응답으로 변환")
+    public void testToCommentOfPostResponse_givenWithdrawnAuthor_willReturnResponseWithContent() {
+        // given
+        CommentOfPostReadModel readModel = new CommentOfPostReadModel(
+                null, null, true, testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
+                testCommentOfPostReadModel.likeCount(), testCommentOfPostReadModel.isLiked(),
+                testCommentOfPostReadModel.createdAt(), testCommentOfPostReadModel.updatedAt(),
+                false, testCommentOfPostReadModel.isChosen(), null, false, null, false, false);
+
+        // when
+        CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
+
+        // then
+        assertThat(result.profileImagePath()).isNull();
+        assertThat(result.nickname()).isNull();
+        assertThat(result.isWithdrawn()).isTrue();
+        assertThat(result.content()).isEqualTo(testCommentOfPostReadModel.content());
+        assertThat(result.isDeleted()).isFalse();
     }
 
     @Test
@@ -144,13 +205,14 @@ public class CommentMapperImplTest implements
     }
 
     private CommentOfPostReadModel createReadModelWithReplyTo(
-            String replyToPath, boolean replyToIsExisted, String replyToNickname, boolean replyToIsDeleted) {
+            String replyToPath, boolean replyToIsExisted, String replyToNickname, boolean replyToIsDeleted,
+            boolean replyToIsWithdrawn) {
         return new CommentOfPostReadModel(
                 testCommentOfPostReadModel.profileImage(), testCommentOfPostReadModel.nickname(),
-                testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
+                testCommentOfPostReadModel.isWithdrawn(), testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
                 testCommentOfPostReadModel.likeCount(), testCommentOfPostReadModel.isLiked(),
                 testCommentOfPostReadModel.createdAt(), testCommentOfPostReadModel.updatedAt(),
                 testCommentOfPostReadModel.isDeleted(), testCommentOfPostReadModel.isChosen(),
-                replyToPath, replyToIsExisted, replyToNickname, replyToIsDeleted);
+                replyToPath, replyToIsExisted, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
     }
 }

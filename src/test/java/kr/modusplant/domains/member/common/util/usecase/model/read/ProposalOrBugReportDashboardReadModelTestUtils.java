@@ -19,6 +19,7 @@ public interface ProposalOrBugReportDashboardReadModelTestUtils {
                     TEST_REPORT_CREATED_AT,
                     TEST_REPORT_CHECKED_AT,
                     MEMBER_BASIC_USER_NICKNAME,
+                    false,
                     ProposalOrBugReportStatus.CHECKED.name(),
                     ProposalOrBugReportStatus.CHECKED.getValue());
     List<ProposalOrBugReportDashboardReadModel> testProposalOrBugReportDashboardCheckedReadModelList =

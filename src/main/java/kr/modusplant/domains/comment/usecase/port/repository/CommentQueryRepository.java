@@ -27,6 +27,8 @@ public interface CommentQueryRepository {
 
     Optional<LocalDateTime> findLatestUpdatedAtByAuthor(CommentAuthorId commentAuthorId);
 
+    Optional<LocalDateTime> findLatestAuthorWithdrawnAtByPost(ParentPostId parentPostId);
+
     /**
      * {@code path} 와 같은 부모(마지막 {@code .} 이전, 부모가 없으면 최상위) 아래에 이미 존재하는
      * 형제 댓글들의 마지막 세그먼트 중 가장 큰 값을 반환한다. 형제가 없으면 {@code 0}을 반환한다.
@@ -38,6 +40,13 @@ public interface CommentQueryRepository {
     boolean isCommentDeleted(ParentPostId parentPostId, CommentPath path);
 
     boolean isCommentDeletedByAuthor(ParentPostId parentPostId, CommentPath path);
+
+    boolean isCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path);
+
+    /**
+     * {@code path} 댓글의 답글 대상 댓글을 작성한 회원이 탈퇴했는지 확인한다. 답글 대상 댓글이 없으면 {@code false}를 반환한다.
+     */
+    boolean isReplyToCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path);
 
     boolean isCommentWrittenByAuthor(ParentPostId parentPostId, CommentPath path, CommentAuthorId commentAuthorId);
 }
