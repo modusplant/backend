@@ -53,8 +53,8 @@ public class WriteResponseLoginSuccessHandler implements AuthenticationSuccessHa
 
         SecurityResponseUtils.writeResponse(
                 response, GeneralSuccessCode.GENERIC_SUCCESS.getHttpStatus(),
-                objectMapper.writeValueAsString(DataResponse
-                        .ok(Map.of("accessToken", loginTokenPair.accessToken())))
+                objectMapper.writeValueAsString(
+                        DataResponse.ok(Map.of("accessToken", loginTokenPair.accessToken())))
         );
         response.setHeader(HttpHeaders.SET_COOKIE,
                 cookieProvider.generateRefreshTokenCookieAsString(loginTokenPair.refreshToken()));
@@ -63,14 +63,9 @@ public class WriteResponseLoginSuccessHandler implements AuthenticationSuccessHa
 
     private Role getRole(DefaultUserDetails currentUserDetails) {
         GrantedAuthority role = currentUserDetails.getAuthorities().stream()
-                .filter(auth -> auth.getAuthority().startsWith("ROLE_"))
                 .findFirst().orElseThrow(() -> new AccountStateException(EntityErrorCode.NOT_FOUND_MEMBER_ROLE));
 
-        String rawRole = role.getAuthority();
-
-        return Role.valueOf(rawRole
-                .substring(rawRole.indexOf("_") + 1)
-        );
+        return Role.valueOf(role.getAuthority());
     }
 
     private void updateMemberLoggedInAt(UUID currentMemberUuid) {

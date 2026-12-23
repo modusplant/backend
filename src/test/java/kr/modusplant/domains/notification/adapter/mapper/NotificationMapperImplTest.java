@@ -29,6 +29,7 @@ class NotificationMapperImplTest implements NotificationTestUtils {
                 TEST_NOTIFICATION_RECIPIENT_ID,
                 TEST_NOTIFICATION_ACTOR_ID,
                 TEST_NOTIFICATION_ACTOR_NICKNAME,
+                false,
                 NotificationActionType.COMMENT_ADDED,
                 NotificationStatusType.UNREAD,
                 TEST_NOTIFICATION_POST_ULID,
@@ -48,9 +49,37 @@ class NotificationMapperImplTest implements NotificationTestUtils {
         assertEquals(result.status(), readModel.status().getValue());
         assertEquals(result.postUlid(), readModel.postUlid());
         assertEquals(result.commentPath(), readModel.commentPath());
-        assertEquals(result.contentType(), "comment");
+        assertEquals("comment", result.contentType());
         assertEquals(result.contentPreview(), readModel.contentPreview());
         assertEquals(result.createdAt(), createdAt);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 행위자의 알림으로 행위자 정보가 null인 NotificationResponse 반환하기")
+    void testToNotificationResponse_givenWithdrawnActor_willReturnResponse() {
+        // given
+        NotificationReadModel readModel = new NotificationReadModel(
+                TEST_NOTIFICATION_ULID,
+                TEST_NOTIFICATION_RECIPIENT_ID,
+                TEST_NOTIFICATION_ACTOR_ID,
+                TEST_NOTIFICATION_ACTOR_NICKNAME,
+                true,
+                NotificationActionType.COMMENT_ADDED,
+                NotificationStatusType.UNREAD,
+                TEST_NOTIFICATION_POST_ULID,
+                TEST_NOTIFICATION_COMMENT_PATH_DEPTH3,
+                TEST_NOTIFICATION_COMMENT_PREVIEW,
+                LocalDateTime.now()
+        );
+
+        // when
+        NotificationResponse result = notificationMapper.toNotificationResponse(readModel);
+
+        // then
+        assertNull(result.actorId());
+        assertNull(result.actorNickname());
+        assertTrue(result.actorIsWithdrawn());
+        assertEquals(result.contentPreview(), readModel.contentPreview());
     }
 
     @Test
@@ -63,6 +92,7 @@ class NotificationMapperImplTest implements NotificationTestUtils {
                 TEST_NOTIFICATION_RECIPIENT_ID,
                 TEST_NOTIFICATION_ACTOR_ID,
                 TEST_NOTIFICATION_ACTOR_NICKNAME,
+                false,
                 NotificationActionType.POST_LIKED,
                 NotificationStatusType.READ,
                 TEST_NOTIFICATION_POST_ULID,
@@ -81,8 +111,8 @@ class NotificationMapperImplTest implements NotificationTestUtils {
         assertEquals(result.action(), readModel.action().name());
         assertEquals(result.status(), readModel.status().getValue());
         assertEquals(result.postUlid(), readModel.postUlid());
-        assertEquals(result.commentPath(), null);
-        assertEquals(result.contentType(), "post");
+        assertNull(result.commentPath());
+        assertEquals("post", result.contentType());
         assertEquals(result.contentPreview(), readModel.contentPreview());
         assertEquals(result.createdAt(), createdAt);
     }
@@ -94,13 +124,13 @@ class NotificationMapperImplTest implements NotificationTestUtils {
         Notification result = notificationMapper.toPostNotification(testRecipientId, testActor, testNotificationActionPostLiked, testPostId, testPostContentPreview);
 
         // then
-        assertEquals(result.getRecipientId(), testRecipientId);
-        assertEquals(result.getActor(), testActor);
-        assertEquals(result.getAction(), testNotificationActionPostLiked);
+        assertEquals(testRecipientId, result.getRecipientId());
+        assertEquals(testActor, result.getActor());
+        assertEquals(testNotificationActionPostLiked, result.getAction());
         assertEquals(result.getStatus(), NotificationStatus.unread());
-        assertEquals(result.getPostId(), testPostId);
+        assertEquals(testPostId, result.getPostId());
         assertNull(result.getCommentPath());
-        assertEquals(result.getContentPreview(), testPostContentPreview);
+        assertEquals(testPostContentPreview, result.getContentPreview());
         assertNotNull(result.getCreatedAt());
     }
 
@@ -111,13 +141,13 @@ class NotificationMapperImplTest implements NotificationTestUtils {
         Notification result = notificationMapper.toCommentNotification(testRecipientId, testActor, testNotificationActionCommentLiked, testPostId, testCommentPath, testCommentContentPreview);
 
         // then
-        assertEquals(result.getRecipientId(), testRecipientId);
-        assertEquals(result.getActor(), testActor);
-        assertEquals(result.getAction(), testNotificationActionCommentLiked);
+        assertEquals(testRecipientId, result.getRecipientId());
+        assertEquals(testActor, result.getActor());
+        assertEquals(testNotificationActionCommentLiked, result.getAction());
         assertEquals(result.getStatus(), NotificationStatus.unread());
-        assertEquals(result.getPostId(), testPostId);
-        assertEquals(result.getCommentPath(), testCommentPath);
-        assertEquals(result.getContentPreview(), testCommentContentPreview);
+        assertEquals(testPostId, result.getPostId());
+        assertEquals(testCommentPath, result.getCommentPath());
+        assertEquals(testCommentContentPreview, result.getContentPreview());
         assertNotNull(result.getCreatedAt());
     }
 

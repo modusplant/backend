@@ -4,6 +4,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
+import kr.modusplant.shared.enums.BooleanWithUnknown;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.jooq.*;
@@ -80,7 +81,8 @@ public class CommentAbuseReportDashboardJooqRepository {
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED,
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT,
                 getDisplayTimestampField(),
-                SITE_MEMBER.NICKNAME
+                SITE_MEMBER.NICKNAME,
+                SITE_MEMBER.IS_WITHDRAWN
         };
     }
 
@@ -97,7 +99,8 @@ public class CommentAbuseReportDashboardJooqRepository {
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT),
                 record.get(getDisplayTimestampField()),
-                record.get(SITE_MEMBER.NICKNAME)
+                record.get(SITE_MEMBER.NICKNAME),
+                BooleanWithUnknown.fromNullableBoolean(record.get(SITE_MEMBER.IS_WITHDRAWN)).getValue()
         );
     }
 

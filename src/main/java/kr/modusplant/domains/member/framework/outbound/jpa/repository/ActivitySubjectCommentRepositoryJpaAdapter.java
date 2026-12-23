@@ -56,6 +56,15 @@ public class ActivitySubjectCommentRepositoryJpaAdapter implements ActivitySubje
     }
 
     @Override
+    public boolean isAuthorWithdrawn(ActivitySubjectCommentId activitySubjectCommentId) {
+        return commentJpaRepository.findByPostUlidAndPath(
+                        activitySubjectCommentId.getActivitySubjectPostId().getValue(),
+                        activitySubjectCommentId.getActivitySubjectCommentPath().getValue())
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT, "comment"))
+                .getAuthMember().getIsWithdrawn();
+    }
+
+    @Override
     public void like(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId) {
         String postId = activitySubjectCommentId.getActivitySubjectPostId().getValue();
         String path = activitySubjectCommentId.getActivitySubjectCommentPath().getValue();

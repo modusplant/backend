@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import static kr.modusplant.jooq.Tables.COMM_NOTIFICATION;
+import static kr.modusplant.jooq.Tables.SITE_MEMBER;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.row;
 
@@ -31,6 +32,7 @@ public class NotificationQueryRepositoryJooqAdapter implements NotificationQuery
                         COMM_NOTIFICATION.RECIPIENT_ID,
                         COMM_NOTIFICATION.ACTOR_ID,
                         COMM_NOTIFICATION.ACTOR_NICKNAME,
+                        SITE_MEMBER.IS_WITHDRAWN,
                         COMM_NOTIFICATION.ACTION,
                         COMM_NOTIFICATION.STATUS,
                         COMM_NOTIFICATION.POST_ULID,
@@ -39,6 +41,7 @@ public class NotificationQueryRepositoryJooqAdapter implements NotificationQuery
                         COMM_NOTIFICATION.CREATED_AT
                 )
                 .from(COMM_NOTIFICATION)
+                .leftJoin(SITE_MEMBER).on(COMM_NOTIFICATION.ACTOR_ID.eq(SITE_MEMBER.UUID))
                 .where(COMM_NOTIFICATION.RECIPIENT_ID.eq(currentMemberUuid))
                 .and(buildStatusCondition(status))
                 .and(buildCursorCondition(cursorUlid))

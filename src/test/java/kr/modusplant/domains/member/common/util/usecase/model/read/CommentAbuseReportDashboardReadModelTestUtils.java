@@ -2,6 +2,7 @@ package kr.modusplant.domains.member.common.util.usecase.model.read;
 
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
+import kr.modusplant.shared.enums.BooleanWithUnknown;
 
 import java.util.List;
 
@@ -26,7 +27,8 @@ public interface CommentAbuseReportDashboardReadModelTestUtils {
                     false,
                     null,
                     TEST_REPORT_CREATED_AT,
-                    MEMBER_BASIC_USER_NICKNAME);
+                    MEMBER_BASIC_USER_NICKNAME,
+                    BooleanWithUnknown.FALSE.getValue());
     List<CommentAbuseReportDashboardReadModel> testCommentAbuseReportDashboardReadModelList =
             List.of(testCommentAbuseReportDashboardReadModel);
 }

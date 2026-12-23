@@ -10,6 +10,8 @@ paths:
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/data-member-term.md`
 - `.claude/documents/term/platform-page-term.md`
+- `.claude/documents/policy/account-access-control-policy.md`
+- `.claude/documents/policy/account-email-and-nickname-uniqueness-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/tech-stack/open-authentication-implementation.md`
 
@@ -33,14 +35,17 @@ paths:
 1. The authorization code is sent to the provider, which returns an ID token and a provider access token.
 2. The account that holds the email of the ID token is looked up, and the login continues by what is found:
    - No account: a temp token is issued for a pending sign-up.
-   - An account registered with an email and a password and not linked: a temp token is issued for a pending linking.
+   - An account registered with an email and a password and not linked: when the member state denies access, the
+     provider access token is revoked and the login is rejected; otherwise a temp token is issued for a pending
+     linking.
    - An account registered through or linked to another provider: the provider access token is revoked, and the login
      is rejected.
    - An account registered through or linked to the same provider: the login is rejected when the provider ID of the
-     ID token differs from the stored one, and otherwise the last login time is updated and an access token and a
-     refresh token are issued.
+     ID token differs from the stored one or the member state denies access, and otherwise the last login time is
+     updated and an access token and a refresh token are issued.
 3. A pending sign-up or linking is completed or aborted with the temp token, so the user takes no further step to obtain
-   another authorization code.
+   another authorization code. The completion of a linking checks the member state again, because the state can change
+   after the temp token is issued.
 
 Linking and unlinking from the account settings are a separate entry point, which requires an access token instead of a
 temp token.
@@ -52,9 +57,8 @@ temp token.
 `SocialIdentityController` runs the workflow and throws each of its rejections, except that `NicknameValidator` throws
 the one for a prohibited word.
 
-1. The account that holds the email of the temp token is looked up, and an existing account rejects the sign-up.
-2. The nickname is checked for prohibited words and then for duplicates, and a nickname that contains a prohibited word
-   or is already in use is rejected.
+1. The email of the temp token is checked for duplicates.
+2. The nickname is checked for prohibited words and then for duplicates.
 3. The agreed terms are built from the submitted term versions.
 4. The introduction is masked, and the member, its member auth information, its profile, and its agreed terms are
    saved.

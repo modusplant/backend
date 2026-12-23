@@ -32,7 +32,8 @@ public class MemberEntity {
     @Column(nullable = false, updatable = false)
     private UUID uuid;
 
-    @Column(nullable = false, length = 40, unique = true)
+    // 탈퇴한 회원만 null
+    @Column(length = 40, unique = true)
     private String nickname;
 
     @Column(nullable = false, length = 20)
@@ -45,8 +46,14 @@ public class MemberEntity {
     @Column(name = "is_banned", nullable = false)
     private Boolean isBanned;
 
+    @Column(name = "is_withdrawn", nullable = false)
+    private Boolean isWithdrawn;
+
     @Column(name = "logged_in_at")
     private LocalDateTime loggedInAt;
+
+    @Column(name = "withdrawn_at")
+    private LocalDateTime withdrawnAt;
 
     @Column(name = CREATED_AT, nullable = false, updatable = false)
     @CreatedDate
@@ -67,6 +74,12 @@ public class MemberEntity {
 
     public void updateLoggedInAt(LocalDateTime loggedInAt) {
         this.loggedInAt = loggedInAt;
+    }
+
+    public void withdraw(LocalDateTime withdrawnAt) {
+        this.nickname = null;
+        this.isWithdrawn = true;
+        this.withdrawnAt = withdrawnAt;
     }
 
     public String getETagSource() {
@@ -97,17 +110,23 @@ public class MemberEntity {
         if (this.isBanned == null) {
             this.isBanned = false;
         }
+        if (this.isWithdrawn == null) {
+            this.isWithdrawn = false;
+        }
         if (this.role == null) {
             this.role = Role.USER;
         }
     }
 
-    private MemberEntity(UUID uuid, String nickname, Role role, Boolean isActive, Boolean isBanned, LocalDateTime loggedInAt) {
+    private MemberEntity(UUID uuid, String nickname, Role role, Boolean isActive, Boolean isBanned,
+                         Boolean isWithdrawn, LocalDateTime withdrawnAt, LocalDateTime loggedInAt) {
         this.uuid = uuid;
         this.nickname = nickname;
         this.role = role;
         this.isActive = isActive;
         this.isBanned = isBanned;
+        this.isWithdrawn = isWithdrawn;
+        this.withdrawnAt = withdrawnAt;
         this.loggedInAt = loggedInAt;
     }
 
@@ -121,6 +140,8 @@ public class MemberEntity {
         private Role role;
         private Boolean isActive;
         private Boolean isBanned;
+        private Boolean isWithdrawn;
+        private LocalDateTime withdrawnAt;
         private LocalDateTime loggedInAt;
 
         public MemberEntityBuilder uuid(final UUID uuid) {
@@ -148,6 +169,16 @@ public class MemberEntity {
             return this;
         }
 
+        public MemberEntityBuilder isWithdrawn(final Boolean isWithdrawn) {
+            this.isWithdrawn = isWithdrawn;
+            return this;
+        }
+
+        public MemberEntityBuilder withdrawnAt(final LocalDateTime withdrawnAt) {
+            this.withdrawnAt = withdrawnAt;
+            return this;
+        }
+
         public MemberEntityBuilder loggedInAt(final LocalDateTime loggedInAt) {
             this.loggedInAt = loggedInAt;
             return this;
@@ -158,12 +189,15 @@ public class MemberEntity {
             this.nickname = member.getNickname();
             this.isActive = member.getIsActive();
             this.isBanned = member.getIsBanned();
+            this.isWithdrawn = member.getIsWithdrawn();
+            this.withdrawnAt = member.getWithdrawnAt();
             this.loggedInAt = member.getLoggedInAt();
             return this;
         }
 
         public MemberEntity build() {
-            return new MemberEntity(this.uuid, this.nickname, this.role, this.isActive, this.isBanned, this.loggedInAt);
+            return new MemberEntity(this.uuid, this.nickname, this.role, this.isActive, this.isBanned,
+                    this.isWithdrawn, this.withdrawnAt, this.loggedInAt);
         }
     }
 }

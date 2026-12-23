@@ -76,21 +76,6 @@ public class MemberEventListener {
         }
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void removeChosenCommentCaches(MemberWithdrawEvent event) {
-        event.getChosenCommentPathsByPostUlid().forEach((postUlid, commentPath) -> {
-            try {
-                activitySubjectPostCacheRepository.removeChooseCache(
-                        ActivitySubjectCommentId.create(
-                                ActivitySubjectPostId.create(postUlid),
-                                ActivitySubjectCommentPath.create(commentPath)));
-            } catch (Exception e) {
-                log.error("[Member Domain] 댓글 채택 캐시 제거 실패 - postUlid = {}, commentPath = {}",
-                        postUlid, commentPath);
-            }
-        });
-    }
-
     @Async(MEMBER_DOMAIN_EXECUTOR)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void reflectReportDashboard(PostAbuseReportEvent event) {

@@ -22,7 +22,6 @@ import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportDashboar
 import kr.modusplant.shared.exception.ExistsValueException;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +59,6 @@ import static kr.modusplant.domains.member.common.util.usecase.response.Proposal
 import static kr.modusplant.domains.member.common.util.usecase.response.ProposalOrBugReportDashboardResponseTestUtils.testProposalOrBugReportDashboardResponseWithTrueHasNext;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.*;
 import static kr.modusplant.shared.exception.enums.GeneralErrorCode.ADMIN_ROLE_REQUIRED_TO_ACCESS;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -69,8 +67,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 class MemberAdminControllerTest {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     @SuppressWarnings("unused")
     private final UlidGeneratorHolder ulidGeneratorHolder = new UlidGeneratorHolder(new UlidIdGenerator());
 

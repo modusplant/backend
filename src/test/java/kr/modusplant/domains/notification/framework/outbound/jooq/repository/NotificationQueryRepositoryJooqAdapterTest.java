@@ -41,7 +41,8 @@ class NotificationQueryRepositoryJooqAdapterTest implements NotificationReadMode
                 TEST_COMMENT_ADDED_UNREAD_NOTIFICATION_READ_MODEL, TEST_POST_LIKED_READ_NOTIFICATION_READ_MODEL);
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql())
-                .endsWith("from comm_notification where comm_notification.recipient_id = cast(? as uuid)" + ORDER_AND_LIMIT);
+                .endsWith("from comm_notification left outer join site_member on comm_notification.actor_id = site_member.uuid "
+                        + "where comm_notification.recipient_id = cast(? as uuid)" + ORDER_AND_LIMIT);
         assertThat(statement.bindings()).containsExactly(TEST_NOTIFICATION_RECIPIENT_ID, SIZE + 1L);
     }
 
@@ -118,7 +119,7 @@ class NotificationQueryRepositoryJooqAdapterTest implements NotificationReadMode
         return createResult(Arrays.stream(readModels)
                 .map(readModel -> new Object[]{
                         readModel.ulid(), readModel.recipientId(), readModel.actorId(), readModel.actorNickname(),
-                        readModel.action().name(), readModel.status().name(), readModel.postUlid(),
+                        readModel.actorIsWithdrawn(), readModel.action().name(), readModel.status().name(), readModel.postUlid(),
                         readModel.commentPath(), readModel.contentPreview(), readModel.createdAt()})
                 .toArray(Object[][]::new));
     }

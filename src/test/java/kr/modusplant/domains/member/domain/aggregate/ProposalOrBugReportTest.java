@@ -6,7 +6,6 @@ import kr.modusplant.domains.member.domain.vo.ReportId;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,13 +15,10 @@ import static kr.modusplant.domains.member.common.util.domain.entity.ReportImage
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportContentTestUtils.testReportContent;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUtils.testReportId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportTitleTestUtils.testReportTitle;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProposalOrBugReportTest implements ProposalOrBugReportTestUtils {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     @SuppressWarnings("unused")
     private final UlidGeneratorHolder ulidGeneratorHolder = new UlidGeneratorHolder(new UlidIdGenerator());
 
@@ -94,8 +90,7 @@ class ProposalOrBugReportTest implements ProposalOrBugReportTestUtils {
     @Test
     @DisplayName("다른 프로퍼티를 갖는 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectContainingDifferentProperty_willReturnFalse() {
-        ProposalOrBugReport proposalOrBugReport = testProposalOrBugReport;
-        assertNotEquals(proposalOrBugReport, ProposalOrBugReport.create(
+        assertNotEquals(testProposalOrBugReport, ProposalOrBugReport.create(
                 ReportId.generate(), testReportTitle, testReportContent, testProposalOrBugReportImages));
     }
 

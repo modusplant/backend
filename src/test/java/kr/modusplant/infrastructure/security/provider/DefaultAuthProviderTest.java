@@ -4,6 +4,7 @@ import kr.modusplant.infrastructure.security.exception.AccountStateException;
 import kr.modusplant.infrastructure.security.exception.BadCredentialException;
 import kr.modusplant.infrastructure.security.exception.BannedException;
 import kr.modusplant.infrastructure.security.exception.InactiveException;
+import kr.modusplant.infrastructure.security.exception.WithdrawnException;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.model.DefaultAuthToken;
 import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
@@ -33,7 +34,7 @@ class DefaultAuthProviderTest {
         return DefaultUserDetails.builder()
                 .email("test123@example.com")
                 .password("encodedPw")
-                .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                .authorities(List.of(new SimpleGrantedAuthority("USER")));
     }
 
     @Test
@@ -100,6 +101,22 @@ class DefaultAuthProviderTest {
         assertThatThrownBy(() -> authProvider.authenticate(requestToken))
                 .isInstanceOf(AccountStateException.class)
                 .extracting("errorCode").isEqualTo(SecurityErrorCode.FORBIDDEN_KAKAO_LINKED_ACCOUNT);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 계정으로 예외 반환")
+    void testAuthenticate_givenWithdrawnAccount_willThrowException() {
+        // given
+        DefaultUserDetails userDetails = freshUserDetailsBuilder()
+                .provider(AuthProvider.BASIC).isActive(true).isBanned(false).isWithdrawn(true).build();
+        Authentication requestToken = new DefaultAuthToken(userDetails.getEmail(), "userPw2!");
+        given(defaultUserDetailsService.loadUserByUsername(userDetails.getEmail())).willReturn(userDetails);
+        given(passwordEncoder.matches("userPw2!", userDetails.getPassword())).willReturn(true);
+
+        // when & then
+        assertThatThrownBy(() -> authProvider.authenticate(requestToken))
+                .isInstanceOf(WithdrawnException.class)
+                .extracting("errorCode").isEqualTo(SecurityErrorCode.WITHDRAWN);
     }
 
     @Test

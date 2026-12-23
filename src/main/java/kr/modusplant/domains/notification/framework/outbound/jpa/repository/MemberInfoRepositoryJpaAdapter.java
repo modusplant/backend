@@ -20,4 +20,11 @@ public class MemberInfoRepositoryJpaAdapter implements MemberInfoRepository {
                 .orElseThrow(() -> new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER))
                 .getNickname();
     }
+
+    @Override
+    public boolean isWithdrawn(UUID memberUuid) {
+        return memberJpaRepository.findByUuid(memberUuid)
+                .orElseThrow(() -> new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER))
+                .getIsWithdrawn();
+    }
 }

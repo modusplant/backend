@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public record CommentOfPostReadModel(
         String profileImage,
         String nickname,
+        boolean isWithdrawn,
         String path,
         String content,
         int likeCount,
@@ -16,6 +17,7 @@ public record CommentOfPostReadModel(
         String replyToPath,
         boolean replyToIsExisted,
         String replyToNickname,
-        boolean replyToIsDeleted
+        boolean replyToIsDeleted,
+        boolean replyToIsWithdrawn
 ) {
 }

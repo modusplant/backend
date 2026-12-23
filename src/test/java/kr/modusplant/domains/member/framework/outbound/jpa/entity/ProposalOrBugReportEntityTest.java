@@ -1,20 +1,16 @@
 package kr.modusplant.domains.member.framework.outbound.jpa.entity;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.ProposalBugReportEntityTestUtils;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_ULID;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ProposalOrBugReportEntityTest implements ProposalBugReportEntityTestUtils {
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
     private ProposalOrBugReportEntity testProposalOrBugReportEntity;
 
     @BeforeEach

@@ -1,6 +1,7 @@
 package kr.modusplant.infrastructure.jwt.service;
 
 
+import io.jsonwebtoken.Claims;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
@@ -12,6 +13,8 @@ import kr.modusplant.infrastructure.jwt.persistence.jpa.entity.RefreshTokenEntit
 import kr.modusplant.infrastructure.jwt.persistence.jpa.repository.RefreshTokenJpaRepository;
 import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.shared.constant.TableName;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
@@ -26,6 +29,7 @@ import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
@@ -47,6 +51,7 @@ public class TokenService {
     private final MemberAuthJpaRepository memberAuthJpaRepository;
     private final RefreshTokenJpaRepository refreshTokenJpaRepository;
     private final AccessTokenRedisRepository accessTokenRedisRepository;
+    private final DefaultUserDetailsService defaultUserDetailsService;
 
     // 토큰 생성
     public TokenPair issueToken(UUID memberUuid, String nickname, String email, Role role) {
@@ -75,11 +80,12 @@ public class TokenService {
     // 토큰 삭제
     public void removeToken(String refreshToken) {
         // 토큰 검증
-        jwtTokenProvider.validateToken(refreshToken, REFRESH);
+        Claims refreshTokenClaims = jwtTokenProvider.getUnexpiredClaims(refreshToken, REFRESH)
+                .orElseThrow(InvalidTokenException::new);
         validateNotFoundRefreshToken(refreshToken);
 
         // refresh token 조회
-        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken, REFRESH);
+        UUID memberUuid = UUID.fromString(refreshTokenClaims.getSubject());
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(() -> new NotFoundEntityException(MemberErrorCode.NOT_FOUND_MEMBER, TableName.SITE_MEMBER));
         RefreshTokenEntity refreshTokenEntity = refreshTokenJpaRepository.findByMemberAndRefreshToken(memberEntity, refreshToken).orElseThrow(TokenNotFoundException::new);
 
@@ -90,19 +96,25 @@ public class TokenService {
     // 토큰 검증 및 재발급
     public TokenPair verifyAndReissueToken(String refreshToken) {
         // refresh token 유효성 검증
-        if (!jwtTokenProvider.validateToken(refreshToken, REFRESH)) {
-            throw new InvalidTokenException();
-        }
+        Claims refreshTokenClaims = jwtTokenProvider.getUnexpiredClaims(refreshToken, REFRESH)
+                .orElseThrow(InvalidTokenException::new);
         // 토큰 갱신
         // refresh token 검증
         validateNotFoundRefreshToken(refreshToken);
 
         // token에서 회원 정보 가져오기
-        UUID memberUuid = jwtTokenProvider.getMemberUuidFromToken(refreshToken, REFRESH);
+        UUID memberUuid = UUID.fromString(refreshTokenClaims.getSubject());
 
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new);
-        Role role = memberJpaRepository.findByUuid(memberUuid).orElseThrow(TokenNotFoundException::new).getRole();
+        Role role = memberEntity.getRole();
         String email = memberAuthJpaRepository.findByMember(memberEntity).orElseThrow(TokenNotFoundException::new).getEmail();      // TODO: 연동 구현 시 이메일 선택 수정 필요
+
+        // 회원 상태 검증
+        Optional<BusinessAuthenticationException> memberStateException =
+                defaultUserDetailsService.loadUserByUuid(memberUuid).getMemberStateException();
+        if (memberStateException.isPresent()) {
+            throw memberStateException.get();
+        }
 
         // refresh token 재발급 (RTR기법)
         String reissuedRefreshToken = jwtTokenProvider.generateRefreshToken(memberUuid);
@@ -124,8 +136,9 @@ public class TokenService {
 
     // access token 블랙리스트
     public void blacklistAccessToken(String accessToken) {
-        if (jwtTokenProvider.validateToken(accessToken, ACCESS)) {
-            Instant expiration = jwtTokenProvider.getExpirationFromToken(accessToken, ACCESS).toInstant();
+        Optional<Claims> accessTokenClaims = jwtTokenProvider.getUnexpiredClaims(accessToken, ACCESS);
+        if (accessTokenClaims.isPresent()) {
+            Instant expiration = accessTokenClaims.get().getExpiration().toInstant();
             Long expirationSeconds = Duration.between(Instant.now(), expiration).getSeconds();
             accessTokenRedisRepository.addToBlacklist(accessToken, expirationSeconds);
         }

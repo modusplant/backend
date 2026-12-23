@@ -2,6 +2,7 @@ package kr.modusplant.domains.post.adapter.mapper;
 
 import kr.modusplant.domains.post.common.util.usecase.model.PostReadModelTestUtils;
 import kr.modusplant.domains.post.usecase.port.mapper.PostMapper;
+import kr.modusplant.domains.post.usecase.record.PostDetailReadModel;
 import kr.modusplant.domains.post.usecase.response.DraftPostResponse;
 import kr.modusplant.domains.post.usecase.response.PostDetailDataResponse;
 import kr.modusplant.domains.post.usecase.response.PostDetailResponse;
@@ -13,6 +14,8 @@ import static kr.modusplant.domains.member.common.constant.MemberProfileConstant
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.TEST_POST_CONTENT;
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.TEST_POST_CONTENT_THUMBNAIL_FILENAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PostMapperImplTest implements PostReadModelTestUtils {
     private final PostMapper postMapper = new PostMapperImpl();
@@ -34,16 +37,42 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertEquals(result.secondaryCategory(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.secondaryCategory());
         assertEquals(result.authorUuid(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.authorUuid());
         assertEquals(result.nickname(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.nickname());
-        assertEquals(result.authorImageUrl(), MEMBER_PROFILE_BASIC_USER_IMAGE_URL);
+        assertEquals(MEMBER_PROFILE_BASIC_USER_IMAGE_URL, result.authorImageUrl());
         assertEquals(result.likeCount(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.likeCount());
-        assertEquals(result.viewCount(),viewCount);
+        assertEquals(viewCount, result.viewCount());
         assertEquals(result.title(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.title());
-        assertEquals(result.content(),TEST_POST_CONTENT);
+        assertEquals(TEST_POST_CONTENT, result.content());
         assertEquals(result.isPublished(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isPublished());
         assertEquals(result.publishedAt(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.publishedAt());
         assertEquals(result.editedAt(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.editedAt());
         assertEquals(result.isLiked(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isLiked());
         assertEquals(result.isBookmarked(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isBookmarked());
+    }
+
+    @Test
+    @DisplayName("탈퇴한 저자의 게시글로 저자 정보가 null인 PostDetailResponse 반환하기")
+    void testToPostDetailResponse_givenWithdrawnAuthor_willReturnPostDetailResponse() {
+        // given
+        PostDetailReadModel readModel = new PostDetailReadModel(
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.ulid(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.primaryCategoryId(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.primaryCategory(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.secondaryCategoryId(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.secondaryCategory(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.authorUuid(),
+                null, true, null, TEST_PUBLISHED_POST_DETAIL_READ_MODEL.title(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.content(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.likeCount(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isPublished(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.publishedAt(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.editedAt(), TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isLiked(),
+                TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isBookmarked());
+
+        // when
+        PostDetailResponse result = postMapper.toPostDetailResponse(readModel, null, TEST_POST_CONTENT, 1L);
+
+        // then
+        assertNull(result.authorUuid());
+        assertNull(result.nickname());
+        assertTrue(result.isWithdrawn());
+        assertNull(result.authorImageUrl());
+        assertEquals(result.title(), readModel.title());
+        assertEquals(TEST_POST_CONTENT, result.content());
     }
 
     @Test
@@ -61,8 +90,8 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertEquals(result.authorUuid(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.authorUuid());
         assertEquals(result.nickname(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.nickname());
         assertEquals(result.title(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.title());
-        assertEquals(result.content(),TEST_POST_CONTENT);
-        assertEquals(result.thumbnailFilename(), TEST_POST_CONTENT_THUMBNAIL_FILENAME);
+        assertEquals(TEST_POST_CONTENT, result.content());
+        assertEquals(TEST_POST_CONTENT_THUMBNAIL_FILENAME, result.thumbnailFilename());
         assertEquals(result.isPublished(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.isPublished());
         assertEquals(result.publishedAt(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.publishedAt());
         assertEquals(result.editedAt(), TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL.editedAt());
@@ -81,7 +110,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertEquals(result.secondaryCategory(),TEST_POST_SUMMARY_READ_MODEL.secondaryCategory());
         assertEquals(result.nickname(),TEST_POST_SUMMARY_READ_MODEL.nickname());
         assertEquals(result.title(),TEST_POST_SUMMARY_READ_MODEL.title());
-        assertEquals(result.content(),TEST_POST_CONTENT);
+        assertEquals(TEST_POST_CONTENT, result.content());
         assertEquals(result.publishedAt(),TEST_POST_SUMMARY_READ_MODEL.publishedAt());
 
     }
@@ -97,7 +126,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertEquals(result.primaryCategory(),TEST_DRAFT_POST_READ_MODEL.primaryCategory());
         assertEquals(result.secondaryCategory(),TEST_DRAFT_POST_READ_MODEL.secondaryCategory());
         assertEquals(result.title(),TEST_DRAFT_POST_READ_MODEL.title());
-        assertEquals(result.content(),TEST_POST_CONTENT);
+        assertEquals(TEST_POST_CONTENT, result.content());
         assertEquals(result.editedAt(), TEST_DRAFT_POST_READ_MODEL.editedAt());
     }
 

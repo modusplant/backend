@@ -3,6 +3,7 @@ package kr.modusplant.domains.member.framework.outbound.jooq.repository;
 import kr.modusplant.domains.member.common.util.usecase.model.read.CommentAbuseReportDashboardReadModelTestUtils;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
+import kr.modusplant.shared.enums.BooleanWithUnknown;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.RecordedStatement;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
@@ -104,15 +105,35 @@ class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseRepor
         assertThat(statement.bindings()).hasSize(STATUS_VALUE_BINDINGS.length + 1).endsWith(TEST_REPORT_SIZE + 1L);
     }
 
+    @Test
+    @DisplayName("댓글이 없는 신고 조회 시 탈퇴 여부를 알 수 없는 CommentAbuseReportDashboardReadModel 반환")
+    void testGetReadModelByPostUlidAndPath_givenReportWithoutComment_willReturnCommentAbuseReportDashboardReadModel() {
+        // given
+        CommentAbuseReportDashboardJooqRepository repository =
+                createRepository(StatementRecordingDataProvider.create(createReadModelResult(null)));
+
+        // when
+        CommentAbuseReportDashboardReadModel result =
+                repository.getReadModelByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH);
+
+        // then
+        assertThat(result.isWithdrawn()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+    }
+
     private CommentAbuseReportDashboardJooqRepository createRepository(StatementRecordingDataProvider provider) {
         return new CommentAbuseReportDashboardJooqRepository(provider.createDslContext());
     }
 
     private Result<?> createReadModelResult() {
+        return createReadModelResult(false);
+    }
+
+    private Result<?> createReadModelResult(Boolean isWithdrawn) {
         CommentAbuseReportDashboardReadModel readModel = testCommentAbuseReportDashboardReadModel;
         return createResult(new Object[][]{{
                 readModel.postUlid(), readModel.path(), readModel.content(), readModel.reportCount(),
                 readModel.status(), readModel.statusValue(), readModel.firstReportedAt(), readModel.lastReportedAt(),
-                readModel.isAutoDetected(), readModel.autoDetectedAt(), readModel.displayTimestamp(), readModel.nickname()}});
+                readModel.isAutoDetected(), readModel.autoDetectedAt(), readModel.displayTimestamp(), readModel.nickname(),
+                isWithdrawn}});
     }
 }

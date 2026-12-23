@@ -10,7 +10,6 @@ import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMa
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordAnalysisResult;
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.AutoAbuseReportJpaStore;
-import kr.modusplant.shared.library.jackson.ObjectMapperHolder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,7 +27,6 @@ import java.util.function.Consumer;
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_ANALYZED_AT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
-import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,9 +38,6 @@ import static org.mockito.Mockito.*;
 class ProhibitedWordAutoAbuseReportEventListenerTest implements PostProhibitedWordMatchInspectedEventTestUtils,
         CommentProhibitedWordMatchInspectedEventTestUtils, ProhibitedWordAnalysisResultTestUtils {
     private static final long TIMEOUT_MS = 1000L;
-
-    @SuppressWarnings("unused")
-    private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(objectMapper());
 
     private final Semaphore adminSemaphore = Mockito.mock(Semaphore.class);
     private final ProhibitedWordHolder prohibitedWordHolder = Mockito.mock(ProhibitedWordHolder.class);

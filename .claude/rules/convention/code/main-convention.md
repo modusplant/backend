@@ -274,7 +274,7 @@ the injected Spring Data JPA repositories (domains' included) into the persisten
   `DefaultUserDetails`), and a login request DTO takes a plain `*Request` suffix (e.g. `NormalLoginRequest`).
 - Exception (`exception/`): extends `BusinessAuthenticationException`, so the login failure handler can tell a business
   failure from any other `AuthenticationException`, and is named after its business condition (`Banned*`, `Inactive*`,
-  `BadCredential*`, `AccountState*`).
+  `Withdrawn*`, `BadCredential*`, `AccountState*`).
 
 ---
 

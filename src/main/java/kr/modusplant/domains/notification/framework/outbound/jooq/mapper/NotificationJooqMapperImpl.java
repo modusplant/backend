@@ -8,6 +8,7 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 import static kr.modusplant.jooq.Tables.COMM_NOTIFICATION;
+import static kr.modusplant.jooq.Tables.SITE_MEMBER;
 
 @Component
 public class NotificationJooqMapperImpl implements NotificationJooqMapper {
@@ -19,6 +20,7 @@ public class NotificationJooqMapperImpl implements NotificationJooqMapper {
                 record.get(COMM_NOTIFICATION.RECIPIENT_ID),
                 record.get(COMM_NOTIFICATION.ACTOR_ID),
                 record.get(COMM_NOTIFICATION.ACTOR_NICKNAME),
+                Boolean.TRUE.equals(record.get(SITE_MEMBER.IS_WITHDRAWN)),
                 NotificationActionType.valueOf(record.get(COMM_NOTIFICATION.ACTION)),
                 NotificationStatusType.valueOf(record.get(COMM_NOTIFICATION.STATUS)),
                 record.get(COMM_NOTIFICATION.POST_ULID),

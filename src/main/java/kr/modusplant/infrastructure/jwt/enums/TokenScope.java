@@ -5,7 +5,6 @@ import lombok.Getter;
 @Getter
 public enum TokenScope {
     AUTH_CODE_EMAIL("authCodeEmail"),
-    RESET_PASSWORD_EMAIL("resetPasswordEmail"),
     RESET_PASSWORD_INPUT("resetPasswordInput");
 
     private final String value;

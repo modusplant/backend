@@ -7,6 +7,7 @@ paths:
 
 ## Parent Document
 
+- `.claude/documents/policy/account-access-control-policy.md`
 - `.claude/rules/details/code/main-infra-jwt-details.md`
 
 ---
@@ -58,8 +59,8 @@ A matched request passes through these filters in order:
   `WriteResponseLoginSuccessHandler`
 - `EmailPasswordAuthenticationFilter` deserializes and validates `NormalLoginRequest`, then passes an unauthenticated
   `DefaultAuthToken` to the manager. `DefaultAuthProvider` loads `DefaultUserDetails` by email through
-  `DefaultUserDetailsService`, checks the password (BCrypt), the linked social provider, and the banned/active state,
-  then returns an authenticated `DefaultAuthToken`.
+  `DefaultUserDetailsService`, checks the password (BCrypt), the linked social provider, and the
+  member state in this order, then returns an authenticated `DefaultAuthToken`.
 - `WriteResponseLoginSuccessHandler` resolves the member's role, then issues a token pair through `TokenService` and
   updates the member's last login time in one transaction. The transaction commits before the response writing, because
   the written body stays in the response buffer and an exception after it would append the error body to the success
@@ -75,7 +76,8 @@ A matched request passes through these filters in order:
   inside the same `try` as that attempt; the failure handler writes the error code of a
   `BusinessAuthenticationException` or `GENERIC_ERROR` otherwise. These throw one:
   - `EmailPasswordAuthenticationFilter`, when it deserializes and validates the request body
-  - `DefaultAuthProvider`, when it checks the password, the linked social provider, and the banned/active state
+  - `DefaultAuthProvider`, when it checks the password, the linked social provider, and the
+    member state
   - `DefaultUserDetailsService`, when `DefaultAuthProvider` looks up the member through it before those checks
   - `WriteResponseLoginSuccessHandler`, when it looks up the role of the member
 - Exceptions that are not `AuthenticationException` propagate to `SecurityExceptionHandlingFilter` instead (e.g.
@@ -93,9 +95,9 @@ A matched request passes through these filters in order:
   removed; both go → `SecurityExceptionHandlingFilter` → `DefaultAuthenticationEntryPoint`.
 
 **Request with an `Authorization` header** (any other endpoint)
-- Valid token: `JwtAuthenticationFilter` → … → `AuthorizationFilter` → controller. `JwtAuthenticationFilter` builds
-  `DefaultUserDetails` from the token claims (subject UUID, nickname, role) and stores an authenticated
-  `DefaultAuthToken` in the security context.
+- Valid token: `JwtAuthenticationFilter` → … → `AuthorizationFilter` → controller. `JwtAuthenticationFilter` loads
+  `DefaultUserDetails`, with the member state and the role, from the DB by the subject UUID of the token, checks the
+  member state, and stores an authenticated `DefaultAuthToken` in the security context. The `roles` claim is not read.
 - Invalid token: `JwtAuthenticationFilter` → `SecurityExceptionHandlingFilter`. This applies to permit-all endpoints
   as well.
   - `JwtAuthenticationFilter` checks the header in this order, and the first failed check ends the request:
@@ -106,8 +108,13 @@ A matched request passes through these filters in order:
     3. An expired token: `JwtTokenProvider` reports it to `JwtAuthenticationFilter` without an exception, and
        `JwtAuthenticationFilter` raises `EXPIRED_TOKEN`.
     4. A blacklisted token: `JwtAuthenticationFilter` raises `BLACKLISTED_TOKEN`.
-  - `JwtAuthenticationFilter` raises its error codes as `BadCredentialException`, which
-    `SecurityExceptionHandlingFilter` passes on to `DefaultAuthenticationEntryPoint`; `SecurityExceptionHandlingFilter`
+    5. A token of a member without a stored row: `DefaultUserDetailsService`, which `JwtAuthenticationFilter` calls to
+       look up the member, raises `NOT_FOUND_MEMBER`.
+    6. A token of a member whose state denies access: `JwtAuthenticationFilter` raises `WITHDRAWN`, `BANNED`, or
+       `INACTIVE`.
+  - The error codes that `JwtAuthenticationFilter` and `DefaultUserDetailsService` raise are carried by subclasses of
+    `BusinessAuthenticationException`, which `SecurityExceptionHandlingFilter` passes on to
+    `DefaultAuthenticationEntryPoint`; `SecurityExceptionHandlingFilter`
     writes the error code of `InvalidTokenException` itself.
 
 **No token, permit-all endpoint**

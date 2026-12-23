@@ -19,7 +19,7 @@ paths:
 ## 1. Package Structure
 
 - `PostAdminEventListener` — deletes a post whose abuse report an admin approves
-- `PostEventListener` — removes recently-viewed entries after a member withdrawal
+- `PostEventListener` — removes the recently-viewed list of a member after the member's withdrawal
 
 ---
 

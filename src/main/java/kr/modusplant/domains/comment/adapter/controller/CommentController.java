@@ -143,6 +143,7 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
+        commentValidationHelper.validateIfReplyToCommentAuthorIsNotWithdrawn(parentPostId, path);
         ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
                 prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
 
@@ -185,5 +186,6 @@ public class CommentController {
         CommentPath replyToCommentVO = CommentPath.create(replyToPath.getValue());
         commentValidationHelper.validateIfCommentExists(parentPostId, replyToCommentVO);
         commentValidationHelper.validateIfCommentIsNotDeleted(parentPostId, replyToCommentVO);
+        commentValidationHelper.validateIfCommentAuthorIsNotWithdrawn(parentPostId, replyToCommentVO);
     }
 }

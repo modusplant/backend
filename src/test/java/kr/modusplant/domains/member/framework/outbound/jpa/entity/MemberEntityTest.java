@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
+import java.time.LocalDateTime;
+
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,7 +36,7 @@ class MemberEntityTest implements MemberEntityTestUtils {
     @Test
     void prePersist() {
         // given
-        MemberEntity member = MemberEntity.builder().member(createMemberBasicUserEntity()).isActive(null).isBanned(null).build();
+        MemberEntity member = MemberEntity.builder().member(createMemberBasicUserEntity()).isActive(null).isBanned(null).isWithdrawn(null).build();
 
         // when
         entityManager.persist(member);
@@ -43,12 +45,31 @@ class MemberEntityTest implements MemberEntityTestUtils {
         // then
         assertThat(member.getIsActive()).isEqualTo(true);
         assertThat(member.getIsBanned()).isEqualTo(false);
+        assertThat(member.getIsWithdrawn()).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName("withdraw로 닉네임이 없는 탈퇴 상태 저장")
+    void testWithdraw_givenWithdrawnAt_willProcessAction() {
+        // given
+        LocalDateTime withdrawnAt = LocalDateTime.of(2025, 6, 1, 12, 0, 0);
+        MemberEntity member = entityManager.persistAndFlush(createMemberBasicUserEntity());
+
+        // when
+        member.withdraw(withdrawnAt);
+        entityManager.flush();
+        entityManager.refresh(member);
+
+        // then
+        assertThat(member.getNickname()).isNull();
+        assertThat(member.getIsWithdrawn()).isTrue();
+        assertThat(member.getWithdrawnAt()).isEqualTo(withdrawnAt);
     }
 
     @Test
     @DisplayName("getETagSource를 통해 ETag 소스 반환")
     void testGetETagSource_givenNothing_willReturnETagSource() {
-        assertEquals(testMemberEntity.getETagSource(),MEMBER_BASIC_USER_UUID + "-" + null);
+        assertEquals(MEMBER_BASIC_USER_UUID + "-" + null, testMemberEntity.getETagSource());
     }
 
     @Test
@@ -62,7 +83,7 @@ class MemberEntityTest implements MemberEntityTestUtils {
     @DisplayName("다른 클래스의 인스턴스에 대한 equals 호출")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(testMemberEntity, testMemberId);
+        assertNotEquals(testMemberId, testMemberEntity);
     }
 
     @Test

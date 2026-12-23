@@ -2,6 +2,8 @@ package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
+import kr.modusplant.shared.generator.UlidGeneratorHolder;
+import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,8 @@ import static kr.modusplant.domains.notification.common.constant.NotificationCon
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostIdTest {
+    @SuppressWarnings("unused")
+    private final UlidGeneratorHolder ulidGeneratorHolder = new UlidGeneratorHolder(new UlidIdGenerator());
 
     @Nested
     @DisplayName("generate 테스트")

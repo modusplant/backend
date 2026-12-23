@@ -17,7 +17,6 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 import static kr.modusplant.shared.constant.TableColumnName.*;
 import static kr.modusplant.shared.constant.TableName.COMM_POST;
@@ -137,10 +136,6 @@ public class PostEntity {
 
     public String getETagSource() {
         return getUlid() + "-" + getVer();
-    }
-
-    public LocalDateTime getUpdatedAtAsTruncatedToSeconds() {
-        return getUpdatedAt().truncatedTo(ChronoUnit.SECONDS);
     }
 
     @Override

@@ -13,6 +13,7 @@ public record PostDetailDataReadModel(
         String secondaryCategory,
         UUID authorUuid,
         String nickname,
+        boolean isWithdrawn,
         String title,
         JsonNode content,
         String thumbnailPath,

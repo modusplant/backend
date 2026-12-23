@@ -13,7 +13,9 @@ import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisReposi
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.service.TokenService;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
 import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
+import kr.modusplant.shared.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,8 +24,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+import java.util.Optional;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.*;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
@@ -80,6 +86,9 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
                 .add("nickname", MEMBER_BASIC_USER_NICKNAME)
                 .add("roles", MEMBER_BASIC_USER_ROLE)
                 .build();
+        given(userDetailsService.loadUserByUuid(MEMBER_BASIC_USER_UUID)).willReturn(
+                DefaultUserDetails.builder().uuid(MEMBER_BASIC_USER_UUID).isActive(true)
+                        .authorities(List.of(new SimpleGrantedAuthority(MEMBER_BASIC_USER_ROLE.name()))).build());
     }
 
     @Test
@@ -87,8 +96,7 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     public void testAuthorize_givenMatchingRole_willReturnOkResponse() throws Exception {
         // given
         given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
-        given(tokenProvider.validateToken(rawAccessToken.substring(7), ACCESS)).willReturn(true);
-        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7), ACCESS)).willReturn(accessTokenClaims);
+        given(tokenProvider.getUnexpiredClaims(rawAccessToken.substring(7), ACCESS)).willReturn(Optional.of(accessTokenClaims));
         doNothing().when(commentController).register(testCommentRegisterRequest, MEMBER_BASIC_USER_UUID);
 
         // when
@@ -106,8 +114,7 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
     public void testAuthorize_givenMismatchingRole_willReturnErrorResponse() throws Exception {
         // given
         given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
-        given(tokenProvider.validateToken(rawAccessToken.substring(7), ACCESS)).willReturn(true);
-        given(tokenProvider.getClaimsFromToken(rawAccessToken.substring(7), ACCESS)).willReturn(accessTokenClaims);
+        given(tokenProvider.getUnexpiredClaims(rawAccessToken.substring(7), ACCESS)).willReturn(Optional.of(accessTokenClaims));
 
         // when & then
         mockMvc.perform(get("/api/admin/v1/monitor/monitor-success")
@@ -116,6 +123,57 @@ public class AuthorizationFlowTest implements CommentRegisterRequestTestUtils, C
                 .andExpect(jsonPath("$.status").value(SecurityErrorCode.ACCESS_DENIED.getHttpStatus()))
                 .andExpect(jsonPath("$.code").value(SecurityErrorCode.ACCESS_DENIED.getCode()))
                 .andExpect(jsonPath("$.message").value(SecurityErrorCode.ACCESS_DENIED.getMessage()));
+    }
+
+    @Test
+    @DisplayName("관리자 역할이 회수된 회원의 관리자 토큰으로 에러 응답 반환")
+    public void testAuthorize_givenAdminClaimAndStoredUserRole_willReturnErrorResponse() throws Exception {
+        // given
+        Claims adminTokenClaims = Jwts.claims()
+                .subject(MEMBER_BASIC_USER_UUID.toString())
+                .add("roles", Role.ADMIN.name())
+                .build();
+        given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
+        given(tokenProvider.getUnexpiredClaims(rawAccessToken.substring(7), ACCESS)).willReturn(Optional.of(adminTokenClaims));
+
+        // when & then
+        mockMvc.perform(get("/api/admin/v1/monitor/monitor-success")
+                        .header("Authorization", rawAccessToken))
+                .andExpect(status().is(SecurityErrorCode.ACCESS_DENIED.getHttpStatus()))
+                .andExpect(jsonPath("$.code").value(SecurityErrorCode.ACCESS_DENIED.getCode()));
+    }
+
+    @Test
+    @DisplayName("관리자 역할이 부여된 회원의 일반 토큰으로 정상 응답 반환")
+    public void testAuthorize_givenUserClaimAndStoredAdminRole_willReturnOkResponse() throws Exception {
+        // given
+        given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
+        given(tokenProvider.getUnexpiredClaims(rawAccessToken.substring(7), ACCESS)).willReturn(Optional.of(accessTokenClaims));
+        given(userDetailsService.loadUserByUuid(MEMBER_BASIC_USER_UUID)).willReturn(
+                DefaultUserDetails.builder().uuid(MEMBER_BASIC_USER_UUID).isActive(true)
+                        .authorities(List.of(new SimpleGrantedAuthority(Role.ADMIN.name()))).build());
+
+        // when & then
+        mockMvc.perform(get("/api/admin/v1/monitor/monitor-success")
+                        .header("Authorization", rawAccessToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 토큰으로 공개 경로 요청 시 에러 응답 반환")
+    public void testAuthorize_givenWithdrawnMemberOnPublicPath_willReturnErrorResponse() throws Exception {
+        // given
+        given(tokenRedisRepository.isBlacklisted(rawAccessToken.substring(7))).willReturn(false);
+        given(tokenProvider.getUnexpiredClaims(rawAccessToken.substring(7), ACCESS)).willReturn(Optional.of(accessTokenClaims));
+        given(userDetailsService.loadUserByUuid(MEMBER_BASIC_USER_UUID)).willReturn(
+                DefaultUserDetails.builder().uuid(MEMBER_BASIC_USER_UUID).isWithdrawn(true).build());
+
+        // when & then
+        mockMvc.perform(get("/api/v1/communication/posts/" + TEST_POST_ULID)
+                        .header("Authorization", rawAccessToken))
+                .andExpect(status().is(SecurityErrorCode.WITHDRAWN.getHttpStatus()))
+                .andExpect(jsonPath("$.status").value(SecurityErrorCode.WITHDRAWN.getHttpStatus()))
+                .andExpect(jsonPath("$.code").value(SecurityErrorCode.WITHDRAWN.getCode()));
     }
 
     @Test

@@ -34,6 +34,7 @@ import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -199,13 +200,12 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    // 토큰 검증하기
-    public boolean validateToken(String token, JwtTokenType expectedType) {
+    // 토큰을 검증하고 정보 가져오기 (만료된 토큰이면 빈 Optional 반환)
+    public Optional<Claims> getUnexpiredClaims(String token, JwtTokenType expectedType) {
         try {
-            parseSignedClaims(token, expectedType);
-            return true;
+            return Optional.of(parseSignedClaims(token, expectedType).getPayload());
         } catch (ExpiredJwtException e) {
-            return false;
+            return Optional.empty();
         } catch (JwtException e) {
             throw new InvalidTokenException();
         }

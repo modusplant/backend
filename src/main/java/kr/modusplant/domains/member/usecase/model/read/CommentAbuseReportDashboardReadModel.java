@@ -14,5 +14,6 @@ public record CommentAbuseReportDashboardReadModel(
         Boolean isAutoDetected,
         LocalDateTime autoDetectedAt,
         LocalDateTime displayTimestamp,
-        String nickname) {
+        String nickname,
+        String isWithdrawn) {
 }

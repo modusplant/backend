@@ -18,6 +18,7 @@ public class SearchJooqMapper {
                 record.get("primaryCategory", String.class),
                 record.get("secondaryCategory", String.class),
                 record.get(SITE_MEMBER.NICKNAME),
+                Boolean.TRUE.equals(record.get(SITE_MEMBER.IS_WITHDRAWN)),
                 record.get(COMM_POST.TITLE),
                 record.get("content", JsonNode.class),
                 record.get("thumbnailPath", String.class),

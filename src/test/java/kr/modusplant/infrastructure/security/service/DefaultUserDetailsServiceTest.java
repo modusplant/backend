@@ -13,6 +13,7 @@ import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -53,6 +54,8 @@ class DefaultUserDetailsServiceTest {
         assertThat(result.getEmail()).isEqualTo("test123@example.com");
         assertThat(result.getUuid()).isEqualTo(memberUuid);
         assertThat(result.isActive()).isTrue();
+        assertThat(result.isWithdrawn()).isFalse();
+        assertThat(result.getAuthorities()).containsExactly(new SimpleGrantedAuthority("USER"));
     }
 
     @Test
@@ -82,6 +85,41 @@ class DefaultUserDetailsServiceTest {
 
         // when & then
         assertThatThrownBy(() -> service.loadUserByUsername("test123@example.com"))
+                .isInstanceOf(AccountStateException.class)
+                .extracting("errorCode").isEqualTo(MemberErrorCode.NOT_FOUND_MEMBER);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 UUID로 DefaultUserDetails 반환")
+    void testLoadUserByUuid_givenWithdrawnMember_willReturnDefaultUserDetails() {
+        // given
+        UUID memberUuid = UUID.randomUUID();
+        MemberEntity member = Mockito.mock(MemberEntity.class);
+        given(member.getUuid()).willReturn(memberUuid);
+        given(member.getIsActive()).willReturn(true);
+        given(member.getIsBanned()).willReturn(false);
+        given(member.getIsWithdrawn()).willReturn(true);
+        given(member.getRole()).willReturn(Role.USER);
+        given(memberRepository.findByUuid(memberUuid)).willReturn(Optional.of(member));
+
+        // when
+        DefaultUserDetails result = service.loadUserByUuid(memberUuid);
+
+        // then
+        assertThat(result.getUuid()).isEqualTo(memberUuid);
+        assertThat(result.isWithdrawn()).isTrue();
+        assertThat(result.getAuthorities()).containsExactly(new SimpleGrantedAuthority("USER"));
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 회원의 UUID로 예외 반환")
+    void testLoadUserByUuid_givenNoMember_willThrowException() {
+        // given
+        UUID memberUuid = UUID.randomUUID();
+        given(memberRepository.findByUuid(memberUuid)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> service.loadUserByUuid(memberUuid))
                 .isInstanceOf(AccountStateException.class)
                 .extracting("errorCode").isEqualTo(MemberErrorCode.NOT_FOUND_MEMBER);
     }

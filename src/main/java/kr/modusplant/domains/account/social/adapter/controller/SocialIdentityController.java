@@ -13,6 +13,8 @@ import kr.modusplant.domains.account.social.usecase.port.repository.SocialIdenti
 import kr.modusplant.domains.account.social.usecase.record.*;
 import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.ExistsValueException;
@@ -37,6 +39,7 @@ public class SocialIdentityController {
     private final SocialIdentityMapper socialIdentityMapper;
     private final ProhibitedWordHolder prohibitedWordHolder;
     private final NicknameValidator nicknameValidator;
+    private final DefaultUserDetailsService defaultUserDetailsService;
 
     @Transactional
     public SocialLoginResult handleSocialLogin(SocialProvider provider, String code, boolean isLocal) {
@@ -55,6 +58,10 @@ public class SocialIdentityController {
         SocialMemberProfile existingMember = existingMemberOptional.get();
         // 연동 연결 : NEED_LINK
         if (existingMember.getSocialCredentials().isPureBasic()) {
+            getMemberStateException(existingMember.getAccountId()).ifPresent(memberStateException -> {
+                clientFactory.getClient(profile.getSocialProvider()).revokeAccess(socialAccessToken);
+                throw memberStateException;
+            });
             return new NeedLinkResult(existingMember.getEmail().getValue(),existingMember.getNickname().getValue(),profile.getProviderId(),profile.getSocialProvider(),socialAccessToken);
         }
         // 로그인
@@ -68,6 +75,9 @@ public class SocialIdentityController {
         }
         // 로그인 완료 : LOGIN
         if (existingMember.getSocialCredentials().getProviderId().equals(profile.getProviderId())) {
+            getMemberStateException(existingMember.getAccountId()).ifPresent(memberStateException -> {
+                throw memberStateException;
+            });
             return handleExistingSocialMember(existingMember.getAccountId());
         }
         throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
@@ -109,9 +119,16 @@ public class SocialIdentityController {
     // 기존 일반 계정과 연동
     @Transactional
     public LoginResult linkBasicSocialMember(TempTokenInfo tempTokenInfo) {
+        Email email = Email.create(tempTokenInfo.email());
+        socialIdentityRepository.getSocialMemberProfileByEmail(email).ifPresent(
+                memberProfile -> getMemberStateException(memberProfile.getAccountId()).ifPresent(
+                        memberStateException -> {
+                            throw memberStateException;
+                        }));
+
         AuthProvider linkedAuthProvider = socialIdentityMapper.toLinkedAuthProvider(tempTokenInfo.socialProvider());
         return socialIdentityMapper.toLoginResult(
-                socialIdentityRepository.updateSocialLinkedMember(SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()), Email.create(tempTokenInfo.email()))
+                socialIdentityRepository.updateSocialLinkedMember(SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()), email)
         );
     }
 
@@ -119,4 +136,7 @@ public class SocialIdentityController {
         clientFactory.getClient(socialProvider).revokeAccess(socialAccessToken);
     }
 
+    private Optional<BusinessAuthenticationException> getMemberStateException(AccountId accountId) {
+        return defaultUserDetailsService.loadUserByUuid(accountId.getValue()).getMemberStateException();
+    }
 }

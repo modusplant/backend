@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 
 import static kr.modusplant.domains.notification.common.constant.NotificationConstant.*;
 import static kr.modusplant.jooq.Tables.COMM_NOTIFICATION;
+import static kr.modusplant.jooq.Tables.SITE_MEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -30,6 +31,7 @@ class NotificationJooqMapperImplTest {
         given(record.get(COMM_NOTIFICATION.RECIPIENT_ID)).willReturn(TEST_NOTIFICATION_RECIPIENT_ID);
         given(record.get(COMM_NOTIFICATION.ACTOR_ID)).willReturn(TEST_NOTIFICATION_ACTOR_ID);
         given(record.get(COMM_NOTIFICATION.ACTOR_NICKNAME)).willReturn(TEST_NOTIFICATION_ACTOR_NICKNAME);
+        given(record.get(SITE_MEMBER.IS_WITHDRAWN)).willReturn(true);
         given(record.get(COMM_NOTIFICATION.ACTION)).willReturn(NotificationActionType.COMMENT_ADDED.name());
         given(record.get(COMM_NOTIFICATION.STATUS)).willReturn(NotificationStatusType.UNREAD.name());
         given(record.get(COMM_NOTIFICATION.POST_ULID)).willReturn(TEST_NOTIFICATION_POST_ULID);
@@ -47,6 +49,7 @@ class NotificationJooqMapperImplTest {
                 .hasFieldOrPropertyWithValue("recipientId", TEST_NOTIFICATION_RECIPIENT_ID)
                 .hasFieldOrPropertyWithValue("actorId", TEST_NOTIFICATION_ACTOR_ID)
                 .hasFieldOrPropertyWithValue("actorNickname", TEST_NOTIFICATION_ACTOR_NICKNAME)
+                .hasFieldOrPropertyWithValue("actorIsWithdrawn", true)
                 .hasFieldOrPropertyWithValue("action", NotificationActionType.COMMENT_ADDED)
                 .hasFieldOrPropertyWithValue("status", NotificationStatusType.UNREAD)
                 .hasFieldOrPropertyWithValue("postUlid", TEST_NOTIFICATION_POST_ULID)

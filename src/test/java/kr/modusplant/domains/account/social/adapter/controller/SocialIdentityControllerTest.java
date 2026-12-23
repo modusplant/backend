@@ -21,6 +21,10 @@ import kr.modusplant.domains.account.social.usecase.record.*;
 import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
+import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
+import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.ExistsValueException;
@@ -32,15 +36,20 @@ import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import kr.modusplant.shared.kernel.validator.NicknameValidator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_GOOGLE_SOCIAL_ACCESS_TOKEN;
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
@@ -52,7 +61,14 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
     private final SocialIdentityRepository socialIdentityRepository = mock(SocialIdentityRepository.class);
     private final SocialIdentityMapper socialIdentityMapper = mock(SocialIdentityMapper.class);
     private final NicknameValidator nicknameValidator = mock(NicknameValidator.class);
-    private final SocialIdentityController socialIdentityController = new SocialIdentityController(clientFactory,socialIdentityRepository,socialIdentityMapper,prohibitedWordHolder,nicknameValidator);
+    private final DefaultUserDetailsService defaultUserDetailsService = mock(DefaultUserDetailsService.class);
+    private final SocialIdentityController socialIdentityController = new SocialIdentityController(clientFactory,socialIdentityRepository,socialIdentityMapper,prohibitedWordHolder,nicknameValidator,defaultUserDetailsService);
+
+    private static Stream<Arguments> provideBannedAndInactiveUserDetails() {
+        return Stream.of(
+                Arguments.of(DefaultUserDetails.builder().isActive(true).isBanned(true).build(), SecurityErrorCode.BANNED),
+                Arguments.of(DefaultUserDetails.builder().isActive(false).build(), SecurityErrorCode.INACTIVE));
+    }
 
     @Test
     @DisplayName("최초 회원 로그인시 NeedSignupResult 반환하기")
@@ -93,6 +109,7 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         given(socialIdentityMapper.toSocialProfile(SocialProvider.KAKAO,userInfo)).willReturn(testKakaoSocialProfileWithBasicEmail);
         given(socialIdentityRepository.getSocialMemberProfileByEmail(testKakaoSocialProfileWithBasicEmail.getEmail()))
                 .willReturn(Optional.of(testBasicSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(DefaultUserDetails.builder().isActive(true).build());
 
         // when
         SocialLoginResult result = socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, code, false);
@@ -142,6 +159,7 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         given(userInfo.socialAccessToken()).willReturn(TEST_SOCIAL_GOOGLE_SOCIAL_ACCESS_TOKEN);
         given(socialIdentityMapper.toSocialProfile(SocialProvider.GOOGLE, userInfo)).willReturn(testGoogleSocialProfile);
         given(socialIdentityRepository.getSocialMemberProfileByEmail(testGoogleSocialProfile.getEmail())).willReturn(Optional.of(testGoogleSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testGoogleSocialMemberProfile.getAccountId().getValue())).willReturn(DefaultUserDetails.builder().isActive(true).build());
         given(socialIdentityRepository.updateLoggedInAtAndGetProfile(testGoogleSocialMemberProfile.getAccountId())).willReturn(testGoogleSocialMemberProfile);
         given(socialIdentityMapper.toLoginResult(testGoogleSocialMemberProfile)).willReturn(testGoogleLoginResult);
 
@@ -154,6 +172,54 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         verify(socialIdentityRepository).getSocialMemberProfileByEmail(testGoogleSocialProfile.getEmail());
         verify(socialIdentityRepository).updateLoggedInAtAndGetProfile(testGoogleSocialMemberProfile.getAccountId());
         verify(socialIdentityMapper).toLoginResult(testGoogleSocialMemberProfile);
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideBannedAndInactiveUserDetails")
+    @DisplayName("연동 대기 대상인 정지되거나 비활성인 회원의 소셜 로그인 시 예외 반환")
+    void testHandleSocialLogin_givenBannedOrInactiveMemberToLink_willThrowException(DefaultUserDetails userDetails, SecurityErrorCode errorCode) {
+        // given
+        String code = testKakaoLoginRequest.code();
+        SocialAuthClient authClient = mock(SocialAuthClient.class);
+        SocialUserInfo userInfo = mock(SocialUserInfo.class);
+        given(clientFactory.getClient(SocialProvider.KAKAO)).willReturn(authClient);
+        given(authClient.getTokenInfo(code, false)).willReturn(userInfo);
+        given(userInfo.socialAccessToken()).willReturn(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
+        given(socialIdentityMapper.toSocialProfile(SocialProvider.KAKAO, userInfo)).willReturn(testKakaoSocialProfileWithBasicEmail);
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(testKakaoSocialProfileWithBasicEmail.getEmail())).willReturn(Optional.of(testBasicSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(userDetails);
+
+        // when
+        BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,
+                () -> socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, code, false));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(errorCode);
+        verify(authClient).revokeAccess(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideBannedAndInactiveUserDetails")
+    @DisplayName("정지되거나 비활성인 소셜 회원의 소셜 로그인 시 예외 반환")
+    void testHandleSocialLogin_givenBannedOrInactiveSocialMember_willThrowException(DefaultUserDetails userDetails, SecurityErrorCode errorCode) {
+        // given
+        String code = testGoogleLoginRequest.code();
+        SocialAuthClient authClient = mock(SocialAuthClient.class);
+        SocialUserInfo userInfo = mock(SocialUserInfo.class);
+        given(clientFactory.getClient(SocialProvider.GOOGLE)).willReturn(authClient);
+        given(authClient.getTokenInfo(code, false)).willReturn(userInfo);
+        given(userInfo.socialAccessToken()).willReturn(TEST_SOCIAL_GOOGLE_SOCIAL_ACCESS_TOKEN);
+        given(socialIdentityMapper.toSocialProfile(SocialProvider.GOOGLE, userInfo)).willReturn(testGoogleSocialProfile);
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(testGoogleSocialProfile.getEmail())).willReturn(Optional.of(testGoogleSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testGoogleSocialMemberProfile.getAccountId().getValue())).willReturn(userDetails);
+
+        // when
+        BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,
+                () -> socialIdentityController.handleSocialLogin(SocialProvider.GOOGLE, code, false));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(errorCode);
+        verify(socialIdentityRepository, never()).updateLoggedInAtAndGetProfile(any());
     }
 
     @Test
@@ -255,6 +321,8 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         AuthProvider linkedAuthProvider = AuthProvider.BASIC_KAKAO;
         TempTokenInfo tokenInfo = testKakaoTempTokenInfoWithBasicEmail;
         SocialMemberProfile memberProfile = testBasicKakaoSocialMemberProfile;
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(memberProfile.getEmail())).willReturn(Optional.of(testBasicSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(DefaultUserDetails.builder().isActive(true).build());
         given(socialIdentityMapper.toLinkedAuthProvider(tokenInfo.socialProvider())).willReturn(linkedAuthProvider);
         given(socialIdentityRepository.updateSocialLinkedMember(memberProfile.getSocialCredentials(),memberProfile.getEmail())).willReturn(memberProfile);
         given(socialIdentityMapper.toLoginResult(memberProfile)).willReturn(testBasicSocialLoginResult);
@@ -266,6 +334,23 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         assertThat(result).isNotNull();
         assertEquals(result.email(),tokenInfo.email());
         assertEquals(result.nickname(),memberProfile.getNickname().getValue());
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideBannedAndInactiveUserDetails")
+    @DisplayName("정지되거나 비활성인 회원의 TempToken 정보로 연동 시 예외 반환")
+    void testLinkBasicSocialMember_givenBannedOrInactiveMember_willThrowException(DefaultUserDetails userDetails, SecurityErrorCode errorCode) {
+        // given
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(testBasicSocialMemberProfile.getEmail())).willReturn(Optional.of(testBasicSocialMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(userDetails);
+
+        // when
+        BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,
+                () -> socialIdentityController.linkBasicSocialMember(testKakaoTempTokenInfoWithBasicEmail));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(errorCode);
+        verify(socialIdentityRepository, never()).updateSocialLinkedMember(any(), any());
     }
 
     @Test

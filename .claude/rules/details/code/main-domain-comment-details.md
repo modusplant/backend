@@ -36,7 +36,8 @@ paths:
 6. `CommentRegisterEvent` is published with the masked content, then `CommentProhibitedWordMatchInspectedEvent` when
    the inspection of the content found a match.
 
-**Content update**: the caller is verified as the author of the comment before the content is masked and stored.
+**Content update**: the caller is verified as the author of the comment, and the author of the target comment (when
+present) as not withdrawn, before the content is masked and stored.
 `CommentProhibitedWordMatchInspectedEvent` is then published.
 
 ---
@@ -61,3 +62,20 @@ paths:
 - `CommentAdminEventListener` runs synchronously within the transaction of the decision.
 - An approval sets `is_deleted` to `true` and `is_chosen` to `false`, and leaves `is_deleted_by_author` as it is.
 - A dismissal sets `is_deleted` to `false`, unless `is_deleted_by_author` is `true`.
+
+---
+
+## 5. HTTP Cache
+
+The ETag and the last-modified time of the comments of a post reflect the latest withdrawal time among the authors of
+the comments, because a withdrawal changes the displayed authors without updating any comment.
+
+---
+
+## 6. Target Comment Display
+
+- Only the presence of a comment row at the stored path of the target comment decides whether the target comment is
+  marked as existing. A soft deletion and the withdrawal of the author both keep the row, so neither changes the mark.
+- The deletion mark tells apart the two cases of a target comment marked as not existing: it is set when the path of the
+  target comment is stored but its row is not, which means that the target comment was hard-deleted, and unset when the
+  comment has no target comment.

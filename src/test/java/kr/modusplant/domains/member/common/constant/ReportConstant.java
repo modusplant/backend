@@ -3,7 +3,6 @@ package kr.modusplant.domains.member.common.constant;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jooq.JSONB;
@@ -16,7 +15,6 @@ import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReportConstant {
-    private static final JsonbJsonNodeConverter jsonbJsonNodeConverter = new JsonbJsonNodeConverter();
     private static final ObjectMapper mapper = objectMapper();
 
     public static final String TEST_REPORT_ULID = "01KJ862TB91KP6BK301RZM17K7";
@@ -77,7 +75,7 @@ public final class ReportConstant {
                     TEST_REPORT_IMAGE_FILE_NAME_2_PNG, TEST_REPORT_PROPOSAL_OR_BUG_IMAGE_PATH_2,
                     TEST_REPORT_IMAGE_FILE_NAME_3_PNG, TEST_REPORT_PROPOSAL_OR_BUG_IMAGE_PATH_3);
     public static final JsonNode TEST_REPORT_IMAGE_JSON_NODE;
-    public static final JSONB TEST_REPORT_IMAGE_JSONB;
+    public static final JSONB TEST_REPORT_IMAGE_JSONB = JSONB.valueOf(TEST_REPORT_IMAGE_JSON);
 
     static {
         try {
@@ -85,6 +83,5 @@ public final class ReportConstant {
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-        TEST_REPORT_IMAGE_JSONB = jsonbJsonNodeConverter.to(TEST_REPORT_IMAGE_JSON_NODE);
     }
 }

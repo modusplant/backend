@@ -7,6 +7,8 @@ import kr.modusplant.domains.comment.domain.aggregate.Comment;
 import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
 import kr.modusplant.domains.comment.domain.event.CommentRegisterRollbackEvent;
 import kr.modusplant.domains.comment.domain.exception.DeletedReplyToCommentException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnCommentAuthorException;
+import kr.modusplant.domains.comment.domain.exception.WithdrawnReplyToCommentAuthorException;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyReplyToCommentPath;
@@ -404,6 +406,25 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     @Test
+    @DisplayName("저자가 탈퇴한 답글 대상 댓글로 등록 시 예외 반환")
+    void testRegister_givenWithdrawnReplyToCommentAuthor_willThrowException() {
+        // given
+        CommentRegisterRequest request = new CommentRegisterRequest("1.1", TEST_POST_ULID, "1.2", "content");
+        given(queryRepository.isCommentExists(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1"))).willReturn(true);
+        doThrow(new WithdrawnCommentAuthorException())
+                .when(validationHelper).validateIfCommentAuthorIsNotWithdrawn(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1.1"));
+
+        // when
+        WithdrawnCommentAuthorException ex = assertThrows(WithdrawnCommentAuthorException.class,
+                () -> controller.register(request, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_COMMENT_AUTHOR);
+        then(cacheRepository).shouldHaveNoInteractions();
+        then(commandRepository).shouldHaveNoInteractions();
+    }
+
+    @Test
     @DisplayName("유효한 답글 대상 경로로 등록 시 답글 대상 경로와 함께 저장하는 활동 수행")
     void testRegister_givenValidReplyToPath_willProcessAction() {
         // given
@@ -611,6 +632,23 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     // ---------- updateContent ----------
+
+    @Test
+    @DisplayName("답글 대상 댓글의 저자가 탈퇴한 댓글 수정 시 예외 반환")
+    void testUpdateContent_givenWithdrawnReplyToCommentAuthor_willThrowException() {
+        // given
+        CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", "updated content");
+        doThrow(new WithdrawnReplyToCommentAuthorException())
+                .when(validationHelper).validateIfReplyToCommentAuthorIsNotWithdrawn(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1.2"));
+
+        // when
+        WithdrawnReplyToCommentAuthorException ex = assertThrows(WithdrawnReplyToCommentAuthorException.class,
+                () -> controller.updateContent(request, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_REPLY_TO_COMMENT_AUTHOR);
+        then(commandRepository).shouldHaveNoInteractions();
+    }
 
     @Test
     @DisplayName("유효한 수정 요청 시 검증 위임 후 내용 갱신하는 활동 수행")

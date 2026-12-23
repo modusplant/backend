@@ -11,16 +11,17 @@ import kr.modusplant.infrastructure.jwt.enums.JwtTokenType;
 import kr.modusplant.infrastructure.jwt.persistence.redis.AccessTokenRedisRepository;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.security.exception.BadCredentialException;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
 import kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode;
 import kr.modusplant.infrastructure.security.model.DefaultAuthToken;
 import kr.modusplant.infrastructure.security.model.DefaultUserDetails;
+import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider tokenProvider;
     private final AccessTokenRedisRepository tokenRedisRepository;
+    private final DefaultUserDetailsService defaultUserDetailsService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -37,11 +39,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String rawAccessToken = request.getHeader("Authorization");
 
         if (rawAccessToken != null) {
-            evaluateAccessToken(rawAccessToken);
+            Claims accessTokenClaims = evaluateAccessToken(rawAccessToken);
 
-            String accessToken = rawAccessToken.substring(7);
-
-            DefaultUserDetails defaultUserDetails = constructUserDetails(accessToken);
+            DefaultUserDetails defaultUserDetails =
+                    defaultUserDetailsService.loadUserByUuid(UUID.fromString(accessTokenClaims.getSubject()));
+            validateMemberState(defaultUserDetails);
             DefaultAuthToken authenticatedToken =
                     new DefaultAuthToken(defaultUserDetails, defaultUserDetails.getAuthorities());
 
@@ -51,14 +53,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void evaluateAccessToken(String rawAccessToken) {
+    private Claims evaluateAccessToken(String rawAccessToken) {
         if (!rawAccessToken.startsWith("Bearer ")) {
             SecurityContextHolder.clearContext();
             throw new BadCredentialException(SecurityErrorCode.INVALID_TOKEN_FORMAT);
         }
 
         String accessToken = rawAccessToken.substring(7);
-        if (!tokenProvider.validateToken(accessToken, JwtTokenType.ACCESS)) {
+        Optional<Claims> accessTokenClaims = tokenProvider.getUnexpiredClaims(accessToken, JwtTokenType.ACCESS);
+        if (accessTokenClaims.isEmpty()) {
             SecurityContextHolder.clearContext();
             throw new BadCredentialException(SecurityErrorCode.EXPIRED_TOKEN);
         }
@@ -66,19 +69,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.clearContext();
             throw new BadCredentialException(SecurityErrorCode.BLACKLISTED_TOKEN);
         }
+        return accessTokenClaims.get();
     }
 
-    private DefaultUserDetails constructUserDetails(String accessToken) {
-        Claims tokenClaims = tokenProvider.getClaimsFromToken(accessToken, JwtTokenType.ACCESS);
-
-        return DefaultUserDetails.builder()
-                .uuid(UUID.fromString(tokenClaims.getSubject()))
-                .nickname(String.valueOf(tokenClaims.get("nickname")))
-                .isActive(true)
-                .authorities(List.of(new SimpleGrantedAuthority(
-                        String.valueOf(tokenClaims.get("roles")))
-                ))
-                .build();
+    private void validateMemberState(DefaultUserDetails defaultUserDetails) {
+        Optional<BusinessAuthenticationException> memberStateException = defaultUserDetails.getMemberStateException();
+        if (memberStateException.isPresent()) {
+            SecurityContextHolder.clearContext();
+            throw memberStateException.get();
+        }
     }
-
 }

@@ -44,7 +44,7 @@ class ProposalOrBugReportDashboardJooqRepositoryTest implements ProposalOrBugRep
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql())
                 .contains("coalesce(prop_bug_rep.checked_at, prop_bug_rep.created_at) as displayTimestamp")
-                .endsWith("from prop_bug_rep left outer join site_member on prop_bug_rep.memb_uuid = site_member.uuid "
+                .endsWith("from prop_bug_rep join site_member on prop_bug_rep.memb_uuid = site_member.uuid "
                         + "where prop_bug_rep.ulid = ?");
         assertThat(statement.bindings()).startsWith(STATUS_BINDINGS).endsWith(TEST_REPORT_ULID);
     }
@@ -111,7 +111,7 @@ class ProposalOrBugReportDashboardJooqRepositoryTest implements ProposalOrBugRep
         ProposalOrBugReportDashboardReadModel readModel = testProposalOrBugReportDashboardCheckedReadModel;
         return createResult(new Object[][]{{
                 readModel.ulid(), readModel.title(), readModel.content(), TEST_REPORT_IMAGE_JSONB, readModel.checkedAt(),
-                readModel.createdAt(), readModel.displayTimestamp(), readModel.nickname(), readModel.status(),
-                readModel.statusValue()}});
+                readModel.createdAt(), readModel.displayTimestamp(), readModel.nickname(), readModel.isWithdrawn(),
+                readModel.status(), readModel.statusValue()}});
     }
 }

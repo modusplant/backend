@@ -29,7 +29,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentAbuseReportEventTestUtils,
-        CommentAbuseReportApproveEventTestUtils, CommentChooseRollbackEventTestUtils, MemberWithdrawEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
+        CommentAbuseReportApproveEventTestUtils, CommentChooseRollbackEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
         ReportTimeTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
@@ -170,26 +170,5 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
 
         // when & then
         assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentAbuseReportApproveEvent));
-    }
-
-    @Test
-    @DisplayName("회원 탈퇴 이벤트로 채택 캐시 일괄 제거 시 활동 수행")
-    void testRemoveChosenCommentCaches_givenMemberWithdrawEvent_willProcessAction() {
-        // when
-        memberEventListener.removeChosenCommentCaches(testMemberWithdrawEvent);
-
-        // then
-        verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
-    }
-
-    @Test
-    @DisplayName("캐시 제거 실패 상태로 채택 캐시 일괄 제거 시 활동 수행")
-    void testRemoveChosenCommentCaches_givenCacheFailure_willProcessAction() {
-        // given
-        doThrow(new RuntimeException()).when(activitySubjectPostCacheRepository)
-                .removeChooseCache(testActivitySubjectCommentId);
-
-        // when & then
-        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCaches(testMemberWithdrawEvent));
     }
 }

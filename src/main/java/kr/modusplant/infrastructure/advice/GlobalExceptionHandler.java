@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import kr.modusplant.infrastructure.jwt.exception.enums.AuthTokenErrorCode;
+import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
 import kr.modusplant.shared.exception.BusinessException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.exception.model.DynamicErrorCode;
@@ -147,6 +148,13 @@ public class GlobalExceptionHandler {
     // BusinessException
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<DataResponse<Void>> handleBusinessException(BusinessException ex) {
+        return ResponseEntity.status(HttpStatus.valueOf(ex.getErrorCode().getHttpStatus()))
+                .body(DataResponse.of(ex.getErrorCode()));
+    }
+
+    // BusinessAuthenticationException
+    @ExceptionHandler(BusinessAuthenticationException.class)
+    public ResponseEntity<DataResponse<Void>> handleBusinessAuthenticationException(BusinessAuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.valueOf(ex.getErrorCode().getHttpStatus()))
                 .body(DataResponse.of(ex.getErrorCode()));
     }

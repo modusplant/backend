@@ -22,23 +22,22 @@ detecting a duplicate request).
 
 - **Comment**: Deleting a comment soft-deletes it: the comment stays stored and is recorded as deleted.
 - **Plant record**: Deleting a plant record soft-deletes it: the record stays stored and is recorded as deleted.
-- **Other data**: Data other than a comment or a plant record is hard-deleted: nothing of it stays in its place.
-- **Member withdrawal**: A member withdrawal hard-deletes the comments and plant records of the member, soft-deleted or
-  not.
+- **Other data**: Data other than a comment, a plant record, or a member is hard-deleted: nothing of it stays in its
+  place.
+- **Member**: A member withdrawal soft-deletes the member: the member stays stored with the same identifier and is
+  recorded as withdrawn, with the time of the withdrawal.
 
 ---
 
 ## 2. Archiving
 
 - **Archived post**: A published post is copied to an archive, with the time of archiving, before it is hard-deleted by
-  its author, by the approval of an abuse report, or by the withdrawal of its author.
-- **Archived comment**: A comment that a member withdrawal hard-deletes is copied to an archive first, keeping whether
-  it was soft-deleted and whether it was chosen.
+  its author or by the approval of an abuse report.
 - **Archived proposal or bug report**: A proposal or bug report is copied to an archive before it is hard-deleted.
-- **Data without an archive**: Hard-deleted data other than a published post, a comment, or a proposal or bug report
-  is removed without a copy, a draft included.
-- **Anonymized records**: A member withdrawal removes the identifier of the member from archived posts, archived
-  comments, and proposal or bug reports, archived or not, and keeps the rest of them.
+- **Data without an archive**: Hard-deleted data other than a published post or a proposal or bug report is removed
+  without a copy, a draft included.
+- **Archives after a member withdrawal**: A member withdrawal archives nothing, and keeps the archived posts and the
+  archived proposal or bug reports of the member with the identifier of the member.
 
 ---
 
@@ -48,19 +47,21 @@ detecting a duplicate request).
   recently-viewed entries, and files.
 - **Post abuse-report approval**: Approving the abuse report of a post deletes the post with all the related data that
   its author's deletion removes.
-- **Content deleted by a member withdrawal**: A member withdrawal deletes every post of the member, every comment of the
-  member, and every comment in the published posts of the member.
-- **Related data deleted by a member withdrawal**: A member withdrawal deletes the likes, bookmarks, abuse reports,
-  dashboard rows, and auto abuse reports of the posts and comments it deletes, and the notifications that concern the
-  member or that content.
-- **Personal data deleted by a member withdrawal**: A member withdrawal deletes all data that belongs to the member or
-  that the member submitted (e.g. the account, plant records, files, likes), except the reason and opinion of the
-  withdrawal and the records it keeps without the identifier of the member.
-- **Withdrawal reason**: A member withdrawal keeps the reason and opinion that the member submitted.
+- **Drafts deleted by a member withdrawal**: A member withdrawal deletes the drafts of the member with their related
+  data and files.
+- **Personal data deleted by a member withdrawal**: A member withdrawal deletes the nickname, profile, profile image,
+  authentication information, refresh tokens, push notification tokens, bookmarks, received notifications, search
+  history, and recently-viewed list of the member, so the same email and nickname can be used to sign up again.
+- **Notifications caused by a withdrawn member**: A member withdrawal keeps the notifications that the member caused for
+  other members, with the identifier of the member, but deletes the nickname of the member stored in them.
+- **Data kept by a member withdrawal**: A member withdrawal keeps all other data of the member, with the identifier of
+  the member, because other members and admins still use it (e.g. published posts, comments, likes, choices, abuse
+  reports, proposal or bug reports) or because it records the member's use of the service (e.g. agreements to terms,
+  plant records, the reason and opinion of the withdrawal). The files that the kept data refers to are kept with it.
 - **Proposal or bug report removal**: Only a proposal or bug report that an admin has marked as checked can be removed,
   and its images are deleted with it.
-- **Like count**: Cancelling a like, or withdrawing the member who gave it, decreases the like count of the post or
-  comment by one, never below zero.
+- **Like count**: Cancelling a like decreases the like count of the post or comment by one, never below zero. A member
+  withdrawal does not change a like count.
 
 ---
 
@@ -84,3 +85,10 @@ detecting a duplicate request).
 - **Comments written by a member**: The list and the total of the comments written by a member exclude soft-deleted
   comments.
 - **Post search by comment**: A search for posts by comment content ignores soft-deleted comments.
+- **Identifier and nickname of a withdrawn member**: A response field that holds the identifier or nickname of a
+  withdrawn member is null, and the response marks the member as withdrawn. The list of agreements to terms for admins
+  is an exception.
+- **Agreements to terms of a withdrawn member**: The list of agreements to terms for admins returns the identifier of a
+  withdrawn member as stored, because only the identifier tells whose agreement each one is.
+- **Content of a withdrawn member**: A post or comment of a withdrawn member is returned with its content, without the
+  profile image of its author.
