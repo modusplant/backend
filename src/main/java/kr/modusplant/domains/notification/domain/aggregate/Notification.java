@@ -1,8 +1,9 @@
 package kr.modusplant.domains.notification.domain.aggregate;
 
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
+import kr.modusplant.domains.notification.domain.entity.Actor;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
 import kr.modusplant.domains.notification.domain.vo.*;
+import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,45 +27,45 @@ public class Notification {
 
     public static Notification create(NotificationId notificationId, RecipientId recipientId, Actor actor, NotificationAction action, NotificationStatus status, PostId postId, CommentPath commentPath, ContentPreview contentPreview, LocalDateTime dateTime) {
         if (notificationId == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ID);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ID, "notificationId");
         }
         if (recipientId == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_RECIPIENT_ID);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_RECIPIENT_ID, "recipientId");
         }
         if (actor == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR, "actor");
         }
         if (action == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION, "notificationAction");
         }
         if (status == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS, "notificationStatus");
         }
         if (postId == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_POST_ID);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_POST_ID, "postId");
         }
         if (action.isCommentRelatedAction() && commentPath == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH, "commentPath");
         }
         if (dateTime == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_CREATED_AT);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_CREATED_AT, "createdAt");
         }
         return new Notification(notificationId, recipientId, actor, action, status, postId, commentPath, contentPreview, dateTime);
     }
 
     public static Notification createInitial(RecipientId recipientId, Actor actor, NotificationAction action, NotificationStatus status, PostId postId, CommentPath commentPath, ContentPreview contentPreview) {
         if (recipientId == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_RECIPIENT_ID);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_RECIPIENT_ID, "recipientId");
         } else if (actor == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_ACTOR, "actor");
         } else if (action == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION, "notificationAction");
         } else if (status == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS, "notificationStatus");
         } else if (postId == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_POST_ID);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_POST_ID, "postId");
         } else if (action.isCommentRelatedAction() && commentPath == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH, "commentPath");
         }
         return new Notification(null, recipientId, actor, action, status, postId, commentPath, contentPreview, LocalDateTime.now());
     }

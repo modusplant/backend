@@ -56,7 +56,7 @@ public class FcmSender implements NotificationSender {
     }
 
     private String buildBody(Notification notification) {
-        String nickname = notification.getActor().getNickname();
+        String nickname = notification.getActor().getNickname().getValue();
         return switch (notification.getAction().getAction()) {
             case POST_LIKED -> "내 게시글이 좋아요를 받았어요.";
             case COMMENT_LIKED -> "내 댓글이 좋아요를 받았어요.";

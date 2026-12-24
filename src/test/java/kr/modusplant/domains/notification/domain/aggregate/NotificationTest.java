@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.aggregate;
 
 import kr.modusplant.domains.notification.common.util.domain.aggregate.NotificationTestUtils;
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
 import kr.modusplant.domains.notification.domain.vo.NotificationId;
+import kr.modusplant.shared.exception.EmptyValueException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

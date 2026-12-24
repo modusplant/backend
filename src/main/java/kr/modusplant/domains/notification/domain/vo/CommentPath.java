@@ -1,7 +1,7 @@
 package kr.modusplant.domains.notification.domain.vo;
 
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -26,7 +26,7 @@ public class CommentPath {
      */
     public static void validateSource(String source) {
         if (source == null || source.isBlank()) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_COMMENT_PATH, "commentPath");
         }
         if (!PATTERN_MATERIALIZED_PATH.matcher(source).matches() || source.charAt(0) == '0' || source.contains(".0")) {
             throw new InvalidValueException(NotificationErrorCode.INVALID_COMMENT_PATH, "commentPath");

@@ -1,6 +1,6 @@
 package kr.modusplant.domains.notification.domain.vo;
 
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
+import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.generator.UlidGeneratorHolder;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;

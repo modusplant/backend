@@ -29,8 +29,8 @@ class NotificationJpaMapperImplTest implements NotificationEntityTestUtils, Noti
 
         // then
         assertEquals(result.getRecipient(), memberEntity);
-        assertEquals(result.getActorId(), notification.getActor().getId());
-        assertEquals(result.getActorNickname(), notification.getActor().getNickname());
+        assertEquals(result.getActorId(), notification.getActor().getId().getValue());
+        assertEquals(result.getActorNickname(), notification.getActor().getNickname().getValue());
         assertEquals(result.getAction(), notification.getAction().getAction());
         assertEquals(result.getStatus(), notification.getStatus().getStatus());
         assertEquals(result.getPostUlid(), notification.getPostId().getValue());
@@ -51,8 +51,8 @@ class NotificationJpaMapperImplTest implements NotificationEntityTestUtils, Noti
 
         // then
         assertEquals(result.getRecipient(), memberEntity);
-        assertEquals(result.getActorId(), notification.getActor().getId());
-        assertEquals(result.getActorNickname(), notification.getActor().getNickname());
+        assertEquals(result.getActorId(), notification.getActor().getId().getValue());
+        assertEquals(result.getActorNickname(), notification.getActor().getNickname().getValue());
         assertEquals(result.getAction(), notification.getAction().getAction());
         assertEquals(result.getStatus(), notification.getStatus().getStatus());
         assertEquals(result.getPostUlid(), notification.getPostId().getValue());
@@ -75,8 +75,8 @@ class NotificationJpaMapperImplTest implements NotificationEntityTestUtils, Noti
         // then
         assertEquals(result.getNotificationId().getValue(), notificationEntity.getUlid());
         assertEquals(result.getRecipientId().getValue(), notificationEntity.getRecipient().getUuid());
-        assertEquals(result.getActor().getId(), notificationEntity.getActorId());
-        assertEquals(result.getActor().getNickname(), notificationEntity.getActorNickname());
+        assertEquals(result.getActor().getId().getValue(), notificationEntity.getActorId());
+        assertEquals(result.getActor().getNickname().getValue(), notificationEntity.getActorNickname());
         assertEquals(result.getAction().getAction(), notificationEntity.getAction());
         assertEquals(result.getStatus().getStatus(), notificationEntity.getStatus());
         assertEquals(result.getPostId().getValue(), notificationEntity.getPostUlid());
@@ -99,8 +99,8 @@ class NotificationJpaMapperImplTest implements NotificationEntityTestUtils, Noti
         // then
         assertEquals(result.getNotificationId().getValue(), notificationEntity.getUlid());
         assertEquals(result.getRecipientId().getValue(), notificationEntity.getRecipient().getUuid());
-        assertEquals(result.getActor().getId(), notificationEntity.getActorId());
-        assertEquals(result.getActor().getNickname(), notificationEntity.getActorNickname());
+        assertEquals(result.getActor().getId().getValue(), notificationEntity.getActorId());
+        assertEquals(result.getActor().getNickname().getValue(), notificationEntity.getActorNickname());
         assertEquals(result.getAction().getAction(), notificationEntity.getAction());
         assertEquals(result.getStatus().getStatus(), notificationEntity.getStatus());
         assertEquals(result.getPostId().getValue(), notificationEntity.getPostUlid());
