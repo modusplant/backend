@@ -16,7 +16,6 @@ public enum NotificationErrorCode implements ErrorCode {
     EMPTY_ACTOR_ID(HttpStatus.BAD_REQUEST.value(), "empty_actor_id", "알림 행위자 id가 비어 있습니다"),
     INVALID_ACTOR_ID(HttpStatus.BAD_REQUEST.value(), "invalid_actor_id", "알림 행위자 id가 유효하지 않습니다"),
     EMPTY_ACTOR_NICKNAME(HttpStatus.BAD_REQUEST.value(), "empty_actor_nickname", "알림 행위자 닉네임이 비어 있습니다"),
-    INVALID_ACTOR_NICKNAME(HttpStatus.BAD_REQUEST.value(), "invalid_actor_nickname", "알림 행위자 닉네임이 유효하지 않습니다"),
     EMPTY_NOTIFICATION_ACTION(HttpStatus.BAD_REQUEST.value(), "empty_notification_action", "알림 발생 액션이 비어 있습니다"),
 //    INVALID_NOTIFICATION_ACTION(HttpStatus.BAD_REQUEST.value(), "invalid_notification_action", "알림 발생 액션이 유효하지 않습니다"),
     EMPTY_NOTIFICATION_STATUS(HttpStatus.BAD_REQUEST.value(), "empty_notification_status", "알림 상태가 비어 있습니다"),

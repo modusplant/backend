@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class NotificationStatus {
 
     public static NotificationStatus create(NotificationStatusType statusType) {
         if (statusType == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS, "notificationStatus");
         }
         return new NotificationStatus(statusType);
     }

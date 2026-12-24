@@ -1,8 +1,8 @@
 package kr.modusplant.domains.notification.domain.vo;
 
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
-import kr.modusplant.domains.notification.domain.exception.EmptyValueException;
 import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
+import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class NotificationAction {
 
     public static NotificationAction create(NotificationActionType action) {
         if (action == null) {
-            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION);
+            throw new EmptyValueException(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION, "notificationAction");
         }
         return new NotificationAction(action);
     }

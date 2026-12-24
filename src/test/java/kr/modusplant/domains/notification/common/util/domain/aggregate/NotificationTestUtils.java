@@ -1,5 +1,6 @@
 package kr.modusplant.domains.notification.common.util.domain.aggregate;
 
+import kr.modusplant.domains.notification.common.util.domain.entity.ActorTestUtils;
 import kr.modusplant.domains.notification.common.util.domain.vo.*;
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
 

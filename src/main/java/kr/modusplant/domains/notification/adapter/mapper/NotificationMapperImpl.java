@@ -1,6 +1,7 @@
 package kr.modusplant.domains.notification.adapter.mapper;
 
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
+import kr.modusplant.domains.notification.domain.entity.Actor;
 import kr.modusplant.domains.notification.domain.enums.NotificationContentType;
 import kr.modusplant.domains.notification.domain.vo.*;
 import kr.modusplant.domains.notification.usecase.port.mapper.NotificationMapper;

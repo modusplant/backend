@@ -4,6 +4,7 @@ import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
 import kr.modusplant.domains.member.domain.event.CommentLikeEvent;
 import kr.modusplant.domains.member.domain.event.PostLikeEvent;
 import kr.modusplant.domains.notification.domain.aggregate.Notification;
+import kr.modusplant.domains.notification.domain.entity.Actor;
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
 import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
 import kr.modusplant.domains.notification.domain.vo.*;
@@ -13,6 +14,7 @@ import kr.modusplant.domains.notification.usecase.record.NotificationPreview;
 import kr.modusplant.domains.notification.usecase.record.NotificationReadModel;
 import kr.modusplant.domains.notification.usecase.response.CursorPageResponse;
 import kr.modusplant.domains.notification.usecase.response.NotificationResponse;
+import kr.modusplant.shared.kernel.Nickname;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,7 +72,7 @@ public class NotificationController {
         }
         Notification notification = notificationMapper.toPostNotification(
                 RecipientId.fromUuid(notificationPreview.authorUuid()),
-                Actor.fromUuidWithNickname(event.getMemberId(), memberInfoRepository.getNicknameByUuid(event.getMemberId())),
+                Actor.create(ActorId.fromUuid(event.getMemberId()), Nickname.create(memberInfoRepository.getNicknameByUuid(event.getMemberId()))),
                 NotificationAction.create(NotificationActionType.POST_LIKED),
                 PostId.create(event.getPostUlid()),
                 ContentPreview.create(notificationPreview.contentPreview())
@@ -89,7 +91,7 @@ public class NotificationController {
         }
         Notification notification = notificationMapper.toCommentNotification(
                 RecipientId.fromUuid(notificationPreview.authorUuid()),
-                Actor.fromUuidWithNickname(event.getMemberId(), memberInfoRepository.getNicknameByUuid(event.getMemberId())),
+                Actor.create(ActorId.fromUuid(event.getMemberId()), Nickname.create(memberInfoRepository.getNicknameByUuid(event.getMemberId()))),
                 NotificationAction.create(NotificationActionType.COMMENT_LIKED),
                 PostId.create(event.getPostUlid()),
                 CommentPath.create(event.getCommentPath()),
@@ -104,7 +106,7 @@ public class NotificationController {
             return List.of();
         }
         String nickname = memberInfoRepository.getNicknameByUuid(event.getAuthorId());
-        Actor actor = Actor.fromUuidWithNickname(event.getAuthorId(), nickname);
+        Actor actor = Actor.create(ActorId.fromUuid(event.getAuthorId()), Nickname.create(nickname));
         PostId postId = PostId.create(event.getPostUlid());
         CommentPath commentPath = CommentPath.create(event.getCommentPath());
         ContentPreview contentPreview = ContentPreview.create(event.getContentPreview());
@@ -115,7 +117,7 @@ public class NotificationController {
         if (NotificationActionType.valueOf(event.getAction()) == NotificationActionType.COMMENT_REPLY_ADDED) {
             CommentPath parentPath = commentPath.extractParentPath();
             UUID parentCommentAuthorUuid = commentInfoRepository.getAuthorIdByPostIdAndCommentPath(postId, parentPath);
-            if (canRecipientBeNoticed(parentCommentAuthorUuid, actor.getId())) {
+            if (canRecipientBeNoticed(parentCommentAuthorUuid, actor.getId().getValue())) {
                 savedNotifications.add(notificationRepository.saveWithLimit(
                         notificationMapper.toCommentNotification(
                                 RecipientId.fromUuid(parentCommentAuthorUuid), actor,
@@ -132,7 +134,7 @@ public class NotificationController {
         }
 
         // 게시글 작성자 알림 생성
-        if (canRecipientBeNoticed(postAuthorUuid, actor.getId())) {
+        if (canRecipientBeNoticed(postAuthorUuid, actor.getId().getValue())) {
             savedNotifications.add(notificationRepository.saveWithLimit(
                     notificationMapper.toCommentNotification(
                             RecipientId.fromUuid(postAuthorUuid), actor,
