@@ -78,6 +78,7 @@ public class MemberEntity {
     public void withdraw(LocalDateTime withdrawnAt) {
         this.nickname = null;
         this.isWithdrawn = true;
+        this.isActive = false;
         this.withdrawnAt = withdrawnAt;
     }
 
