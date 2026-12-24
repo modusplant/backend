@@ -5,8 +5,8 @@ description: Checks the unpushed changes under src/main/ against .claude/rules/c
 
 # Preconditions
 
-- This skill is read-only: it reads source under `src/main/java/`, the Standard Documents, and git metadata, and writes
-  nothing.
+- This skill reads source under `src/main/java/`, the Standard Documents, and git metadata, and writes nothing outside
+  `/tmp/`.
 - This skill runs in the current conversation, so keep its context use small: do not read a Standard Document or source
   here, and do not print the list of the Target Classes.
 

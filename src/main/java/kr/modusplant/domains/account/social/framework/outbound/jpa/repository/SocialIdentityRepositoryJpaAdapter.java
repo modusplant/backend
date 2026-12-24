@@ -69,8 +69,8 @@ public class SocialIdentityRepositoryJpaAdapter implements SocialIdentityReposit
     }
 
     @Override
-    public SocialMemberProfile updateSocialLinkedMember(SocialCredentials socialCredentials, Email email) {
-        MemberAuthEntity memberAuthEntity = memberAuthJpaRepository.findByEmail(email.getValue())
+    public SocialMemberProfile updateSocialLinkedMember(AccountId accountId, SocialCredentials socialCredentials) {
+        MemberAuthEntity memberAuthEntity = memberAuthJpaRepository.findByUuid(accountId.getValue())
                 .orElseThrow(() -> new NotFoundEntityException(EntityErrorCode.NOT_FOUND_MEMBER_AUTH, TableName.SITE_MEMBER_AUTH));
         if (memberAuthEntity.getProvider().equals(socialCredentials.getProvider())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.ALREADY_LINKED);

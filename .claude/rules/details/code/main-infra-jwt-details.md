@@ -35,7 +35,9 @@ paths:
 - A login issues a token pair: an access token, returned in the JSON body, and a refresh token, in an `HttpOnly`
   cookie.
 - A social login and an email-password login issue token pairs of the same format, signing key, issuer, and audience.
-- On a reissue of a token pair, `TokenService` checks the member state before it replaces the refresh token.
+- On a reissue of a token pair, `TokenService` checks the member state before it looks up the stored refresh token and
+  the authentication information. A withdrawal deletes both, so an earlier lookup would report a missing token instead
+  of the withdrawal.
 
 ---
 

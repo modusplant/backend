@@ -12,6 +12,7 @@ import kr.modusplant.domains.account.social.usecase.port.mapper.SocialIdentityMa
 import kr.modusplant.domains.account.social.usecase.port.repository.SocialIdentityRepository;
 import kr.modusplant.domains.account.social.usecase.record.*;
 import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
+import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
 import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
@@ -50,10 +51,16 @@ public class SocialIdentityController {
     }
 
     private SocialLoginResult classifyMember(SocialProfile profile, String socialAccessToken) {
-        Optional<SocialMemberProfile> existingMemberOptional = socialIdentityRepository.getSocialMemberProfileByEmail(Email.create(profile.getEmail().getValue()));
+        Optional<SocialMemberProfile> existingMemberOptional =
+                socialIdentityRepository.getSocialMemberProfileByEmail(Email.create(profile.getEmail().getValue()));
         // 회원가입 연결 : NEED_SIGNUP
         if (existingMemberOptional.isEmpty()) {
-            return new NeedSignupResult(profile.getEmail().getValue(),profile.getSocialNickname(), profile.getProviderId(), profile.getSocialProvider(),socialAccessToken);
+            return new NeedSignupResult(
+                    profile.getEmail().getValue(),
+                    profile.getSocialNickname(),
+                    profile.getProviderId(),
+                    profile.getSocialProvider(),
+                    socialAccessToken);
         }
         SocialMemberProfile existingMember = existingMemberOptional.get();
         // 연동 연결 : NEED_LINK
@@ -62,7 +69,13 @@ public class SocialIdentityController {
                 clientFactory.getClient(profile.getSocialProvider()).revokeAccess(socialAccessToken);
                 throw memberStateException;
             });
-            return new NeedLinkResult(existingMember.getEmail().getValue(),existingMember.getNickname().getValue(),profile.getProviderId(),profile.getSocialProvider(),socialAccessToken);
+            return new NeedLinkResult(
+                    existingMember.getAccountId().getValue(),
+                    existingMember.getEmail().getValue(),
+                    existingMember.getNickname().getValue(),
+                    profile.getProviderId(),
+                    profile.getSocialProvider(),
+                    socialAccessToken);
         }
         // 로그인
         // 다른 소셜로 가입된 계정일 경우 예외 처리
@@ -119,16 +132,22 @@ public class SocialIdentityController {
     // 기존 일반 계정과 연동
     @Transactional
     public LoginResult linkBasicSocialMember(TempTokenInfo tempTokenInfo) {
-        Email email = Email.create(tempTokenInfo.email());
-        socialIdentityRepository.getSocialMemberProfileByEmail(email).ifPresent(
-                memberProfile -> getMemberStateException(memberProfile.getAccountId()).ifPresent(
-                        memberStateException -> {
-                            throw memberStateException;
-                        }));
+        if (tempTokenInfo.memberUuid() == null) {
+            throw new InvalidTokenException();
+        }
+        AccountId accountId = AccountId.fromUuid(tempTokenInfo.memberUuid());
+        getMemberStateException(accountId).ifPresent(memberStateException -> {
+            throw memberStateException;
+        });
+        // 연동 대기 중에 회원의 이메일이 바뀌면 소셜 계정의 이메일과 달라짐
+        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
+        if (!memberProfile.getEmail().getValue().equals(tempTokenInfo.email())) {
+            throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);
+        }
 
         AuthProvider linkedAuthProvider = socialIdentityMapper.toLinkedAuthProvider(tempTokenInfo.socialProvider());
         return socialIdentityMapper.toLoginResult(
-                socialIdentityRepository.updateSocialLinkedMember(SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()), email)
+                socialIdentityRepository.updateSocialLinkedMember(accountId, SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()))
         );
     }
 
