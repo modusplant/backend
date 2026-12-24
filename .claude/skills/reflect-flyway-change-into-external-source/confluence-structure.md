@@ -30,7 +30,7 @@ Tables in page order, as they currently appear on each page.
 | `post` | `comm_pri_cate`, `comm_seco_cate`, `comm_post`, `comm_post_archive`, `comm_post_like`, `comm_post_bookmark`, `comm_post_abu_rep`, `comm_post_auto_abu_rep` |
 | `admin-activity` | `comm_post_abuse_report_dashboard`, `comm_comment_abuse_report_dashboard` |
 | `environment-and-plant` | `plant`, `plant_record`, `plant_variety`, `plant_variety_addition`, `plant_variety_middle_category`, `plant_variety_major_category`, `plant_space`, `plant_info`, `plant_info_photo` |
-| `user-activity` | `comm_comment`, `comm_comment_archive`, `comm_comment_like`, `comm_comment_abu_rep`, `comm_comment_auto_abu_rep`, `prop_bug_rep`, `prop_bug_rep_archive` |
+| `user-activity` | `comm_comment`, `comm_comment_auto_abu_rep`, `comm_comment_like`, `comm_comment_abu_rep`, `prop_bug_rep`, `prop_bug_rep_archive` |
 | `server-function` | `refresh_token`, `fcm_token`, `comm_notification`, `pending_file` |
 | `policy-implementation` | `term`, `prohibited_word`, `allowed_word`, `common_code_group`, `common_code` |
 

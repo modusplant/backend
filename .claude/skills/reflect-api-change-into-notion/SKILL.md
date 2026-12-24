@@ -201,7 +201,7 @@ changes nothing else>
    - If this empties the detected-change file of every class section, delete the file via the scoped `rm` and terminate
      the run — do not proceed to step 5.
 5. Call `notion-mcp-connector` once with @.claude/skills/reflect-api-change-into-notion/prompt-template.md, listing
-   each affected page's latest reflected-change file by `RUN_ID`, then handle its result:
+   each affected page's latest reflected-change file by `RUN_ID`, wait for its result in the same turn, then handle it:
    - `SUCCEEDED`: report the returned summary of Notion changes. If it reports that no page was changed, delete this
      run's detected-change file and every reflected-change file of this run via the scoped `rm`.
    - `FAILED`: report the returned cause and the Notion changes already made, then terminate the run.

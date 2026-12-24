@@ -44,7 +44,8 @@ paths:
 ## 4. Temp Token
 
 - The `sub` of a temp token is the provider identifier, and its other claims are `email`, `providerId`,
-  `socialProvider`, and `socialAccessToken`.
+  `socialProvider`, and `socialAccessToken`. Only the temp token of a pending linking also has `memberUuid`, the member
+  ID of the account to link.
 - It lasts 30 minutes, in a cookie that is `HttpOnly`, `Secure`, and `SameSite=Lax` and is limited to
   `Path=/api/v1/auth`.
 

@@ -2,7 +2,6 @@
 name: atlassian-mcp-connector
 description: Execute the Atlassian workflow given in the prompt through the Atlassian MCP tools, then return `SUCCEEDED` or `FAILED` with a summary.
 model: sonnet
-background: true
 mcpServers:
   - claude.ai Atlassian Rovo
 disallowedTools: Edit, Agent

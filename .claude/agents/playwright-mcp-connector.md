@@ -2,7 +2,6 @@
 name: playwright-mcp-connector
 description: Execute the browser workflow given in the prompt through the Playwright MCP tools, then return `SUCCEEDED` or `FAILED` with a summary.
 model: sonnet
-background: true
 mcpServers:
   - playwright-headless:
       type: stdio

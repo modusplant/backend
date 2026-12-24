@@ -1,17 +1,23 @@
 package kr.modusplant.domains.notification.domain.aggregate;
 
 import kr.modusplant.domains.notification.common.util.domain.aggregate.NotificationTestUtils;
+import kr.modusplant.domains.notification.domain.exception.enums.NotificationErrorCode;
 import kr.modusplant.domains.notification.domain.vo.NotificationId;
 import kr.modusplant.shared.exception.EmptyValueException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class NotificationTest implements NotificationTestUtils {
+
+    private static void assertEmptyValue(NotificationErrorCode errorCode, Executable executable) {
+        assertEquals(errorCode, assertThrows(EmptyValueException.class, executable).getErrorCode());
+    }
 
     @Nested
     @DisplayName("Notification 생성 테스트")
@@ -44,11 +50,19 @@ class NotificationTest implements NotificationTestUtils {
             LocalDateTime now = LocalDateTime.now();
 
             // when & then
-            assertThrows(EmptyValueException.class, () ->
+            assertEmptyValue(NotificationErrorCode.EMPTY_NOTIFICATION_ID, () ->
                     Notification.create(null, testRecipientId, testActor, testNotificationActionPostLiked, testNotificationStatusRead, testPostId, null, testPostContentPreview, now));
-            assertThrows(EmptyValueException.class, () ->
+            assertEmptyValue(NotificationErrorCode.EMPTY_RECIPIENT_ID, () ->
+                    Notification.create(testNotificationId, null, testActor, testNotificationActionPostLiked, testNotificationStatusRead, testPostId, null, testPostContentPreview, now));
+            assertEmptyValue(NotificationErrorCode.EMPTY_ACTOR, () ->
                     Notification.create(testNotificationId, testRecipientId, null, testNotificationActionPostLiked, testNotificationStatusRead, testPostId, null, testPostContentPreview, now));
-            assertThrows(EmptyValueException.class, () ->
+            assertEmptyValue(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION, () ->
+                    Notification.create(testNotificationId, testRecipientId, testActor, null, testNotificationStatusRead, testPostId, null, testPostContentPreview, now));
+            assertEmptyValue(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS, () ->
+                    Notification.create(testNotificationId, testRecipientId, testActor, testNotificationActionPostLiked, null, testPostId, null, testPostContentPreview, now));
+            assertEmptyValue(NotificationErrorCode.EMPTY_POST_ID, () ->
+                    Notification.create(testNotificationId, testRecipientId, testActor, testNotificationActionPostLiked, testNotificationStatusRead, null, null, testPostContentPreview, now));
+            assertEmptyValue(NotificationErrorCode.EMPTY_CREATED_AT, () ->
                     Notification.create(testNotificationId, testRecipientId, testActor, testNotificationActionPostLiked, testNotificationStatusRead, testPostId, null, testPostContentPreview, null));
         }
 
@@ -59,7 +73,7 @@ class NotificationTest implements NotificationTestUtils {
             LocalDateTime now = LocalDateTime.now();
 
             // when & then
-            assertThrows(EmptyValueException.class, () ->
+            assertEmptyValue(NotificationErrorCode.EMPTY_COMMENT_PATH, () ->
                     Notification.create(testNotificationId, testRecipientId, testActor, testNotificationActionCommentLiked, testNotificationStatusRead, testPostId, null, testCommentContentPreview, now));
         }
     }
@@ -79,6 +93,24 @@ class NotificationTest implements NotificationTestUtils {
             assertNull(notification.getNotificationId());
             assertNotNull(notification.getCreatedAt());
             assertEquals(testNotificationStatusUnread, notification.getStatus());
+        }
+
+        @Test
+        @DisplayName("필수 파라미터가 null일 때 예외 반환")
+        void testCreateInitial_givenNullParameters_willThrowException() {
+            // when & then
+            assertEmptyValue(NotificationErrorCode.EMPTY_RECIPIENT_ID, () ->
+                    Notification.createInitial(null, testActor, testNotificationActionPostLiked, testNotificationStatusUnread, testPostId, null, testPostContentPreview));
+            assertEmptyValue(NotificationErrorCode.EMPTY_ACTOR, () ->
+                    Notification.createInitial(testRecipientId, null, testNotificationActionPostLiked, testNotificationStatusUnread, testPostId, null, testPostContentPreview));
+            assertEmptyValue(NotificationErrorCode.EMPTY_NOTIFICATION_ACTION, () ->
+                    Notification.createInitial(testRecipientId, testActor, null, testNotificationStatusUnread, testPostId, null, testPostContentPreview));
+            assertEmptyValue(NotificationErrorCode.EMPTY_NOTIFICATION_STATUS, () ->
+                    Notification.createInitial(testRecipientId, testActor, testNotificationActionPostLiked, null, testPostId, null, testPostContentPreview));
+            assertEmptyValue(NotificationErrorCode.EMPTY_POST_ID, () ->
+                    Notification.createInitial(testRecipientId, testActor, testNotificationActionPostLiked, testNotificationStatusUnread, null, null, testPostContentPreview));
+            assertEmptyValue(NotificationErrorCode.EMPTY_COMMENT_PATH, () ->
+                    Notification.createInitial(testRecipientId, testActor, testNotificationActionCommentLiked, testNotificationStatusUnread, testPostId, null, testCommentContentPreview));
         }
     }
 

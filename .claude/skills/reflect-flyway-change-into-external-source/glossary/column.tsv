@@ -135,3 +135,4 @@ matched_words		일치한 단어 목록
 detected_at		탐지 시점
 analyzed_at		분석 시점
 is_deleted_by_author		저자에 의한 삭제 여부
+is_withdrawn		탈퇴 여부

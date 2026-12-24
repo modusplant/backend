@@ -56,8 +56,9 @@ target path if actually needed for the test at hand.
 - After processing every bucket, or right after a Termination ends bucket processing, run all tests and confirm that
   they pass.
 - Run the full test suite in the foreground — no `run_in_background`, with `timeout: 600000`, since the default
-  2-minute timeout moves the run to the background — and never end the turn with `Monitor` or a waiting message,
-  because ending the turn ends this subagent's run and stops its background commands.
+  2-minute timeout moves the run to the background — and do not end the turn before the run finishes, not even with
+  `Monitor` or a message saying that you are waiting for the result, because ending the turn ends this subagent's run
+  and stops its background commands.
 - Keep the Gradle output out of the context, because the application logs in it are long even on a pass. Run the suite
   as below, which prints only the exit code and the result lines:
   ```bash

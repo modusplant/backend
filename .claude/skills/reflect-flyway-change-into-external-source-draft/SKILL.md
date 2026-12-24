@@ -103,16 +103,23 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 1. Record the run start time with `date -Iseconds`, delete every run file left in `.claude/temp/`, then resolve Target
    Sources.
 2. Run Change Derivation for each Target Source.
-3. Locate each table's page through `confluence-structure.md`'s Table Index. For a table absent from the index, use its
-   Prefix Map; if no prefix matches, use the page the User Decisions give for it. If any table is still left without a
-   page, terminate with `DECISION NEEDED`, listing each such table with the pages proposed per the Prefix Map's page
+3. Locate each table's page through `confluence-structure.md`'s Table Index, which holds a renamed table under its old
+   name, or under its new name when an earlier run already reflected the rename. For a table absent from the index, use
+   its Prefix Map; if no prefix matches, use the page the User Decisions give for it. If any table is still left without
+   a page, terminate with `DECISION NEEDED`, listing each such table with the pages proposed per the Prefix Map's page
    kinds.
-4. List each target page's tables: every table on the page with a derived change, and for each new table the table its
-   section goes after per `confluence-structure.md`'s Placement Rules, or the page's last table in its Table Index row
-   when the section is appended at the end. Fetch them into the section files by calling `atlassian-mcp-connector` once
-   with the prompt in @.claude/skills/reflect-flyway-change-into-external-source-draft/prompt-template.md, then handle
-   its result:
-   - `SUCCEEDED`: continue.
+4. Fetch each target page's tables into its section file by calling `atlassian-mcp-connector` once with the prompt in
+   @.claude/skills/reflect-flyway-change-into-external-source-draft/prompt-template.md. Fill in each page's lists as
+   follows:
+   - tables: every table on the page with a derived change, and for each new table, the table its section goes after per
+     `confluence-structure.md`'s Placement Rules, or the page's last table in its Table Index row when the section is
+     appended at the end. Give a renamed table by its old name.
+   - dropped tables: those of the page's tables whose whole section a derived change removes.
+   - renamed tables: those of the page's tables that a derived change renames, each as its old and new names.
+
+   Wait for the result in the same turn, then handle it:
+   - `SUCCEEDED`: treat as already reflected the removal of every table that the summary names as already removed from
+     the page, and the rename of every table that it names as already renamed on the page, then continue.
    - `FAILED`: terminate with `DRAFT FAILED`, stating the returned cause.
 
    Then read the section files, skip every derived change already reflected in a page's current content, and run the
@@ -128,9 +135,10 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
    For a column that carries more than one constraint, render its `제약 조건` as the User Decisions give it; with no such
    decision, terminate with `DECISION NEEDED`, listing each such column with its constraints.
 
-   Then run `scripts/lookup_glossary_label.py` for every table and column in the edit, looking up a renamed table and
-   its columns under the table's old name, because its labels move to the new name only when the edit is applied; then
-   `scripts/draft_glossary_label.py` for each `MISSING` one, and complete each draft candidate's unresolved fragments.
+   Then run `scripts/lookup_glossary_label.py` for every table and column in the edit, looking up a table that the
+   edit renames and its columns under the table's old name, because its labels move to the new name only when the edit
+   is applied; then `scripts/draft_glossary_label.py` for each `MISSING` one, and complete each draft candidate's
+   unresolved fragments.
 
    Then write the edit to the page's edits file as a JSON array of `updateConfluenceContent` `edits` operations, each
    `{"name": "<operation>", "arguments": {"localId": "<target>", "value": "<HTML>"}}` with a `value` of one root node
