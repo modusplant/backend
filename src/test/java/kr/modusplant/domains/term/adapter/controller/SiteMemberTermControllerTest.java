@@ -17,8 +17,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static kr.modusplant.domains.term.common.util.domain.vo.SiteMemberTermIdTestUtils.testSiteMemberTermId;
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testSiteMemberTermReadModel;
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testWithdrawnSiteMemberTermReadModel;
 import static kr.modusplant.domains.term.common.util.usecase.request.SiteMemberTermCreateRequestTestUtils.testSiteMemberTermCreateRequest;
 import static kr.modusplant.domains.term.common.util.usecase.request.SiteMemberTermUpdateRequestTestUtils.testSiteMemberTermUpdateRequest;
+import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermListItemResponseTestUtils.testSiteMemberTermListItemResponse;
+import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermListItemResponseTestUtils.testWithdrawnSiteMemberTermListItemResponse;
 import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermResponseTestUtils.testSiteMemberTermResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,7 +33,8 @@ import static org.mockito.BDDMockito.willDoNothing;
 class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
     private final SiteMemberTermMapper siteMemberTermMapper = new SiteMemberTermMapperImpl();
     private final SiteMemberTermRepository siteMemberTermRepository = Mockito.mock(SiteMemberTermRepository.class);
-    private final SiteMemberTermController siteMemberTermController = new SiteMemberTermController(siteMemberTermMapper, siteMemberTermRepository);
+    private final SiteMemberTermController siteMemberTermController = new SiteMemberTermController(
+            siteMemberTermMapper, siteMemberTermRepository);
 
     @Nested
     @DisplayName("register로 사이트 회원 약관 등록")
@@ -134,9 +139,11 @@ class SiteMemberTermControllerTest implements SiteMemberTermTestUtils {
     @DisplayName("사이트 회원 약관이 존재할 때 응답 목록 반환")
     void testGetSiteMemberTermList_givenTermsExist_willReturnResponseList() {
         // given
-        given(siteMemberTermRepository.findAll()).willReturn(List.of(testSiteMemberTerm));
+        given(siteMemberTermRepository.findAll())
+                .willReturn(List.of(testSiteMemberTermReadModel, testWithdrawnSiteMemberTermReadModel));
 
         // when & then
-        assertThat(siteMemberTermController.getSiteMemberTermList()).containsExactly(testSiteMemberTermResponse);
+        assertThat(siteMemberTermController.getSiteMemberTermList())
+                .containsExactly(testSiteMemberTermListItemResponse, testWithdrawnSiteMemberTermListItemResponse);
     }
 }

@@ -2,6 +2,7 @@ package kr.modusplant.domains.term.framework.inbound.web.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kr.modusplant.domains.term.adapter.controller.SiteMemberTermController;
+import kr.modusplant.domains.term.usecase.response.SiteMemberTermListItemResponse;
 import kr.modusplant.domains.term.usecase.response.SiteMemberTermResponse;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.library.jackson.DataResponse;
@@ -19,6 +20,7 @@ import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
 import static kr.modusplant.domains.term.common.util.usecase.request.SiteMemberTermCreateRequestTestUtils.testSiteMemberTermCreateRequest;
 import static kr.modusplant.domains.term.common.util.usecase.request.SiteMemberTermUpdateRequestTestUtils.testSiteMemberTermUpdateRequest;
+import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermListItemResponseTestUtils.testSiteMemberTermListItemResponse;
 import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermResponseTestUtils.testSiteMemberTermResponse;
 import static kr.modusplant.infrastructure.security.exception.enums.SecurityErrorCode.AUTHORIZATION_FAILED;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -135,14 +137,14 @@ class SiteMemberTermRestControllerTest {
     @DisplayName("getSiteMemberTermList로 사이트 회원 약관 목록 조회 응답 반환")
     void testGetSiteMemberTermList_willReturnResponse() {
         // given
-        given(siteMemberTermController.getSiteMemberTermList()).willReturn(List.of(testSiteMemberTermResponse));
+        given(siteMemberTermController.getSiteMemberTermList()).willReturn(List.of(testSiteMemberTermListItemResponse));
 
         // when
-        ResponseEntity<DataResponse<List<SiteMemberTermResponse>>> responseEntity =
+        ResponseEntity<DataResponse<List<SiteMemberTermListItemResponse>>> responseEntity =
                 siteMemberTermRestController.getSiteMemberTermList();
 
         // then
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(String.valueOf(responseEntity.getBody())).isEqualTo(DataResponse.ok(List.of(testSiteMemberTermResponse)).toString());
+        assertThat(String.valueOf(responseEntity.getBody())).isEqualTo(DataResponse.ok(List.of(testSiteMemberTermListItemResponse)).toString());
     }
 }

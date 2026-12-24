@@ -1,12 +1,14 @@
-package kr.modusplant.domains.term.framework.outbound.jpa.repository;
+package kr.modusplant.domains.term.framework.outbound;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.term.common.util.domain.aggregate.SiteMemberTermTestUtils;
 import kr.modusplant.domains.term.common.util.framework.outbound.jpa.entity.MemberTermEntityTestUtils;
 import kr.modusplant.domains.term.domain.aggregate.SiteMemberTerm;
+import kr.modusplant.domains.term.framework.outbound.jooq.repository.SiteMemberTermJooqRepository;
 import kr.modusplant.domains.term.framework.outbound.jpa.entity.MemberTermEntity;
 import kr.modusplant.domains.term.framework.outbound.jpa.mapper.MemberTermJpaMapperImpl;
+import kr.modusplant.domains.term.framework.outbound.jpa.repository.MemberTermJpaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -17,17 +19,20 @@ import java.util.Optional;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
 import static kr.modusplant.domains.term.common.constant.MemberTermConstant.*;
 import static kr.modusplant.domains.term.common.util.domain.vo.SiteMemberTermIdTestUtils.testSiteMemberTermId;
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testSiteMemberTermReadModel;
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testWithdrawnSiteMemberTermReadModel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willDoNothing;
 
-class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, MemberEntityTestUtils, MemberTermEntityTestUtils {
+class SiteMemberTermRepositoryAdapterTest implements SiteMemberTermTestUtils, MemberEntityTestUtils, MemberTermEntityTestUtils {
     private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
     private final MemberTermJpaMapperImpl siteMemberTermJpaMapper = new MemberTermJpaMapperImpl(memberJpaRepository);
     private final MemberTermJpaRepository memberTermJpaRepository = Mockito.mock(MemberTermJpaRepository.class);
-    private final SiteMemberTermRepositoryJpaAdapter siteMemberTermRepositoryJpaAdapter =
-            new SiteMemberTermRepositoryJpaAdapter(siteMemberTermJpaMapper, memberTermJpaRepository);
+    private final SiteMemberTermJooqRepository siteMemberTermJooqRepository = Mockito.mock(SiteMemberTermJooqRepository.class);
+    private final SiteMemberTermRepositoryAdapter siteMemberTermRepositoryAdapter = new SiteMemberTermRepositoryAdapter(
+            siteMemberTermJpaMapper, memberTermJpaRepository, siteMemberTermJooqRepository);
 
     @Test
     @DisplayName("save로 새로운 사이트 회원 약관 저장")
@@ -44,7 +49,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.save(any())).willReturn(savedEntity);
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.save(testSiteMemberTerm)).isEqualTo(testSiteMemberTerm);
+        assertThat(siteMemberTermRepositoryAdapter.save(testSiteMemberTerm)).isEqualTo(testSiteMemberTerm);
     }
 
     @Test
@@ -61,7 +66,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.getReferenceById(MEMBER_BASIC_USER_UUID)).willReturn(existingEntity);
 
         // when
-        SiteMemberTerm result = siteMemberTermRepositoryJpaAdapter.save(testSiteMemberTerm);
+        SiteMemberTerm result = siteMemberTermRepositoryAdapter.save(testSiteMemberTerm);
 
         // then
         assertThat(result).isEqualTo(testSiteMemberTerm);
@@ -79,7 +84,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.findById(MEMBER_BASIC_USER_UUID)).willReturn(Optional.of(entity));
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.of(testSiteMemberTerm));
+        assertThat(siteMemberTermRepositoryAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.of(testSiteMemberTerm));
     }
 
     @Test
@@ -89,22 +94,19 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.findById(MEMBER_BASIC_USER_UUID)).willReturn(Optional.empty());
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.empty());
+        assertThat(siteMemberTermRepositoryAdapter.findById(testSiteMemberTermId)).isEqualTo(Optional.empty());
     }
 
     @Test
-    @DisplayName("findAll로 사이트 회원 약관 목록 반환")
-    void testFindAll_willReturnSiteMemberTermList() {
+    @DisplayName("탈퇴한 회원과 탈퇴하지 않은 회원의 약관 동의로 List 반환")
+    void testFindAll_givenWithdrawnAndNotWithdrawnMembers_willReturnList() {
         // given
-        MemberTermEntity entity = Mockito.mock(MemberTermEntity.class);
-        given(entity.getUuid()).willReturn(MEMBER_BASIC_USER_UUID);
-        given(entity.getAgreedTermsOfUseVersion()).willReturn(MEMBER_TERM_USER_AGREED_TERMS_OF_USE_VERSION);
-        given(entity.getAgreedPrivacyPolicyVersion()).willReturn(MEMBER_TERM_USER_AGREED_PRIVACY_POLICY_VERSION);
-        given(entity.getAgreedCommunityPolicyVersion()).willReturn(MEMBER_TERM_USER_AGREED_COMMUNITY_POLICY_VERSION);
-        given(memberTermJpaRepository.findAll()).willReturn(List.of(entity));
+        given(siteMemberTermJooqRepository.findAll())
+                .willReturn(List.of(testSiteMemberTermReadModel, testWithdrawnSiteMemberTermReadModel));
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.findAll()).containsExactly(testSiteMemberTerm);
+        assertThat(siteMemberTermRepositoryAdapter.findAll())
+                .containsExactly(testSiteMemberTermReadModel, testWithdrawnSiteMemberTermReadModel);
     }
 
     @Test
@@ -114,7 +116,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.existsById(MEMBER_BASIC_USER_UUID)).willReturn(true);
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.isIdExist(testSiteMemberTermId)).isEqualTo(true);
+        assertThat(siteMemberTermRepositoryAdapter.isIdExist(testSiteMemberTermId)).isEqualTo(true);
     }
 
     @Test
@@ -124,7 +126,7 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         given(memberTermJpaRepository.existsById(MEMBER_BASIC_USER_UUID)).willReturn(false);
 
         // when & then
-        assertThat(siteMemberTermRepositoryJpaAdapter.isIdExist(testSiteMemberTermId)).isEqualTo(false);
+        assertThat(siteMemberTermRepositoryAdapter.isIdExist(testSiteMemberTermId)).isEqualTo(false);
     }
 
     @Test
@@ -134,6 +136,6 @@ class MemberTermRepositoryJpaAdapterTest implements SiteMemberTermTestUtils, Mem
         willDoNothing().given(memberTermJpaRepository).deleteById(MEMBER_BASIC_USER_UUID);
 
         // when & then (예외 없이 실행됨을 확인)
-        siteMemberTermRepositoryJpaAdapter.deleteById(testSiteMemberTermId);
+        siteMemberTermRepositoryAdapter.deleteById(testSiteMemberTermId);
     }
 }

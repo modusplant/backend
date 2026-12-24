@@ -13,7 +13,8 @@ paths:
 - `.claude/documents/term/communication-content-comment-term.md`
 - `.claude/documents/policy/abuse-report-policy.md`
 - `.claude/documents/policy/account-access-control-policy.md`
-- `.claude/documents/policy/account-email-and-nickname-uniqueness-policy.md`
+- `.claude/documents/policy/account-information-uniqueness-policy.md`
+- `.claude/documents/policy/member-information-lookup-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/policy/soft-and-hard-data-deletion-policy.md`
 - `.claude/documents/tech-stack/bulkhead-pattern-implementation.md`

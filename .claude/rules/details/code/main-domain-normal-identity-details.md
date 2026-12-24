@@ -10,7 +10,7 @@ paths:
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/data-member-term.md`
 - `.claude/documents/policy/account-credential-modification-policy.md`
-- `.claude/documents/policy/account-email-and-nickname-uniqueness-policy.md`
+- `.claude/documents/policy/account-information-uniqueness-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 
 ---

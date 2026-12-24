@@ -85,10 +85,3 @@ detecting a duplicate request).
 - **Comments written by a member**: The list and the total of the comments written by a member exclude soft-deleted
   comments.
 - **Post search by comment**: A search for posts by comment content ignores soft-deleted comments.
-- **Identifier and nickname of a withdrawn member**: A response field that holds the identifier or nickname of a
-  withdrawn member is null, and the response marks the member as withdrawn. The list of agreements to terms for admins
-  is an exception.
-- **Agreements to terms of a withdrawn member**: The list of agreements to terms for admins returns the identifier of a
-  withdrawn member as stored, because only the identifier tells whose agreement each one is.
-- **Content of a withdrawn member**: A post or comment of a withdrawn member is returned with its content, without the
-  profile image of its author.
