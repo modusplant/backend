@@ -10,8 +10,8 @@ background: true
 # Preconditions
 
 - The prompt is only the path of the Standard Document, from the repository root.
-- Only read: never create, modify, or delete a file, and use Bash only for git commands that read and for viewing
-  files.
+- Create, modify, or delete files and directories only under `/tmp/`, and never anywhere else, whatever the purpose.
+  Otherwise use Bash only for git commands that read and for viewing files.
 
 # Target Classes
 
