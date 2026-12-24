@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import kr.modusplant.domains.account.social.common.util.usecase.record.TempTokenInfoTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.response.SocialLoginResultTestUtils;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
+import kr.modusplant.domains.account.social.usecase.record.NeedLinkResult;
 import kr.modusplant.domains.account.social.usecase.record.SocialPendingResult;
 import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
@@ -45,8 +46,31 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
                         claims.get("email").equals(pendingResult.email()) &&
                                 claims.get("providerId").equals(pendingResult.providerId()) &&
                                 claims.get("socialProvider").equals(pendingResult.socialProvider().name()) &&
-                                claims.get("socialAccessToken").equals(pendingResult.socialAccessToken())
+                                claims.get("socialAccessToken").equals(pendingResult.socialAccessToken()) &&
+                                !claims.containsKey("memberUuid")
                 ),
+                eq(durationMs)
+        );
+    }
+
+    @Test
+    @DisplayName("연동 대기 결과로 회원 식별자를 담은 임시 토큰 생성")
+    void testGenerateTempToken_givenNeedLinkResult_willReturnTempTokenWithMemberUuid() {
+        // given
+        String tempToken = "temp-token";
+        NeedLinkResult needLinkResult = testKakaoNeedLinkResult;
+        long durationMs = 1000L;
+        given(tokenProvider.generateToken(eq(SOCIAL_TEMP),anyString(),any(),anyLong())).willReturn(tempToken);
+
+        // when
+        String result = socialIdentityTokenHelper.generateTempToken(needLinkResult,durationMs);
+
+        // then
+        assertThat(result).isEqualTo(tempToken);
+        then(tokenProvider).should().generateToken(
+                eq(SOCIAL_TEMP),
+                eq(needLinkResult.providerId()),
+                argThat(claims -> needLinkResult.memberUuid().toString().equals(claims.get("memberUuid"))),
                 eq(durationMs)
         );
     }
@@ -67,9 +91,30 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         TempTokenInfo result = socialIdentityTokenHelper.getTempTokenInfoFromClaims(tempToken);
 
         // then
+        assertThat(result.memberUuid()).isNull();
         assertEquals(result.email(), tempTokenInfo.email());
         assertEquals(result.providerId(), tempTokenInfo.providerId());
         assertEquals(result.socialProvider(), tempTokenInfo.socialProvider());
+    }
+
+    @Test
+    @DisplayName("연동 대기 중인 임시 토큰에서 회원 식별자 추출하기")
+    void testGetTempTokenInfoFromClaims_givenTempTokenWithMemberUuid_willReturnTempTokenInfo() {
+        // given
+        TempTokenInfo tempTokenInfo = testKakaoTempTokenInfoWithBasicEmail;
+        String tempToken = "temp-token";
+        Claims claims = mock(Claims.class);
+        given(tokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP)).willReturn(claims);
+        given(claims.get("memberUuid",String.class)).willReturn(tempTokenInfo.memberUuid().toString());
+        given(claims.get("email",String.class)).willReturn(tempTokenInfo.email());
+        given(claims.get("providerId",String.class)).willReturn(tempTokenInfo.providerId());
+        given(claims.get("socialProvider", String.class)).willReturn(tempTokenInfo.socialProvider().name());
+
+        // when
+        TempTokenInfo result = socialIdentityTokenHelper.getTempTokenInfoFromClaims(tempToken);
+
+        // then
+        assertEquals(tempTokenInfo, result);
     }
 
     @Test

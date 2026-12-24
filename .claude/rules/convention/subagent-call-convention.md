@@ -6,7 +6,9 @@ paths:
 
 # Subagent Call Conventions
 
-Applies to every skill that sends a prompt to a subagent under `.claude/agents/`.
+Applies to every skill that sends a prompt to a subagent under `.claude/agents/`, except a call whose prompt is only the
+input value (e.g. a path) of a subagent whose own definition holds its whole workflow. The skill makes that call
+directly with the value, without a template or a prompt file.
 
 ---
 

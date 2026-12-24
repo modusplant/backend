@@ -161,16 +161,16 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
 
     @Test
     @DisplayName("일반 계정에 카카오 소셜 연동 시 SocialMemberProfile을 반환")
-    void testUpdateSocialLinkedMember_givenSocialCredentialsAndEmail_willReturnSocialMemberProfile() {
+    void testUpdateSocialLinkedMember_givenAccountIdAndSocialCredentials_willReturnSocialMemberProfile() {
         // given
-        given(memberAuthJpaRepository.findByEmail(testNormalUserEmail.getValue())).willReturn(Optional.of(basicMemberAuthEntity));
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.of(basicMemberAuthEntity));
         given(memberAuthJpaRepository.save(basicMemberAuthEntity)).willReturn(basicMemberAuthEntity);
         given(memberJpaRepository.findByUuid(basicMemberAuthEntity.getUuid())).willReturn(Optional.of(basicMemberEntity));
         given(memberJpaRepository.save(basicMemberEntity)).willReturn(basicMemberEntity);
         given(socialIdentityJpaMapper.toSocialMemberProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicKakaoSocialMemberProfile);
 
         // when
-        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.updateSocialLinkedMember(testBasicKakaoSocialCredentials, testNormalUserEmail);
+        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.updateSocialLinkedMember(testNormalMemberId, testBasicKakaoSocialCredentials);
 
         // then
         assertThat(result).isEqualTo(testBasicKakaoSocialMemberProfile);

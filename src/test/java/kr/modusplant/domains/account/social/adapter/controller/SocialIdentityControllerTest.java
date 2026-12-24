@@ -10,6 +10,7 @@ import kr.modusplant.domains.account.social.common.util.usecase.request.SocialSi
 import kr.modusplant.domains.account.social.common.util.usecase.response.SocialLoginResultTestUtils;
 import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWithOtherProviderException;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
+import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
 import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
@@ -19,6 +20,7 @@ import kr.modusplant.domains.account.social.usecase.port.mapper.SocialIdentityMa
 import kr.modusplant.domains.account.social.usecase.port.repository.SocialIdentityRepository;
 import kr.modusplant.domains.account.social.usecase.record.*;
 import kr.modusplant.domains.account.social.usecase.request.SocialSignUpRequest;
+import kr.modusplant.infrastructure.jwt.exception.InvalidTokenException;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
 import kr.modusplant.infrastructure.security.exception.BusinessAuthenticationException;
@@ -321,10 +323,10 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         AuthProvider linkedAuthProvider = AuthProvider.BASIC_KAKAO;
         TempTokenInfo tokenInfo = testKakaoTempTokenInfoWithBasicEmail;
         SocialMemberProfile memberProfile = testBasicKakaoSocialMemberProfile;
-        given(socialIdentityRepository.getSocialMemberProfileByEmail(memberProfile.getEmail())).willReturn(Optional.of(testBasicSocialMemberProfile));
+        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
         given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(DefaultUserDetails.builder().isActive(true).build());
         given(socialIdentityMapper.toLinkedAuthProvider(tokenInfo.socialProvider())).willReturn(linkedAuthProvider);
-        given(socialIdentityRepository.updateSocialLinkedMember(memberProfile.getSocialCredentials(),memberProfile.getEmail())).willReturn(memberProfile);
+        given(socialIdentityRepository.updateSocialLinkedMember(testNormalMemberId,memberProfile.getSocialCredentials())).willReturn(memberProfile);
         given(socialIdentityMapper.toLoginResult(memberProfile)).willReturn(testBasicSocialLoginResult);
 
         // when
@@ -336,13 +338,58 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         assertEquals(result.nickname(),memberProfile.getNickname().getValue());
     }
 
+    @Test
+    @DisplayName("회원 식별자가 없는 TempToken 정보로 연동 시 예외 반환")
+    void testLinkBasicSocialMember_givenTempTokenInfoWithoutMemberUuid_willThrowException() {
+        // when & then
+        assertThrows(InvalidTokenException.class,
+                () -> socialIdentityController.linkBasicSocialMember(testKakaoTempTokenInfo));
+        verifyNoInteractions(socialIdentityRepository);
+    }
+
+    @Test
+    @DisplayName("연동 대기 중에 이메일이 바뀐 회원의 TempToken 정보로 연동 시 예외 반환")
+    void testLinkBasicSocialMember_givenMemberWithChangedEmail_willThrowException() {
+        // given
+        SocialMemberProfile memberProfile = SocialMemberProfile.create(
+                testNormalMemberId, testBasicSocialCredentials, testKakaoUserEmail, testNormalUserNickname, Role.USER);
+        given(defaultUserDetailsService.loadUserByUuid(testNormalMemberId.getValue())).willReturn(DefaultUserDetails.builder().isActive(true).build());
+        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(memberProfile);
+
+        // when
+        SocialAccountConflictException exception = assertThrows(SocialAccountConflictException.class,
+                () -> socialIdentityController.linkBasicSocialMember(testKakaoTempTokenInfoWithBasicEmail));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(SocialIdentityErrorCode.EMAIL_MISMATCH);
+        verify(socialIdentityRepository, never()).updateSocialLinkedMember(any(), any());
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 TempToken 정보로 연동 시 같은 이메일로 재가입한 계정이 있어도 예외 반환")
+    void testLinkBasicSocialMember_givenWithdrawnMember_willThrowException() {
+        // given
+        SocialMemberProfile rejoinedMemberProfile = SocialMemberProfile.create(
+                AccountId.fromUuid(UUID.randomUUID()), testBasicSocialCredentials, testNormalUserEmail, testNormalUserNickname, Role.USER);
+        given(socialIdentityRepository.getSocialMemberProfileByEmail(testNormalUserEmail)).willReturn(Optional.of(rejoinedMemberProfile));
+        given(defaultUserDetailsService.loadUserByUuid(testNormalMemberId.getValue()))
+                .willReturn(DefaultUserDetails.builder().isActive(true).isWithdrawn(true).build());
+
+        // when
+        BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,
+                () -> socialIdentityController.linkBasicSocialMember(testKakaoTempTokenInfoWithBasicEmail));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(SecurityErrorCode.WITHDRAWN);
+        verify(socialIdentityRepository, never()).updateSocialLinkedMember(any(), any());
+    }
+
     @ParameterizedTest
     @MethodSource("provideBannedAndInactiveUserDetails")
     @DisplayName("정지되거나 비활성인 회원의 TempToken 정보로 연동 시 예외 반환")
     void testLinkBasicSocialMember_givenBannedOrInactiveMember_willThrowException(DefaultUserDetails userDetails, SecurityErrorCode errorCode) {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByEmail(testBasicSocialMemberProfile.getEmail())).willReturn(Optional.of(testBasicSocialMemberProfile));
-        given(defaultUserDetailsService.loadUserByUuid(testBasicSocialMemberProfile.getAccountId().getValue())).willReturn(userDetails);
+        given(defaultUserDetailsService.loadUserByUuid(testNormalMemberId.getValue())).willReturn(userDetails);
 
         // when
         BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,

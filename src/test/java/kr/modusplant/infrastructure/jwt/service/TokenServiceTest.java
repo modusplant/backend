@@ -34,6 +34,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import java.util.stream.Stream;
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.ACCESS;
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.REFRESH;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.*;
@@ -74,7 +76,7 @@ class TokenServiceTest implements MemberEntityTestUtils, MemberAuthEntityTestUti
 
     @BeforeEach
     void setUp() {
-        memberEntity = createMemberBasicUserEntityWithUuid();
+        memberEntity = MemberEntity.builder().member(createMemberBasicUserEntityWithUuid()).isWithdrawn(false).build();
         refreshTokenEntity = createRefreshTokenBasicEntityBuilder()
                 .uuid(UUID.randomUUID())
                 .member(memberEntity)
@@ -171,6 +173,7 @@ class TokenServiceTest implements MemberEntityTestUtils, MemberAuthEntityTestUti
         void testRemoveToken_givenNotExistRefreshToken_willThrowException() {
             // given
             given(jwtTokenProvider.getUnexpiredClaims(refreshToken, REFRESH)).willReturn(Optional.of(refreshTokenClaims));
+            given(memberJpaRepository.findByUuid(memberUuid)).willReturn(Optional.of(memberEntity));
             given(refreshTokenJpaRepository.existsByRefreshToken(refreshToken)).willReturn(false);
 
             // when
@@ -179,7 +182,21 @@ class TokenServiceTest implements MemberEntityTestUtils, MemberAuthEntityTestUti
 
             // then
             assertThat(exception.getErrorCode()).isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
-            verify(memberJpaRepository, never()).findByUuid(any());
+            verify(refreshTokenJpaRepository, never()).deleteByUuid(any());
+        }
+
+        @Test
+        @DisplayName("탈퇴한 회원의 refresh token으로 예외 없이 종료")
+        void testRemoveToken_givenWithdrawnMember_willCompleteWithoutException() {
+            // given
+            memberEntity.withdraw(LocalDateTime.now());
+            given(jwtTokenProvider.getUnexpiredClaims(refreshToken, REFRESH)).willReturn(Optional.of(refreshTokenClaims));
+            given(memberJpaRepository.findByUuid(memberUuid)).willReturn(Optional.of(memberEntity));
+            given(refreshTokenJpaRepository.existsByRefreshToken(refreshToken)).willReturn(false);
+
+            // when & then
+            assertDoesNotThrow(() -> tokenService.removeToken(refreshToken));
+            verify(refreshTokenJpaRepository, never()).deleteByUuid(any());
         }
     }
 
@@ -229,6 +246,26 @@ class TokenServiceTest implements MemberEntityTestUtils, MemberAuthEntityTestUti
             // then
             assertThat(exception.getErrorCode()).isEqualTo(AuthTokenErrorCode.CREDENTIAL_NOT_AUTHORIZED);
             verify(jwtTokenProvider).getUnexpiredClaims(invalidRefreshToken, REFRESH);
+        }
+
+        @Test
+        @DisplayName("refresh token과 인증 정보가 삭제된 탈퇴 회원의 refresh token으로 예외 반환")
+        void testVerifyAndReissueToken_givenWithdrawnMember_willThrowException() {
+            // given
+            given(jwtTokenProvider.getUnexpiredClaims(refreshToken, REFRESH)).willReturn(Optional.of(refreshTokenClaims));
+            given(refreshTokenJpaRepository.existsByRefreshToken(refreshToken)).willReturn(false);
+            given(memberJpaRepository.findByUuid(memberUuid)).willReturn(Optional.of(memberEntity));
+            given(memberAuthJpaRepository.findByMember(memberEntity)).willReturn(Optional.empty());
+            given(defaultUserDetailsService.loadUserByUuid(memberUuid))
+                    .willReturn(DefaultUserDetails.builder().isActive(true).isWithdrawn(true).build());
+
+            // when
+            BusinessAuthenticationException exception = assertThrows(BusinessAuthenticationException.class,
+                    () -> tokenService.verifyAndReissueToken(refreshToken));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(SecurityErrorCode.WITHDRAWN);
+            verify(refreshTokenJpaRepository, never()).save(any());
         }
 
         private static Stream<Arguments> provideBannedAndInactiveUserDetails() {
