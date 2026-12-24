@@ -56,4 +56,11 @@ Workflow:
 1. Write the prompt file.
 2. Call the Agent tool with the subagent's `subagent_type` and only this prompt:
    `Read <absolute path of the prompt file> and carry out its prompt exactly as written.`
-3. Wait for the subagent's completion notification, then handle `SUCCEEDED` or `FAILED` as the skill defines.
+3. Wait for the subagent's result, then handle `SUCCEEDED` or `FAILED` as the skill defines.
+
+A skill with `context: fork` ends its own run when it ends its turn, and its last message becomes its result. Therefore:
+
+- Such a skill calls the subagent in the foreground, and does not end its turn before the subagent's result arrives,
+  not even with a message saying that it is waiting for the result.
+- The definition of a subagent that such a skill calls has no `background: true`, because that field runs every call of
+  the subagent in the background.

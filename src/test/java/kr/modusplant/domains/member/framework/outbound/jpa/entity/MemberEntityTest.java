@@ -50,6 +50,25 @@ class MemberEntityTest implements MemberEntityTestUtils {
     }
 
     @Test
+    @DisplayName("탈퇴 여부가 있는 prePersist로 활동 수행")
+    void testPrePersist_givenIsWithdrawn_willProcessAction() {
+        // given
+        MemberEntity member = MemberEntity.builder()
+                .member(createMemberBasicUserEntity())
+                .nickname(null)
+                .isWithdrawn(true)
+                .withdrawnAt(LocalDateTime.of(2025, 6, 1, 12, 0, 0))
+                .build();
+
+        // when
+        entityManager.persistAndFlush(member);
+        entityManager.refresh(member);
+
+        // then
+        assertThat(member.getIsWithdrawn()).isTrue();
+    }
+
+    @Test
     @DisplayName("빌더의 member로 모든 필드 복사")
     void testBuilderMember_givenMemberEntity_willCopyAllFields() {
         // given

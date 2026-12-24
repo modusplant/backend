@@ -39,9 +39,12 @@ background: true
 # Resolve the Error
 - **Resolution loop:** plan a fix that keeps file access and changes to the minimum the resolution needs → apply it →
   verify it. On success, stop. On failure, run the resolvability check, then plan again based on the failure context.
-- **Code-based cause:** resolve in parallel through forked workers, with this session as the main session.
-  - Fork one nested background worker (`fork` subagent type) per candidate cause, keeping at most 3 workers running at
-    once.
+- **Code-based cause:** resolve in parallel through workers, with this session as the main session.
+  - Start one nested background worker (`general-purpose` subagent type) per candidate cause, keeping at most 3 workers
+    running at once.
+  - A worker does not see this session's context, so its prompt holds everything its cycle needs: the essential stack
+    trace frames, its candidate cause, the rejected hypotheses with their evidence, the worktree rules, and the response
+    structure below.
   - Each worker runs one cycle of the resolution loop in its own detached worktree, never touching other workers'
     worktrees or the main working tree.
     - Create the worktree from the current working state: at the project root, run
@@ -53,8 +56,8 @@ background: true
     - `verification`: the verification method and its result
     - `evidence`: for `failed`, the evidence that rejected the hypothesis; for `resolved`, the worktree path and the
       diff of the fix
-  - On a `failed` response, keep it in this session's context, run the resolvability check, plan again, and fork a
-    follow-up worker for the next candidate cause.
+  - On a `failed` response, keep it in this session's context, run the resolvability check, plan again, and start
+    a follow-up worker for the next candidate cause.
   - On the first `resolved` response:
     1. Stop every remaining worker with `TaskStop`.
     2. Apply the winning diff to the main working tree and verify it there.

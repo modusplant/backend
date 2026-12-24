@@ -32,8 +32,7 @@ public class MemberEntity {
     @Column(nullable = false, updatable = false)
     private UUID uuid;
 
-    // 탈퇴한 회원만 null
-    @Column(length = 40, unique = true)
+    @Column(length = 16, unique = true)
     private String nickname;
 
     @Column(nullable = false, length = 20)

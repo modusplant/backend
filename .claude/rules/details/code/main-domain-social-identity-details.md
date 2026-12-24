@@ -44,8 +44,9 @@ paths:
      ID token differs from the stored one or the member state denies access, and otherwise the last login time is
      updated and an access token and a refresh token are issued.
 3. A pending sign-up or linking is completed or aborted with the temp token, so the user takes no further step to obtain
-   another authorization code. The completion of a linking checks the member state again, because the state can change
-   after the temp token is issued.
+   another authorization code. The completion of a linking finds the account by the member ID in the temp token and
+   rejects a temp token without one. It then checks the member state again and rejects an account whose email differs
+   from that of the temp token, because both the state and the email can change after the temp token is issued.
 
 Linking and unlinking from the account settings are a separate entry point, which requires an access token instead of a
 temp token.

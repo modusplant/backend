@@ -2,6 +2,7 @@ package kr.modusplant.domains.post.adapter.mapper;
 
 import kr.modusplant.domains.post.common.util.usecase.model.PostReadModelTestUtils;
 import kr.modusplant.domains.post.usecase.port.mapper.PostMapper;
+import kr.modusplant.domains.post.usecase.record.PostDetailDataReadModel;
 import kr.modusplant.domains.post.usecase.record.PostDetailReadModel;
 import kr.modusplant.domains.post.usecase.response.DraftPostResponse;
 import kr.modusplant.domains.post.usecase.response.PostDetailDataResponse;
@@ -73,6 +74,25 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertNull(result.authorImageUrl());
         assertEquals(result.title(), readModel.title());
         assertEquals(TEST_POST_CONTENT, result.content());
+    }
+
+    @Test
+    @DisplayName("탈퇴한 저자의 게시글로 저자 정보가 null인 PostDetailDataResponse 반환하기")
+    void testToPostDetailDataResponse_givenWithdrawnAuthor_willReturnPostDetailDataResponse() {
+        // given
+        PostDetailDataReadModel source = TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL;
+        PostDetailDataReadModel readModel = new PostDetailDataReadModel(
+                source.ulid(), source.primaryCategoryId(), source.primaryCategory(), source.secondaryCategoryId(),
+                source.secondaryCategory(), source.authorUuid(), null, true, source.title(), source.content(), source.thumbnailPath(),
+                source.isPublished(), source.publishedAt(), source.editedAt());
+
+        // when
+        PostDetailDataResponse result = postMapper.toPostDetailDataResponse(readModel, TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_FILENAME);
+
+        // then
+        assertNull(result.authorUuid());
+        assertNull(result.nickname());
+        assertTrue(result.isWithdrawn());
     }
 
     @Test

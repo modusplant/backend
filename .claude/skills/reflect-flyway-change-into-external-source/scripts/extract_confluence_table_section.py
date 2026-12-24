@@ -3,11 +3,14 @@
 
 Usage:
   --source <response-file> --tables <table>[,<table>...] --output <section-file>
+  [--removed-tables <table>[,<table>...]]
 
 The source is a getConfluenceContent or updateConfluenceContent response as JSON, holding the page HTML at
 data.body.value. The output's first line is `snapshotToken<TAB><token>` (`-` when the response has none); each
 following line is one requested table's section, from its <h1> up to the next <h1>, in page order, with every
 data-local-id kept.
+
+A section of a --removed-tables table that is still on the page is an error, and then no output is written.
 
 Output lines on stdout are tab-separated and start with EXTRACTED or ERROR.
 """
@@ -57,12 +60,19 @@ def split_sections(body):
     return sections
 
 
-def extract(source, tables, output):
+def parse_tables(value):
+    return list(dict.fromkeys(table.strip() for table in value.split(",") if table.strip()))
+
+
+def extract(source, tables, removed_tables, output):
     token, body = load_response(source)
     sections = split_sections(body)
     missing = [table for table in tables if table not in sections]
     if missing:
         raise ExtractError(f"tables not on page: {','.join(missing)}")
+    remaining = [table for table in removed_tables if table in sections]
+    if remaining:
+        raise ExtractError(f"removed tables still on page: {','.join(remaining)}")
     ordered = sorted((sections[table] for table in tables), key=lambda item: item[0])
     lines = [f"snapshotToken\t{token}"] + [section for _, section in ordered]
     Path(output).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -73,11 +83,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True)
     parser.add_argument("--tables", required=True)
+    parser.add_argument("--removed-tables", default="")
     parser.add_argument("--output", required=True)
     arguments = parser.parse_args()
-    tables = list(dict.fromkeys(table.strip() for table in arguments.tables.split(",") if table.strip()))
     try:
-        extract(arguments.source, tables, arguments.output)
+        extract(
+            arguments.source,
+            parse_tables(arguments.tables),
+            parse_tables(arguments.removed_tables),
+            arguments.output,
+        )
     except ExtractError as exception:
         print(f"ERROR\t{exception}")
         sys.exit(EXIT_ERROR)

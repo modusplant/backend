@@ -139,7 +139,6 @@ public class SocialIdentityController {
         getMemberStateException(accountId).ifPresent(memberStateException -> {
             throw memberStateException;
         });
-        // 연동 대기 중에 회원의 이메일이 바뀌면 소셜 계정의 이메일과 달라짐
         SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
         if (!memberProfile.getEmail().getValue().equals(tempTokenInfo.email())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);

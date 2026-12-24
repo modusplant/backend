@@ -241,6 +241,37 @@ class NotificationControllerTest implements NotificationTestUtils, NotificationR
         }
 
         @Test
+        @DisplayName("댓글 좋아요를 누른 회원이 탈퇴했을 때 알림 미생성 활동 수행")
+        void testCreateCommentLikeNotification_givenWithdrawnActor_willProcessAction() {
+            // given
+            NotificationPreview preview = new NotificationPreview(TEST_NOTIFICATION_RECIPIENT_ID, "댓글 내용");
+
+            given(commentInfoRepository.getNotificationPreviewByPostIdAndCommentPath(any(), any())).willReturn(preview);
+            given(memberInfoRepository.isWithdrawn(testCommentLikeEvent.getMemberId())).willReturn(true);
+
+            // when
+            List<Notification> savedNotifications = notificationController.createCommentLikeNotification(testCommentLikeEvent);
+
+            // then
+            verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
+            assertThat(savedNotifications).isEmpty();
+        }
+
+        @Test
+        @DisplayName("댓글 저자가 탈퇴했을 때 알림 미생성 활동 수행")
+        void testCreateCommentNotification_givenWithdrawnActor_willProcessAction() {
+            // given
+            given(memberInfoRepository.isWithdrawn(testCommentRegisterEvent.getAuthorId())).willReturn(true);
+
+            // when
+            List<Notification> savedNotifications = notificationController.createCommentNotification(testCommentRegisterEvent);
+
+            // then
+            verify(notificationRepository, never()).saveWithLimit(any(), anyInt());
+            assertThat(savedNotifications).isEmpty();
+        }
+
+        @Test
         @DisplayName("일반 댓글 시 저장한 게시글 작성자 알림 반환")
         void testCreateCommentNotification_givenNormalComment_willProcessAction() {
             // given

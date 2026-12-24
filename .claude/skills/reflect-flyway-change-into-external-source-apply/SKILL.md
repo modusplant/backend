@@ -29,8 +29,13 @@ context: fork
 
 1. Read the handoff file.
 2. Apply every page's edit by calling `atlassian-mcp-connector` once with the prompt in
-   @.claude/skills/reflect-flyway-change-into-external-source-apply/prompt-template.md, listing each page's handoff
-   `Tables`, then handle its result:
+   @.claude/skills/reflect-flyway-change-into-external-source-apply/prompt-template.md. The prompt checks each page
+   after its edit, so fill in the page's lists from its handoff section as follows:
+   - tables: the page's `Tables`, leaving out its `Removed Tables` and giving each of its `Renamed Tables` by its new
+     name.
+   - removed tables: the page's `Removed Tables`.
+
+   Wait for the result in the same turn, then handle it:
    - `SUCCEEDED`: continue.
    - `FAILED`: run steps 3–4 for the pages reported as changed, then terminate with `APPLY FAILED`, stating the returned
      cause and the Confluence changes already made.
