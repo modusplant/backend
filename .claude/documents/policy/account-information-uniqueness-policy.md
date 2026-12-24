@@ -1,4 +1,4 @@
-# Account Email and Nickname Uniqueness Policy
+# Account Information Uniqueness Policy
 
 Policy that defines how the email of an account and the nickname of a member are kept from being used twice.
 

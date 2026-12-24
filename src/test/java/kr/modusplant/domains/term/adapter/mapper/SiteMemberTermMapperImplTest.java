@@ -5,6 +5,10 @@ import kr.modusplant.domains.term.usecase.port.mapper.SiteMemberTermMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testSiteMemberTermReadModel;
+import static kr.modusplant.domains.term.common.util.usecase.model.SiteMemberTermReadModelTestUtils.testWithdrawnSiteMemberTermReadModel;
+import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermListItemResponseTestUtils.testSiteMemberTermListItemResponse;
+import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermListItemResponseTestUtils.testWithdrawnSiteMemberTermListItemResponse;
 import static kr.modusplant.domains.term.common.util.usecase.response.SiteMemberTermResponseTestUtils.testSiteMemberTermResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,9 +22,16 @@ class SiteMemberTermMapperImplTest implements SiteMemberTermTestUtils {
     }
 
     @Test
-    @DisplayName("toSiteMemberTermListResponse로 응답 리스트 반환")
-    void testToSiteMemberTermListResponse_givenValidSiteMemberTermList_willReturnResponseList() {
-        assertThat(siteMemberTermMapper.toSiteMemberTermListResponse(java.util.List.of(testSiteMemberTerm)))
-                .containsExactly(testSiteMemberTermResponse);
+    @DisplayName("탈퇴하지 않은 회원의 읽기 모델로 식별자가 있는 응답 반환")
+    void testToSiteMemberTermListItemResponse_givenNotWithdrawnMember_willReturnResponse() {
+        assertThat(siteMemberTermMapper.toSiteMemberTermListItemResponse(testSiteMemberTermReadModel))
+                .isEqualTo(testSiteMemberTermListItemResponse);
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 읽기 모델로 식별자가 null인 응답 반환")
+    void testToSiteMemberTermListItemResponse_givenWithdrawnMember_willReturnResponse() {
+        assertThat(siteMemberTermMapper.toSiteMemberTermListItemResponse(testWithdrawnSiteMemberTermReadModel))
+                .isEqualTo(testWithdrawnSiteMemberTermListItemResponse);
     }
 }

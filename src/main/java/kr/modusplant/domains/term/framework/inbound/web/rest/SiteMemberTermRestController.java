@@ -8,6 +8,7 @@ import kr.modusplant.domains.term.adapter.controller.SiteMemberTermController;
 import kr.modusplant.domains.term.domain.vo.SiteMemberTermId;
 import kr.modusplant.domains.term.usecase.request.SiteMemberTermCreateRequest;
 import kr.modusplant.domains.term.usecase.request.SiteMemberTermUpdateRequest;
+import kr.modusplant.domains.term.usecase.response.SiteMemberTermListItemResponse;
 import kr.modusplant.domains.term.usecase.response.SiteMemberTermResponse;
 import kr.modusplant.infrastructure.security.util.SecurityAssertionUtils;
 import kr.modusplant.shared.library.jackson.DataResponse;
@@ -74,10 +75,10 @@ public class SiteMemberTermRestController {
                 DataResponse.ok(siteMemberTermController.getSiteMemberTerm(SiteMemberTermId.fromUuid(uuid))));
     }
 
-    @Operation(summary = "사이트 회원 약관 목록조회 API", description = "사이트 회원 약관 목록을 조회합니다.")
+    @Operation(summary = "사이트 회원 약관 목록 조회 API", description = "사이트 회원 약관 목록을 조회합니다.")
     @GetMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<DataResponse<List<SiteMemberTermResponse>>> getSiteMemberTermList() {
+    public ResponseEntity<DataResponse<List<SiteMemberTermListItemResponse>>> getSiteMemberTermList() {
         return ResponseEntity.status(HttpStatus.OK).body(
                 DataResponse.ok(siteMemberTermController.getSiteMemberTermList()));
     }

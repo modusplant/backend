@@ -11,6 +11,7 @@ paths:
 - `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
 - `.claude/documents/policy/comment-policy.md`
+- `.claude/documents/policy/member-information-lookup-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/policy/soft-and-hard-data-deletion-policy.md`
 

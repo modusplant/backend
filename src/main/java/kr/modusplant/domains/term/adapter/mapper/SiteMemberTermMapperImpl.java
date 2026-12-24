@@ -1,11 +1,11 @@
 package kr.modusplant.domains.term.adapter.mapper;
 
 import kr.modusplant.domains.term.domain.aggregate.SiteMemberTerm;
+import kr.modusplant.domains.term.usecase.model.SiteMemberTermReadModel;
 import kr.modusplant.domains.term.usecase.port.mapper.SiteMemberTermMapper;
+import kr.modusplant.domains.term.usecase.response.SiteMemberTermListItemResponse;
 import kr.modusplant.domains.term.usecase.response.SiteMemberTermResponse;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class SiteMemberTermMapperImpl implements SiteMemberTermMapper {
@@ -20,9 +20,13 @@ public class SiteMemberTermMapperImpl implements SiteMemberTermMapper {
     }
 
     @Override
-    public List<SiteMemberTermResponse> toSiteMemberTermListResponse(List<SiteMemberTerm> siteMemberTermList) {
-        return siteMemberTermList.stream()
-                .map(this::toSiteMemberTermResponse)
-                .toList();
+    public SiteMemberTermListItemResponse toSiteMemberTermListItemResponse(SiteMemberTermReadModel readModel) {
+        return new SiteMemberTermListItemResponse(
+                readModel.isWithdrawn() ? null : readModel.uuid(),
+                readModel.isWithdrawn(),
+                readModel.agreedTermsOfUseVersion(),
+                readModel.agreedPrivacyPolicyVersion(),
+                readModel.agreedCommunityPolicyVersion()
+        );
     }
 }

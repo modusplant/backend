@@ -10,6 +10,7 @@ import kr.modusplant.domains.term.usecase.port.mapper.SiteMemberTermMapper;
 import kr.modusplant.domains.term.usecase.port.repository.SiteMemberTermRepository;
 import kr.modusplant.domains.term.usecase.request.SiteMemberTermCreateRequest;
 import kr.modusplant.domains.term.usecase.request.SiteMemberTermUpdateRequest;
+import kr.modusplant.domains.term.usecase.response.SiteMemberTermListItemResponse;
 import kr.modusplant.domains.term.usecase.response.SiteMemberTermResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -58,8 +59,9 @@ public class SiteMemberTermController {
         return mapper.toSiteMemberTermResponse(siteMemberTerm);
     }
 
-    public List<SiteMemberTermResponse> getSiteMemberTermList() {
-        List<SiteMemberTerm> responses = siteMemberTermRepository.findAll();
-        return mapper.toSiteMemberTermListResponse(responses);
+    public List<SiteMemberTermListItemResponse> getSiteMemberTermList() {
+        return siteMemberTermRepository.findAll().stream()
+                .map(mapper::toSiteMemberTermListItemResponse)
+                .toList();
     }
 }

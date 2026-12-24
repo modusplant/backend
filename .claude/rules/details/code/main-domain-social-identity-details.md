@@ -11,7 +11,7 @@ paths:
 - `.claude/documents/term/data-member-term.md`
 - `.claude/documents/term/platform-page-term.md`
 - `.claude/documents/policy/account-access-control-policy.md`
-- `.claude/documents/policy/account-email-and-nickname-uniqueness-policy.md`
+- `.claude/documents/policy/account-information-uniqueness-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/tech-stack/open-authentication-implementation.md`
 
