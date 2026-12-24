@@ -33,7 +33,8 @@ public class SocialIdentityLinkController {
 
     @Transactional
     public void linkSocialAccount(UUID currentMemberUuid, SocialProvider provider, SocialUserInfo userInfo) {
-        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(AccountId.fromUuid(currentMemberUuid));
+        AccountId accountId = AccountId.fromUuid(currentMemberUuid);
+        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
         if (!memberProfile.getEmail().getValue().equals(userInfo.email())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);
         }
@@ -48,8 +49,8 @@ public class SocialIdentityLinkController {
         }
         AuthProvider linkedAuthProvider = socialIdentityMapper.toLinkedAuthProvider(provider);
         socialIdentityRepository.updateSocialLinkedMember(
-                SocialCredentials.create(linkedAuthProvider,userInfo.id()),
-                memberProfile.getEmail()
+                accountId,
+                SocialCredentials.create(linkedAuthProvider,userInfo.id())
         );
     }
 

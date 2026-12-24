@@ -187,6 +187,7 @@ public class MemberEntity {
         public MemberEntityBuilder member(final MemberEntity member) {
             this.uuid = member.getUuid();
             this.nickname = member.getNickname();
+            this.role = member.getRole();
             this.isActive = member.getIsActive();
             this.isBanned = member.getIsBanned();
             this.isWithdrawn = member.getIsWithdrawn();

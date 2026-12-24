@@ -2,6 +2,7 @@ package kr.modusplant.domains.account.social.adapter;
 
 import io.jsonwebtoken.Claims;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
+import kr.modusplant.domains.account.social.usecase.record.NeedLinkResult;
 import kr.modusplant.domains.account.social.usecase.record.SocialPendingResult;
 import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.SOCIAL_TEMP;
 
@@ -27,13 +29,18 @@ public class SocialIdentityTokenHelper {
         claims.put("providerId", pendingResult.providerId());
         claims.put("socialProvider", pendingResult.socialProvider().name());
         claims.put("socialAccessToken", pendingResult.socialAccessToken());
+        if (pendingResult instanceof NeedLinkResult needLinkResult) {
+            claims.put("memberUuid", needLinkResult.memberUuid().toString());
+        }
         return jwtTokenProvider.generateToken(SOCIAL_TEMP, pendingResult.providerId(), claims, durationMs);
     }
 
     public TempTokenInfo getTempTokenInfoFromClaims(String tempToken) {
         Claims claims = jwtTokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP);
         String provider = claims.get("socialProvider", String.class);
+        String memberUuid = claims.get("memberUuid", String.class);
         return new TempTokenInfo(
+                memberUuid == null ? null : UUID.fromString(memberUuid),
                 claims.get("email",String.class),
                 claims.get("providerId",String.class),
                 SocialProvider.valueOf(provider)

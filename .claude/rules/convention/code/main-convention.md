@@ -174,7 +174,8 @@ The layer may depend on `shared.library`, because it belongs to `shared`.
 **HTTP Cache** (`framework/inbound/web/cache/`):
 - Evaluates `If-None-Match` / `If-Modified-Since` request headers against the resource's current ETag and last-modified
   timestamp; the outcome is carried in a dedicated record
-- The ETag is built from the `getETagSource()` method of the JPA entity backing the resource
+- The ETag is built from the `getETagSource()` method of the JPA entity backing the resource, except in logic that does
+  not need to consider the changes of that entity, which composes the ETag source directly
 
 **jOOQ Repository** (`framework/outbound/jooq/repository/`) — `@Repository`; uses `DSLContext` directly:
 - Serves bulk reads, aggregations, complex joins (avoiding N+1 queries), paginated read models, and bulk cascade deletes
