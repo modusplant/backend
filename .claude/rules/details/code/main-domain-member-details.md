@@ -87,8 +87,9 @@ an abuse report on the comment commits.
 4. The rows holding the personal data of the member are deleted, and `actor_nickname` is set to null in the
    `comm_notification` rows whose actor is the member.
 5. The withdrawal reason and opinion are saved to `site_member_withdraw`.
-6. In the `site_member` row, `is_withdrawn` is set to `true`, `nickname` to null, and `withdrawn_at` to the same time as
-   the `withdrawn_at` saved in step 5. A check constraint allows a null `nickname` only when `is_withdrawn` is `true`.
+6. In the `site_member` row, `is_active` is set to `false`, `is_withdrawn` to `true`, `nickname` to null, and
+   `withdrawn_at` to the same time as the `withdrawn_at` saved in step 5. A check constraint allows a null `nickname`
+   only when `is_withdrawn` is `true`.
 7. Tasks are published that take effect only after the commit, asynchronously: the provider access token is revoked,
    and the access token is blacklisted. A failed revocation is only logged.
 

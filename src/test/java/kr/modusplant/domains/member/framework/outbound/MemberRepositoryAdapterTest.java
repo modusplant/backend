@@ -259,6 +259,7 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
 
         // then
         assertThat(memberEntity.getUuid()).isEqualTo(testMemberId.getValue());
+        assertThat(memberEntity.getIsActive()).isFalse();
         assertThat(memberEntity.getIsWithdrawn()).isTrue();
         assertThat(memberEntity.getWithdrawnAt()).isNotNull().isEqualTo(memberWithdrawEntity.getWithdrawnAt());
         assertThat(memberEntity.getNickname()).isNull();

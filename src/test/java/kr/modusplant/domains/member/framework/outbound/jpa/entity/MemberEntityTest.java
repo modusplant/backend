@@ -101,6 +101,7 @@ class MemberEntityTest implements MemberEntityTestUtils {
 
         // then
         assertThat(member.getNickname()).isNull();
+        assertThat(member.getIsActive()).isFalse();
         assertThat(member.getIsWithdrawn()).isTrue();
         assertThat(member.getWithdrawnAt()).isEqualTo(withdrawnAt);
     }
