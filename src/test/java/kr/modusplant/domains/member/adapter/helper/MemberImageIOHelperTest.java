@@ -17,7 +17,6 @@ import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_R
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberProfileImagePathTestUtils.testMemberProfileImagePath;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportImagePathTestUtils.testReportImagePath1;
 import static kr.modusplant.domains.member.common.util.domain.vo.nullobject.EmptyMemberProfileImagePathTestUtils.testEmptyMemberProfileImagePath;
-import static kr.modusplant.domains.member.common.util.domain.vo.nullobject.EmptyReportImagePathTestUtils.testEmptyReportImagePath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -101,18 +100,6 @@ class MemberImageIOHelperTest {
     void testIssueStorageUrl_givenNullMemberProfileImagePath_willReturnNull() {
         // when
         String storageUrl = memberImageIOHelper.issueStorageUrl(testEmptyMemberProfileImagePath, MEMBER_PROFILE_BASIC_USER_IMAGE_CONTENT_TYPE);
-
-        // then
-        assertThat(storageUrl).isNull();
-        verify(amazonS3Service, never()).generatePutPresignedUrl(any(), any());
-        verify(pendingFileService, never()).trackPendingFiles(any());
-    }
-
-    @Test
-    @DisplayName("null인 보고서 이미지 경로로 issueStorageUrl을 통해 null 반환")
-    void testIssueStorageUrl_givenNullReportImagePath_willReturnNull() {
-        // when
-        String storageUrl = memberImageIOHelper.issueStorageUrl(testEmptyReportImagePath, TEST_REPORT_IMAGE_CONTENT_TYPE);
 
         // then
         assertThat(storageUrl).isNull();

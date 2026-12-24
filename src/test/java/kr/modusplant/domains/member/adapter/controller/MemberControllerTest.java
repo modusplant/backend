@@ -19,7 +19,6 @@ import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.Pr
 import kr.modusplant.domains.member.domain.aggregate.Member;
 import kr.modusplant.domains.member.domain.aggregate.MemberProfile;
 import kr.modusplant.domains.member.domain.entity.MemberProfileImage;
-import kr.modusplant.domains.member.domain.entity.nullobject.EmptyMemberProfileImage;
 import kr.modusplant.domains.member.domain.event.*;
 import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.domain.vo.MemberProfileImagePath;
@@ -77,7 +76,7 @@ import static kr.modusplant.domains.member.common.constant.MemberProfileConstant
 import static kr.modusplant.domains.member.common.constant.MemberWithdrawConstant.MEMBER_WITHDRAW_BASIC_USER_OPINION;
 import static kr.modusplant.domains.member.common.constant.MemberWithdrawConstant.MEMBER_WITHDRAW_BASIC_USER_REASON;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
-import static kr.modusplant.domains.member.common.util.domain.entity.nullobject.EmptyMemberProfileImageTestUtils.testEmptyMemberProfileImage;
+import static kr.modusplant.domains.member.common.util.domain.entity.MemberProfileImageTestUtils.testMemberProfileImageWithEmptyPathAndBytes;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberStatusTestUtils.testMemberActiveStatus;
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportTimeTestUtils.testReportTime;
@@ -244,7 +243,7 @@ class MemberControllerTest implements
         // then
         assertThat(memberProfilePrepareResponse).isEqualTo(testMemberProfilePrepareResponse);
         verify(memberImageIOHelper).deleteImage(originalMemberProfileImage);
-        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testEmptyMemberProfileImage);
+        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testMemberProfileImageWithEmptyPathAndBytes);
         verify(memberProfileRepository, times(1)).update(memberProfile, false);
     }
 
@@ -266,7 +265,7 @@ class MemberControllerTest implements
         // then
         assertThat(memberProfilePrepareResponse).isEqualTo(testMemberProfilePrepareResponse);
         verify(memberImageIOHelper).deleteImage(originalMemberProfileImage);
-        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testEmptyMemberProfileImage);
+        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testMemberProfileImageWithEmptyPathAndBytes);
         verify(memberProfileRepository, times(1)).update(memberProfile, false);
     }
 
@@ -438,7 +437,7 @@ class MemberControllerTest implements
     @DisplayName("파일 키가 없는 데이터로 overrideProfile V3로 프로필 덮어쓰기")
     void testOverrideProfileV3_givenNullFileKey_willReturnResponse() throws IOException {
         // given
-        MemberProfile memberProfile = MemberProfile.create(testMemberId, EmptyMemberProfileImage.create(), EmptyMemberProfileIntroduction.create(), testNormalUserNickname);
+        MemberProfile memberProfile = MemberProfile.create(testMemberId, testMemberProfileImageWithEmptyPathAndBytes, EmptyMemberProfileIntroduction.create(), testNormalUserNickname);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         given(memberRepository.getByNickname(any())).willReturn(Optional.empty());
         willDoNothing().given(memberImageIOHelper).validateIfImageExistsInStorage(any());
@@ -539,7 +538,7 @@ class MemberControllerTest implements
     @DisplayName("파일 키가 없는 데이터로 overrideProfile V4로 프로필 덮어쓰기")
     void testOverrideProfileV4_givenNullFileKey_willReturnResponse() throws IOException {
         // given
-        MemberProfile memberProfile = MemberProfile.create(testMemberId, EmptyMemberProfileImage.create(), EmptyMemberProfileIntroduction.create(), testNormalUserNickname);
+        MemberProfile memberProfile = MemberProfile.create(testMemberId, testMemberProfileImageWithEmptyPathAndBytes, EmptyMemberProfileIntroduction.create(), testNormalUserNickname);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
         given(memberRepository.getByNickname(any())).willReturn(Optional.empty());
         willDoNothing().given(memberImageIOHelper).validateIfImageExistsInStorage(any());

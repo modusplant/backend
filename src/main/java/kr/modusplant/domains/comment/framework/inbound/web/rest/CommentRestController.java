@@ -57,7 +57,7 @@ public class CommentRestController {
     /**
      * 소통 상세 페이지에 띄워지는 댓글에 대한 API입니다.
      * @param postUlid 댓글이 등록된 게시글의 식별자입니다.
-     * @return 게시글에 등록된 댓글을 화면에 띄우기 위한 CommentResponse 를 반환합니다.
+     * @return 게시글에 등록된 댓글을 화면에 띄우기 위한 CommentOfPostResponse 목록을 반환합니다.
      */
     @Operation(
             summary = "게시글 식별자로 컨텐츠 댓글 조회 API - v1",
@@ -99,7 +99,7 @@ public class CommentRestController {
     /**
      * 소통 상세 페이지에 띄워지는 댓글에 대한 API입니다.
      * @param postUlid 댓글이 등록된 게시글의 식별자입니다.
-     * @return 게시글에 등록된 댓글을 화면에 띄우기 위한 CommentResponse 를 반환합니다.
+     * @return 게시글에 등록된 댓글을 화면에 띄우기 위한 CommentCursorPageResponse 를 반환합니다.
      */
     @Operation(
             summary = "게시글 식별자로 컨텐츠 댓글 조회 API - v2",

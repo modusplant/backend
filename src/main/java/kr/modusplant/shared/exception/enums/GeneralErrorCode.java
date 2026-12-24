@@ -15,7 +15,6 @@ public enum GeneralErrorCode implements ErrorCode {
     EMPTY_VALUE(HttpStatus.BAD_REQUEST.value(), "empty_value", "입력값이 비어 있습니다"),
     FAILURE_OPTIMISTIC_LOCKING(HttpStatus.CONFLICT.value(), "failure_optimistic_locking", "요청을 처리하는 도중에 문제가 발생했습니다"),
     FILE_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST.value(), "file_limit_exceeded", "파일 개수 또는 크기 제한을 초과했습니다"),
-    FILE_LOAD_FAILURE(HttpStatus.INTERNAL_SERVER_ERROR.value(), "file_load_failure", "파일을 불러오는 데 실패했습니다"),
     GENERIC_ERROR(HttpStatus.INTERNAL_SERVER_ERROR.value(), "internal_server_error", "서버에 문제가 발생했습니다"),
     HOLDER_NOT_INITIALIZED(HttpStatus.INTERNAL_SERVER_ERROR.value(), "holder_not_initialized", "홀더가 초기화되지 않았습니다"),
     INCORRECT_ALGORITHM(HttpStatus.INTERNAL_SERVER_ERROR.value(), "incorrect_algorithm", "알고리즘이 올바르지 않습니다"),

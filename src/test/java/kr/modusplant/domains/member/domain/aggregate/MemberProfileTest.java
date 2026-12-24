@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.member.common.util.domain.entity.MemberProfileImageTestUtils.testMemberProfileImage;
-import static kr.modusplant.domains.member.common.util.domain.entity.nullobject.EmptyMemberProfileImageTestUtils.testEmptyMemberProfileImage;
+import static kr.modusplant.domains.member.common.util.domain.entity.MemberProfileImageTestUtils.testMemberProfileImageWithEmptyPathAndBytes;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberProfileIntroductionTestUtils.testMemberProfileIntroduction;
 import static kr.modusplant.shared.kernel.common.util.NicknameTestUtils.testNormalUserNickname;
@@ -91,6 +91,6 @@ class MemberProfileTest implements MemberProfileTestUtils {
         memberProfile.clearImage();
 
         // then
-        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testEmptyMemberProfileImage);
+        assertThat(memberProfile.getMemberProfileImage()).isEqualTo(testMemberProfileImageWithEmptyPathAndBytes);
     }
 }

@@ -30,13 +30,9 @@ public class MemberImageIOHelper {
 
     public String issueStorageUrl(ReportImagePath imagePath, String contentType) {
         String fileKey = imagePath.getValue();
-        if (fileKey != null) {
-            String storageUrl = amazonS3Service.generatePutPresignedUrl(fileKey, contentType);
-            pendingFileService.trackPendingFiles(List.of(fileKey));
-            return storageUrl;
-        } else {
-            return null;
-        }
+        String storageUrl = amazonS3Service.generatePutPresignedUrl(fileKey, contentType);
+        pendingFileService.trackPendingFiles(List.of(fileKey));
+        return storageUrl;
     }
 
     public void deleteImage(MemberProfileImage image) {

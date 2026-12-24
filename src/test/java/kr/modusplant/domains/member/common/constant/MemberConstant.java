@@ -36,6 +36,5 @@ public final class MemberConstant {
     public static final Boolean MEMBER_KAKAO_USER_IS_ACTIVE = true;
     public static final LocalDateTime MEMBER_KAKAO_USER_LOGGED_IN_AT = LocalDateTime.now().minusDays(4);
 
-    public static final String MEMBER_BASIC_USER_ACTIVE_STATUS_STRING = MemberStatus.active().getValue();
     public static final String MEMBER_BASIC_USER_INACTIVE_STATUS_STRING = MemberStatus.inactive().getValue();
 }
