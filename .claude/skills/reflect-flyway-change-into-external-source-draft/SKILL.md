@@ -2,7 +2,7 @@
 name: reflect-flyway-change-into-external-source-draft
 description: Derives the Confluence `테이블 정의서` edits that unpushed Flyway migration and JPA entity changes require, for the `reflect-flyway-change-into-external-source` skill to approve and apply.
 user-invocable: false
-allowed-tools: Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/lookup_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/draft_glossary_label.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*) Edit(/.claude/temp/reflect-flyway-change-into-external-source__*.edits.json) Edit(/.claude/temp/reflect-flyway-change-into-external-source__handoff.md) Edit(/.claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md)
+allowed-tools: Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/list_target_sources.py) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/lookup_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/draft_glossary_label.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*) Edit(/.claude/temp/reflect-flyway-change-into-external-source__*.edits.json) Edit(/.claude/temp/reflect-flyway-change-into-external-source__handoff.md) Edit(/.claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md)
 disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source-draft/SKILL.md) Edit(/.claude/skills/reflect-flyway-change-into-external-source-draft/prompt-template.md) Edit(/src/**) Read(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**)
 background: false
 context: fork
@@ -34,13 +34,12 @@ $ARGUMENTS
 
 # Target Sources
 
-- Primary: every file below not yet pushed to the remote, with its git status, resolved per
-  @.claude/documents/guide/git-command-usage-guide.md section 1 with the `<pathspecs>` below and `--name-status`.
-- `<pathspecs>`:
-  - Flyway migrations: `'src/main/resources/db/migration/*.sql'` and `'src/main/java/db/migration/*.java'`
-  - JPA entity classes: `'src/main/java/*/jpa/entity/*Entity.java'`
+- Every Flyway migration and JPA entity class not yet pushed to the remote, as printed by
+  `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/list_target_sources.py`,
+  whose docstring defines the output. If it prints `ERROR`, terminate with `DRAFT FAILED`, stating the cause.
 - There is no Affected cascade.
-- Termination: if the union is empty, terminate the skill immediately with `NO TARGET SOURCES`.
+- `<migration-directories>`, for the lookups below: `src/main/resources/db/migration/` and
+  `src/main/java/db/migration/`.
 
 # Change Derivation
 
@@ -75,10 +74,10 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
   - `ADD [CONSTRAINT ...] PRIMARY KEY` / `UNIQUE` / `FOREIGN KEY ... REFERENCES`, and `CREATE UNIQUE INDEX` on a single
     column → set `제약 조건` of the named columns.
   - `DROP CONSTRAINT` / `DROP INDEX` → clear the dropped `PK`, `UNIQUE`, or `FK` from `제약 조건` of its columns. Resolve
-    its kind and columns from the statement that created it, in the same file or found by `git grep -lw '<name>'` over
-    the migration pathspecs; an unnamed constraint has PostgreSQL's default name (`<table>_pkey`,
-    `<table>_<column>_key`, `<table>_<column>_fkey`). A dropped `CHECK` constraint or non-unique index requires no
-    change.
+    its kind and columns from the statement that created it, in the same file or found by
+    `git grep -lw '<name>' -- <migration-directories>`; an unnamed constraint has PostgreSQL's default
+    name (`<table>_pkey`, `<table>_<column>_key`, `<table>_<column>_fkey`). A dropped `CHECK` constraint or non-unique
+    index requires no change.
   - Any other statement (e.g. `CHECK` constraints, non-unique `CREATE INDEX`, `COMMENT ON`) requires no change.
 
 ## Entity Changes
@@ -89,7 +88,7 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
   (literal as written, e.g. `0L`, `USER`), its initializer, or its `@Builder.Default` value. Its column is the one in
   `@Column(name = ...)`, resolving constants through
   `src/main/java/kr/modusplant/shared/constant/TableColumnName.java`, or the snake_case field name.
-- The required change is every entity default added, changed, or removed in the file's diff against the base used in
+- The required change is every entity default added, changed, or removed in the file's diff against the `BASE` commit of
   Target Sources (every entity default for an added file), applied to the Defaults Section. An entity default wins over
   a DB default for the same column.
 
@@ -102,7 +101,7 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 # Workflow
 
 1. Record the run start time with `date -Iseconds`, delete every run file left in `.claude/temp/`, then resolve Target
-   Sources and run the Target Sources Termination check.
+   Sources.
 2. Run Change Derivation for each Target Source.
 3. Locate each table's page through `confluence-structure.md`'s Table Index. For a table absent from the index, use its
    Prefix Map; if no prefix matches, use the page the User Decisions give for it. If any table is still left without a
@@ -120,7 +119,7 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
    Effect Scope Termination check.
 5. Plan each page's edit per `confluence-structure.md`'s Section Skeleton and Placement Rules, keeping every row outside
    the derived changes as-is. For a change that cannot be applied to the current content (e.g. a missing or mismatched
-   row or section), analyze the Flyway history of its table (`git grep -lw '<table>'` over the migration pathspecs, in
+   row or section), analyze the Flyway history of its table (`git grep -lw '<table>' -- <migration-directories>`, in
    Flyway version order):
    - document error (the page departs from the history) → leave the change out of the edit and record it under the
      handoff file's `# Document Errors`;
@@ -151,7 +150,6 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 
 End with one of these as the first line of the final message, followed by its details:
 
-- `NO TARGET SOURCES`: nothing else.
 - `ALREADY REFLECTED`: the dropped sources and why.
 - `DECISION NEEDED`: each open question with its candidates.
 - `DRAFT FAILED`: the cause.

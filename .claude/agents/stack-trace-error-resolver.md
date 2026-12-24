@@ -1,6 +1,7 @@
 ---
 name: stack-trace-error-resolver
 description: Diagnose the precise root cause of an error from the stack trace given in the prompt and resolve it.
+model: opus
 background: true
 ---
 

@@ -2,6 +2,7 @@ package kr.modusplant.domains.member.framework.outbound.jpa.entity;
 
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
+import kr.modusplant.shared.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,25 @@ class MemberEntityTest implements MemberEntityTestUtils {
         assertThat(member.getIsActive()).isEqualTo(true);
         assertThat(member.getIsBanned()).isEqualTo(false);
         assertThat(member.getIsWithdrawn()).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName("빌더의 member로 모든 필드 복사")
+    void testBuilderMember_givenMemberEntity_willCopyAllFields() {
+        // given
+        MemberEntity member = MemberEntity.builder()
+                .member(createMemberBasicAdminEntityWithUuid())
+                .isBanned(true)
+                .isWithdrawn(true)
+                .withdrawnAt(LocalDateTime.of(2025, 6, 1, 12, 0, 0))
+                .build();
+
+        // when
+        MemberEntity copiedMember = MemberEntity.builder().member(member).build();
+
+        // then
+        assertThat(copiedMember.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(copiedMember).usingRecursiveComparison().isEqualTo(member);
     }
 
     @Test

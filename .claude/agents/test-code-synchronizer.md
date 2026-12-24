@@ -58,6 +58,14 @@ target path if actually needed for the test at hand.
 - Run the full test suite in the foreground — no `run_in_background`, with `timeout: 600000`, since the default
   2-minute timeout moves the run to the background — and never end the turn with `Monitor` or a waiting message,
   because ending the turn ends this subagent's run and stops its background commands.
+- Keep the Gradle output out of the context, because the application logs in it are long even on a pass. Run the suite
+  as below, which prints only the exit code and the result lines:
+  ```bash
+  ./gradlew test --no-daemon > .claude/temp/test-code-synchronizer-gradle-test.log 2>&1; echo "exit code: $?"; grep -E '^BUILD |tests completed| FAILED$' .claude/temp/test-code-synchronizer-gradle-test.log
+  ```
+- Exit code `0` is a pass; read nothing more. Otherwise, read only what explains the failure: for a failing test, the
+  `<failure>` element in its class's `build/test-results/test/TEST-<fully qualified class name>.xml`; for a build that
+  fails before the tests run, the `error:` lines and the `What went wrong` part of the log.
 - Resolve every failing test, regardless of what `# Loading the Area Details` specifies, except a test that fails
   because of a reported @src/main/ defect.
 
@@ -81,4 +89,4 @@ target path if actually needed for the test at hand.
        Problem: <what is wrong, and how the test exposes it>
      ```
 - Do not include test diffs or file contents in the message.
-- Do not write any result file.
+- Do not write this result to a file.

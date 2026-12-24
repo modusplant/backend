@@ -1,6 +1,7 @@
 ---
 name: notion-mcp-connector
 description: Execute the Notion workflow given in the prompt through the Notion MCP tools, then return `SUCCEEDED` or `FAILED` with a summary.
+model: sonnet
 background: true
 mcpServers:
   - claude.ai Notion

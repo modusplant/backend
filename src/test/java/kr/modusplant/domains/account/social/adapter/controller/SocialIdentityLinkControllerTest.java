@@ -74,7 +74,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
             socialIdentityLinkController.linkSocialAccount(testNormalMemberId.getValue(), SocialProvider.KAKAO, kakaoUserInfo);
 
             // then
-            verify(socialIdentityRepository).updateSocialLinkedMember(testBasicKakaoSocialCredentials, testNormalUserEmail);
+            verify(socialIdentityRepository).updateSocialLinkedMember(testNormalMemberId, testBasicKakaoSocialCredentials);
         }
 
         @Test
