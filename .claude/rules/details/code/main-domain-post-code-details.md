@@ -17,15 +17,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `PostAdminEventListener` — deletes a post on an approval
-- `PostEventListener` — removes the recently-viewed list of a member after the member's withdrawal, and the Redis keys
-  of a post after its author deletes it
-
----
-
-## 2. Write Workflow
+## 1. Write Workflow
 
 - On create and update, the title and the body are masked before the post is built. An update verifies the caller as
   the author of the post before masking.
@@ -34,7 +26,7 @@ paths:
 
 ---
 
-## 3. Deletion Workflow
+## 2. Deletion Workflow
 
 **Deletion by the author**:
 1. The caller is verified as the author of the post.
@@ -56,7 +48,7 @@ approval, for a soft-deleted post as well:
 
 ---
 
-## 4. Post Lists
+## 3. Post Lists
 
 Among the queries of a cursor-based list, only the lookup of the post that the cursor points to includes soft-deleted
 posts.

@@ -15,9 +15,8 @@ and data files (e.g. `detected-change/`, `reflected-change/`, `cache/`, logs, UR
 ## 1. Purpose
 
 Depth and structure are shown with minimal whitespace, because whitespace used only for layout costs tokens on every
-read. A Package Structure lists only the classes whose role a reader cannot infer, because a class whose package
-already shows its role costs tokens without telling the reader anything. A document leaves out a class detail that the
-code shows, because a reader who works on the class reads its code anyway, and every copy has to change with the code.
+read. A document leaves out a class detail that the code shows, because a reader who works on the class reads its code
+anyway, and every copy has to change with the code.
 
 ---
 
@@ -29,20 +28,9 @@ code shows, because a reader who works on the class reads its code anyway, and e
 
 ---
 
-## 3. Package Structure and Directory Trees
+## 3. Directory Trees
 
-**Package Structure** (a section describing the Java packages of an area, e.g. `## 1. Package Structure`):
-- Lists classes instead of drawing a directory tree, one `` - `ClassName` — overview `` item per class; classes sharing
-  one role may share one item.
-- Leaves out a class or interface whose role a reader can infer from the package it sits in (e.g. a VO, DTO, port,
-  mapper, or JPA entity).
-- In a document that does not design additions or changes to classes, lists only the area's top-level interfaces and
-  classes (e.g. an aggregate root, a base class that other classes extend) and the classes with an independent role.
-- In a document that designs additions or changes to classes, lists each new interface and class, giving only the
-  feature or role it adds, and an existing one only when the change alters its responsibility, giving only its new
-  responsibility.
-
-**Directory Trees** (any other directory structure, e.g. resource folders or a layer layout):
+A directory structure (e.g. resource folders or a layer layout) is drawn as a tree:
 - Inside a code block, each depth level takes one glyph column: `│` under an ancestor with later siblings, a space under
   one without, then `├` or `└` and one space before the entry. No `─`.
 - A `#` comment follows its entry after one space, with single spaces inside it.
@@ -74,7 +62,8 @@ class, which its code shows verbatim or makes plain:
 - The exception and error code a method throws, as opposed to the error response a request path ends in
 - The package a class sits in
 - The configuration property prefix a class binds to
-- A role that restates the class name, or the Glossary definition of the term the class implements
+- A role that a reader can infer from the class name, the package the class sits in, the convention document of its kind
+  of class, or the Glossary definition of the term the class implements
 
 A fact of the first item that one kind of class shares is a convention, so it belongs in the convention document of that
 code, and code that departs from it is a violation to resolve, not a detail to document. A document keeps the behavior

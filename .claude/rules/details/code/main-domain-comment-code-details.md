@@ -18,23 +18,14 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `CommentEventListener` — removes the idempotency marker of a registration that is rolled back, and applies the
-  deletion of a post to its comments and their Redis keys
-- `CommentAdminEventListener` — deletes or restores a comment on a decision
-- `CommentCacheRedisRepository` — detects a duplicate request and issues sibling comment orders
-
----
-
-## 2. Write Workflow
+## 1. Write Workflow
 
 **Register**:
 1. The request values are converted to VOs.
 2. The author's write permission within the post, the existence of the parent comment (for a 2-depth comment), and the
    target comment (when given) are validated.
 3. The content is masked.
-4. The comment path is reserved in Redis (§3); a duplicate request ends here.
+4. The comment path is reserved in Redis (§2); a duplicate request ends here.
 5. The comment is saved with the masked content.
 6. `CommentRegisterEvent` is published with the masked content, then `CommentProhibitedWordMatchInspectedEvent` when
    the inspection of the content found a match.
@@ -44,7 +35,7 @@ paths:
 
 ---
 
-## 3. Path Reservation
+## 2. Path Reservation
 
 - A reservation sets the idempotency marker of the request, then issues the next sibling comment order as the last
   value of the path of the new comment.
@@ -59,7 +50,7 @@ paths:
 
 ---
 
-## 4. Decisions
+## 3. Decisions
 
 - `CommentAdminEventListener` runs synchronously within the transaction of the decision.
 - An approval sets `is_deleted_by_abuse_report` to `true` and `is_chosen` to `false`, and a dismissal sets
@@ -69,7 +60,7 @@ paths:
 
 ---
 
-## 5. Post Deletion
+## 4. Post Deletion
 
 On `PostDeleteEvent`, `CommentEventListener` acts at two times:
 - Within the transaction of the deletion, it sets `is_deleted_softly` to `true` in one bulk update of all comments of
@@ -82,14 +73,14 @@ a member also check that the post is not soft-deleted.
 
 ---
 
-## 6. HTTP Cache
+## 5. HTTP Cache
 
 The ETag and the last-modified time of the comments of a post reflect the latest withdrawal time among the authors of
 the comments, because a withdrawal changes the displayed authors without updating any comment.
 
 ---
 
-## 7. Target Comment Display
+## 6. Target Comment Display
 
 - Only the presence of a comment row at the stored path of the target comment decides whether the target comment is
   marked as existing. A soft deletion, a comment abuse-report deletion, and the withdrawal of the author all keep the

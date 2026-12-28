@@ -17,18 +17,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `GoogleAuthClient`, `KakaoAuthClient` — send one provider the request for an ID token and a provider access token, and
-  the request to revoke that access token; `SocialAuthClientFactory` selects the client by provider
-- `SocialIdentityTokenHelper` — issues the temp token of a pending sign-up or linking and reads it back
-- `SocialEventListener` — revokes the provider access token of a withdrawn account after the withdrawal commits
-- `LocalSocialIdentityRestController` — serves the social login, and the linking and unlinking from the account
-  settings, to a frontend that runs locally
-
----
-
-## 2. Social Login Workflow
+## 1. Social Login Workflow
 
 `SocialIdentityController` runs the workflow and throws each of its rejections, except that `SocialCredentials` throws
 the one for a missing or malformed provider ID.
@@ -54,7 +43,7 @@ temp token.
 
 ---
 
-## 3. Sign-Up Completion Workflow
+## 2. Sign-Up Completion Workflow
 
 `SocialIdentityController` runs the workflow and throws each of its rejections, except that `NicknameValidator` throws
 the one for a prohibited word.
@@ -67,7 +56,7 @@ the one for a prohibited word.
 
 ---
 
-## 4. Redirect URI
+## 3. Redirect URI
 
 - A client sends the `local-redirect-uri` of its provider when the caller marks the authorization code as issued to a
   frontend that runs locally and the property is set, and the `redirect-uri` otherwise.

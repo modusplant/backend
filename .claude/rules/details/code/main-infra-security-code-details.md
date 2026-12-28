@@ -12,24 +12,9 @@ paths:
 
 ---
 
-## 1. Package Structure
+## 1. Workflow & Filter Chain
 
-- `DefaultAuthProvider`, `DefaultUserDetailsService` — authenticate the email-password login; `DefaultAuthProvider` is
-  unrelated to the `AuthProvider` enum of social-login provider identifiers
-- `DefaultAuthenticationEntryPoint` — answers an unauthenticated request
-- `JwtAuthenticationFilter`, `EmailPasswordAuthenticationFilter`, `SecurityExceptionHandlingFilter` — the servlet
-  filters inserted into the security filter chain
-- `*Handler` — Spring Security callback handlers (login/logout success, failure, access-denied)
-- `DefaultAuthToken`, `DefaultUserDetails` — the authentication token and principal
-- `BusinessAuthenticationException` — root of the authentication exception hierarchy
-- `SecurityAssertionUtils`, `SecurityLoggerUtils`, `SecurityResponseUtils` — helpers for authorization assertions,
-  logging, and response writing
-
----
-
-## 2. Workflow & Filter Chain
-
-### 2.1 Chain Scope & Filter Order
+### 1.1 Chain Scope & Filter Order
 
 `SecurityConfig.defaultChain` registers the single `SecurityFilterChain`, matched by `securityMatcher("/api/**")`. The
 chain is stateless (no HTTP session), CSRF-disabled, and applies CORS through the
@@ -46,9 +31,9 @@ A matched request passes through these filters in order:
 | 5 | `EmailPasswordAuthenticationFilter` | Matches `POST /api/auth/login`; performs the email-password login and ends the chain |
 | 6 | `AnonymousAuthenticationFilter` | Sets an anonymous authentication when the security context is still empty |
 | 7 | `ExceptionTranslationFilter` | Catches the `AccessDeniedException` that the next filter, `AuthorizationFilter`, throws, and passes it to `DefaultAuthenticationEntryPoint` (anonymous caller) or `DefaultAccessDeniedHandler` (authenticated caller) |
-| 8 | `AuthorizationFilter` | Applies the rules in §2.3 |
+| 8 | `AuthorizationFilter` | Applies the rules in §1.3 |
 
-### 2.2 Request Paths
+### 1.2 Request Paths
 
 **Outside `/api/**`**
 - Not matched by `securityMatcher`, so no filter of this chain runs.
@@ -132,7 +117,7 @@ A matched request passes through these filters in order:
 - Exceptions thrown from controllers and below are handled by `GlobalExceptionHandler` (`infrastructure/advice`), not by
   the security handlers above.
 
-### 2.3 Authorization Rules
+### 1.3 Authorization Rules
 
 `AuthorizationFilter` evaluates these rules in order, and the first rule that matches the request decides whether the
 request is allowed:

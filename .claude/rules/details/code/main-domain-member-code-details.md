@@ -24,18 +24,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `Member`, `MemberProfile`, `ProposalOrBugReport` — aggregate roots
-- `MemberEventListener` — reflects abuse reports on the dashboards and removes comment-choice cache keys in the cases
-  of §4
-- `MemberSocialTranslator` — verifies a social account through the `social-identity` domain and obtains the provider
-  access token to revoke on a withdrawal; when the `local` profile is active, it treats the authorization code of a
-  withdrawal request as one issued to a frontend that runs locally
-
----
-
-## 2. Profile Workflow
+## 1. Profile Workflow
 
 **Profile override**:
 1. The nickname is checked for prohibited words.
@@ -48,7 +37,7 @@ in use.
 
 ---
 
-## 3. Abuse-Report Dashboards
+## 2. Abuse-Report Dashboards
 
 | Term | Columns of a dashboard row |
 |---|---|
@@ -69,7 +58,7 @@ in use.
 
 ---
 
-## 4. Comment-Choice Cache
+## 3. Comment-Choice Cache
 
 The Redis key `choose:post:{ulid}:comment-path` holds the path of the chosen comment of a post for one hour. It is
 deleted in three cases:
@@ -79,11 +68,12 @@ deleted in three cases:
 
 ---
 
-## 5. Withdrawal Workflow
+## 4. Withdrawal Workflow
 
 1. `MemberSocialTranslator` verifies that the account is a social account of the requested provider, not a linked
-   account, then obtains the provider access token. A request without an authorization code or a provider passes only
-   for a normal account.
+   account, then obtains the provider access token. When the `local` profile is active, the authorization code
+   of the request is treated as issued to a frontend that runs locally. A request without an authorization code or a
+   provider passes only for a normal account.
 2. An event and a task are published that take effect only after the commit, asynchronously: the profile image is
    removed from S3, and the search history and recently-viewed list of the member from Redis.
 3. The drafts that are not soft-deleted yet are soft-deleted by setting `is_deleted_softly` to `true`. No
@@ -99,6 +89,6 @@ deleted in three cases:
 
 ---
 
-## 6. Proposal or Bug Report Removal
+## 5. Proposal or Bug Report Removal
 
 The removal of a report runs in one transaction, and its images are removed from S3 asynchronously after the commit.

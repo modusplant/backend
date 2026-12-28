@@ -11,18 +11,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `TextNormalizer` — builds the NFD/NFC forms and the normalized views
-- `TextNormalizedView` — base class of one subclass per normalization method
-- `TextNormalizationType` — the normalization method that produced a view; the method that builds a view is named after
-  it (`normalizeLightly` for the lightly normalized view, `normalizeWithSyllable` for the syllable normalized view)
-- `TextNormalizationCharacterMap` — immutable code-point maps
-- `TextNormalizationUtils` — stateless code-point predicates
-
----
-
-## 2. Class Responsibilities
+## 1. Class Responsibilities
 
 **`TextNormalizer`**:
 - Each step of a method takes and returns an instance of the base class `TextNormalizedView`; the method wraps the
@@ -46,7 +35,7 @@ paths:
 - `ASCII_LOWER_CASE_COMPATIBILITY_JAMO_KEYSTROKE_MAP`: ASCII lowercase letters (`a`–`z`) → the Hangul Compatibility
   Jamo on the same Dubeolsik key.
 - `COMPATIBILITY_JAMO_COMPOUND_COMPATIBILITY_JAMO_KEYSTROKE_MAP`: a `String` of the two Hangul Compatibility Jamo typed
-  on Dubeolsik keys to form a compound vowel or compound trailing consonant (§9), in typing order → that compound vowel
+  on Dubeolsik keys to form a compound vowel or compound trailing consonant (§8), in typing order → that compound vowel
   or compound trailing consonant.
 
 **`TextNormalizationUtils`** — each predicate decides a Unicode property by the return value of an ICU4J property
@@ -54,7 +43,7 @@ query.
 
 ---
 
-## 3. `normalizeLightly`
+## 2. `normalizeLightly`
 
 The original text is segmented into extended grapheme clusters with ICU4J `BreakIterator.getCharacterInstance()`. Each
 extended grapheme cluster passes these steps in order:
@@ -72,7 +61,7 @@ extended grapheme cluster passes these steps in order:
 
 ---
 
-## 4. `normalizeAggressively`
+## 3. `normalizeAggressively`
 
 The lightly normalized view passes these steps in order:
 
@@ -81,16 +70,16 @@ The lightly normalized view passes these steps in order:
 | 1 | Keep only code points that `isLetter` accepts |
 | 2 | Collapse consecutive identical Hangul Compatibility Jamo into one (rules below) |
 | 3 | Compose each run of Hangul Compatibility Jamo into Hangul syllables (rules below) |
-| 4 | Merge an elongated vowel or elongated consonant (§9) into the preceding Hangul syllable (rules below) |
+| 4 | Merge an elongated vowel or elongated consonant (§8) into the preceding Hangul syllable (rules below) |
 
 - Step 2 collapses only Hangul Compatibility Jamo (`ㅋㅋㅋ` → `ㅋ`). Every other code point, such as a Hangul syllable,
   a Latin letter, or an archaic conjoining jamo, is kept however often it repeats (`시발발발`, `fuuuck` stay).
-- Step 3 reads a run (§9) as a leading consonant, a vowel, and an optional trailing consonant, and a consonant jamo
+- Step 3 reads a run (§8) as a leading consonant, a vowel, and an optional trailing consonant, and a consonant jamo
   followed by a vowel jamo starts the next Hangul syllable (`ㅂㅕㅇ신` → `병신`), unless it is a compound trailing
   consonant (`ㄱㅏㄳㅣ` reads as `갃` and `ㅣ`). A run that does not divide entirely into Hangul syllables is kept as it is
   (`ㅅㅂㅠ` stays, instead of becoming `ㅅ뷰`). A compound vowel or compound trailing consonant composes only when it is a
   single Hangul Compatibility Jamo (`ㅂㅏㄺ` → `밝`): two adjacent Hangul Compatibility Jamo are not joined into one
-  (`ㅂㅏㄹㄱ` stays; step 1 of §5 joins them).
+  (`ㅂㅏㄹㄱ` stays; step 1 of §4 joins them).
 - Step 4, elongated vowel: a Hangul syllable without a trailing consonant absorbs a following elongated vowel, taking
   the trailing consonant of an elongated vowel written as a Hangul syllable (`바알` → `발`), and keeps absorbing while
   it has no trailing consonant.
@@ -99,7 +88,7 @@ The lightly normalized view passes these steps in order:
 
 ---
 
-## 5. `normalizeWithSyllable`
+## 4. `normalizeWithSyllable`
 
 The aggressively normalized view passes these steps in order:
 
@@ -111,7 +100,7 @@ The aggressively normalized view passes these steps in order:
 - A code unit belongs to the token holding the start of its lightly normalized range. Step 1 ends a run at a
   token boundary and attaches no consonant jamo across one as a trailing consonant (`ㅂ ㅠㅅㅂ` keeps `ㅂㅠㅅㅂ`,
   `시바 ㄹ놈` keeps `시바ㄹ놈`).
-- Step 1 reads a run as step 3 of §4 does, but composes the part that forms Hangul syllables and keeps the rest as
+- Step 1 reads a run as step 3 of §3 does, but composes the part that forms Hangul syllables and keeps the rest as
   Hangul Compatibility Jamo (`ㅅㅂㅠ` → `ㅅ뷰`, `ㄱㅏㄳㅣ` → `갃ㅣ`).
   - Two adjacent Hangul Compatibility Jamo that `COMPATIBILITY_JAMO_COMPOUND_COMPATIBILITY_JAMO_KEYSTROKE_MAP` joins
     form a compound vowel or compound trailing consonant (`ㄷㅜㅔ져` → `뒈져`).
@@ -124,23 +113,23 @@ The aggressively normalized view passes these steps in order:
 
 ---
 
-## 6. `normalizeWithKeystroke`
+## 5. `normalizeWithKeystroke`
 
 The aggressively normalized view passes these steps in order:
 
 | Order | Step |
 |---|---|
 | 1 | Convert ASCII lowercase letters to Dubeolsik Hangul (rules below) |
-| 2–4 | Apply steps 2–4 of §4 again, with the same rules |
+| 2–4 | Apply steps 2–4 of §3 again, with the same rules |
 
 - Step 1: each ASCII lowercase letter becomes the Hangul Compatibility Jamo on its key through
-  `ASCII_LOWER_CASE_COMPATIBILITY_JAMO_KEYSTROKE_MAP`, and the converted jamo (§9) of adjacent ASCII lowercase letters
-  compose into Hangul syllables as step 3 of §4 reads a run; a converted jamo that joins no Hangul syllable stays a
+  `ASCII_LOWER_CASE_COMPATIBILITY_JAMO_KEYSTROKE_MAP`, and the converted jamo (§8) of adjacent ASCII lowercase letters
+  compose into Hangul syllables as step 3 of §3 reads a run; a converted jamo that joins no Hangul syllable stays a
   Hangul Compatibility Jamo (`tlqkf` → `시발`).
   - Two adjacent ASCII lowercase letters whose converted jamo
     `COMPATIBILITY_JAMO_COMPOUND_COMPATIBILITY_JAMO_KEYSTROKE_MAP` joins form a compound vowel or compound trailing
     consonant (`dnjs` → `원`).
-  - A converted jamo never composes with a typed jamo (§9) or a Hangul syllable of the aggressively normalized view
+  - A converted jamo never composes with a typed jamo (§8) or a Hangul syllable of the aggressively normalized view
     (`ㅅl발` → `ㅅㅣ발`, `바f` → `바ㄹ`).
   - A converted consonant jamo followed by a typed vowel jamo stays a Hangul Compatibility Jamo instead of becoming the
     trailing consonant of the preceding Hangul syllable (`tlqㅏㄹ` → `시ㅂㅏㄹ`).
@@ -148,22 +137,22 @@ The aggressively normalized view passes these steps in order:
 
 ---
 
-## 7. `normalizeWithLineInitial`
+## 6. `normalizeWithLineInitial`
 
 - The first letter of a line is its first code point that `isLetter` accepts (`- 시원\n- 발코니` → `시발`).
 - Lines are split at the code points that `isLineTerminator` accepts.
 
 ---
 
-## 8. Source Ranges
+## 7. Source Ranges
 
-**`normalizeLightly`** (§3):
+**`normalizeLightly`** (§2):
 - Every code unit an extended grapheme cluster produces gets, as its lightly normalized range, the range of all code
   units the extended grapheme cluster produces in the lightly normalized view's text (`ﬁ` → `fi`: both code units
   `[0, 2)`), and, as its original range, the whole extended grapheme cluster in the original text (`𝐬` → `s`:
   `[0, 2)`).
 
-**Every other method** (§4–§7):
+**Every other method** (§3–§6):
 - In each step, a code unit built from several source code units (collapsed, composed, merged, or given a trailing
   consonant) takes the union of their lightly normalized ranges and the union of their original ranges (`ㅅㅣ` → `시`,
   `tl` → `시`: lightly normalized `[0, 2)`).
@@ -171,12 +160,12 @@ The aggressively normalized view passes these steps in order:
 
 ---
 
-## 9. Glossary
+## 8. Glossary
 
 - **Compound trailing consonant**: a consonant jamo of two different consonants that only a trailing consonant takes
   (e.g. `ㄳ`, `ㅄ`).
 - **Compound vowel**: a vowel jamo typed on Dubeolsik as two vowel keys (e.g. `ㅘ`, `ㅢ`).
-- **Converted jamo**: a Hangul Compatibility Jamo that step 1 of §6 converts from an ASCII lowercase letter.
+- **Converted jamo**: a Hangul Compatibility Jamo that step 1 of §5 converts from an ASCII lowercase letter.
 - **Elongated consonant**: a consonant jamo written between two Hangul syllables that repeats the trailing consonant
   of the preceding one or the leading consonant of the following one (`존ㄴ맛`, `시ㅂ발`).
 - **Elongated vowel**: a vowel written after a Hangul syllable to drag out its sound, as a vowel jamo identical to its

@@ -16,20 +16,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `ProhibitedWordEngine` — per-view tries over the keywords of prohibited words and allowed words; returns the
-  keyword matches that §4 and §5 keep
-- `ProhibitedWordAnalyzer` — performs the analysis of one write
-- `ProhibitedWordHolder` — inspects, masks, and analyzes text through the engine and the analyzer
-- `ProhibitedWordAutoAbuseReportEventListener` — analyzes the matches of an inspected event and reflects the analysis
-  through `AutoAbuseReportJpaStore`
-- `AutoAbuseReportJpaStore` — reflects one analysis, and whether the saved text holds a mask character, in the auto
-  abuse report and the dashboard row of its target
-
----
-
-## 2. Keywords and Tries
+## 1. Keywords and Tries
 
 The keyword of a word for a view is not always the word's text in that view:
 
@@ -45,18 +32,18 @@ The keyword of a word for a view is not always the word's text in that view:
   of the prohibited words and of the allowed words, respectively.
 - A keyword match of the prohibited-word trie is a match of every prohibited word with that keyword.
 - A word whose lightly normalized text is empty has no keyword; such a prohibited word also skips the script check of
-  `create` (§3).
+  `create` (§2).
 
 ---
 
-## 3. Class Responsibilities
+## 2. Class Responsibilities
 
 **`ProhibitedWordEngine`** — built once at application startup from the `prohibited_word` and `allowed_word` tables:
-- `create` normalizes every word into its keywords for each view and builds the tries of each view from them once (§2).
+- `create` normalizes every word into its keywords for each view and builds the tries of each view from them once (§1).
   It fails listing every prohibited word whose `script` differs from the one that `prohibited-word-data-convention.md`
   derives from its lightly normalized text, which `ProhibitedWordScript.of` implements.
 - `match` builds the five views of the original text, searches each view's text with that view's tries, and returns a
-  match for each keyword match of a prohibited word that §4 and §5 keep.
+  match for each keyword match of a prohibited word that §3 and §4 keep.
 - A search walks a trie from every code-unit index of the view's text, with no case folding. Each keyword the
   walk reaches yields a keyword match, and overlapping keyword matches are all kept. Each search creates its own
   `CharsTrie` from the serialized trie that `create` builds, because a `CharsTrie` holds its walk state.
@@ -74,7 +61,7 @@ The keyword of a word for a view is not always the word's text in that view:
 
 ---
 
-## 4. Validity Rules
+## 3. Validity Rules
 
 `match` keeps a keyword match of a prohibited word only when every rule for its view holds:
 
@@ -87,16 +74,16 @@ The keyword of a word for a view is not always the word's text in that view:
 
 ---
 
-## 5. Deduplication
+## 4. Deduplication
 
-Among the keyword matches that pass §4, those of the same `ProhibitedWord` whose original spans overlap count once. The
+Among the keyword matches that pass §3, those of the same `ProhibitedWord` whose original spans overlap count once. The
 kept one comes from the first view in the order: lightly normalized, aggressively normalized, syllable normalized,
 keystroke normalized, line-initial normalized; within one view, it is the one with the smallest start index in the
 view's text. Two different prohibited words whose original spans overlap both stay.
 
 ---
 
-## 6. Auto Abuse Report Reflection
+## 5. Auto Abuse Report Reflection
 
 **Configuration**:
 - `threshold` and `score-limit` hold the threshold and the score limit of an analysis, and `enabled` is its kill switch.
@@ -124,7 +111,7 @@ view's text. Two different prohibited words whose original spans overlap both st
 
 ---
 
-## 7. Glossary
+## 6. Glossary
 
 - **Inspected event**: `PostProhibitedWordMatchInspectedEvent` or `CommentProhibitedWordMatchInspectedEvent`, which a
   write of a post or a comment publishes for the analysis. It holds the matches that the inspection of the written text

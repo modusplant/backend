@@ -13,15 +13,7 @@ paths:
 
 ---
 
-## 1. Package Structure
-
-- `TokenService` — issues, reissues, and removes token pairs, and blacklists access tokens
-- `JwtTokenProvider` — signs and verifies every token of the application
-- `JwtCookieProvider` — builds the cookies that carry tokens
-
----
-
-## 2. Token Type
+## 1. Token Type
 
 - Every token that `JwtTokenProvider` signs carries a `typ` header naming its kind, and every read of a token names the
   kind it expects.
@@ -31,7 +23,7 @@ paths:
 
 ---
 
-## 3. Token Pair Issuance
+## 2. Token Pair Issuance
 
 - A login issues a token pair: an access token, returned in the JSON body, and a refresh token, in an `HttpOnly`
   cookie.
@@ -42,7 +34,7 @@ paths:
 
 ---
 
-## 4. Temp Token
+## 3. Temp Token
 
 - The `sub` of a temp token is the provider ID, and its other claims are `email`, `providerId`,
   `socialProvider`, and `socialAccessToken`. Only the temp token of a pending linking also has `memberUuid`, the member
@@ -52,7 +44,7 @@ paths:
 
 ---
 
-## 5. Access Token Blacklist
+## 4. Access Token Blacklist
 
 - A blacklisted access token is kept in Redis under its SHA-256 hash for its remaining lifetime, and an already expired
   one is not stored.
