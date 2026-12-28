@@ -7,6 +7,7 @@ paths:
 
 ## Parent Document
 
+- `.claude/documents/term/data-member-term.md`
 - `.claude/documents/policy/account-access-control-policy.md`
 - `.claude/documents/tech-stack/open-authentication-implementation.md`
 
@@ -36,14 +37,14 @@ paths:
   cookie.
 - A social login and an email-password login issue token pairs of the same format, signing key, issuer, and audience.
 - On a reissue of a token pair, `TokenService` checks the member state before it looks up the stored refresh token and
-  the authentication information. A withdrawal deletes both, so an earlier lookup would report a missing token instead
+  the member auth information. A withdrawal deletes both, so an earlier lookup would report a missing token instead
   of the withdrawal.
 
 ---
 
 ## 4. Temp Token
 
-- The `sub` of a temp token is the provider identifier, and its other claims are `email`, `providerId`,
+- The `sub` of a temp token is the provider ID, and its other claims are `email`, `providerId`,
   `socialProvider`, and `socialAccessToken`. Only the temp token of a pending linking also has `memberUuid`, the member
   ID of the account to link.
 - It lasts 30 minutes, in a cookie that is `HttpOnly`, `Secure`, and `SameSite=Lax` and is limited to

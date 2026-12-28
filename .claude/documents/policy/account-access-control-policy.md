@@ -3,8 +3,14 @@
 Policy that defines which members the server denies access because of their state, how it decides whether a member has
 admin authority, and which refresh tokens it no longer accepts.
 
-Applies to the email-password login, the social login, the linking of a social account during a social login, the
-reissue of tokens, the logout, and every request that carries an access token.
+Applies to the email-password login, the social login, the linking of an account to a social provider during a social
+login, the reissue of tokens, the logout, and every request that carries an access token.
+
+---
+
+## Parent Document
+
+- `.claude/documents/term/data-member-term.md`
 
 ---
 
@@ -22,10 +28,10 @@ reissue of tokens, the logout, and every request that carries an access token.
 | Request that carries an access token, even when the requested feature is open to users who are not logged in | Rejected | Rejected |
 | Logout | Accepted | Accepted |
 
-- **Login after a withdrawal**: A login with the email or the social account of a withdrawn member finds no account,
-  because a withdrawal deletes the login information of the member so that the same person can sign up again.
-- **Start of a linking during a social login**: A social login does not start the linking of a social account to the
-  account of a banned or inactive member.
+- **Login after a withdrawal**: An email-password login or a social login of a withdrawn member finds no account,
+  because a withdrawal deletes the member auth information so that the same person can sign up again.
+- **Start of a linking during a social login**: A social login does not start the linking of the account of a banned
+  or inactive member to a social provider.
 - **Token issued before a withdrawal**: An access token, a refresh token, or a token that completes a linking during a
   social login, issued to a member before the withdrawal, cannot be used for the account that a new sign-up creates with
   the same email, because these tokens belong to the withdrawn member and not to the email.

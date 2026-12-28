@@ -20,8 +20,8 @@ paths:
 `NormalIdentityController` runs the workflow and throws each of its rejections, except that `NicknameValidator` throws
 the one for a prohibited word.
 
-1. The submitted email is checked for duplicates. The conflict error for a used email tells how the email is
-   registered: with an email and a password (linked to a provider or not), through Google, or through Kakao.
+1. The submitted email is checked for duplicates. The conflict error for a used email tells whether the email
+   belongs to a normal or linked account, a social account of Google, or a social account of Kakao.
 2. The nickname is checked for prohibited words and then for duplicates.
 3. The member, its member auth information with the hashed password, its agreed terms, and its profile are saved.
 

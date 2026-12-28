@@ -11,6 +11,7 @@ paths:
 - `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-post-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
+- `.claude/documents/term/data-deletion-term.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
 - `.claude/documents/policy/soft-and-hard-data-deletion-policy.md`
 
@@ -18,9 +19,9 @@ paths:
 
 ## 1. Package Structure
 
-- `PostAdminEventListener` — deletes a post whose abuse report an admin approves
+- `PostAdminEventListener` — deletes a post on an approval
 - `PostEventListener` — removes the recently-viewed list of a member after the member's withdrawal, and the Redis keys
-  of a post after its author's deletion
+  of a post after its author deletes it
 
 ---
 
@@ -43,7 +44,7 @@ paths:
 5. After the commit, `PostEventListener` removes the recently-viewed entries, the view count, and the view locks of the
    post from Redis. A failed removal is only logged.
 
-**Abuse-report approval**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
+**Approval**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
 approval, for a soft-deleted post as well:
 1. Published post only: its likes, bookmarks, abuse reports, and recently-viewed entries in Redis are deleted.
 2. The dashboard row and the auto abuse report are deleted.

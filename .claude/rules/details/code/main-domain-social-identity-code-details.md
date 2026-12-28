@@ -38,14 +38,12 @@ the one for a missing or malformed provider ID.
    because the nickname only prefills the sign-up form.
 2. The account that holds the email of the ID token is looked up, and the login continues by what is found:
    - No account: a temp token is issued for a pending sign-up.
-   - An account registered with an email and a password and not linked: when the member state denies access, the
-     provider access token is revoked and the login is rejected; otherwise a temp token is issued for a pending
-     linking.
-   - An account registered through or linked to another provider: the provider access token is revoked, and the login
-     is rejected.
-   - An account registered through or linked to the same provider: the login is rejected when the provider ID of the
-     ID token differs from the stored one or the member state denies access, and otherwise the last login time is
-     updated and an access token and a refresh token are issued.
+   - A normal account: when the member state denies access, the provider access token is revoked and the login is
+     rejected; otherwise a temp token is issued for a pending linking.
+   - A linked or social account of another provider: the provider access token is revoked, and the login is rejected.
+   - A linked or social account of the same provider: the login is rejected when the provider ID of the ID token
+     differs from the stored one or the member state denies access, and otherwise the last login time is updated and an
+     access token and a refresh token are issued.
 3. A pending sign-up or linking is completed or aborted with the temp token, so the user takes no further step to obtain
    another authorization code. The completion of a linking finds the account by the account ID in the temp token and
    rejects a temp token without one. It then checks the member state again and rejects an account whose email differs

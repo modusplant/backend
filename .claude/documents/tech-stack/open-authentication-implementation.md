@@ -4,13 +4,14 @@ How this project implements social login, linking, and unlinking with Kakao and 
 authorization code grant (RFC 6749) and OpenID Connect (OIDC Core 1.0). The frontend and the backend each implement a
 part of the client by hand, without the OAuth 2.0 client support of Spring Security.
 
-Applies to social login and sign-up, the linking and unlinking of a social account, and the withdrawal of a member
-registered through a social provider. The frontend parts describe another repository, so they may drift from it.
+Applies to social login and sign-up, the linking of an account to a social provider, its unlinking, and the
+withdrawal of a member with a social account. The frontend parts describe another repository, so they may drift from it.
 
 ---
 
 ## Parent Document
 
+- `.claude/documents/term/data-member-term.md`
 - `.claude/documents/term/platform-page-term.md`
 
 ---
@@ -134,9 +135,9 @@ registered through a social provider. The frontend parts describe another reposi
 - **Google**: the provider access token is sent to the revocation endpoint.
 - **Kakao**: no single token is revoked; the unlink API disconnects the app from the user's Kakao account instead.
 - **Revoking operations**: the revocation with Google or the unlinking with Kakao takes place when the user aborts a
-  pending sign-up or linking, logs in with a provider other than the one the account is registered with or linked to,
-  unlinks the account, or withdraws, and when a social login is rejected because the account of the email is not linked
-  to a provider and its member is banned or inactive.
+  pending sign-up or linking, logs in to a linked or social account through a provider other than that of the
+  account, unlinks the account, or withdraws, and when a social login is rejected because the email belongs to a normal
+  account whose member is banned or inactive.
 
 ---
 

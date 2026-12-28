@@ -200,7 +200,7 @@ patterns.
 - Handler (`handler/`): its name mirrors the single Spring Security handler interface it implements
   (`*SuccessHandler`, `*FailureHandler`, `*LogoutHandler`), and the `WriteResponse*` prefix marks one that writes a JSON
   body directly rather than redirecting.
-- Model (`model/`): the `Default*` prefix marks a principal or token of the normal (non-social) login (e.g.
+- Model (`model/`): the `Default*` prefix marks a principal or token of the email-password login (e.g.
   `DefaultUserDetails`), and a login request DTO takes a plain `*Request` suffix (e.g. `NormalLoginRequest`).
 - Exception (`exception/`): extends `BusinessAuthenticationException`, so the login failure handler can tell a business
   failure from any other `AuthenticationException`, and is named after its business condition (`Banned*`, `Inactive*`,

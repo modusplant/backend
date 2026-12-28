@@ -12,14 +12,14 @@ review.
 
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/communication-content-post-term.md`
+- `.claude/documents/term/data-deletion-term.md`
 
 ---
 
 ## 1. Dashboard Rows
 
-- **Post deleted by its author or a withdrawal**: A post that its author has deleted, the comments of that post, and a
-  draft that the withdrawal of its author has deleted get neither an abuse report nor an auto abuse report, but the
-  dashboard rows that they already have are kept and can still be decided on.
+- **Soft-deleted post**: A soft-deleted post and its comments get neither an abuse report nor an auto abuse report, but
+  the dashboard rows that they already have are kept and can still be decided on.
 - **One row per target**: One dashboard row collects the abuse reports and the auto abuse report of one post or comment,
   so an admin reviews each target once.
 - **Separate auto abuse report**: An auto abuse report never changes the report count, the first report time, or the
@@ -68,13 +68,11 @@ review.
 
 - **Draft indication**: The dashboard tells whether a reported post is published, because a draft can also be reported
   by an auto abuse report.
-- **Deletion of a reported post**: The dashboard tells whether a reported post is deleted, and shows a draft that the
-  withdrawal of its author has deleted in the same way as a post that its author has deleted.
-- **Deletion of a reported comment**: The dashboard tells whether a reported comment is deleted and, if so, whether an
-  author's deletion or the approval of an abuse report deleted it. It also tells whether the author of the post of the
-  comment has deleted the post.
+- **Deletion of a reported post**: The dashboard tells whether a reported post is soft-deleted.
+- **Deletion of a reported comment**: The dashboard tells whether a reported comment is deleted and, if so, its
+  deletion type. It also tells whether the post of the comment is soft-deleted.
 - **Unknown deletion**: When a reported post or comment is no longer stored, the dashboard shows whether it is deleted
-  as unknown, and shows no deletion reason for a comment, because only the stored post or comment tells them.
-- **Auto detection display**: The dashboard tells whether a row has auto marking and, if so, the analysis time of its
+  as unknown, and shows no deletion type for a comment, because only the stored post or comment tells them.
+- **Auto-detection display**: The dashboard tells whether a row has auto marking and, if so, the analysis time of its
   latest reportable analysis.
 - **Report times of an auto-only row**: An auto-only row is displayed without report times.

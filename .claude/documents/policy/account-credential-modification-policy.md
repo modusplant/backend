@@ -7,13 +7,19 @@ Applies to the change of an email or a password that a logged-in member requests
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/data-member-term.md`
+
+---
+
 ## 1. Modifiable Accounts
 
 | Account | Change of its email or password |
 |---|---|
-| Registered with an email and a password, and linked to no social provider | Allowed |
-| Registered with an email and a password, while linked to a social provider | Not allowed |
-| Registered through a social provider (Google, Kakao) | Not allowed |
+| Normal account | Allowed |
+| Linked account | Not allowed |
+| Social account | Not allowed |
 
 ---
 

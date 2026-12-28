@@ -11,6 +11,7 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 
 - `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
+- `.claude/documents/term/data-deletion-term.md`
 
 ---
 
@@ -55,10 +56,9 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 
 ## 4. Comment Display
 
-- **Deletion reason of a comment**: The comment list of a post tells whether each comment is deleted and, if so, whether
-  an author's deletion or the approval of an abuse report deleted it.
-- **Deleted target comment**: A target comment counts as deleted when its author or the approval of an abuse report
-  deleted it, or when it is no longer stored.
+- **Deletion type of a comment**: The comment list of a post tells whether each comment is deleted and, if so, its
+  deletion type.
+- **Deleted target comment**: A target comment counts as deleted when it is a deleted comment or is no longer stored.
 - **Existence of a target comment**: A target comment is marked as not existing only when no target comment is stored,
   because the comment has no target comment or its target comment is no longer stored.
 - **Display of an unavailable target comment**: A reply comment whose target comment counts as deleted or was written
@@ -67,8 +67,8 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 
 | Target comment | Existence and author | Deletion |
 |---|---|---|
-| Deleted by its author or the approval of an abuse report | Existing | Deleted, with which of the two deleted it |
-| No longer stored | Not existing | Deleted, without the deletion reason, because the reason cannot be known |
+| Deleted comment | Existing | Deleted, with its deletion type |
+| No longer stored | Not existing | Deleted, without a deletion type, because the deletion type cannot be known |
 | Written by a withdrawn member | Existing, and written by a withdrawn member | Deleted only when it counts as deleted |
 
 ---
@@ -80,7 +80,7 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 
 ---
 
-## 6. Comments of a Deleted Post
+## 6. Comments of a Soft-Deleted Post
 
-- **Closed comments**: After the author of a post deletes the post, nobody can view, register, update, delete, or choose
-  its comments, cancel their choice, or add or cancel a like of them.
+- **Closed comments**: Nobody can view, register, update, delete, or choose the comments of a soft-deleted post, cancel
+  their choice, or add or cancel a like of them.

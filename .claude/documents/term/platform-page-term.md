@@ -15,7 +15,7 @@ where braces mark a part that varies.
 ## 1. Glossary
 
 - **Account settings page** (계정 설정 페이지) (`/mypage/account`): the page where a member manages the email, the password,
-  and the linked social account, and withdraws.
+  and the linking to a social provider, and withdraws.
 - **Bookmarked posts page** (북마크 페이지) (`/mypage/bookmarks`): the page that lists the posts a member bookmarked.
 - **Email change page** (이메일 변경 페이지) (`/reset-email`): the page where a member changes the email of the account.
 - **Home page** (홈 페이지) (`/`): the page that a user sees first, which lists posts.

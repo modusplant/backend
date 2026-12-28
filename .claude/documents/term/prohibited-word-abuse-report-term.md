@@ -6,6 +6,7 @@ Terms of prohibited words, of the analysis that weighs them, and of the reports 
 
 ## Parent Document
 
+- `.claude/documents/term/data-deletion-term.md`
 - `.claude/documents/term/text-normalization-term.md`
 
 ---
@@ -19,6 +20,8 @@ Terms of prohibited words, of the analysis that weighs them, and of the reports 
   score whether the write gets an auto abuse report.
 - **Analysis time** (분석 시점): the time at which an analysis produces its result, which is later than the save of the
   write it analyzes.
+- **Approval** (신고 승인): the decision that accepts the report on a post or comment and deletes the post or
+  comment, a comment by an abuse-report deletion.
 - **Auto abuse report** (자동 신고): a report that the server, not a member, writes on a post or comment for admin review
   after a reportable analysis.
 - **Auto marking** (자동 신고 표시), **auto unmarking** (자동 신고 표시 해제): recording on a dashboard row that its target has an
@@ -26,7 +29,11 @@ Terms of prohibited words, of the analysis that weighs them, and of the reports 
 - **Auto-only row** (자동 신고 전용 행): a dashboard row without abuse reports, which only an auto abuse report put on the
   dashboard.
 - **Dashboard row** (대시보드 행): the entry of one post or comment on the abuse-report dashboard, which the admin reviews.
-- **Decision time** (결정 시점): the time at which an admin dismisses or approves a dashboard row.
+- **Decision** (결정): an admin's approval or dismissal of a dashboard row, whether abuse reports or only an auto abuse
+  report put the row on the dashboard.
+- **Decision time** (결정 시점): the time at which an admin makes a decision.
+- **Dismissal** (신고 반려): the decision that rejects the report on a post or comment and undoes the abuse-report
+  deletion of a comment, if any.
 - **Inspection** (검사): the process that finds the prohibited words in a text that a user submits.
 - **Keyword** (키워드): a normalized spelling of a prohibited word or an allowed word, which is searched for in the
   normalized forms of a text; an obfuscated spelling matches the keyword it stands for (`시.발` matches the keyword `시발`).

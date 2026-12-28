@@ -7,10 +7,16 @@ email, the email change, the profile change, and the check of whether a nickname
 
 ---
 
+## Parent Document
+
+- `.claude/documents/term/data-member-term.md`
+
+---
+
 ## 1. Email
 
-- **One account per email**: An email belongs to one account at most, whether the account is registered with an email
-  and a password or through a social provider.
+- **One account per email**: An email belongs to one account at most, whether a normal account, a linked
+  account, or a social account.
 - **Sign-up with a used email**: A sign-up is rejected when another account already holds the email.
 - **Email change to a used email**: An email change is rejected when any account, including the member's own, already
   holds the new email.

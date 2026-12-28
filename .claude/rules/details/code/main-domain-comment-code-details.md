@@ -10,6 +10,7 @@ paths:
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
 - `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
+- `.claude/documents/term/data-deletion-term.md`
 - `.claude/documents/policy/comment-policy.md`
 - `.claude/documents/policy/member-information-lookup-policy.md`
 - `.claude/documents/policy/prohibited-word-policy.md`
@@ -21,7 +22,7 @@ paths:
 
 - `CommentEventListener` — removes the idempotency marker of a registration that is rolled back, and applies the
   deletion of a post to its comments and their Redis keys
-- `CommentAdminEventListener` — deletes or restores a comment on an admin's decision on its abuse report
+- `CommentAdminEventListener` — deletes or restores a comment on a decision
 - `CommentCacheRedisRepository` — detects a duplicate request and issues sibling comment orders
 
 ---
@@ -58,7 +59,7 @@ paths:
 
 ---
 
-## 4. Abuse-Report Decisions
+## 4. Decisions
 
 - `CommentAdminEventListener` runs synchronously within the transaction of the decision.
 - An approval sets `is_deleted_by_abuse_report` to `true` and `is_chosen` to `false`, and a dismissal sets
@@ -91,8 +92,8 @@ the comments, because a withdrawal changes the displayed authors without updatin
 ## 7. Target Comment Display
 
 - Only the presence of a comment row at the stored path of the target comment decides whether the target comment is
-  marked as existing. A soft deletion, an abuse-report deletion, and the withdrawal of the author all
-  keep the row, so none changes the mark.
+  marked as existing. A soft deletion, an abuse-report deletion, and the withdrawal of the author all keep the row, so
+  none changes the mark.
 - The deletion mark tells apart the two cases of a target comment marked as not existing: it is set when the path of the
   target comment is stored but its row is not, which means that the target comment was hard-deleted, and unset when the
-  comment has no target comment. The delete type is null in both cases.
+  comment has no target comment. The deletion type is null in both cases.

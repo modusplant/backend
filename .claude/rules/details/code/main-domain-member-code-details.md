@@ -11,6 +11,8 @@ paths:
 - `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-post-term.md`
 - `.claude/documents/term/communication-content-comment-term.md`
+- `.claude/documents/term/data-deletion-term.md`
+- `.claude/documents/term/data-member-term.md`
 - `.claude/documents/policy/abuse-report-policy.md`
 - `.claude/documents/policy/account-access-control-policy.md`
 - `.claude/documents/policy/account-information-uniqueness-policy.md`
@@ -59,11 +61,11 @@ in use.
 
 - An abuse report is reflected on its dashboard row asynchronously after the report commits, inside the admin
   bulkhead.
-- An approval or dismissal verifies in the DB that the deciding member has the `ADMIN` role before it changes the row.
+- A decision verifies in the DB that the deciding member has the `ADMIN` role before it changes the row.
 - When the reported post or comment is no longer stored, the dashboard response shows its deletion as unknown with a
-  null delete type. It also has a null nickname and shows whether the member has withdrawn as unknown, because the
-  member cannot be found. A null delete type alone therefore does not mean that the post or comment is not deleted, and
-  a null nickname alone does not mean that the member has withdrawn.
+  null deletion type. It also has a null nickname and shows whether the member has withdrawn as unknown, because the
+  member cannot be found. A null deletion type alone therefore does not mean that the post or comment is not deleted,
+  and a null nickname alone does not mean that the member has withdrawn.
 
 ---
 
@@ -71,17 +73,17 @@ in use.
 
 The Redis key `choose:post:{ulid}:comment-path` holds the path of the chosen comment of a post for one hour. It is
 deleted in three cases:
-- A choice is rolled back, or the approval of an abuse report on a comment commits: only when the key holds the path of
-  the comment concerned.
+- A choice is rolled back, or an approval of a comment commits: only when the key holds the path of the comment
+  concerned.
 - The deletion of the post by its author commits: whichever path the key holds.
 
 ---
 
 ## 5. Withdrawal Workflow
 
-1. For a social account, `MemberSocialTranslator` verifies that the account is registered through the requested provider
-   and not merely linked to it, then obtains the provider access token. A request without an authorization code or a
-   provider passes only for an account that is neither registered through nor linked to a provider.
+1. `MemberSocialTranslator` verifies that the account is a social account of the requested provider, not a linked
+   account, then obtains the provider access token. A request without an authorization code or a provider passes only
+   for a normal account.
 2. An event and a task are published that take effect only after the commit, asynchronously: the profile image is
    removed from S3, and the search history and recently-viewed list of the member from Redis.
 3. The drafts that are not soft-deleted yet are soft-deleted by setting `is_deleted_softly` to `true`. No
