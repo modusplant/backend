@@ -45,8 +45,7 @@ paths:
 
 **Abuse-report approval**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
 approval, for a soft-deleted post as well:
-1. Published post only: the post is archived, then its likes, bookmarks, abuse reports, and recently-viewed entries in
-   Redis are deleted.
+1. Published post only: its likes, bookmarks, abuse reports, and recently-viewed entries in Redis are deleted.
 2. The dashboard row and the auto abuse report are deleted.
 3. The S3 files that the content of the post refers to are deleted synchronously.
 4. The post is deleted.

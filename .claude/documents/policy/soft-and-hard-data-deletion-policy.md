@@ -49,8 +49,8 @@ detecting a duplicate request).
 
 | Deleted data | Archiving |
 |---|---|
-| Published post that the approval of an abuse report hard-deletes | Copied to an archive before the hard deletion, with the time of archiving |
-| Post that its author deletes | Not archived, because it stays stored |
+| Published post that the approval of an abuse report hard-deletes, even one that is already soft-deleted | Copied to an archive before the hard deletion, with the time of archiving |
+| Soft-deleted data and the data related to it, whether the soft deletion keeps or removes the related data | Not archived at the soft deletion, because the soft-deleted data itself stays stored |
 | Proposal or bug report | Copied to an archive before the hard deletion |
 | Any other hard-deleted data, a draft included | Removed without a copy |
 

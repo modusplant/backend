@@ -99,5 +99,4 @@ deleted in three cases:
 
 ## 6. Proposal or Bug Report Removal
 
-The report is archived and deleted in one transaction, and its images are removed from S3 asynchronously after the
-commit.
+The removal of a report runs in one transaction, and its images are removed from S3 asynchronously after the commit.
