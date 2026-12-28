@@ -1,7 +1,7 @@
 # Abuse Report Policy
 
-Policy that defines how reported posts and comments are collected and displayed on the abuse-report dashboards, and how
-an admin's decision on them holds.
+Policy that defines how reported posts and comments are collected and displayed on the abuse-report dashboards, when an
+auto abuse report is overwritten, kept, or deleted, and how an admin's decision on a reported post or comment holds.
 
 Applies to every post and comment reported by an abuse report or an auto abuse report, from the report to the admin's
 review.
@@ -17,6 +17,9 @@ review.
 
 ## 1. Dashboard Rows
 
+- **Post deleted by its author or a withdrawal**: A post that its author has deleted, the comments of that post, and a
+  draft that the withdrawal of its author has deleted get neither an abuse report nor an auto abuse report, but the
+  dashboard rows that they already have are kept and can still be decided on.
 - **One row per target**: One dashboard row collects the abuse reports and the auto abuse report of one post or comment,
   so an admin reviews each target once.
 - **First abuse report**: The first abuse report on a target without a dashboard row adds one that is unchecked, counts
@@ -34,7 +37,21 @@ review.
 
 ---
 
-## 2. Admin Decision
+## 2. Auto Abuse Report
+
+- **Report overwrite**: A new auto abuse report of a target overwrites the stored one.
+- **Report retention**: After a clean analysis, the server leaves a stored auto abuse report as it is when the saved
+  text holds a mask character, because the inspection of an update finds no match in a mask that an earlier save put
+  in place of prohibited words, so a clean analysis does not show that the author removed them.
+- **Report deletion**: After a clean analysis, the server deletes the stored auto abuse report when the saved text holds
+  no mask character.
+- **Outdated analysis**: After an analysis whose analysis time is earlier than that of the stored auto abuse report, the
+  server changes nothing.
+- **Deleted target**: A post or comment that no longer exists gets no auto abuse report.
+
+---
+
+## 3. Admin Decision
 
 - **Decision by admin only**: Only an admin's dismissal or approval changes the status of a dashboard row.
 - **Kept decision**: A later abuse report, an edit of the target, auto marking, or auto unmarking never changes the
@@ -46,10 +63,17 @@ review.
 
 ---
 
-## 3. Dashboard Display
+## 4. Dashboard Display
 
 - **Draft indication**: The dashboard tells whether a reported post is published, because a draft can also be reported
   by an auto abuse report.
+- **Deletion of a reported post**: The dashboard tells whether a reported post is deleted, and shows a draft that the
+  withdrawal of its author has deleted in the same way as a post that its author has deleted.
+- **Deletion of a reported comment**: The dashboard tells whether a reported comment is deleted and, if so, whether an
+  author's deletion or the approval of an abuse report deleted it. It also tells whether the author of the post of the
+  comment has deleted the post.
+- **Unknown deletion**: When a reported post or comment is no longer stored, the dashboard shows whether it is deleted
+  as unknown, and shows no deletion reason for a comment, because only the stored post or comment tells them.
 - **Auto detection display**: The dashboard tells whether a row has auto marking and, if so, the analysis time of its
   latest reportable analysis.
 - **Report times of an auto-only row**: An auto-only row is displayed without report times.

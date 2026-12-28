@@ -19,8 +19,9 @@ paths:
 
 ## 1. Package Structure
 
-- `CommentEventListener` — removes the idempotency marker of a registration that is rolled back
-- `CommentAdminEventListener` — soft-deletes or restores a comment on an admin's decision on its abuse report
+- `CommentEventListener` — removes the idempotency marker of a registration that is rolled back, and applies the
+  deletion of a post to its comments and their Redis keys
+- `CommentAdminEventListener` — deletes or restores a comment on an admin's decision on its abuse report
 - `CommentCacheRedisRepository` — detects a duplicate request and issues sibling comment orders
 
 ---
@@ -37,8 +38,7 @@ paths:
 6. `CommentRegisterEvent` is published with the masked content, then `CommentProhibitedWordMatchInspectedEvent` when
    the inspection of the content found a match.
 
-**Content update**: the caller is verified as the author of the comment, and the author of the target comment (when
-present) as not withdrawn, before the content is masked and stored.
+**Content update**: the caller is verified as the author of the comment before the content is masked and stored.
 `CommentProhibitedWordMatchInspectedEvent` is then published.
 
 ---
@@ -61,22 +61,38 @@ present) as not withdrawn, before the content is masked and stored.
 ## 4. Abuse-Report Decisions
 
 - `CommentAdminEventListener` runs synchronously within the transaction of the decision.
-- An approval sets `is_deleted` to `true` and `is_chosen` to `false`, and leaves `is_deleted_by_author` as it is.
-- A dismissal sets `is_deleted` to `false`, unless `is_deleted_by_author` is `true`.
+- An approval sets `is_deleted_by_abuse_report` to `true` and `is_chosen` to `false`, and a dismissal sets
+  `is_deleted_by_abuse_report` to `false`. Neither changes `is_deleted_softly`, which records a soft deletion, so a
+  soft-deleted comment stays deleted after a dismissal.
+- The comments of a soft-deleted post are handled as well, although every other request on them is rejected.
 
 ---
 
-## 5. HTTP Cache
+## 5. Post Deletion
+
+On `PostDeleteEvent`, `CommentEventListener` acts at two times:
+- Within the transaction of the deletion, it sets `is_deleted_softly` to `true` in one bulk update of all comments of
+  the post, and updates `updated_at` as well, because the HTTP cache of a comment list depends on it.
+- After the commit, it removes the sibling comment order counters and the idempotency markers of the post from Redis. A
+  failed removal is only logged.
+
+A comment registered concurrently with the deletion can miss the bulk update, so the queries of the comments written by
+a member also check that the post is not soft-deleted.
+
+---
+
+## 6. HTTP Cache
 
 The ETag and the last-modified time of the comments of a post reflect the latest withdrawal time among the authors of
 the comments, because a withdrawal changes the displayed authors without updating any comment.
 
 ---
 
-## 6. Target Comment Display
+## 7. Target Comment Display
 
 - Only the presence of a comment row at the stored path of the target comment decides whether the target comment is
-  marked as existing. A soft deletion and the withdrawal of the author both keep the row, so neither changes the mark.
+  marked as existing. A soft deletion, an abuse-report deletion, and the withdrawal of the author all
+  keep the row, so none changes the mark.
 - The deletion mark tells apart the two cases of a target comment marked as not existing: it is set when the path of the
   target comment is stored but its row is not, which means that the target comment was hard-deleted, and unset when the
-  comment has no target comment.
+  comment has no target comment. The delete type is null in both cases.

@@ -10,6 +10,8 @@ reissue of tokens, the logout, and every request that carries an access token.
 
 ## 1. Member State
 
+- **Active state**: The active state of a member is the final state of the account, meaning whether the member can log
+  in, whereas a withdrawal and a ban are reasons for which the member cannot.
 - **Login**: An email-password login or a social login of a banned or inactive member is rejected.
 - **Login after a withdrawal**: A login with the email or the social account of a withdrawn member is handled as a login
   without an account, because a withdrawal deletes the login information of the member so that the same person can sign

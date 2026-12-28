@@ -59,8 +59,8 @@ blacklisting) in the matching `task/` directories.
 
 **Error Codes** — an `*ErrorCode` enum takes its HTTP status from `HttpStatus.*.value()`, and its message ends with
 neither a period nor whitespace (e.g. `게시글을 찾을 수 없습니다`). A domain failure that no shared kernel exception
-(`shared/exception/`) fits (e.g. a soft-deleted target comment) throws a domain-local exception extending the
-shared `BusinessException`.
+(`shared/exception/`) fits (e.g. a deleted target comment) throws a domain-local exception extending the shared
+`BusinessException`.
 
 **Pending Files** — the code that issues a presigned upload URL registers its file key through
 `PendingFileService.trackPendingFiles`, and the code that saves the data referring to the file removes the key through

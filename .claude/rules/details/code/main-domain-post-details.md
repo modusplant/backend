@@ -19,7 +19,8 @@ paths:
 ## 1. Package Structure
 
 - `PostAdminEventListener` — deletes a post whose abuse report an admin approves
-- `PostEventListener` — removes the recently-viewed list of a member after the member's withdrawal
+- `PostEventListener` — removes the recently-viewed list of a member after the member's withdrawal, and the Redis keys
+  of a post after its author's deletion
 
 ---
 
@@ -34,12 +35,28 @@ paths:
 
 ## 3. Deletion Workflow
 
+**Deletion by the author**:
 1. The caller is verified as the author of the post.
-2. Published post only: the post is archived, then its likes, bookmarks, abuse reports, and recently-viewed entries in
-   Redis are deleted.
-3. The dashboard row and the auto abuse report are deleted.
-4. The S3 files that the content of the post refers to are deleted synchronously.
-5. The post is deleted.
+2. The view count in Redis, when present, is saved to the DB, because its key is removed after the commit.
+3. The post is soft-deleted by setting `is_deleted_softly` to `true`.
+4. `PostDeleteEvent` is published. The other domains react to it on their own data.
+5. After the commit, `PostEventListener` removes the recently-viewed entries, the view count, and the view locks of the
+   post from Redis. A failed removal is only logged.
 
-- `PostAdminEventListener` runs steps 2–5 synchronously within the transaction of the approval.
-- The Redis key that caches the path of the chosen comment of the post is not deleted and expires by its TTL.
+**Abuse-report approval**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
+approval, for a soft-deleted post as well:
+1. Published post only: the post is archived, then its likes, bookmarks, abuse reports, and recently-viewed entries in
+   Redis are deleted.
+2. The dashboard row and the auto abuse report are deleted.
+3. The S3 files that the content of the post refers to are deleted synchronously.
+4. The post is deleted.
+
+- An approval publishes no `PostDeleteEvent`, so the comments of the post stay as they are, and the Redis key that
+  caches the path of its chosen comment expires by its TTL.
+
+---
+
+## 4. Post Lists
+
+Among the queries of a cursor-based list, only the lookup of the post that the cursor points to includes soft-deleted
+posts.

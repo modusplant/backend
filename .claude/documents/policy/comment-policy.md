@@ -1,9 +1,9 @@
 # Communication Content Comment Policy
 
 Policy that defines how the path of a comment is formed and assigned, which comment a reply comment can target, which
-comment can be chosen, and how a target comment that is no longer available is displayed.
+comment can be chosen, and how a deleted comment and a target comment that is no longer available are displayed.
 
-Applies to the registration, update, and choice of a comment and the display of the comments of a post.
+Applies to the registration, update, deletion, and choice of a comment and the display of the comments of a post.
 
 ---
 
@@ -21,7 +21,7 @@ Applies to the registration, update, and choice of a comment and the display of 
   valid, `1.02` is not).
 - **Maximum depth**: A comment path has a depth of 2 at most.
 - **Parent of a 2-depth comment**: A 2-depth comment is registered only under an existing parent comment, even a
-  soft-deleted one.
+  deleted one.
 
 ---
 
@@ -45,17 +45,23 @@ Applies to the registration, update, and choice of a comment and the display of 
 
 - **Optional target comment**: A 2-depth comment can be registered with or without a target comment.
 - **Available target comment**: A reply comment can be registered only when its target comment exists, is not
-  soft-deleted, and was not written by a withdrawn member.
-- **Update of a reply comment**: A reply comment whose target comment was written by a withdrawn member cannot be
-  updated.
+  deleted, and was not written by a withdrawn member.
+- **Update of a reply comment**: The author of a reply comment can update it even when its target comment was written by
+  a withdrawn member.
 - **Reply under a withdrawn member's root comment**: A 2-depth comment without a target comment can be registered under
   a root comment written by a withdrawn member.
 
 ---
 
-## 4. Target Comment Display
+## 4. Comment Display
 
-- **Deleted target comment**: A target comment counts as deleted when it is soft-deleted or no longer stored.
+- **Deletion reason of a comment**: The comment list of a post tells whether each comment is deleted and, if so, whether
+  an author's deletion or the approval of an abuse report deleted it.
+- **Deleted target comment**: A target comment counts as deleted when its author or the approval of an abuse report
+  deleted it, or when it is no longer stored.
+- **Deletion reason of a target comment**: A reply comment whose target comment is deleted is displayed with whether an
+  author's deletion or the approval of an abuse report deleted the target comment, and without this reason when the
+  target comment is no longer stored, because the reason cannot be known.
 - **Existence of a target comment**: A target comment is marked as not existing only when no target comment is stored,
   because the comment has no target comment or its target comment is no longer stored.
 - **Display of a deleted target comment**: A reply comment whose target comment counts as deleted is displayed without
@@ -71,3 +77,10 @@ Applies to the registration, update, and choice of a comment and the display of 
 
 - **Comment of a withdrawn member**: A comment written by a withdrawn member cannot be chosen, and a choice made before
   the withdrawal of its author is kept.
+
+---
+
+## 6. Comments of a Deleted Post
+
+- **Closed comments**: After the author of a post deletes the post, nobody can view, register, update, delete, or choose
+  its comments, cancel their choice, or add or cancel a like of them.

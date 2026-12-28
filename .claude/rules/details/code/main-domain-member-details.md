@@ -60,19 +60,20 @@ in use.
 - An abuse report is reflected on its dashboard row asynchronously after the report commits, inside the admin
   bulkhead.
 - An approval or dismissal verifies in the DB that the deciding member has the `ADMIN` role before it changes the row.
-- An approval captures the read model of the row for the response before it publishes the approval event, because
-  handling the event for a post deletes the row.
-- The dashboard response of a post or comment abuse report has a null nickname and shows whether the member has
-  withdrawn as unknown when the reported post or comment is no longer stored, because the member cannot be found. A null
-  nickname alone therefore does not mean that the member has withdrawn.
+- When the reported post or comment is no longer stored, the dashboard response shows its deletion as unknown with a
+  null delete type. It also has a null nickname and shows whether the member has withdrawn as unknown, because the
+  member cannot be found. A null delete type alone therefore does not mean that the post or comment is not deleted, and
+  a null nickname alone does not mean that the member has withdrawn.
 
 ---
 
 ## 4. Comment-Choice Cache
 
 The Redis key `choose:post:{ulid}:comment-path` holds the path of the chosen comment of a post for one hour. It is
-deleted only when it holds the path of the comment concerned, in two cases: a choice is rolled back, or the approval of
-an abuse report on the comment commits.
+deleted in three cases:
+- A choice is rolled back, or the approval of an abuse report on a comment commits: only when the key holds the path of
+  the comment concerned.
+- The deletion of the post by its author commits: whichever path the key holds.
 
 ---
 
@@ -81,9 +82,10 @@ an abuse report on the comment commits.
 1. For a social account, `MemberSocialTranslator` verifies that the account is registered through the requested provider
    and not merely linked to it, then obtains the provider access token. A request without an authorization code or a
    provider passes only for an account that is neither registered through nor linked to a provider.
-2. An event and a task are published that take effect only after the commit, asynchronously: the profile image and the
-   files of the drafts are removed from S3, and the search history and recently-viewed list of the member from Redis.
-3. The related data of the drafts is deleted, then the drafts.
+2. An event and a task are published that take effect only after the commit, asynchronously: the profile image is
+   removed from S3, and the search history and recently-viewed list of the member from Redis.
+3. The drafts that are not soft-deleted yet are soft-deleted by setting `is_deleted_softly` to `true`. No
+   `PostDeleteEvent` is published for them, because a draft has no comments.
 4. The rows holding the personal data of the member are deleted, and `actor_nickname` is set to null in the
    `comm_notification` rows whose actor is the member.
 5. The withdrawal reason and opinion are saved to `site_member_withdraw`.

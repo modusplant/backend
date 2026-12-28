@@ -78,20 +78,6 @@ nicknames that users submit.
 - **Threshold**: The threshold of the score of an analysis is 3.
 - **Score limit**: The score of an analysis is summed only up to 30, so a score of 30 tells that the limit was reached,
   not the full sum.
+- **Write unaffected by analysis**: An analysis never blocks, delays, reverts, or hides the post or comment it analyzes.
 - **Kill switch**: Analysis can be turned off on its own. While it is off, a write neither adds nor removes an auto
   abuse report, and user input is still masked or rejected.
-
----
-
-## 5. Auto Abuse Report
-
-- **Write unaffected by analysis**: An analysis never blocks, delays, reverts, or hides the post or comment it analyzes.
-- **Report overwrite**: A new auto abuse report of a target overwrites the stored one.
-- **Report retention**: After a clean analysis, the server leaves a stored auto abuse report as it is when the saved
-  text holds a mask character, because the inspection of an update finds no match in a mask that an earlier save put
-  in place of prohibited words, so a clean analysis does not show that the author removed them.
-- **Report deletion**: After a clean analysis, the server deletes the stored auto abuse report when the saved text holds
-  no mask character.
-- **Outdated analysis**: After an analysis whose analysis time is earlier than that of the stored auto abuse report, the
-  server changes nothing.
-- **Deleted target**: A post or comment that no longer exists gets no auto abuse report.
