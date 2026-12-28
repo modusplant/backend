@@ -24,27 +24,36 @@ detecting a duplicate request).
 - **Abuse-report deletion**: An abuse-report deletion keeps a comment stored and records it as deleted by the approval
   of an abuse report, separately from a soft deletion, because only an abuse-report deletion can be undone.
 - **Hard deletion**: A hard deletion leaves nothing of the data in its place.
-- **Post**: A post, whether published or a draft, is soft-deleted when its author deletes it, and hard-deleted when an
-  admin approves its abuse report. A draft is also soft-deleted when its author withdraws.
-- **Comment**: A comment is soft-deleted when its author deletes it or when the author of its post deletes the post, and
-  receives an abuse-report deletion when an admin approves its abuse report.
+- **Delete type of each kind of data**: Data receives a delete type according to what deletes it.
+
+| Data | Deleted by | Delete type |
+|---|---|---|
+| Post, whether published or a draft | Its author | Soft deletion |
+| Post, whether published or a draft | An admin's approval of its abuse report | Hard deletion |
+| Draft | The withdrawal of its author | Soft deletion |
+| Comment | Its author | Soft deletion |
+| Comment | The deletion of its post by the author of the post | Soft deletion |
+| Comment | An admin's approval of its abuse report | Abuse-report deletion |
+| Plant record | Any deletion | Soft deletion |
+| Member | The withdrawal of the member | Soft deletion |
+| Any other data | Any deletion | Hard deletion |
+
 - **Comment with both delete types**: A comment that received both a soft deletion and an abuse-report deletion is
   reported as soft-deleted, because a dismissal of its abuse report does not restore it.
-- **Plant record**: Deleting a plant record soft-deletes it.
-- **Member**: A member withdrawal soft-deletes the member: the member stays stored with the same identifier and is
-  recorded as withdrawn, with the time of the withdrawal.
-- **Other data**: Data other than a post, a comment, a plant record, or a member is hard-deleted.
+- **Withdrawn member**: A withdrawn member stays stored with the same identifier and is recorded as withdrawn, with the
+  time of the withdrawal.
 
 ---
 
 ## 2. Archiving
 
-- **Archived post**: A published post is copied to an archive, with the time of archiving, before the approval of an
-  abuse report hard-deletes it.
-- **Post deleted by its author**: A post that its author deletes is not archived, because it stays stored.
-- **Archived proposal or bug report**: A proposal or bug report is copied to an archive before it is hard-deleted.
-- **Data without an archive**: Hard-deleted data other than a published post or a proposal or bug report is removed
-  without a copy, a draft included.
+| Deleted data | Archiving |
+|---|---|
+| Published post that the approval of an abuse report hard-deletes | Copied to an archive before the hard deletion, with the time of archiving |
+| Post that its author deletes | Not archived, because it stays stored |
+| Proposal or bug report | Copied to an archive before the hard deletion |
+| Any other hard-deleted data, a draft included | Removed without a copy |
+
 - **Archives after a member withdrawal**: A member withdrawal archives nothing, and keeps the archived posts and the
   archived proposal or bug reports of the member with the identifier of the member.
 

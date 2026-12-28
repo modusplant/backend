@@ -9,12 +9,11 @@ Applies to the change of an email or a password that a logged-in member requests
 
 ## 1. Modifiable Accounts
 
-- **Normal account**: Only an account registered with an email and a password, and linked to no social provider, can
-  change its email or password.
-- **Social account**: An account registered through a social provider (Google, Kakao) cannot change its email or
-  password.
-- **Linked account**: An account registered with an email and a password cannot change either while it is linked to a
-  social provider.
+| Account | Change of its email or password |
+|---|---|
+| Registered with an email and a password, and linked to no social provider | Allowed |
+| Registered with an email and a password, while linked to a social provider | Not allowed |
+| Registered through a social provider (Google, Kakao) | Not allowed |
 
 ---
 

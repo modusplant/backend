@@ -122,10 +122,11 @@ exception came from; a response that a catch-all branch writes for any exception
 - Every section falls under the subject that the file name states.
 
 **Policy document**:
-- Sections group the policies by context, and each policy is one `- **<Name>**: <policy>` item.
-- An item keeps its meaning when read alone, so it names its own subject and condition instead of pointing to another
-  item, section, or policy document.
-- Policy values (e.g. limits, thresholds) and examples stay in the item they belong to.
+- Sections group the policies by context.
+- A policy keeps its meaning when read alone, or with the header of its table when it is a table row, so it names its
+  own subject and condition instead of pointing to another policy, section, or policy document.
+- A policy states its own values (e.g. limits, thresholds) and the examples that illustrate it, instead of leaving them
+  to a separate list, table, or section.
 
 **Tech-stack document**:
 - Sections follow the order of the official specification and name the specification section they cover.

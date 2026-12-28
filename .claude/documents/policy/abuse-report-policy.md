@@ -22,18 +22,19 @@ review.
   dashboard rows that they already have are kept and can still be decided on.
 - **One row per target**: One dashboard row collects the abuse reports and the auto abuse report of one post or comment,
   so an admin reviews each target once.
-- **First abuse report**: The first abuse report on a target without a dashboard row adds one that is unchecked, counts
-  one abuse report, and takes the report time of that report as both its first and its last report time.
-- **Later abuse report**: Each later abuse report on a target increases the report count of its dashboard row by one,
-  and its report time becomes the last report time of the row.
 - **Separate auto abuse report**: An auto abuse report never changes the report count, the first report time, or the
   last report time of an existing dashboard row.
-- **Auto marking**: Writing an auto abuse report gives the dashboard row of its target auto marking, and deleting it
-  gives a dashboard row with abuse reports auto unmarking.
-- **Auto-only row**: An auto abuse report on a target without a dashboard row adds one that is unchecked, has auto
-  marking, and has neither a first nor a last report time.
-- **First abuse report on an auto-only row**: The first abuse report on the target of an auto-only row sets both the
-  first and the last report time of the row.
+- **Effect on the dashboard row**: An abuse report or an auto abuse report changes the dashboard row of its target as
+  follows.
+
+| Event | Dashboard row of the target | Effect |
+|---|---|---|
+| Abuse report | None | Adds a row that is unchecked, counts one abuse report, and takes the report time of the abuse report as both its first and its last report time |
+| Abuse report | Auto-only row | Increases the report count of the row from zero to one, and sets both its first and its last report time to the report time of the abuse report |
+| Abuse report | Row with abuse reports | Increases the report count of the row by one, and sets its last report time to the report time of the abuse report |
+| Writing of an auto abuse report | None | Adds a row that is unchecked, counts zero abuse reports, has auto marking, and has neither a first nor a last report time |
+| Writing of an auto abuse report | Any row | Gives the row auto marking |
+| Deletion of an auto abuse report | Row with abuse reports | Gives the row auto unmarking |
 
 ---
 

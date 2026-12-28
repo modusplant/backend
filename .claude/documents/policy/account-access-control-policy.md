@@ -12,19 +12,20 @@ reissue of tokens, the logout, and every request that carries an access token.
 
 - **Active state**: The active state of a member is the final state of the account, meaning whether the member can log
   in, whereas a withdrawal and a ban are reasons for which the member cannot.
-- **Login**: An email-password login or a social login of a banned or inactive member is rejected.
-- **Login after a withdrawal**: A login with the email or the social account of a withdrawn member is handled as a login
-  without an account, because a withdrawal deletes the login information of the member so that the same person can sign
-  up again.
+- **Handling of a request**: A request of a member who cannot log in is handled as follows.
+
+| Request | Withdrawn member | Banned or inactive member |
+|---|---|---|
+| Email-password login or social login | Handled as a login without an account | Rejected |
+| Completion of a linking that a social login has started, when the member whose account is being linked enters the state after the start of the linking and before its completion | Rejected | Rejected |
+| Reissue of an access token and a refresh token | Rejected | Rejected |
+| Request that carries an access token, even when the requested feature is open to users who are not logged in | Rejected | Rejected |
+| Logout | Accepted | Accepted |
+
+- **Login after a withdrawal**: A login with the email or the social account of a withdrawn member finds no account,
+  because a withdrawal deletes the login information of the member so that the same person can sign up again.
 - **Start of a linking during a social login**: A social login does not start the linking of a social account to the
   account of a banned or inactive member.
-- **Completion of a linking during a social login**: The completion of a linking that a social login has started is
-  rejected when the member whose account is being linked becomes withdrawn, banned, or inactive after the start of the
-  linking and before its completion.
-- **Token reissue**: The reissue of an access token and a refresh token for a withdrawn, banned, or inactive member is
-  rejected.
-- **Request with an access token**: A request that carries the access token of a withdrawn, banned, or inactive member
-  is rejected, even when the requested feature is open to users who are not logged in.
 - **Token issued before a withdrawal**: An access token, a refresh token, or a token that completes a linking during a
   social login, issued to a member before the withdrawal, cannot be used for the account that a new sign-up creates with
   the same email, because these tokens belong to the withdrawn member and not to the email.
@@ -33,7 +34,6 @@ reissue of tokens, the logout, and every request that carries an access token.
   that carries an access token.
 - **Reported reason**: A rejection because of the state of a member reports one reason. When several apply, a
   withdrawal takes precedence over a ban, and a ban over inactivity.
-- **Logout**: A logout is accepted whatever the state of the member.
 
 ---
 

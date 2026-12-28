@@ -59,17 +59,17 @@ Applies to the registration, update, deletion, and choice of a comment and the d
   an author's deletion or the approval of an abuse report deleted it.
 - **Deleted target comment**: A target comment counts as deleted when its author or the approval of an abuse report
   deleted it, or when it is no longer stored.
-- **Deletion reason of a target comment**: A reply comment whose target comment is deleted is displayed with whether an
-  author's deletion or the approval of an abuse report deleted the target comment, and without this reason when the
-  target comment is no longer stored, because the reason cannot be known.
 - **Existence of a target comment**: A target comment is marked as not existing only when no target comment is stored,
   because the comment has no target comment or its target comment is no longer stored.
-- **Display of a deleted target comment**: A reply comment whose target comment counts as deleted is displayed without
-  the nickname of the target comment's author, and with the path of the target comment as stored.
-- **Display of a withdrawn member's target comment**: A reply comment whose target comment was written by a withdrawn
-  member is displayed without the nickname of the target comment's author, with the path of the target comment as
-  stored, and with the target comment marked as existing and as written by a withdrawn member. The target comment is
-  marked as deleted as well only when it counts as deleted.
+- **Display of an unavailable target comment**: A reply comment whose target comment counts as deleted or was written
+  by a withdrawn member is displayed without the nickname of the target comment's author, with the path of the target
+  comment as stored, and with the following marks on the target comment.
+
+| Target comment | Existence and author | Deletion |
+|---|---|---|
+| Deleted by its author or the approval of an abuse report | Existing | Deleted, with which of the two deleted it |
+| No longer stored | Not existing | Deleted, without the deletion reason, because the reason cannot be known |
+| Written by a withdrawn member | Existing, and written by a withdrawn member | Deleted only when it counts as deleted |
 
 ---
 
