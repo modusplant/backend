@@ -44,7 +44,7 @@ paths:
 5. After the commit, `PostEventListener` removes the recently-viewed entries, the view count, and the view locks of the
    post from Redis. A failed removal is only logged.
 
-**Approval**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
+**Post abuse-report deletion**: `PostAdminEventListener` runs these steps synchronously within the transaction of the
 approval, for a soft-deleted post as well:
 1. Published post only: its likes, bookmarks, abuse reports, and recently-viewed entries in Redis are deleted.
 2. The dashboard row and the auto abuse report are deleted.

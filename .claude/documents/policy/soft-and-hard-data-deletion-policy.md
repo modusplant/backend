@@ -1,7 +1,7 @@
 # Soft and Hard Data Deletion Policy
 
-Policy that defines which deletion type each kind of persisted data receives, what is archived, and which related data
-each deletion removes.
+Policy that defines which deletion each kind of persisted data receives, what is archived, and which related data each
+deletion removes.
 
 Applies to every feature that deletes or restores stored data, including the files and cached data that belong to it. It
 does not apply to data that the server keeps briefly only to control how it processes requests (e.g. a record for
@@ -20,24 +20,24 @@ detecting a duplicate request).
 
 ---
 
-## 1. Deletion Types
+## 1. Deletion of Each Kind of Data
 
-- **Deletion type of each kind of data**: Data receives a deletion type according to what deletes it.
+- **Choice of the deletion**: What deletes the data determines which deletion the data receives.
 
-| Data | Deleted by | Deletion type |
+| Data | Deleted by | Deletion |
 |---|---|---|
 | Post, whether published or a draft | Its author | Soft deletion |
-| Post, whether published or a draft | An approval | Hard deletion |
+| Post, whether published or a draft | An approval | Hard deletion (post abuse-report deletion) |
 | Draft | The withdrawal of its author | Soft deletion |
 | Comment | Its author | Soft deletion |
 | Comment | The soft deletion of its post | Soft deletion |
-| Comment | An approval | Abuse-report deletion |
+| Comment | An approval | Comment abuse-report deletion |
 | Plant record | Any deletion | Soft deletion |
 | Member | The withdrawal of the member | Soft deletion |
 | Any other data | Any deletion | Hard deletion |
 
-- **Comment with both deletion types**: A comment that received both a soft deletion and an abuse-report deletion is
-  reported as soft-deleted, because a dismissal does not restore it.
+- **Comment with both deletion types**: A comment that received both a soft deletion and a comment abuse-report
+  deletion is reported as soft-deleted, because a dismissal does not restore it.
 - **Withdrawn member**: A withdrawn member stays stored with the same identifier and is recorded as withdrawn, with the
   time of the withdrawal.
 
@@ -47,7 +47,7 @@ detecting a duplicate request).
 
 | Deleted data | Archiving |
 |---|---|
-| Published post that an approval hard-deletes, even a soft-deleted one | Copied to an archive before the hard deletion, with the time of archiving |
+| Published post that receives a post abuse-report deletion, which is a hard deletion, even a soft-deleted one | Copied to an archive before the hard deletion, with the time of archiving |
 | Soft-deleted data and the data related to it, whether the soft deletion keeps or removes the related data | Not archived at the soft deletion, because the soft-deleted data itself stays stored |
 | Proposal or bug report | Copied to an archive before the hard deletion |
 | Any other hard-deleted data, a draft included | Removed without a copy |
@@ -59,8 +59,9 @@ detecting a duplicate request).
 
 ## 3. Hard Deletion
 
-- **Approval of a post**: An approval hard-deletes the reported post, even a soft-deleted one, with its likes,
-  bookmarks, abuse reports, dashboard row, auto abuse report, recently-viewed entries, and files.
+- **Approval of a post**: An approval makes a post abuse-report deletion, which hard-deletes the reported post, even a
+  soft-deleted one, with its likes, bookmarks, abuse reports, dashboard row, auto abuse report, recently-viewed
+  entries, and files.
 - **Personal data deleted by a member withdrawal**: A member withdrawal deletes the nickname, profile, profile image,
   member auth information, refresh tokens, push notification tokens, bookmarks, received notifications, search
   history, and recently-viewed list of the member, so the same email and nickname can be used to sign up again.
@@ -77,10 +78,10 @@ detecting a duplicate request).
 
 ---
 
-## 4. Soft Deletion, Abuse-Report Deletion, and Restoration
+## 4. Soft Deletion, Comment Abuse-Report Deletion, and Restoration
 
 - **Comments of a soft-deleted post**: When a post is soft-deleted, all comments of the post are soft-deleted with it,
-  including the ones that have already received an abuse-report deletion.
+  including the ones that have already received a comment abuse-report deletion.
 - **Data kept with a soft-deleted post**: A soft-deleted post keeps its likes, bookmarks, abuse reports, dashboard row,
   auto abuse report, and files, so an admin can still review the post.
 - **Drafts of a withdrawn member**: A member withdrawal soft-deletes the drafts of the member and keeps their related
@@ -92,9 +93,9 @@ detecting a duplicate request).
   or a bookmark of it.
 - **Kept comment**: A deleted comment stays stored with its content, and the comment list of its post still shows it as
   deleted.
-- **Approval of a comment**: An approval gives the reported comment an abuse-report deletion and cancels its choice, so
-  another comment of the post can be chosen. The auto abuse report of the comment is kept.
-- **Dismissal of a comment**: A dismissal undoes the abuse-report deletion of the reported comment.
+- **Approval of a comment**: An approval gives the reported comment a comment abuse-report deletion and cancels its
+  choice, so another comment of the post can be chosen. The auto abuse report of the comment is kept.
+- **Dismissal of a comment**: A dismissal undoes the comment abuse-report deletion of the reported comment.
 - **Permanence of a soft deletion**: A soft-deleted post or comment is never restored.
 - **Choice after restoration**: A restored comment whose choice an approval cancelled stays unchosen.
 

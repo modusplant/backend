@@ -92,8 +92,8 @@ the comments, because a withdrawal changes the displayed authors without updatin
 ## 7. Target Comment Display
 
 - Only the presence of a comment row at the stored path of the target comment decides whether the target comment is
-  marked as existing. A soft deletion, an abuse-report deletion, and the withdrawal of the author all keep the row, so
-  none changes the mark.
+  marked as existing. A soft deletion, a comment abuse-report deletion, and the withdrawal of the author all keep the
+  row, so none changes the mark.
 - The deletion mark tells apart the two cases of a target comment marked as not existing: it is set when the path of the
   target comment is stored but its row is not, which means that the target comment was hard-deleted, and unset when the
   comment has no target comment. The deletion type is null in both cases.

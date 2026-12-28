@@ -1,6 +1,6 @@
 # Data Member Terms
 
-Terms of the accounts of members and of the data that the server stores about members.
+Terms of the kinds of accounts, and of the data that the server stores about members.
 
 ---
 

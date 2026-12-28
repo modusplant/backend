@@ -68,7 +68,7 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 | Target comment | Existence and author | Deletion |
 |---|---|---|
 | Deleted comment | Existing | Deleted, with its deletion type |
-| No longer stored | Not existing | Deleted, without a deletion type, because the deletion type cannot be known |
+| No longer stored | Not existing | Deleted, without a deletion type, because only stored data has one |
 | Written by a withdrawn member | Existing, and written by a withdrawn member | Deleted only when it counts as deleted |
 
 ---
