@@ -25,7 +25,7 @@ class SocialIdentityLinkAdminRestControllerTest {
     
     @Test
     @DisplayName("소셜 연동 데이터 제거 성공 시 성공 응답을 반환한다.")
-    void testRemoveSocialLinkData_givenMemberId_willReturnSuccessResponse() {
+    void testRemoveSocialLinkData_givenAccountId_willReturnSuccessResponse() {
         // given
         willDoNothing().given(adminController).removeSocialLink(MEMBER_BASIC_ADMIN_UUID);
 

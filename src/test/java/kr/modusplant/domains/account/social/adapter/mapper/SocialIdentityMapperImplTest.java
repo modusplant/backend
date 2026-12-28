@@ -1,7 +1,7 @@
 package kr.modusplant.domains.account.social.adapter.mapper;
 
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
-import kr.modusplant.domains.account.social.domain.vo.SocialProfile;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
+import kr.modusplant.domains.account.social.domain.entity.SocialProfile;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.usecase.port.mapper.SocialIdentityMapper;
 import kr.modusplant.domains.account.social.usecase.record.LoginResult;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
-class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
+class SocialIdentityMapperImplTest implements SocialAccountProfileTestUtils {
     private final SocialIdentityMapper socialIdentityMapper = new SocialIdentityMapperImpl();
 
     @Test
@@ -36,10 +36,10 @@ class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
 
         // then
         assertNotNull(result);
-        assertEquals(SocialProvider.KAKAO, result.getSocialProvider());
-        assertEquals(MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, result.getProviderId());
+        assertEquals(AuthProvider.KAKAO, result.getSocialCredentials().getProvider());
+        assertEquals(MEMBER_AUTH_KAKAO_USER_PROVIDER_ID, result.getSocialCredentials().getProviderId());
         assertEquals(MEMBER_AUTH_KAKAO_USER_EMAIL, result.getEmail().getValue());
-        assertEquals(MEMBER_KAKAO_USER_NICKNAME, result.getSocialNickname());
+        assertEquals(MEMBER_KAKAO_USER_NICKNAME, result.getSocialNickname().getValue());
     }
 
     @Test
@@ -56,17 +56,10 @@ class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
 
         // then
         assertNotNull(result);
-        assertEquals(SocialProvider.GOOGLE, result.getSocialProvider());
-        assertEquals(MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, result.getProviderId());
+        assertEquals(AuthProvider.GOOGLE, result.getSocialCredentials().getProvider());
+        assertEquals(MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID, result.getSocialCredentials().getProviderId());
         assertEquals(MEMBER_AUTH_GOOGLE_USER_EMAIL, result.getEmail().getValue());
-        assertEquals(MEMBER_GOOGLE_USER_NICKNAME, result.getSocialNickname());
-    }
-
-    @Test
-    @DisplayName("toSocialAuthProvider로 AuthProvider 반환")
-    void testToSocialAuthProvider_givenSocialProvider_willReturnAuthProvider() {
-        assertEquals(AuthProvider.KAKAO, socialIdentityMapper.toSocialAuthProvider(SocialProvider.KAKAO));
-        assertEquals(AuthProvider.GOOGLE, socialIdentityMapper.toSocialAuthProvider(SocialProvider.GOOGLE));
+        assertEquals(MEMBER_GOOGLE_USER_NICKNAME, result.getSocialNickname().getValue());
     }
 
     @Test
@@ -78,14 +71,14 @@ class SocialIdentityMapperImplTest implements SocialMemberProfileTestUtils {
 
     @Test
     @DisplayName("toLoginResult로 LoginResult 반환")
-    void testToLoginResult_givenSocialMemberProfile_willReturnLoginResult() {
+    void testToLoginResult_givenSocialAccountProfile_willReturnLoginResult() {
         // given & when
-        LoginResult result = socialIdentityMapper.toLoginResult(testKakaoSocialMemberProfile);
+        LoginResult result = socialIdentityMapper.toLoginResult(testKakaoSocialAccountProfile);
 
         // then
-        assertEquals(result.uuid(),testKakaoSocialMemberProfile.getAccountId().getValue());
-        assertEquals(result.email(),testKakaoSocialMemberProfile.getEmail().getValue());
-        assertEquals(result.nickname(),testKakaoSocialMemberProfile.getNickname().getValue());
+        assertEquals(result.uuid(),testKakaoSocialAccountProfile.getAccountId().getValue());
+        assertEquals(result.email(),testKakaoSocialAccountProfile.getEmail().getValue());
+        assertEquals(result.nickname(),testKakaoSocialAccountProfile.getNickname().getValue());
         assertEquals(Role.USER, result.role());
     }
 

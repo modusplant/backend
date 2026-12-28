@@ -3,8 +3,8 @@ package kr.modusplant.domains.account.social.framework.outbound.jpa.mapper;
 import kr.modusplant.domains.account.identity.common.util.framework.outbound.jpa.entity.MemberAuthEntityTestUtils;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.social.common.util.domain.vo.AgreedTermsTestUtils;
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
-import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
+import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.framework.outbound.jpa.mapper.supers.SocialIdentityJpaMapper;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberProfileEntityTestUtils;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class SocialIdentityJpaMapperImplTest implements MemberEntityTestUtils, MemberAuthEntityTestUtils, MemberProfileEntityTestUtils, MemberTermEntityTestUtils,
-        SocialMemberProfileTestUtils, AgreedTermsTestUtils {
+        SocialAccountProfileTestUtils, AgreedTermsTestUtils {
     private final SocialIdentityJpaMapper socialIdentityJpaMapper = new SocialIdentityJpaMapperImpl();
 
     @Test
@@ -87,14 +87,14 @@ class SocialIdentityJpaMapperImplTest implements MemberEntityTestUtils, MemberAu
     }
 
     @Test
-    @DisplayName("MemberEntity와 MemberAuthEntity로 SocialMemberProfile를 생성")
-    void testToSocialMemberProfile_givenMemberEntityAndMemberAuthEntity_willReturnSocialMemberProfile() {
+    @DisplayName("MemberEntity와 MemberAuthEntity로 SocialAccountProfile를 생성")
+    void testToSocialAccountProfile_givenMemberEntityAndMemberAuthEntity_willReturnSocialAccountProfile() {
         // given
         MemberEntity memberEntity = createMemberGoogleUserEntityWithUuid();
         MemberAuthEntity memberAuthEntity = createMemberAuthGoogleUserEntityBuilder().member(memberEntity).build();
 
         // when
-        SocialMemberProfile result = socialIdentityJpaMapper.toSocialMemberProfile(memberEntity,memberAuthEntity);
+        SocialAccountProfile result = socialIdentityJpaMapper.toSocialAccountProfile(memberEntity,memberAuthEntity);
 
         // then
         assertNotNull(result);

@@ -58,7 +58,7 @@ public class MemberSocialTranslator {
 
     public void validateIfSocialAccountAbsent(UUID memberId) {
         SocialCredentials socialCredentials = socialIdentityRepository
-                .getSocialMemberProfileByAccountId(AccountId.fromUuid(memberId))
+                .getSocialAccountProfileByAccountId(AccountId.fromUuid(memberId))
                 .getSocialCredentials();
         if (socialCredentials.isPureSocial()) {
             throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_WITHDRAWAL_REQUIRED);
@@ -69,7 +69,7 @@ public class MemberSocialTranslator {
 
     private void validateSocialAccountDeletion(UUID memberId, SocialProvider provider) {
         SocialCredentials socialCredentials = socialIdentityRepository
-                .getSocialMemberProfileByAccountId(AccountId.fromUuid(memberId))
+                .getSocialAccountProfileByAccountId(AccountId.fromUuid(memberId))
                 .getSocialCredentials();
         if (socialCredentials.isPureBasic()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.NORMAL_USER_CANNOT_WITHDRAW);

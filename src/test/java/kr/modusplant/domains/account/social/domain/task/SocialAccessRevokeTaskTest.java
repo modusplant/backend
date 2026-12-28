@@ -24,14 +24,14 @@ class SocialAccessRevokeTaskTest {
                     MEMBER_BASIC_USER_UUID, SocialProvider.KAKAO.getValue(), TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
 
             // then
-            assertThat(task.getMemberId()).isEqualTo(MEMBER_BASIC_USER_UUID);
+            assertThat(task.getAccountId()).isEqualTo(MEMBER_BASIC_USER_UUID);
             assertThat(task.getAuthProvider()).isEqualTo(SocialProvider.KAKAO.getValue());
             assertThat(task.getSocialAccessToken()).isEqualTo(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
         }
 
         @Test
-        @DisplayName("memberId가 null일 때 예외 반환")
-        void testCreate_givenNullMemberId_willThrowException() {
+        @DisplayName("accountId가 null일 때 예외 반환")
+        void testCreate_givenNullAccountId_willThrowException() {
             // given & when
             EmptyValueException emptyValueException = assertThrows(EmptyValueException.class, () ->
                     SocialAccessRevokeTask.create(null, SocialProvider.KAKAO.getValue(), TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN));

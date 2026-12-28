@@ -1,6 +1,7 @@
 package kr.modusplant.domains.account.social.domain.vo;
 
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
+import kr.modusplant.domains.account.social.domain.vo.nullobject.EmptySocialAccountId;
 import kr.modusplant.shared.enums.Role;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -8,12 +9,12 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
-class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
+class SocialAccountProfileTest implements SocialAccountProfileTestUtils {
     @Test
-    @DisplayName("전체 필드를 사용하여 SocialMemberProfile을 생성한다")
-    void testCreate_givenAllFields_willReturnSocialMemberProfile() {
+    @DisplayName("전체 필드를 사용하여 SocialAccountProfile을 생성한다")
+    void testCreate_givenAllFields_willReturnSocialAccountProfile() {
         // when
-        SocialMemberProfile profile = SocialMemberProfile.create(
+        SocialAccountProfile profile = SocialAccountProfile.create(
                 testNormalMemberId,
                 testBasicSocialCredentials,
                 testNormalUserEmail,
@@ -23,7 +24,7 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
 
         // then
         assertNotNull(profile);
-        assertThat(profile.getAccountId()).isEqualTo(testNormalMemberId);
+        assertThat(profile.getAccountId()).isEqualTo(SocialAccountId.create(testNormalMemberId.getValue()));
         assertThat(profile.getSocialCredentials()).isEqualTo(testBasicSocialCredentials);
         assertThat(profile.getEmail()).isEqualTo(testNormalUserEmail);
         assertThat(profile.getNickname()).isEqualTo(testNormalUserNickname);
@@ -31,10 +32,10 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
     }
 
     @Test
-    @DisplayName("AccountId가 null인 새로운 회원 프로필을 생성한다")
-    void testCreateNewMember_givenFieldsWithoutId_willReturnSocialMemberProfileWithNullId() {
+    @DisplayName("id 없이 새로운 계정 프로필 생성 시 빈 id를 지닌 SocialAccountProfile 반환")
+    void testCreateNewAccount_givenFieldsWithoutId_willReturnSocialAccountProfileWithEmptyId() {
         // when
-        SocialMemberProfile newProfile = SocialMemberProfile.createNewMember(
+        SocialAccountProfile newProfile = SocialAccountProfile.createNewAccount(
                 testKakaoSocialCredentials,
                 testKakaoUserEmail,
                 testKakaoUserNickname,
@@ -43,7 +44,7 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
 
         // then
         assertNotNull(newProfile);
-        assertNull(newProfile.getAccountId());
+        assertThat(newProfile.getAccountId()).isSameAs(EmptySocialAccountId.create());
         assertThat(newProfile.getSocialCredentials()).isEqualTo(testKakaoSocialCredentials);
         assertThat(newProfile.getEmail()).isEqualTo(testKakaoUserEmail);
     }
@@ -52,7 +53,7 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
     @DisplayName("모든 필드 값이 같으면 두 객체는 동등하다")
     void useEqual_givenSameValues_willReturnTrue() {
         // given
-        SocialMemberProfile sameProfile = SocialMemberProfile.create(
+        SocialAccountProfile sameProfile = SocialAccountProfile.create(
                 testKakaoAccountId,
                 testKakaoSocialCredentials,
                 testKakaoUserEmail,
@@ -61,15 +62,15 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
         );
 
         // when & then
-        assertEquals(testKakaoSocialMemberProfile, sameProfile);
-        assertEquals(testKakaoSocialMemberProfile.hashCode(), sameProfile.hashCode());
+        assertEquals(testKakaoSocialAccountProfile, sameProfile);
+        assertEquals(testKakaoSocialAccountProfile.hashCode(), sameProfile.hashCode());
     }
 
     @Test
     @DisplayName("AccountId가 다르면 동등성 비교에서 false를 반환한다")
     void useEqual_givenDifferentAccountId_willReturnFalse() {
         // given
-        SocialMemberProfile differentIdProfile = SocialMemberProfile.create(
+        SocialAccountProfile differentIdProfile = SocialAccountProfile.create(
                 testGoogleAccountId, // ID만 다름
                 testKakaoSocialCredentials,
                 testKakaoUserEmail,
@@ -78,19 +79,19 @@ class SocialMemberProfileTest implements SocialMemberProfileTestUtils {
         );
 
         // when & then
-        assertNotEquals(testKakaoSocialMemberProfile, differentIdProfile);
+        assertNotEquals(testKakaoSocialAccountProfile, differentIdProfile);
     }
 
     @Test
     @DisplayName("이메일 정보가 다른 프로필은 서로 다른 객체로 취급한다")
     void useEqual_givenDifferentEmail_willReturnFalse() {
-        assertNotEquals(testKakaoSocialMemberProfile, testKakaoSocialMemberProfileWithBasicEmail);
+        assertNotEquals(testKakaoSocialAccountProfile, testKakaoSocialAccountProfileWithBasicEmail);
     }
 
     @Test
     @DisplayName("다른 클래스의 인스턴스와 비교 시 false를 반환한다")
     void useEqual_givenObjectOfDifferentClass_willReturnFalse() {
-        assertNotEquals(testKakaoSocialMemberProfile, testKakaoAccountId);
+        assertNotEquals(testKakaoSocialAccountProfile, testKakaoAccountId);
     }
 
 }

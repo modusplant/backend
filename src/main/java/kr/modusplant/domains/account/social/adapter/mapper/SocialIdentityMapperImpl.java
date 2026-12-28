@@ -1,7 +1,8 @@
 package kr.modusplant.domains.account.social.adapter.mapper;
 
-import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
-import kr.modusplant.domains.account.social.domain.vo.SocialProfile;
+import kr.modusplant.domains.account.social.domain.entity.SocialProfile;
+import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
+import kr.modusplant.domains.account.social.domain.vo.SocialNickname;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.usecase.port.mapper.SocialIdentityMapper;
 import kr.modusplant.domains.account.social.usecase.record.LoginResult;
@@ -21,16 +22,8 @@ public class SocialIdentityMapperImpl implements SocialIdentityMapper {
                 provider,
                 userInfo.id(),
                 Email.create(userInfo.email()),
-                userInfo.nickname()
+                SocialNickname.create(userInfo.nickname())
         );
-    }
-
-    @Override
-    public AuthProvider toSocialAuthProvider(SocialProvider socialProvider) {
-        return switch (socialProvider) {
-            case KAKAO -> AuthProvider.KAKAO;
-            case GOOGLE -> AuthProvider.GOOGLE;
-        };
     }
 
     @Override
@@ -42,12 +35,12 @@ public class SocialIdentityMapperImpl implements SocialIdentityMapper {
     }
 
     @Override
-    public LoginResult toLoginResult(SocialMemberProfile socialMemberProfile) {
+    public LoginResult toLoginResult(SocialAccountProfile socialAccountProfile) {
         return new LoginResult(
-                socialMemberProfile.getAccountId().getValue(),
-                socialMemberProfile.getEmail().getValue(),
-                socialMemberProfile.getNickname().getValue(),
-                socialMemberProfile.getRole()
+                socialAccountProfile.getAccountId().getValue(),
+                socialAccountProfile.getEmail().getValue(),
+                socialAccountProfile.getNickname().getValue(),
+                socialAccountProfile.getRole()
         );
     }
 }

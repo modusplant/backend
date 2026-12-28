@@ -131,7 +131,7 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
 
         given(tempTokenHelper.getTempTokenInfoFromClaims(TEMP_TOKEN))
                 .willReturn(tempTokenInfo);
-        given(socialIdentityController.createNewMember(signUpRequest, tempTokenInfo))
+        given(socialIdentityController.createNewAccount(signUpRequest, tempTokenInfo))
                 .willReturn(loginResult);
         given(tokenService.issueToken(loginResult.uuid(), loginResult.nickname(), loginResult.email(), loginResult.role()))
                 .willReturn(TOKEN_PAIR);
@@ -161,7 +161,7 @@ class SocialIdentityRestControllerTest implements SocialAuthRequestTestUtils, So
 
         given(tempTokenHelper.getTempTokenInfoFromClaims(TEMP_TOKEN))
                 .willReturn(tempTokenInfo);
-        given(socialIdentityController.linkBasicSocialMember(tempTokenInfo))
+        given(socialIdentityController.linkBasicSocialAccount(tempTokenInfo))
                 .willReturn(loginResult);
         given(tokenService.issueToken(loginResult.uuid(), loginResult.nickname(), loginResult.email(), loginResult.role()))
                 .willReturn(TOKEN_PAIR);

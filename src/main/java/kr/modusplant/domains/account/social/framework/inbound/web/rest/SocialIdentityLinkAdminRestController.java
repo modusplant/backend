@@ -34,9 +34,9 @@ public class SocialIdentityLinkAdminRestController {
             @Parameter(hidden = true)
             @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
             @AuthenticationPrincipal(expression = "uuid")
-            UUID memberId
+            UUID accountId
     ) {
-        socialIdentityLinkAdminController.removeSocialLink(memberId);
+        socialIdentityLinkAdminController.removeSocialLink(accountId);
         return ResponseEntity.ok().body(DataResponse.ok());
     }
 }

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static kr.modusplant.domains.account.shared.kernel.common.util.AccountIdTestUtils.testNormalMemberId;
-import static kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils.*;
+import static kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils.*;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -24,22 +24,22 @@ class SocialIdentityLinkAdminControllerTest {
     class RemoveSocialLinkTests {
         @Test
         @DisplayName("연동된 카카오 계정 연동 해제 활동 수행")
-        void testRemoveSocialLink_givenLinkedKakaoMember_willProcessAction() {
+        void testRemoveSocialLink_givenLinkedKakaoAccount_willProcessAction() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when
             adminController.removeSocialLink(testNormalMemberId.getValue());
 
             // then
-            verify(socialIdentityRepository).updateSocialUnlinkedMember(testNormalMemberId);
+            verify(socialIdentityRepository).updateSocialUnlinkedAccount(testNormalMemberId);
         }
 
         @Test
         @DisplayName("일반 계정 연동 해제 시 예외 반환")
-        void testRemoveSocialLink_givenBasicMember_willThrowException() {
+        void testRemoveSocialLink_givenBasicAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> adminController.removeSocialLink(testNormalMemberId.getValue()))
@@ -48,9 +48,9 @@ class SocialIdentityLinkAdminControllerTest {
 
         @Test
         @DisplayName("소셜 전용 계정 연동 해제 시 예외 반환")
-        void testRemoveSocialLink_givenPureSocialMember_willThrowException() {
+        void testRemoveSocialLink_givenPureSocialAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> adminController.removeSocialLink(

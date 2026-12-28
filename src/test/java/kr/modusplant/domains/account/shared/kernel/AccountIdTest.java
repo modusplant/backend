@@ -10,7 +10,7 @@ import java.util.UUID;
 
 import static kr.modusplant.domains.account.shared.kernel.common.util.AccountIdTestUtils.testGoogleAccountId;
 import static kr.modusplant.domains.account.shared.kernel.common.util.AccountIdTestUtils.testKakaoAccountId;
-import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_MEMBER_UUID_STRING;
+import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_ACCOUNT_UUID_STRING;
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_KAKAO_USER_UUID;
 import static kr.modusplant.shared.kernel.common.util.EmailTestUtils.testKakaoUserEmail;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,11 +36,11 @@ class AccountIdTest {
     @DisplayName("유효한 UUID 문자열로 MemberId를 생성")
     void testFromString_givenValidUuidString_willReturnMemberId() {
         // when
-        AccountId accountId = AccountId.fromString(TEST_SOCIAL_KAKAO_MEMBER_UUID_STRING);
+        AccountId accountId = AccountId.fromString(TEST_SOCIAL_KAKAO_ACCOUNT_UUID_STRING);
 
         // then
         assertNotNull(accountId);
-        assertEquals(UUID.fromString(TEST_SOCIAL_KAKAO_MEMBER_UUID_STRING), accountId.getValue());
+        assertEquals(UUID.fromString(TEST_SOCIAL_KAKAO_ACCOUNT_UUID_STRING), accountId.getValue());
     }
 
     @Test

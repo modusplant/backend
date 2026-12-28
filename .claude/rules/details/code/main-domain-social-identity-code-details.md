@@ -22,7 +22,7 @@ paths:
 - `GoogleAuthClient`, `KakaoAuthClient` — send one provider the request for an ID token and a provider access token, and
   the request to revoke that access token; `SocialAuthClientFactory` selects the client by provider
 - `SocialIdentityTokenHelper` — issues the temp token of a pending sign-up or linking and reads it back
-- `SocialEventListener` — revokes the provider access token of a withdrawn member after the withdrawal commits
+- `SocialEventListener` — revokes the provider access token of a withdrawn account after the withdrawal commits
 - `LocalSocialIdentityRestController` — serves the social login, and the linking and unlinking from the account
   settings, to a frontend that runs locally
 
@@ -30,9 +30,12 @@ paths:
 
 ## 2. Social Login Workflow
 
-`SocialIdentityController` runs the workflow and throws each of its rejections.
+`SocialIdentityController` runs the workflow and throws each of its rejections, except that `SocialCredentials` throws
+the one for a missing or malformed provider ID.
 
-1. The authorization code is sent to the provider, which returns an ID token and a provider access token.
+1. The authorization code is sent to the provider, which returns an ID token and a provider access token. The login is
+   rejected when the provider ID of the ID token is missing or malformed, and continues when its nickname is missing,
+   because the nickname only prefills the sign-up form.
 2. The account that holds the email of the ID token is looked up, and the login continues by what is found:
    - No account: a temp token is issued for a pending sign-up.
    - An account registered with an email and a password and not linked: when the member state denies access, the
@@ -44,7 +47,7 @@ paths:
      ID token differs from the stored one or the member state denies access, and otherwise the last login time is
      updated and an access token and a refresh token are issued.
 3. A pending sign-up or linking is completed or aborted with the temp token, so the user takes no further step to obtain
-   another authorization code. The completion of a linking finds the account by the member ID in the temp token and
+   another authorization code. The completion of a linking finds the account by the account ID in the temp token and
    rejects a temp token without one. It then checks the member state again and rejects an account whose email differs
    from that of the temp token, because both the state and the email can change after the temp token is issued.
 

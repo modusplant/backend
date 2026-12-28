@@ -1,6 +1,6 @@
 package kr.modusplant.domains.account.social.adapter.controller;
 
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.record.SocialUserInfoTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.request.SocialAuthRequestTestUtils;
 import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWithOtherProviderException;
@@ -26,7 +26,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, SocialAuthRequestTestUtils, SocialUserInfoTestUtils {
+class SocialIdentityLinkControllerTest implements SocialAccountProfileTestUtils, SocialAuthRequestTestUtils, SocialUserInfoTestUtils {
     private final SocialAuthClientFactory clientFactory = mock(SocialAuthClientFactory.class);
     private final SocialIdentityRepository socialIdentityRepository = mock(SocialIdentityRepository.class);
     private final SocialIdentityMapper socialIdentityMapper = mock(SocialIdentityMapper.class);
@@ -64,17 +64,17 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
     @DisplayName("소셜 계정 연동 테스트")
     class LinkSocialAccountTests {
         @Test
-        @DisplayName("일반 회원 카카오 계정 연동 활동 수행")
-        void testLinkSocialAccount_givenBasicMemberAndKakao_willProcessAction() {
+        @DisplayName("일반 계정에 카카오 계정 연동 활동 수행")
+        void testLinkSocialAccount_givenBasicAccountAndKakao_willProcessAction() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
             given(socialIdentityMapper.toLinkedAuthProvider(SocialProvider.KAKAO)).willReturn(AuthProvider.BASIC_KAKAO);
 
             // when
             socialIdentityLinkController.linkSocialAccount(testNormalMemberId.getValue(), SocialProvider.KAKAO, kakaoUserInfo);
 
             // then
-            verify(socialIdentityRepository).updateSocialLinkedMember(testNormalMemberId, testBasicKakaoSocialCredentials);
+            verify(socialIdentityRepository).updateSocialLinkedAccount(testNormalMemberId, testBasicKakaoSocialCredentials);
         }
 
         @Test
@@ -82,7 +82,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         void testLinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
             SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo;
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.linkSocialAccount(
@@ -92,9 +92,9 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
 
         @Test
         @DisplayName("이미 연동된 계정으로 연동 시 예외 반환")
-        void testLinkSocialAccount_givenAlreadyLinkedMember_willThrowException() {
+        void testLinkSocialAccount_givenAlreadyLinkedAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.linkSocialAccount(
@@ -104,9 +104,9 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
 
         @Test
         @DisplayName("소셜 전용 카카오 계정으로 연동 시 예외 반환")
-        void testLinkSocialAccount_givenPureKakaoSocialMember_willThrowException() {
+        void testLinkSocialAccount_givenPureKakaoSocialAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfileWithBasicEmail);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfileWithBasicEmail);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.linkSocialAccount(
@@ -121,23 +121,23 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
     class UnlinkSocialAccountTests {
         @Test
         @DisplayName("연동된 카카오 계정 연동 해제 활동 수행")
-        void testUnlinkSocialAccount_givenLinkedKakaoMember_willProcessAction() {
+        void testUnlinkSocialAccount_givenLinkedKakaoAccount_willProcessAction() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when
             socialIdentityLinkController.unlinkSocialAccount(testNormalMemberId.getValue(), SocialProvider.KAKAO, kakaoUserInfo);
 
             // then
             verify(socialAuthClient).revokeAccess(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
-            verify(socialIdentityRepository).updateSocialUnlinkedMember(testNormalMemberId);
+            verify(socialIdentityRepository).updateSocialUnlinkedAccount(testNormalMemberId);
         }
 
         @Test
         @DisplayName("일반 계정 연동 해제 시 예외 반환")
-        void testUnlinkSocialAccount_givenBasicMember_willThrowException() {
+        void testUnlinkSocialAccount_givenBasicAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
@@ -147,10 +147,10 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
 
         @Test
         @DisplayName("소셜 전용 계정 연동 해제 시 예외 반환")
-        void testUnlinkSocialAccount_givenPureSocialMember_willThrowException() {
+        void testUnlinkSocialAccount_givenPureSocialAccount_willThrowException() {
             // given
             SocialUserInfo kakaoUserInfoWithKakaoEmail = testKakaoSocialUserInfo;
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
@@ -163,7 +163,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         void testUnlinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
             SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo; // 카카오 전용 이메일 (basicEmail 아님)
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
@@ -175,7 +175,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         @DisplayName("provider 불일치 시 예외 반환")
         void testUnlinkSocialAccount_givenProviderMismatch_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
@@ -189,11 +189,11 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
     @DisplayName("소셜 계정 삭제 테스트")
     class DeleteSocialAccountTests {
         @Test
-        @DisplayName("소셜 전용 카카오 회원 탈퇴 활동 수행")
-        void testDeleteSocialAccount_givenPureKakaoMember_willProcessAction() {
+        @DisplayName("소셜 전용 카카오 계정 탈퇴 활동 수행")
+        void testDeleteSocialAccount_givenPureKakaoAccount_willProcessAction() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
-            // todo: deleteSocialMember 부분 추가
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
+            // todo: deleteSocialAccount 부분 추가
 
             // when
             socialIdentityLinkController.deleteSocialAccount(testKakaoAccountId.getValue(), SocialProvider.KAKAO, TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
@@ -203,10 +203,10 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         }
 
         @Test
-        @DisplayName("일반 회원 소셜 탈퇴 시 예외 반환")
-        void testDeleteSocialAccount_givenBasicMember_willThrowException() {
+        @DisplayName("일반 계정 소셜 탈퇴 시 예외 반환")
+        void testDeleteSocialAccount_givenBasicAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.deleteSocialAccount(
@@ -216,9 +216,9 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
 
         @Test
         @DisplayName("연동 계정 탈퇴 시 예외 반환")
-        void testDeleteSocialAccount_givenLinkedMember_willThrowException() {
+        void testDeleteSocialAccount_givenLinkedAccount_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.deleteSocialAccount(
@@ -230,7 +230,7 @@ class SocialIdentityLinkControllerTest implements SocialMemberProfileTestUtils, 
         @DisplayName("provider 불일치 시 예외 반환")
         void testDeleteSocialAccount_givenProviderMismatch_willThrowException() {
             // given
-            given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+            given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.deleteSocialAccount(

@@ -9,7 +9,7 @@ import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 import static kr.modusplant.shared.util.MaskUtils.maskEmail;
 
 public record NeedLinkResult(
-        UUID memberUuid,
+        UUID accountUuid,
         String email,
         String nickname,
         String providerId,
@@ -18,7 +18,7 @@ public record NeedLinkResult(
 ) implements SocialPendingResult {
     @Override
     public @NonNull String toString() {
-        return "NeedLinkResult[memberUuid=" + memberUuid +
+        return "NeedLinkResult[accountUuid=" + accountUuid +
                 ", email=" + maskEmail(email) +
                 ", nickname=" + nickname +
                 ", providerId=" + maskAnyString(providerId) +

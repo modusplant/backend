@@ -30,7 +30,7 @@ public class SocialIdentityTokenHelper {
         claims.put("socialProvider", pendingResult.socialProvider().name());
         claims.put("socialAccessToken", pendingResult.socialAccessToken());
         if (pendingResult instanceof NeedLinkResult needLinkResult) {
-            claims.put("memberUuid", needLinkResult.memberUuid().toString());
+            claims.put("memberUuid", needLinkResult.accountUuid().toString());
         }
         return jwtTokenProvider.generateToken(SOCIAL_TEMP, pendingResult.providerId(), claims, durationMs);
     }
@@ -38,9 +38,9 @@ public class SocialIdentityTokenHelper {
     public TempTokenInfo getTempTokenInfoFromClaims(String tempToken) {
         Claims claims = jwtTokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP);
         String provider = claims.get("socialProvider", String.class);
-        String memberUuid = claims.get("memberUuid", String.class);
+        String accountUuid = claims.get("memberUuid", String.class);
         return new TempTokenInfo(
-                memberUuid == null ? null : UUID.fromString(memberUuid),
+                accountUuid == null ? null : UUID.fromString(accountUuid),
                 claims.get("email",String.class),
                 claims.get("providerId",String.class),
                 SocialProvider.valueOf(provider)

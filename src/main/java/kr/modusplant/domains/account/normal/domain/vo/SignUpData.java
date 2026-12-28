@@ -32,12 +32,20 @@ public class SignUpData {
 
         return new EqualsBuilder()
                 .append(getNormalCredentials(), sign.getNormalCredentials())
+                .append(getNickname(), sign.getNickname())
+                .append(getAgreedTermsOfUseVersion(), sign.getAgreedTermsOfUseVersion())
+                .append(getAgreedPrivacyPolicyVersion(), sign.getAgreedPrivacyPolicyVersion())
+                .append(getAgreedCommunityPolicyVersion(), sign.getAgreedCommunityPolicyVersion())
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(getNormalCredentials()).toHashCode();
+                .append(getNormalCredentials())
+                .append(getNickname())
+                .append(getAgreedTermsOfUseVersion())
+                .append(getAgreedPrivacyPolicyVersion())
+                .append(getAgreedCommunityPolicyVersion()).toHashCode();
     }
 }

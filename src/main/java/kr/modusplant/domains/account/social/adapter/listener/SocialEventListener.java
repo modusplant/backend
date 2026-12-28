@@ -27,8 +27,8 @@ public class SocialEventListener {
             clientFactory.getClient(SocialProvider.valueOf(task.getAuthProvider().toUpperCase(Locale.ROOT)))
                     .revokeAccess(task.getSocialAccessToken());
         } catch (Exception e) {
-            log.error("[Social Domain] 소셜 계정 연결 해제 실패 - memberId = {}, authProvider = {}",
-                    task.getMemberId(), task.getAuthProvider(), e);
+            log.error("[Social Domain] 소셜 계정 연결 해제 실패 - accountId = {}, authProvider = {}",
+                    task.getAccountId(), task.getAuthProvider(), e);
         }
     }
 }

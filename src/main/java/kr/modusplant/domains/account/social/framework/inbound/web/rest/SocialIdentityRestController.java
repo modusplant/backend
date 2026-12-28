@@ -81,7 +81,7 @@ public class SocialIdentityRestController {
             @RequestBody @Valid
             SocialSignUpRequest socialSignUpRequest
     ) {
-        LoginResult loginResult = socialIdentityController.createNewMember(socialSignUpRequest,tempTokenHelper.getTempTokenInfoFromClaims(tempToken));
+        LoginResult loginResult = socialIdentityController.createNewAccount(socialSignUpRequest,tempTokenHelper.getTempTokenInfoFromClaims(tempToken));
         TokenPair tokenPair = tokenService.issueToken(loginResult.uuid(),loginResult.nickname(), loginResult.email(), loginResult.role());
         String refreshCookie = jwtCookieProvider.generateRefreshTokenCookieAsString(tokenPair.refreshToken());
         String expiredTempCookie = jwtCookieProvider.deleteTempTokenCookieAsString();
@@ -94,7 +94,7 @@ public class SocialIdentityRestController {
             @CookieValue(TEMP_TOKEN_COOKIE_NAME)
             String tempToken
     ) {
-        LoginResult loginResult = socialIdentityController.linkBasicSocialMember(tempTokenHelper.getTempTokenInfoFromClaims(tempToken));
+        LoginResult loginResult = socialIdentityController.linkBasicSocialAccount(tempTokenHelper.getTempTokenInfoFromClaims(tempToken));
         TokenPair tokenPair = tokenService.issueToken(loginResult.uuid(),loginResult.nickname(), loginResult.email(), loginResult.role());
         String refreshCookie = jwtCookieProvider.generateRefreshTokenCookieAsString(tokenPair.refreshToken());
         String expiredTempCookie = jwtCookieProvider.deleteTempTokenCookieAsString();

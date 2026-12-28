@@ -5,8 +5,8 @@ import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWi
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.SocialActionRequiredException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
+import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
-import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
 import kr.modusplant.domains.account.social.usecase.port.client.SocialAuthClientFactory;
 import kr.modusplant.domains.account.social.usecase.port.mapper.SocialIdentityMapper;
@@ -32,53 +32,53 @@ public class SocialIdentityLinkController {
     }
 
     @Transactional
-    public void linkSocialAccount(UUID currentMemberUuid, SocialProvider provider, SocialUserInfo userInfo) {
-        AccountId accountId = AccountId.fromUuid(currentMemberUuid);
-        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
-        if (!memberProfile.getEmail().getValue().equals(userInfo.email())) {
+    public void linkSocialAccount(UUID currentAccountUuid, SocialProvider provider, SocialUserInfo userInfo) {
+        AccountId accountId = AccountId.fromUuid(currentAccountUuid);
+        SocialAccountProfile accountProfile = socialIdentityRepository.getSocialAccountProfileByAccountId(accountId);
+        if (!accountProfile.getEmail().getValue().equals(userInfo.email())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);
         }
-        if (memberProfile.getSocialCredentials().isLinked()) {
+        if (accountProfile.getSocialCredentials().isLinked()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.ALREADY_LINKED);
         }
-        if (memberProfile.getSocialCredentials().isPureSocial()) {
-            switch(memberProfile.getSocialCredentials().getProvider()) {
+        if (accountProfile.getSocialCredentials().isPureSocial()) {
+            switch(accountProfile.getSocialCredentials().getProvider()) {
                 case KAKAO ->  throw new AlreadyRegisteredWithOtherProviderException(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_KAKAO);
                 case GOOGLE ->  throw new AlreadyRegisteredWithOtherProviderException(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_GOOGLE);
             }
         }
         AuthProvider linkedAuthProvider = socialIdentityMapper.toLinkedAuthProvider(provider);
-        socialIdentityRepository.updateSocialLinkedMember(
+        socialIdentityRepository.updateSocialLinkedAccount(
                 accountId,
                 SocialCredentials.create(linkedAuthProvider,userInfo.id())
         );
     }
 
     @Transactional
-    public void unlinkSocialAccount(UUID currentMemberUuid, SocialProvider provider, SocialUserInfo userInfo) {
-        AccountId accountId = AccountId.fromUuid(currentMemberUuid);
-        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
-        SocialCredentials socialCredentials = memberProfile.getSocialCredentials();
+    public void unlinkSocialAccount(UUID currentAccountUuid, SocialProvider provider, SocialUserInfo userInfo) {
+        AccountId accountId = AccountId.fromUuid(currentAccountUuid);
+        SocialAccountProfile accountProfile = socialIdentityRepository.getSocialAccountProfileByAccountId(accountId);
+        SocialCredentials socialCredentials = accountProfile.getSocialCredentials();
         if (socialCredentials.isPureBasic()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.NOT_LINKED);
         } else if (socialCredentials.isPureSocial()) {
             throw new SocialActionRequiredException(SocialIdentityErrorCode.SOCIAL_WITHDRAWAL_REQUIRED);
-        } else if (!memberProfile.getEmail().getValue().equals(userInfo.email())) {
+        } else if (!accountProfile.getEmail().getValue().equals(userInfo.email())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);
         } else if (socialCredentials.isLinked() && matches(provider, socialCredentials)) {
             // 연동 해제
             clientFactory.getClient(provider).revokeAccess(userInfo.socialAccessToken());
-            socialIdentityRepository.updateSocialUnlinkedMember(accountId);
+            socialIdentityRepository.updateSocialUnlinkedAccount(accountId);
         } else {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.PROVIDER_MISMATCH);
         }
     }
 
     @Transactional
-    public void deleteSocialAccount(UUID currentMemberUuid, SocialProvider provider, String socialAccessToken) {
-        AccountId accountId = AccountId.fromUuid(currentMemberUuid);
-        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
-        SocialCredentials socialCredentials = memberProfile.getSocialCredentials();
+    public void deleteSocialAccount(UUID currentAccountUuid, SocialProvider provider, String socialAccessToken) {
+        AccountId accountId = AccountId.fromUuid(currentAccountUuid);
+        SocialAccountProfile accountProfile = socialIdentityRepository.getSocialAccountProfileByAccountId(accountId);
+        SocialCredentials socialCredentials = accountProfile.getSocialCredentials();
         if (socialCredentials.isPureBasic()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.NORMAL_USER_CANNOT_WITHDRAW);
         } else if (socialCredentials.isLinked()) {

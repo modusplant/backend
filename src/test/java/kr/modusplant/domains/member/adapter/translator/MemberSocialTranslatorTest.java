@@ -1,7 +1,7 @@
 package kr.modusplant.domains.member.adapter.translator;
 
 import kr.modusplant.domains.account.social.adapter.controller.SocialIdentityLinkController;
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.SocialActionRequiredException;
 import kr.modusplant.domains.account.social.domain.exception.UnsupportedSocialProviderException;
@@ -24,7 +24,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
+class MemberSocialTranslatorTest implements SocialAccountProfileTestUtils {
     private final SocialIdentityLinkController socialIdentityLinkController = Mockito.mock(SocialIdentityLinkController.class);
     private final SocialIdentityRepository socialIdentityRepository = Mockito.mock(SocialIdentityRepository.class);
     private final Environment environment = Mockito.mock(Environment.class);
@@ -75,29 +75,29 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
     @DisplayName("Kakao 소셜 전용 회원으로 validateIfSocialAccountDeletable으로 활동 수행")
     void testValidateIfSocialAccountDeletable_givenPureKakaoMember_willProcessAction() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
         // when & then
         assertDoesNotThrow(() -> memberSocialTranslator.validateIfSocialAccountDeletable(SocialProvider.KAKAO.getValue(), testKakaoAccountId.getValue()));
-        verify(socialIdentityRepository, times(1)).getSocialMemberProfileByAccountId(testKakaoAccountId);
+        verify(socialIdentityRepository, times(1)).getSocialAccountProfileByAccountId(testKakaoAccountId);
     }
 
     @Test
     @DisplayName("Google 소셜 전용 회원으로 validateIfSocialAccountDeletable으로 활동 수행")
     void testValidateIfSocialAccountDeletable_givenPureGoogleMember_willProcessAction() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testGoogleAccountId)).willReturn(testGoogleSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testGoogleAccountId)).willReturn(testGoogleSocialAccountProfile);
 
         // when & then
         assertDoesNotThrow(() -> memberSocialTranslator.validateIfSocialAccountDeletable(SocialProvider.GOOGLE.getValue(), testGoogleAccountId.getValue()));
-        verify(socialIdentityRepository, times(1)).getSocialMemberProfileByAccountId(testGoogleAccountId);
+        verify(socialIdentityRepository, times(1)).getSocialAccountProfileByAccountId(testGoogleAccountId);
     }
 
     @Test
     @DisplayName("일반 회원으로 validateIfSocialAccountDeletable으로 예외 발생")
     void testValidateIfSocialAccountDeletable_givenBasicMember_willThrowException() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
         // when
         SocialAccountConflictException socialAccountConflictException = assertThrows(SocialAccountConflictException.class, () ->
@@ -111,7 +111,7 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
     @DisplayName("연동 회원으로 validateIfSocialAccountDeletable으로 예외 발생")
     void testValidateIfSocialAccountDeletable_givenLinkedMember_willThrowException() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
         // when
         SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class, () ->
@@ -125,7 +125,7 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
     @DisplayName("소셜 제공자 불일치로 validateIfSocialAccountDeletable으로 예외 발생")
     void testValidateIfSocialAccountDeletable_givenProviderMismatch_willThrowException() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
         // when
         SocialAccountConflictException socialAccountConflictException = assertThrows(SocialAccountConflictException.class, () ->
@@ -150,18 +150,18 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
     @DisplayName("일반 회원으로 validateIfSocialAccountAbsent로 활동 수행")
     void testValidateIfSocialAccountAbsent_givenBasicMember_willProcessAction() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
         // when & then
         assertDoesNotThrow(() -> memberSocialTranslator.validateIfSocialAccountAbsent(testNormalMemberId.getValue()));
-        verify(socialIdentityRepository, times(1)).getSocialMemberProfileByAccountId(testNormalMemberId);
+        verify(socialIdentityRepository, times(1)).getSocialAccountProfileByAccountId(testNormalMemberId);
     }
 
     @Test
     @DisplayName("소셜 전용 회원으로 validateIfSocialAccountAbsent로 예외 반환")
     void testValidateIfSocialAccountAbsent_givenPureSocialMember_willThrowException() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
         // when
         SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class, () ->
@@ -175,7 +175,7 @@ class MemberSocialTranslatorTest implements SocialMemberProfileTestUtils {
     @DisplayName("연동 회원으로 validateIfSocialAccountAbsent로 예외 반환")
     void testValidateIfSocialAccountAbsent_givenLinkedMember_willThrowException() {
         // given
-        given(socialIdentityRepository.getSocialMemberProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialMemberProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
         // when
         SocialActionRequiredException socialActionRequiredException = assertThrows(SocialActionRequiredException.class, () ->

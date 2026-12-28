@@ -2,8 +2,8 @@ package kr.modusplant.domains.account.social.framework.outbound.jpa.mapper.super
 
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.social.domain.vo.AgreedTerms;
+import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
-import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberProfileEntity;
 import kr.modusplant.domains.term.framework.outbound.jpa.entity.MemberTermEntity;
@@ -21,5 +21,5 @@ public interface SocialIdentityJpaMapper {
 
     MemberTermEntity toMemberTermEntity(MemberEntity memberEntity, AgreedTerms agreedTerms);
 
-    SocialMemberProfile toSocialMemberProfile(MemberEntity memberEntity, MemberAuthEntity memberAuthEntity);
+    SocialAccountProfile toSocialAccountProfile(MemberEntity memberEntity, MemberAuthEntity memberAuthEntity);
 }

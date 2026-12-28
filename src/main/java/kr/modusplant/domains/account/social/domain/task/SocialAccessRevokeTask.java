@@ -15,13 +15,13 @@ import static kr.modusplant.shared.util.MaskUtils.maskAnyString;
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class SocialAccessRevokeTask {
-    private final UUID memberId;
+    private final UUID accountId;
     private final String authProvider;
     private final String socialAccessToken;
 
-    public static SocialAccessRevokeTask create(UUID memberId, String authProvider, String socialAccessToken) {
-        if (memberId == null) {
-            throw new EmptyValueException(EMPTY_VALUE, "memberId");
+    public static SocialAccessRevokeTask create(UUID accountId, String authProvider, String socialAccessToken) {
+        if (accountId == null) {
+            throw new EmptyValueException(EMPTY_VALUE, "accountId");
         }
         if (StringUtils.isBlank(authProvider)) {
             throw new EmptyValueException(EMPTY_VALUE, "authProvider");
@@ -29,11 +29,11 @@ public class SocialAccessRevokeTask {
         if (StringUtils.isBlank(socialAccessToken)) {
             throw new EmptyValueException(EMPTY_VALUE, "socialAccessToken");
         }
-        return new SocialAccessRevokeTask(memberId, authProvider, socialAccessToken);
+        return new SocialAccessRevokeTask(accountId, authProvider, socialAccessToken);
     }
     @Override
     public @NonNull String toString() {
-        return "SocialAccessRevokeTask[memberId=" + memberId +
+        return "SocialAccessRevokeTask[accountId=" + accountId +
                 ", authProvider=" + authProvider +
                 ", socialAccessToken=" + maskAnyString(socialAccessToken) +
                 "]";

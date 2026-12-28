@@ -1,6 +1,7 @@
 package kr.modusplant.domains.account.social.adapter.controller;
 
 import kr.modusplant.domains.account.shared.kernel.AccountId;
+import kr.modusplant.domains.account.social.domain.entity.SocialProfile;
 import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWithOtherProviderException;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
@@ -46,57 +47,58 @@ public class SocialIdentityController {
     public SocialLoginResult handleSocialLogin(SocialProvider provider, String code, boolean isLocal) {
         SocialAuthClient authClient = clientFactory.getClient(provider);
         SocialUserInfo socialUserInfo = authClient.getTokenInfo(code, isLocal);
-        // 회원 생성 및 조회
-        return classifyMember(socialIdentityMapper.toSocialProfile(provider,socialUserInfo), socialUserInfo.socialAccessToken());
+        // 계정 생성 및 조회
+        return classifyAccount(provider, socialIdentityMapper.toSocialProfile(provider, socialUserInfo), socialUserInfo.socialAccessToken());
     }
 
-    private SocialLoginResult classifyMember(SocialProfile profile, String socialAccessToken) {
-        Optional<SocialMemberProfile> existingMemberOptional =
-                socialIdentityRepository.getSocialMemberProfileByEmail(Email.create(profile.getEmail().getValue()));
+    private SocialLoginResult classifyAccount(SocialProvider provider, SocialProfile profile, String socialAccessToken) {
+        Optional<SocialAccountProfile> existingAccountOptional =
+                socialIdentityRepository.getSocialAccountProfileByEmail(Email.create(profile.getEmail().getValue()));
         // 회원가입 연결 : NEED_SIGNUP
-        if (existingMemberOptional.isEmpty()) {
+        if (existingAccountOptional.isEmpty()) {
             return new NeedSignupResult(
                     profile.getEmail().getValue(),
-                    profile.getSocialNickname(),
-                    profile.getProviderId(),
-                    profile.getSocialProvider(),
+                    profile.getSocialNickname().getValue(),
+                    profile.getSocialCredentials().getProviderId(),
+                    provider,
                     socialAccessToken);
         }
-        SocialMemberProfile existingMember = existingMemberOptional.get();
+        SocialAccountProfile existingAccount = existingAccountOptional.get();
+        AccountId existingAccountId = AccountId.fromUuid(existingAccount.getAccountId().getValue());
         // 연동 연결 : NEED_LINK
-        if (existingMember.getSocialCredentials().isPureBasic()) {
-            getMemberStateException(existingMember.getAccountId()).ifPresent(memberStateException -> {
-                clientFactory.getClient(profile.getSocialProvider()).revokeAccess(socialAccessToken);
-                throw memberStateException;
+        if (existingAccount.getSocialCredentials().isPureBasic()) {
+            getAccountStateException(existingAccountId).ifPresent(accountStateException -> {
+                clientFactory.getClient(provider).revokeAccess(socialAccessToken);
+                throw accountStateException;
             });
             return new NeedLinkResult(
-                    existingMember.getAccountId().getValue(),
-                    existingMember.getEmail().getValue(),
-                    existingMember.getNickname().getValue(),
-                    profile.getProviderId(),
-                    profile.getSocialProvider(),
+                    existingAccountId.getValue(),
+                    existingAccount.getEmail().getValue(),
+                    existingAccount.getNickname().getValue(),
+                    profile.getSocialCredentials().getProviderId(),
+                    provider,
                     socialAccessToken);
         }
         // 로그인
         // 다른 소셜로 가입된 계정일 경우 예외 처리
-        if (!matches(profile.getSocialProvider(),existingMember.getSocialCredentials())) {
-            clientFactory.getClient(profile.getSocialProvider()).revokeAccess(socialAccessToken);
-            switch (profile.getSocialProvider()) {
+        if (!matches(provider,existingAccount.getSocialCredentials())) {
+            clientFactory.getClient(provider).revokeAccess(socialAccessToken);
+            switch (provider) {
                 case KAKAO -> throw new AlreadyRegisteredWithOtherProviderException(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_GOOGLE);
                 case GOOGLE ->  throw new AlreadyRegisteredWithOtherProviderException(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_KAKAO);
             }
         }
         // 로그인 완료 : LOGIN
-        if (existingMember.getSocialCredentials().getProviderId().equals(profile.getProviderId())) {
-            getMemberStateException(existingMember.getAccountId()).ifPresent(memberStateException -> {
-                throw memberStateException;
+        if (existingAccount.getSocialCredentials().getProviderId().equals(profile.getSocialCredentials().getProviderId())) {
+            getAccountStateException(existingAccountId).ifPresent(accountStateException -> {
+                throw accountStateException;
             });
-            return handleExistingSocialMember(existingMember.getAccountId());
+            return handleExistingSocialAccount(existingAccountId);
         }
         throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
     }
 
-    private LoginResult handleExistingSocialMember(AccountId accountId) {
+    private LoginResult handleExistingSocialAccount(AccountId accountId) {
         return socialIdentityMapper.toLoginResult(socialIdentityRepository.updateLoggedInAtAndGetProfile(accountId));
     }
 
@@ -109,9 +111,9 @@ public class SocialIdentityController {
 
     // 회원가입 완료
     @Transactional
-    public LoginResult createNewMember(SocialSignUpRequest signUpRequest, TempTokenInfo tempTokenInfo) {
-        Optional<SocialMemberProfile> member = socialIdentityRepository.getSocialMemberProfileByEmail(Email.create(tempTokenInfo.email()));
-        if (member.isPresent()) {
+    public LoginResult createNewAccount(SocialSignUpRequest signUpRequest, TempTokenInfo tempTokenInfo) {
+        Optional<SocialAccountProfile> existingAccountOptional = socialIdentityRepository.getSocialAccountProfileByEmail(Email.create(tempTokenInfo.email()));
+        if (existingAccountOptional.isPresent()) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.ALREADY_SIGNED_UP);
         }
         Nickname nickname = Nickname.create(signUpRequest.nickname());
@@ -119,34 +121,34 @@ public class SocialIdentityController {
         if (socialIdentityRepository.existsByNickname(nickname)) {
             throw new ExistsValueException(KernelErrorCode.EXISTS_NICKNAME, "nickname");
         }
-        SocialMemberProfile memberProfile = SocialMemberProfile.createNewMember(
-                SocialCredentials.create(socialIdentityMapper.toSocialAuthProvider(tempTokenInfo.socialProvider()), tempTokenInfo.providerId()),
+        SocialAccountProfile accountProfile = SocialAccountProfile.createNewAccount(
+                SocialCredentials.create(SocialProvider.toAuthProvider(tempTokenInfo.socialProvider()), tempTokenInfo.providerId()),
                 Email.create(tempTokenInfo.email()),
                 nickname,
                 Role.USER
         );
         AgreedTerms agreedTerms = AgreedTerms.create(AgreedTermVersion.create(signUpRequest.agreedTermsOfUseVersion()),AgreedTermVersion.create(signUpRequest.agreedPrivacyPolicyVersion()),AgreedTermVersion.create(signUpRequest.agreedCommunityPolicyVersion()));
-        return socialIdentityMapper.toLoginResult(socialIdentityRepository.saveSocialMember(memberProfile, prohibitedWordHolder.maskProhibitedWord(signUpRequest.introduction()), agreedTerms));
+        return socialIdentityMapper.toLoginResult(socialIdentityRepository.saveSocialAccount(accountProfile, prohibitedWordHolder.maskProhibitedWord(signUpRequest.introduction()), agreedTerms));
     }
 
     // 기존 일반 계정과 연동
     @Transactional
-    public LoginResult linkBasicSocialMember(TempTokenInfo tempTokenInfo) {
-        if (tempTokenInfo.memberUuid() == null) {
+    public LoginResult linkBasicSocialAccount(TempTokenInfo tempTokenInfo) {
+        if (tempTokenInfo.accountUuid() == null) {
             throw new InvalidTokenException();
         }
-        AccountId accountId = AccountId.fromUuid(tempTokenInfo.memberUuid());
-        getMemberStateException(accountId).ifPresent(memberStateException -> {
-            throw memberStateException;
+        AccountId accountId = AccountId.fromUuid(tempTokenInfo.accountUuid());
+        getAccountStateException(accountId).ifPresent(accountStateException -> {
+            throw accountStateException;
         });
-        SocialMemberProfile memberProfile = socialIdentityRepository.getSocialMemberProfileByAccountId(accountId);
-        if (!memberProfile.getEmail().getValue().equals(tempTokenInfo.email())) {
+        SocialAccountProfile accountProfile = socialIdentityRepository.getSocialAccountProfileByAccountId(accountId);
+        if (!accountProfile.getEmail().getValue().equals(tempTokenInfo.email())) {
             throw new SocialAccountConflictException(SocialIdentityErrorCode.EMAIL_MISMATCH);
         }
 
         AuthProvider linkedAuthProvider = socialIdentityMapper.toLinkedAuthProvider(tempTokenInfo.socialProvider());
         return socialIdentityMapper.toLoginResult(
-                socialIdentityRepository.updateSocialLinkedMember(accountId, SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()))
+                socialIdentityRepository.updateSocialLinkedAccount(accountId, SocialCredentials.create(linkedAuthProvider, tempTokenInfo.providerId()))
         );
     }
 
@@ -154,7 +156,7 @@ public class SocialIdentityController {
         clientFactory.getClient(socialProvider).revokeAccess(socialAccessToken);
     }
 
-    private Optional<BusinessAuthenticationException> getMemberStateException(AccountId accountId) {
+    private Optional<BusinessAuthenticationException> getAccountStateException(AccountId accountId) {
         return defaultUserDetailsService.loadUserByUuid(accountId.getValue()).getMemberStateException();
     }
 }

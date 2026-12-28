@@ -4,8 +4,8 @@ import kr.modusplant.domains.account.identity.common.util.framework.outbound.jpa
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.MemberAuthEntity;
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.domains.account.social.common.util.domain.vo.AgreedTermsTestUtils;
-import kr.modusplant.domains.account.social.common.util.domain.vo.SocialMemberProfileTestUtils;
-import kr.modusplant.domains.account.social.domain.vo.SocialMemberProfile;
+import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
+import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.framework.outbound.jpa.mapper.supers.SocialIdentityJpaMapper;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberProfileEntityTestUtils;
@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
-class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestUtils, AgreedTermsTestUtils, MemberEntityTestUtils, MemberAuthEntityTestUtils, MemberTermEntityTestUtils, MemberProfileEntityTestUtils {
+class SocialIdentityRepositoryJpaAdapterTest implements SocialAccountProfileTestUtils, AgreedTermsTestUtils, MemberEntityTestUtils, MemberAuthEntityTestUtils, MemberTermEntityTestUtils, MemberProfileEntityTestUtils {
     private final MemberJpaRepository memberJpaRepository = mock(MemberJpaRepository.class);
     private final MemberAuthJpaRepository memberAuthJpaRepository = mock(MemberAuthJpaRepository.class);
     private final MemberProfileJpaRepository memberProfileJpaRepository = mock(MemberProfileJpaRepository.class);
@@ -56,28 +56,28 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
     }
 
     @Test
-    @DisplayName("이메일로 회원 조회 시 SocialMemberProfile을 반환")
-    void testGetSocialMemberProfileByEmail_givenEmail_willReturnOptionalSocialMemberProfile() {
+    @DisplayName("이메일로 계정 조회 시 SocialAccountProfile을 반환")
+    void testGetSocialAccountProfileByEmail_givenEmail_willReturnOptionalSocialAccountProfile() {
         // given
         given(memberAuthJpaRepository.findByEmail(testNormalUserEmail.getValue())).willReturn(Optional.of(basicMemberAuthEntity));
-        given(socialIdentityJpaMapper.toSocialMemberProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicSocialMemberProfile);
+        given(socialIdentityJpaMapper.toSocialAccountProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicSocialAccountProfile);
 
         // when
-        Optional<SocialMemberProfile> result = socialIdentityRepositoryJpaAdapter.getSocialMemberProfileByEmail(testNormalUserEmail);
+        Optional<SocialAccountProfile> result = socialIdentityRepositoryJpaAdapter.getSocialAccountProfileByEmail(testNormalUserEmail);
 
         // then
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(testBasicSocialMemberProfile);
+        assertThat(result.get()).isEqualTo(testBasicSocialAccountProfile);
     }
 
     @Test
     @DisplayName("존재하지 않는 이메일로 조회 시 빈 Optional을 반환")
-    void testGetSocialMemberProfileByEmail_givenEmail_willReturnOptional() {
+    void testGetSocialAccountProfileByEmail_givenEmail_willReturnOptional() {
         // given
         given(memberAuthJpaRepository.findByEmail(testNormalUserEmail.getValue())).willReturn(Optional.empty());
 
         // when
-        Optional<SocialMemberProfile> result = socialIdentityRepositoryJpaAdapter.getSocialMemberProfileByEmail(testNormalUserEmail);
+        Optional<SocialAccountProfile> result = socialIdentityRepositoryJpaAdapter.getSocialAccountProfileByEmail(testNormalUserEmail);
 
         // then
         assertThat(result).isEmpty();
@@ -87,7 +87,7 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
     @DisplayName("이미 존재하는 닉네임 확인 시 true 반환")
     void testExistsByNickname_givenExistingNickname_willReturnTrue() {
         // given
-        Nickname nickname = testBasicSocialMemberProfile.getNickname();
+        Nickname nickname = testBasicSocialAccountProfile.getNickname();
         given(memberJpaRepository.existsByNickname(nickname.getValue())).willReturn(true);
 
         // when
@@ -99,60 +99,60 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
     }
 
     @Test
-    @DisplayName("AccountId로 회원 조회 시 SocialMemberProfile을 반환")
-    void testGetSocialMemberProfileByAccountId_givenAccountId_willReturnSocialMemberProfile() {
+    @DisplayName("AccountId로 계정 조회 시 SocialAccountProfile을 반환")
+    void testGetSocialAccountProfileByAccountId_givenAccountId_willReturnSocialAccountProfile() {
         // given
         given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.of(basicMemberAuthEntity));
-        given(socialIdentityJpaMapper.toSocialMemberProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicSocialMemberProfile);
+        given(socialIdentityJpaMapper.toSocialAccountProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicSocialAccountProfile);
 
         // when
-        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.getSocialMemberProfileByAccountId(testNormalMemberId);
+        SocialAccountProfile result = socialIdentityRepositoryJpaAdapter.getSocialAccountProfileByAccountId(testNormalMemberId);
 
         // then
-        assertThat(result).isEqualTo(testBasicSocialMemberProfile);
-        assertThat(result.getAccountId()).isEqualTo(testNormalMemberId);
+        assertThat(result).isEqualTo(testBasicSocialAccountProfile);
+        assertThat(result.getAccountId().getValue()).isEqualTo(testNormalMemberId.getValue());
     }
 
     @Test
-    @DisplayName("로그인 시각 업데이트 후 SocialMemberProfile을 반환")
-    void testUpdateLoggedInAtAndGetProfile_givenAccountId_willReturnSocialMemberProfile() {
+    @DisplayName("로그인 시각 업데이트 후 SocialAccountProfile을 반환")
+    void testUpdateLoggedInAtAndGetProfile_givenAccountId_willReturnSocialAccountProfile() {
         // given
         given(memberJpaRepository.findByUuid(testKakaoAccountId.getValue())).willReturn(Optional.of(kakaoMemberEntity));
         given(memberJpaRepository.save(kakaoMemberEntity)).willReturn(kakaoMemberEntity);
         given(memberAuthJpaRepository.findByMember(kakaoMemberEntity)).willReturn(Optional.of(kakaoMemberAuthEntity));
-        given(socialIdentityJpaMapper.toSocialMemberProfile(kakaoMemberEntity, kakaoMemberAuthEntity)).willReturn(testKakaoSocialMemberProfile);
+        given(socialIdentityJpaMapper.toSocialAccountProfile(kakaoMemberEntity, kakaoMemberAuthEntity)).willReturn(testKakaoSocialAccountProfile);
 
         // when
-        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.updateLoggedInAtAndGetProfile(testKakaoAccountId);
+        SocialAccountProfile result = socialIdentityRepositoryJpaAdapter.updateLoggedInAtAndGetProfile(testKakaoAccountId);
 
         // then
-        assertThat(result).isEqualTo(testKakaoSocialMemberProfile);
+        assertThat(result).isEqualTo(testKakaoSocialAccountProfile);
         verify(memberJpaRepository).save(kakaoMemberEntity);
     }
 
     @Test
-    @DisplayName("신규 소셜 회원 저장 시 SocialMemberProfile을 반환")
-    void testSaveSocialMember_givenSocialMemberProfileAndIntroductionAndAgreedTerms_willReturnSocialMemberProfile() {
+    @DisplayName("신규 소셜 계정 저장 시 SocialAccountProfile을 반환")
+    void testSaveSocialAccount_givenSocialAccountProfileAndIntroductionAndAgreedTerms_willReturnSocialAccountProfile() {
         // given
         MemberProfileEntity memberProfileEntity = createMemberProfileBasicUserEntityBuilder()
                 .member(kakaoMemberEntity)
                 .build();
         MemberTermEntity memberTermEntity = createMemberTermUserEntity();
 
-        given(socialIdentityJpaMapper.toMemberEntity(testKakaoSocialMemberProfile.getNickname(), testKakaoSocialMemberProfile.getRole())).willReturn(kakaoMemberEntity);
+        given(socialIdentityJpaMapper.toMemberEntity(testKakaoSocialAccountProfile.getNickname(), testKakaoSocialAccountProfile.getRole())).willReturn(kakaoMemberEntity);
         given(memberJpaRepository.save(kakaoMemberEntity)).willReturn(kakaoMemberEntity);
-        given(socialIdentityJpaMapper.toMemberAuthEntity(kakaoMemberEntity, testKakaoSocialMemberProfile.getSocialCredentials(), testKakaoSocialMemberProfile.getEmail()))
+        given(socialIdentityJpaMapper.toMemberAuthEntity(kakaoMemberEntity, testKakaoSocialAccountProfile.getSocialCredentials(), testKakaoSocialAccountProfile.getEmail()))
                 .willReturn(kakaoMemberAuthEntity);
         given(memberAuthJpaRepository.save(kakaoMemberAuthEntity)).willReturn(kakaoMemberAuthEntity);
         given(socialIdentityJpaMapper.toMemberProfileEntity(eq(kakaoMemberEntity), any(String.class))).willReturn(memberProfileEntity);
         given(socialIdentityJpaMapper.toMemberTermEntity(kakaoMemberEntity, testAgreedTerms)).willReturn(memberTermEntity);
-        given(socialIdentityJpaMapper.toSocialMemberProfile(kakaoMemberEntity, kakaoMemberAuthEntity)).willReturn(testKakaoSocialMemberProfile);
+        given(socialIdentityJpaMapper.toSocialAccountProfile(kakaoMemberEntity, kakaoMemberAuthEntity)).willReturn(testKakaoSocialAccountProfile);
 
         // when
-        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.saveSocialMember(testKakaoSocialMemberProfile, "소개글", testAgreedTerms);
+        SocialAccountProfile result = socialIdentityRepositoryJpaAdapter.saveSocialAccount(testKakaoSocialAccountProfile, "소개글", testAgreedTerms);
 
         // then
-        assertThat(result).isEqualTo(testKakaoSocialMemberProfile);
+        assertThat(result).isEqualTo(testKakaoSocialAccountProfile);
         verify(memberJpaRepository).save(kakaoMemberEntity);
         verify(memberAuthJpaRepository).save(kakaoMemberAuthEntity);
         verify(memberProfileJpaRepository).save(memberProfileEntity);
@@ -160,27 +160,27 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
     }
 
     @Test
-    @DisplayName("일반 계정에 카카오 소셜 연동 시 SocialMemberProfile을 반환")
-    void testUpdateSocialLinkedMember_givenAccountIdAndSocialCredentials_willReturnSocialMemberProfile() {
+    @DisplayName("일반 계정에 카카오 소셜 연동 시 SocialAccountProfile을 반환")
+    void testUpdateSocialLinkedAccount_givenAccountIdAndSocialCredentials_willReturnSocialAccountProfile() {
         // given
         given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.of(basicMemberAuthEntity));
         given(memberAuthJpaRepository.save(basicMemberAuthEntity)).willReturn(basicMemberAuthEntity);
         given(memberJpaRepository.findByUuid(basicMemberAuthEntity.getUuid())).willReturn(Optional.of(basicMemberEntity));
         given(memberJpaRepository.save(basicMemberEntity)).willReturn(basicMemberEntity);
-        given(socialIdentityJpaMapper.toSocialMemberProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicKakaoSocialMemberProfile);
+        given(socialIdentityJpaMapper.toSocialAccountProfile(basicMemberEntity, basicMemberAuthEntity)).willReturn(testBasicKakaoSocialAccountProfile);
 
         // when
-        SocialMemberProfile result = socialIdentityRepositoryJpaAdapter.updateSocialLinkedMember(testNormalMemberId, testBasicKakaoSocialCredentials);
+        SocialAccountProfile result = socialIdentityRepositoryJpaAdapter.updateSocialLinkedAccount(testNormalMemberId, testBasicKakaoSocialCredentials);
 
         // then
-        assertThat(result).isEqualTo(testBasicKakaoSocialMemberProfile);
+        assertThat(result).isEqualTo(testBasicKakaoSocialAccountProfile);
         verify(memberAuthJpaRepository).save(basicMemberAuthEntity);
         verify(memberJpaRepository).save(basicMemberEntity);
     }
 
     @Test
     @DisplayName("소셜 연동 해제 시 provider와 providerId를 업데이트")
-    void testUpdateSocialUnlinkedMember_givenAccountId_willUpdateProviderAndProviderId() {
+    void testUpdateSocialUnlinkedAccount_givenAccountId_willUpdateProviderAndProviderId() {
         // given
         MemberAuthEntity linkedMemberAuthEntity = createMemberAuthBasicKakaoEntityBuilder()
                 .member(basicMemberEntity)
@@ -189,7 +189,7 @@ class SocialIdentityRepositoryJpaAdapterTest implements SocialMemberProfileTestU
         given(memberAuthJpaRepository.save(linkedMemberAuthEntity)).willReturn(basicMemberAuthEntity);
 
         // when
-        socialIdentityRepositoryJpaAdapter.updateSocialUnlinkedMember(testNormalMemberId);
+        socialIdentityRepositoryJpaAdapter.updateSocialUnlinkedAccount(testNormalMemberId);
         
         // then
         verify(memberAuthJpaRepository).findByUuid(testNormalMemberId.getValue());

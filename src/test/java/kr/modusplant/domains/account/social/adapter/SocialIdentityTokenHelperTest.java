@@ -54,8 +54,8 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
     }
 
     @Test
-    @DisplayName("연동 대기 결과로 회원 식별자를 담은 임시 토큰 생성")
-    void testGenerateTempToken_givenNeedLinkResult_willReturnTempTokenWithMemberUuid() {
+    @DisplayName("연동 대기 결과로 계정 식별자를 담은 임시 토큰 생성")
+    void testGenerateTempToken_givenNeedLinkResult_willReturnTempTokenWithAccountUuid() {
         // given
         String tempToken = "temp-token";
         NeedLinkResult needLinkResult = testKakaoNeedLinkResult;
@@ -70,7 +70,7 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         then(tokenProvider).should().generateToken(
                 eq(SOCIAL_TEMP),
                 eq(needLinkResult.providerId()),
-                argThat(claims -> needLinkResult.memberUuid().toString().equals(claims.get("memberUuid"))),
+                argThat(claims -> needLinkResult.accountUuid().toString().equals(claims.get("memberUuid"))),
                 eq(durationMs)
         );
     }
@@ -91,21 +91,21 @@ class SocialIdentityTokenHelperTest implements TempTokenInfoTestUtils, SocialLog
         TempTokenInfo result = socialIdentityTokenHelper.getTempTokenInfoFromClaims(tempToken);
 
         // then
-        assertThat(result.memberUuid()).isNull();
+        assertThat(result.accountUuid()).isNull();
         assertEquals(result.email(), tempTokenInfo.email());
         assertEquals(result.providerId(), tempTokenInfo.providerId());
         assertEquals(result.socialProvider(), tempTokenInfo.socialProvider());
     }
 
     @Test
-    @DisplayName("연동 대기 중인 임시 토큰에서 회원 식별자 추출하기")
-    void testGetTempTokenInfoFromClaims_givenTempTokenWithMemberUuid_willReturnTempTokenInfo() {
+    @DisplayName("연동 대기 중인 임시 토큰에서 계정 식별자 추출하기")
+    void testGetTempTokenInfoFromClaims_givenTempTokenWithAccountUuid_willReturnTempTokenInfo() {
         // given
         TempTokenInfo tempTokenInfo = testKakaoTempTokenInfoWithBasicEmail;
         String tempToken = "temp-token";
         Claims claims = mock(Claims.class);
         given(tokenProvider.getClaimsFromToken(tempToken, SOCIAL_TEMP)).willReturn(claims);
-        given(claims.get("memberUuid",String.class)).willReturn(tempTokenInfo.memberUuid().toString());
+        given(claims.get("memberUuid",String.class)).willReturn(tempTokenInfo.accountUuid().toString());
         given(claims.get("email",String.class)).willReturn(tempTokenInfo.email());
         given(claims.get("providerId",String.class)).willReturn(tempTokenInfo.providerId());
         given(claims.get("socialProvider", String.class)).willReturn(tempTokenInfo.socialProvider().name());
