@@ -76,7 +76,7 @@ document names start with.
   subsections hold the `.claude/documents/` changes.
 - State what the implementation does and why, and leave how each step does it to the step documents.
 - Write a change to a file outside the repository root (e.g. an external monitoring repository) as steps the user
-  carries out by hand, because Claude cannot edit files there.
+  carries out by hand.
 - Write each fact once within the implementation document.
 - Write a Scope row or Package Structure item that spans several steps as semicolon-separated clauses that each belong
   to one step, and name no step number in it, so each step document expands only its own clauses.
@@ -157,8 +157,8 @@ from a branch alternative by its glyphs alone:
   clause changes, update the step document that expands it; when a step document's detail changes, update the
   `From step` blocks that receive it.
 - When a change to a spec document affects a step whose code is already implemented, refactor that code in the same
-  task, because the implemented code must match the documents that design it. A departure that the documents leave for
-  a later, not-yet-implemented step to resolve follows the `Known Issues` rule of §5.2 instead.
+  task. A departure that the documents leave for a later, not-yet-implemented step to resolve follows the
+  `Known Issues` rule of §5.2 instead.
 - Include in the documents only what no document of a Claude document hierarchy states.
 - When the user asks to delete a spec document, delete it and every mention of it in the other documents as well. When
   the deleted document is a step document, the mentions include all content of its step: the step's design, the

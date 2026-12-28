@@ -37,7 +37,7 @@ detecting a duplicate request).
 | Any other data | Any deletion | Hard deletion |
 
 - **Comment with both deletion types**: A comment that received both a soft deletion and a comment abuse-report
-  deletion is reported as soft-deleted, because a dismissal does not restore it.
+  deletion is reported as soft-deleted.
 - **Withdrawn member**: A withdrawn member stays stored with the same identifier and is recorded as withdrawn, with the
   time of the withdrawal.
 
@@ -48,7 +48,7 @@ detecting a duplicate request).
 | Deleted data | Archiving |
 |---|---|
 | Published post that receives a post abuse-report deletion, which is a hard deletion, even a soft-deleted one | Copied to an archive before the hard deletion, with the time of archiving |
-| Soft-deleted data and the data related to it, whether the soft deletion keeps or removes the related data | Not archived at the soft deletion, because the soft-deleted data itself stays stored |
+| Soft-deleted data and the data related to it, whether the soft deletion keeps or removes the related data | Not archived at the soft deletion |
 | Proposal or bug report | Copied to an archive before the hard deletion |
 | Any other hard-deleted data, a draft included | Removed without a copy |
 

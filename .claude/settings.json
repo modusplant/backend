@@ -45,7 +45,9 @@
 
       "Read(~/.claude/**)",
 
-      "Edit(~/.claude/**)"
+      "Edit(~/.claude/**)",
+
+      "Bash(rm .claude/temp/test-code-synchronizer-gradle-test.log)"
     ],
     "ask": [
     ],

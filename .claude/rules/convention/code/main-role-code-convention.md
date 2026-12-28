@@ -26,10 +26,8 @@ The role of each component, by which the components that make up a piece of logi
 - **Infra Dependency on Domains**: an infra depends only on the domain classes under `framework/outbound/jooq/` and
   `framework/outbound/jpa/`. `WebConfig` may also depend on the domain enums that request parameters bind to, because it
   registers a converter for each of those types.
-- **Exempt Classes**: a class of any area or layer may depend on these classes regardless of the two rules above:
-  - `*Event`, because the consumers of an event can belong to any area
-  - `*Task`, because the publishers of a task can belong to any area
-  - `*ErrorCode`, because the same failure can occur in any area
+- **Exempt Classes**: a class of any area or layer may depend on `*Event`, `*Task`, and `*ErrorCode` classes
+  regardless of the two rules above.
 
 ### 1.2 Class Name Suffixes
 
@@ -86,7 +84,7 @@ Every path is relative to the directory of a domain.
 
 ### 2.3 adapter/
 
-The layer may depend on `shared.library`, because it belongs to `shared`.
+The layer may depend on `shared.library`.
 
 - **Controller** (`adapter/controller/`): receives usecase inputs, converts them to domain VOs, calls the repository
   ports, and returns the results.

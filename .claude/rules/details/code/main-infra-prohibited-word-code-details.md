@@ -33,7 +33,7 @@ paths:
 - A mask character that the author typed for another purpose (`3*4`) also keeps a stored auto abuse report. It never
   creates one.
 - A reportable analysis is reflected even when its analysis time is earlier than that of a clean analysis that has
-  already deleted the stored auto abuse report, because no stored auto abuse report is left to compare with.
+  already deleted the stored auto abuse report.
 - When the analyses of two writes of one target finish in the reverse order of the writes, the analysis of the earlier
   write has the later analysis time. Its result then replaces that of the later write, and the auto abuse report of the
   target holds the result of the earlier write until the next write of the target is analyzed.

@@ -62,11 +62,9 @@ must be mocked using inline mocking via `Mockito.mock()`. Do not use `@Mock` or 
 
 These mocking exceptions apply:
 
-- `TextNormalizer` is built with the real `Normalizer2` instances of `new Icu4jConfig()`, because its output is the
-  ICU4J normalization result itself.
-- `ProhibitedWordEngine` is created with such a real `TextNormalizer`, because its matches are computed from the
-  normalized views. `ProhibitedWordConfigTest` builds the engine the same way and mocks `JdbcTemplate` to return
-  rows of the `prohibited_word` and `allowed_word` tables.
+- `TextNormalizer` is built with the real `Normalizer2` instances of `new Icu4jConfig()`.
+- `ProhibitedWordEngine` is created with such a real `TextNormalizer`. `ProhibitedWordConfigTest` builds the
+  engine the same way and mocks `JdbcTemplate` to return rows of the `prohibited_word` and `allowed_word` tables.
 
 **Servlet mocks** — tests of the filters, handlers, and entry point of the `security` infra outside `component/**`
 inline-mock `HttpServletRequest`, `HttpServletResponse`, and `FilterChain`. Where a written response body must be
@@ -201,7 +199,7 @@ Whether the state of the target class can change after its creation decides its 
 - Build the `DSLContext` over jOOQ's `MockConnection` and `MockDataProvider` (`org.jooq.tools.jdbc`) instead of mocking
   it with Mockito. `StatementRecordingDataProvider` returns prepared results and records each executed statement.
 - Assert on the bound values, the SQL conditions that decide the result, and the mapping of the returned `Result`.
-- A jOOQ result mapper is a real instance, because the test verifies the mapping.
+- A jOOQ result mapper is a real instance.
 
 ### Redis Repositories
 

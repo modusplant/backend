@@ -58,8 +58,7 @@ review.
 - **Decision by admin only**: Only an admin's dismissal or approval changes the status of a dashboard row.
 - **Kept decision**: A later abuse report, an edit of the target, auto marking, or auto unmarking never changes the
   status of a dashboard row.
-- **Deleted auto-only row**: An auto-only row is deleted with its auto abuse report whatever its status, because nothing
-  is left to review.
+- **Deleted auto-only row**: An auto-only row is deleted with its auto abuse report whatever its status.
 - **Decision time**: Each dismissal or approval records its own time on the dashboard row, and a row that no admin has
   decided on has no decision time.
 
@@ -67,16 +66,14 @@ review.
 
 ## 4. Dashboard Display
 
-- **Draft indication**: The dashboard tells whether a reported post is published, because a draft can also be reported
-  by an auto abuse report.
+- **Draft indication**: The dashboard tells whether a reported post is published.
 - **Deletion of a reported post**: The dashboard tells whether a reported post is soft-deleted.
 - **Deletion of a reported comment**: The dashboard tells whether a reported comment is deleted and, if so, its
   deletion type. It also tells whether the post of the comment is soft-deleted.
 - **Unknown deletion**: When a reported post or comment is no longer stored, the dashboard shows whether it is deleted
-  as unknown, and shows no deletion type for a comment, because only the stored post or comment tells them.
+  as unknown, and shows no deletion type for a comment.
 - **Unknown author**: When a reported post or comment is no longer stored, the dashboard shows no nickname of its
-  author, and shows whether the author has withdrawn as unknown, because only the stored post or comment tells who the
-  author is.
+  author, and shows whether the author has withdrawn as unknown.
 - **Auto-detection display**: The dashboard tells whether a row has auto marking and, if so, the analysis time of its
   latest reportable analysis.
 - **Report times of an auto-only row**: An auto-only row is displayed without report times.

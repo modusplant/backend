@@ -86,7 +86,6 @@ When a page's existing content doesn't match this skeleton, apply structural cha
 - Rename table columns and values to the canonical names (e.g. `Null 허용 여부` → `필수 여부`; `required`/`optional` →
   `필수`/`선택`) without changing which parameters are actually required.
 - Do not force genuinely different content into one shape: a body-based endpoint and a query-parameter-based endpoint
-  use different subsections (`요청 바디` vs `쿼리 파라미터`) because they describe different things, not because of inconsistent
-  formatting.
+  use different subsections (`요청 바디` vs `쿼리 파라미터`).
 - A page with only a single failure example and no distinct list of causes is left as a single `응답(실패)` example with no
   `응답(실패) 종류` table — do not invent a cause description that isn't already stated verbatim on the page.

@@ -62,5 +62,4 @@ A skill with `context: fork` ends its own run when it ends its turn, and its las
 
 - Such a skill calls the subagent in the foreground, and does not end its turn before the subagent's result arrives,
   not even with a message saying that it is waiting for the result.
-- The definition of a subagent that such a skill calls has no `background: true`, because that field runs every call of
-  the subagent in the background.
+- The definition of a subagent that such a skill calls has no `background: true`.

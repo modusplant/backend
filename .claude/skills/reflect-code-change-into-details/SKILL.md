@@ -49,8 +49,7 @@ governs their format.
 
 - Necessary-only: add or change only the statements that the changed facts require, and add an example only to a
   statement that readers could otherwise understand in more than one way.
-- Fact-driven: update a document only when the diff changes a fact that it describes, because a file may also hold
-  settings that no document covers (e.g. `build.gradle`, `application*.yml`).
+- Fact-driven: update a document only when the diff changes a fact that it describes.
 
 # Comment Deletion
 

@@ -17,8 +17,7 @@ paths:
 
 - `CommentRegisterRollbackEvent`, which has the idempotency marker of the request removed on a rollback, is published
   before the reservation, because a reservation can fail after it sets the marker.
-- A missing counter of the sibling comment order in Redis is set to the largest order stored in the DB before `INCR`,
-  because `INCR` creates a missing key from 0 and would issue an order that a stored sibling comment already has.
+- A missing counter of the sibling comment order in Redis is set to the largest order stored in the DB before `INCR`.
 
 ---
 
@@ -34,4 +33,4 @@ paths:
 ## 3. HTTP Cache
 
 The ETag and the last-modified time of the comments of a post reflect the latest withdrawal time among the authors of
-the comments, because a withdrawal changes the displayed authors without updating any comment.
+the comments.

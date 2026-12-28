@@ -28,7 +28,7 @@ nicknames that users submit.
 - **Line-initial spelling**: The first letters of the lines that hold a letter, read in the lightly normalized view,
   match a prohibited word of 2 or more characters when they spell its lightly normalized text exactly, without the
   normalization of the other views (`- 시원` and `- 발코니` on two lines match `시발`). A prohibited word of 1 character
-  does not match this way, because it would match the first letter of any line that starts with it.
+  does not match this way.
 - **Shortened spelling**: A prohibited word does not match through a spelling that lacks some of its visible characters,
   because such a spelling also appears in texts without the prohibited word (`씨8`, which writes `씨발` with `8` for `발`,
   does not match `씨앗` through the `씨` left when `8` is removed).
@@ -68,7 +68,7 @@ nicknames that users submit.
 - **Analyzed write**: The creation of a post or a comment is analyzed when its text has a match, and every update of
   one is analyzed with or without a match.
 - **Score**: The score of an analysis is the sum of the severities of the prohibited words that the inspection of the
-  write found in the submitted text, because masking replaces matches in the saved text.
+  write found in the submitted text.
 - **Shared occurrence**: Prohibited words that match through one keyword at one place of one text add only the largest
   of their severities to the score, so one occurrence counts once.
 - **Line-initial score**: A match formed by the first letters of lines counts toward the score of an analysis,

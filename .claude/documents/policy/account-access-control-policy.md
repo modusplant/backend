@@ -34,10 +34,9 @@ login, the reissue of tokens, the logout, and every request that carries an acce
   or inactive member to a social provider.
 - **Token issued before a withdrawal**: An access token, a refresh token, or a token that completes a linking during a
   social login, issued to a member before the withdrawal, cannot be used for the account that a new sign-up creates with
-  the same email, because these tokens belong to the withdrawn member and not to the email.
+  the same email.
 - **State change after a login**: A withdrawal, ban, or deactivation takes effect from the next request of the member,
-  even when an access token issued earlier has not expired, because the server checks the stored state on every request
-  that carries an access token.
+  even when an access token issued earlier has not expired.
 - **Reported reason**: A rejection because of the state of a member reports one reason. When several apply, a
   withdrawal takes precedence over a ban, and a ban over inactivity.
 

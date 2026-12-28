@@ -22,9 +22,8 @@ src/main/java/db/migration/
 `schema/`, `data/seed/`, and `data/reference/` (Java) all draw from **one unified version sequence** — Flyway orders
 every migration across all three locations as a single timeline, not per-folder sequences.
 
-A `data/seed` migration empties a table with `TRUNCATE` only when application code never writes the table, because
-`TRUNCATE` also removes the rows that the application wrote, and only when no other table stores the table's
-identifiers, because `RESTART IDENTITY` reassigns them.
+A `data/seed` migration empties a table with `TRUNCATE` only when application code never writes the table, and
+only when no other table stores the table's identifiers, because `RESTART IDENTITY` reassigns them.
 
 ---
 

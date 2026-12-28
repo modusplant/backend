@@ -144,7 +144,7 @@ Target Classes: <comma-separated class simple names>
   - ``, Moved from `<HTTP method> <full path>` ``: the REST controller method remains, but the unpushed changes replace
     its HTTP method or full path. The mark names the previous endpoint, which does not count as deleted.
 - `Endpoints` leaves out these endpoints, so no Notion page is created or edited for them:
-  - An endpoint annotated with `@Hidden`, because it is not part of the published API.
+  - An endpoint annotated with `@Hidden`.
   - An endpoint that the unpushed changes delete. Its existing Notion page stays as it is.
 
 Necessary-only: omit any class/section with no actual change; never restate unchanged facts.
