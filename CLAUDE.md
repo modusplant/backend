@@ -70,6 +70,8 @@ except these areas:
 - **Secrets**: A file tracked by git refers to a sensitive value (e.g. DB credentials, keys) through a `${...}`
   placeholder and never contains the value itself. Local values live in `src/main/resources/application-secrets.yml`,
   which git does not track.
+- **Term order**: Each list of terms in a term document or a `Glossary` section is in alphabetical order, compared word
+  by word, with digits after letters.
 
 ## Reference & Specification Docs
 

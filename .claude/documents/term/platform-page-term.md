@@ -31,10 +31,10 @@ where braces mark a part that varies.
 - **Notification page** (알림 페이지) (`/notifications`): the page that lists the notifications a member received.
 - **OAuth callback page** (OAuth 콜백 페이지) (`/oauth/{provider}/callback`): the page to which a social provider redirects
   the browser after the user responds to its authorization request.
-- **Password reset email sent page** (비밀번호 재설정 이메일 발송 완료 페이지) (`/reset-password/sent`): the page that tells a user that
-  the password reset email was sent.
 - **Password reset email request page** (비밀번호 재설정 이메일 요청 페이지) (`/reset-password`): the page where a user enters an email
   to receive a password reset email.
+- **Password reset email sent page** (비밀번호 재설정 이메일 발송 완료 페이지) (`/reset-password/sent`): the page that tells a user that
+  the password reset email was sent.
 - **Post detail page** (게시글 상세 페이지) (`/community/{post ID}`): the page that shows one post and its comments.
 - **Post editing page** (게시글 수정 페이지) (`/community/write/edit/{post ID}`): the page where the author of a post edits it.
 - **Post writing page** (게시글 작성 페이지) (`/community/write`): the page where a member writes a post, saves it as a draft,

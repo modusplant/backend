@@ -30,6 +30,6 @@ not yet pushed to the remote, the union of:
 
 ## 3. Glossary
 
-- **Primary class**: a class found by section 1.
 - **Affected class**: a class found by section 2 that uses a Primary class and whose behavior, of the kind the caller
   counts, the change reaches (e.g. a new exception now thrown through it, or a replaced dependency it injects).
+- **Primary class**: a class found by section 1.

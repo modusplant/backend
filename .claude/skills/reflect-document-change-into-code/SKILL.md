@@ -48,7 +48,7 @@ Determine which section each document belongs to before checking anything.
 
 # Glossary
 
-- **Primary document**: a document found by section 1.
 - **Affected document**: a child of a Primary document in the Claude document hierarchy that `CLAUDE.md` defines,
   whose `Parent Document` section names the Primary document, or whose automatic parent is the Primary document when
   the Primary document is a convention document.
+- **Primary document**: a document found by section 1.

@@ -13,16 +13,16 @@ use it.
 - **Token** (토큰): a sequence of consecutive code points of the lightly normalized text that holds no whitespace (the
   Unicode property `White_Space`) and is bounded on each side by whitespace or the start or end of the text.
 - **View** (뷰): one normalized form of the original text, together with the ranges its code units derive from:
+  - **Aggressively normalized view** (강화 정규화 뷰): the lightly normalized view reduced to letters, with split and
+    elongated Hangul joined
+  - **Keystroke normalized view** (키 입력 정규화 뷰): the aggressively normalized view with Latin letters read as Dubeolsik
+    keystrokes
   - **Lightly normalized view** (경량 정규화 뷰): the original text with default-ignorable code points and combining marks
     removed, conjoining jamo turned into Hangul Compatibility Jamo, and compatibility equivalents (`ﬁ` and `fi`), letter
     case, and characters confusable with Latin letters unified
-  - **Aggressively normalized view** (강화 정규화 뷰): the lightly normalized view reduced to letters, with split and
-    elongated Hangul joined
-  - **Syllable normalized view** (음절 정규화 뷰): the aggressively normalized view reduced further by composing leftover
-    Hangul Compatibility Jamo and removing the rest along with ASCII lowercase letters
-  - **Keystroke normalized view** (키 입력 정규화 뷰): the aggressively normalized view with Latin letters read as Dubeolsik
-    keystrokes
   - **Line-initial normalized view** (행 머리 정규화 뷰): the lightly normalized view reduced to the first letter of each line
     that holds a letter, or to an empty text when fewer than 2 lines hold one
+  - **Syllable normalized view** (음절 정규화 뷰): the aggressively normalized view reduced further by composing leftover
+    Hangul Compatibility Jamo and removing the rest along with ASCII lowercase letters
 - **View's text** (뷰의 텍스트): the normalized text a view holds; the lightly normalized text is the lightly normalized
   view's text, and likewise for the other views.

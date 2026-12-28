@@ -173,9 +173,9 @@ The aggressively normalized view passes these steps in order:
 
 ## 9. Glossary
 
-- **Compound vowel**: a vowel jamo typed on Dubeolsik as two vowel keys (e.g. `ㅘ`, `ㅢ`).
 - **Compound trailing consonant**: a consonant jamo of two different consonants that only a trailing consonant takes
   (e.g. `ㄳ`, `ㅄ`).
+- **Compound vowel**: a vowel jamo typed on Dubeolsik as two vowel keys (e.g. `ㅘ`, `ㅢ`).
 - **Converted jamo**: a Hangul Compatibility Jamo that step 1 of §6 converts from an ASCII lowercase letter.
 - **Elongated consonant**: a consonant jamo written between two Hangul syllables that repeats the trailing consonant
   of the preceding one or the leading consonant of the following one (`존ㄴ맛`, `시ㅂ발`).

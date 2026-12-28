@@ -46,7 +46,7 @@ Terms of prohibited words, of the analysis that weighs them, and of the reports 
   it contains the spelling of one (`시발점`, `5개년`).
 - **Prohibited word** (금지된 말): a string registered for an inspection to find: a profanity, a sexual term, or a
   non-verbal string that stands for one.
+- **Report time** (신고 시점): the time at which an abuse report is saved; an auto abuse report has none.
 - **Reportable analysis** (자동 신고 가능 분석), **clean analysis** (자동 신고 청소 분석): an analysis whose score reaches the
   threshold, or one whose score stays below it.
-- **Report time** (신고 시점): the time at which an abuse report is saved; an auto abuse report has none.
 - **Severity** (심각도): the weight of one prohibited word in the score of an analysis, 1 or more.
