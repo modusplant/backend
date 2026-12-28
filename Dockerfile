@@ -6,7 +6,6 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# assembleDocker Task로부터 생성된 JAR를 이미지에 복사
 COPY build/docker/modusplant-backend.jar modusplant-backend.jar
 
 ENV TZ="Asia/Seoul"

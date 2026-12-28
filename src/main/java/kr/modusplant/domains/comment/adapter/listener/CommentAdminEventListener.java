@@ -33,7 +33,6 @@ public class CommentAdminEventListener {
         CommentPath commentPath = CommentPath.create(event.getPath());
         validateIfCommentCanBeHandled(parentPostId, commentPath);
 
-        // 작성자의 삭제는 신고 반려에 우선하므로 복구하지 않음
         if (!queryRepository.isCommentDeletedByAuthor(parentPostId, commentPath)) {
             commandRepository.restoreComment(parentPostId, commentPath);
         }

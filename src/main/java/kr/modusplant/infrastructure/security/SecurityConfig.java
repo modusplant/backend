@@ -58,9 +58,6 @@ import static kr.modusplant.shared.constant.Regex.REGEX_ULID;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    /**
-     * 인증이 필요 없는(permit-all) 엔드포인트.
-     */
     public static final Map<HttpMethod, List<String>> PUBLIC_ENDPOINTS = Map.of(
             HttpMethod.GET, List.of(
                     "/api/v1/terms",
@@ -97,9 +94,6 @@ public class SecurityConfig {
             )
     );
 
-    /**
-     * local 프로필에서만 permit-all로 병합되는 엔드포인트.
-     */
     public static final Map<HttpMethod, List<String>> LOCAL_PUBLIC_ENDPOINTS = Map.of(
             HttpMethod.POST, List.of(
                     "/api/v1/local/auth/social-login/**"

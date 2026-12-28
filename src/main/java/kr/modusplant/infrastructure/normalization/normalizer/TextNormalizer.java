@@ -122,7 +122,6 @@ public class TextNormalizer {
 
     private TextNormalizedView convertAsciiLowerCaseLettersToDubeolsikHangul(TextNormalizedView sourceView) {
         int[] codePoints = sourceView.getText().codePoints().toArray();
-        // ASCII 소문자가 아닌 위치는 NOT_CODE_POINT를 두어, 그 위치에서 음절 조합이 끊기게 함
         int[] convertedJamos = Arrays.stream(codePoints)
                 .map(codePoint -> ASCII_LOWER_CASE_COMPATIBILITY_JAMO_KEYSTROKE_MAP.getOrDefault(codePoint, NOT_CODE_POINT))
                 .toArray();
@@ -138,7 +137,6 @@ public class TextNormalizer {
                 codePointIndex++;
                 continue;
             }
-            // 음절은 convertedJamos로 조합하되, isVowel 판정은 codePoints를 읽음
             ComposedCodePoint composedCodePoint = composeFirstSyllable(convertedJamos, codePointIndex,
                     jamoIndex -> jamoIndex < codePoints.length && COMPATIBILITY_CONJOINING_VOWEL_MAP.containsKey(
                             ASCII_LOWER_CASE_COMPATIBILITY_JAMO_KEYSTROKE_MAP.getOrDefault(codePoints[jamoIndex], codePoints[jamoIndex])));

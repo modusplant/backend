@@ -8,21 +8,10 @@ paths:
 
 # Local Docker Environment Details
 
-## 1. Files
+## 1. Prerequisites
 
-- @Dockerfile: Runtime-only image; copies a prebuilt jar and runs it. No source compilation happens inside Docker.
-- @.dockerignore: Limits the build context to the prebuilt jar at `build/docker/modusplant-backend.jar`.
-- @build.gradle (`assembleDocker` task): Copies the `bootJar` output to `build/docker/modusplant-backend.jar`.
-- @docker-compose.yml: Base `backend` service.
-- @docker-compose.override.yml: Local layer auto-merged on top of `docker-compose.yml`.
-
-## 2. Prerequisites
-
+- Run `./gradlew assembleDocker --no-daemon` before each `docker compose build`. The image build does not compile the
+  source code; it only copies the jar that this Gradle task creates at `build/docker/modusplant-backend.jar`. If the
+  task is skipped, the image build fails when no jar is there, or packages outdated code when an earlier jar remains.
 - The external `nginx_proxy` network exists (`docker network create nginx_proxy`, once).
 - Every Compose file listed under `include` in `docker-compose.override.yml` exists on the host.
-
-## 3. Workflow
-
-1. `./gradlew assembleDocker --no-daemon` — produce the jar in the build context.
-2. `docker compose build` — build the image from the jar.
-3. `docker compose up -d` — start the backend together with the included stacks.

@@ -26,9 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Every {@code @RestController} endpoint must carry an explicit authorization decision: either a
  * method-security annotation ({@code @PreAuthorize}/{@code @PostAuthorize}/{@code @Secured}) or an
  * entry in {@link SecurityConfig#PUBLIC_ENDPOINTS} or {@link SecurityConfig#LOCAL_PUBLIC_ENDPOINTS}.
- * This is a pure reflection/classpath-scan test (no Spring context, so {@code @Profile} is not
- * evaluated) that fails the build the moment a new endpoint is added without either, instead of
- * silently falling back to whatever {@code SecurityConfig.defaultChain()}'s default happens to be.
+ * This test fails the build the moment a new endpoint is added without either, instead of silently
+ * falling back to whatever {@code SecurityConfig.defaultChain()}'s default happens to be.
  */
 class EndpointAuthorizationCoverageTest {
 

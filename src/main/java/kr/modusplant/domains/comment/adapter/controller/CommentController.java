@@ -112,10 +112,8 @@ public class CommentController {
                 prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
         String maskedContent = contentInspectionAndMaskingResult.maskedText();
 
-        // 경로 예약은 멱등성 마커를 남긴 뒤에도 실패할 수 있으므로, 롤백 이벤트를 예약보다 먼저 발행한다.
         applicationEventPublisher.publishEvent(
                 CommentRegisterRollbackEvent.create(authorId, request.postId(), request.path()));
-        // 멱등성 검증 후, 같은 부모 아래의 다음 형제 경로 순서 값을 Redis에서 예약받는다.
         Optional<CommentPath> optionalReservedPath =
                 cacheRepository.reservePath(parentPostId, path, commentAuthorId,
                         () -> queryRepository.findMaximumSiblingPathOrder(parentPostId, path));

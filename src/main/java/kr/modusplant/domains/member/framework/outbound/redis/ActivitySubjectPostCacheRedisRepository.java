@@ -20,7 +20,6 @@ public class ActivitySubjectPostCacheRedisRepository implements ActivitySubjectP
     private final StringRedisTemplate stringRedisTemplate;
     private final CommentJpaRepository commentJpaRepository;
 
-    // choose:post:{ulid}:comment-path - 게시글에서 채택된 댓글의 경로
     private static final String CHOSEN_COMMENT_KEY_FORMAT = "choose:post:%s:comment-path";
     private static final Duration TTL = Duration.ofHours(1);
 

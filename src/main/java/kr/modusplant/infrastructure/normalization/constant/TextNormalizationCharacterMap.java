@@ -116,13 +116,11 @@ public final class TextNormalizationCharacterMap {
             Map.entry((int) 'm', (int) 'ㅡ'));
 
     private static Map<Integer, Integer> createConjoiningCompatibilityJamoMap() {
-        // 1. 한글 호환 자모의 각 문자를 NFKD로 분해한 조합형 자모의 이름에서 접두어를 떼어, 조합형 자모 이름 → 호환 자모 맵을 만듦
         Map<String, Integer> conjoiningJamoNameCompatibilityJamoMap = new HashMap<>();
         UnicodeSet compatibilityJamoBlock = new UnicodeSet()
                 .applyIntPropertyValue(UProperty.BLOCK, UCharacter.UnicodeBlock.HANGUL_COMPATIBILITY_JAMO_ID);
         for (UnicodeSet.EntryRange range : compatibilityJamoBlock.ranges()) {
             for (int compatibilityJamo = range.codepoint; compatibilityJamo <= range.codepointEnd; compatibilityJamo++) {
-                // 채움 문자(HANGUL FILLER)는 보이지 않는 문자로 제거되므로 대응 대상에서 제외
                 if (UCharacter.hasBinaryProperty(compatibilityJamo, UProperty.DEFAULT_IGNORABLE_CODE_POINT)) {
                     continue;
                 }
@@ -134,8 +132,6 @@ public final class TextNormalizationCharacterMap {
             }
         }
 
-        // 2. Hangul_Syllable_Type이 L·V·T인 조합형 자모를 모두 순회하며, 접두어를 뗀 이름이 1단계 맵에 있으면 그 호환 자모에 대응시킴
-        // (예: 초성 ᄀ과 종성 ᆨ이 모두 호환 자모 ㄱ에 대응)
         UnicodeSet conjoiningJamoSet = new UnicodeSet();
         for (int syllableType : CONJOINING_JAMO_SYLLABLE_TYPES) {
             conjoiningJamoSet.addAll(

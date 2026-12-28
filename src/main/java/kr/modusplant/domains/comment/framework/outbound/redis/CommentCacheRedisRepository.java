@@ -51,7 +51,7 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
             throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
         }
         if (reserveSucceeded.equals(Boolean.FALSE)) {
-            return Optional.empty(); // 이미 처리된 (게시글, 요청 경로, 작성자) 요청 - 멱등 보장을 위해 무시
+            return Optional.empty();
         }
 
         String parentPath = getParentPath(pathValue);
@@ -84,13 +84,6 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         return evictedCount;
     }
 
-    /**
-     * 같은 부모 아래 다음 형제 경로 순서를 (게시글, 부모경로)당 단일 카운터 키에서 원자적으로 발급한다.
-     *
-     * <p><b>Load-Bearing:</b> 값 설정({@code SET NX})은 반드시 {@code INCR} 보다 먼저 실행되어야 한다.
-     * {@code INCR} 는 존재하지 않는 키를 0에서 자동 생성하므로, 값 설정 없이 {@code INCR} 가 먼저 돌면
-     * DB 하한값 대신 1을 발급해 기존 형제 경로와 충돌한다.
-     */
     private long issueNextSiblingPathOrder(String postIdValue, String parentPath,
                                            IntSupplier getMaximumSiblingPathOrderFromDB) {
         String counterKey = SIBLING_ORDER_KEY_FORMAT.formatted(
@@ -106,7 +99,7 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         if (nextPathOrder == null) {
             throw new ConnectionFailedException(CONNECTION_FAILED, "redis");
         }
-        stringRedisTemplate.expire(counterKey, SIBLING_ORDER_TTL); // 슬라이딩 TTL 갱신
+        stringRedisTemplate.expire(counterKey, SIBLING_ORDER_TTL);
 
         return nextPathOrder;
     }

@@ -11,6 +11,7 @@ review.
 ## Parent Document
 
 - `.claude/documents/term/prohibited-word-abuse-report-term.md`
+- `.claude/documents/term/communication-content-term.md`
 - `.claude/documents/term/communication-content-post-term.md`
 - `.claude/documents/term/data-deletion-term.md`
 
@@ -73,6 +74,9 @@ review.
   deletion type. It also tells whether the post of the comment is soft-deleted.
 - **Unknown deletion**: When a reported post or comment is no longer stored, the dashboard shows whether it is deleted
   as unknown, and shows no deletion type for a comment, because only the stored post or comment tells them.
+- **Unknown author**: When a reported post or comment is no longer stored, the dashboard shows no nickname of its
+  author, and shows whether the author has withdrawn as unknown, because only the stored post or comment tells who the
+  author is.
 - **Auto-detection display**: The dashboard tells whether a row has auto marking and, if so, the analysis time of its
   latest reportable analysis.
 - **Report times of an auto-only row**: An auto-only row is displayed without report times.
