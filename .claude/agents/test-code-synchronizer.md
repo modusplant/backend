@@ -59,8 +59,8 @@ target path if actually needed for the test at hand.
   2-minute timeout moves the run to the background — and do not end the turn before the run finishes, not even with
   `Monitor` or a message saying that you are waiting for the result, because ending the turn ends this subagent's run
   and stops its background commands.
-- Keep the Gradle output out of the context, because the application logs in it are long even on a pass. Run the suite
-  as below, which prints only the exit code and the result lines:
+- Keep the Gradle output out of the context. Run the suite as below, which prints only the exit code and the result
+  lines:
   ```bash
   ./gradlew test --no-daemon > .claude/temp/test-code-synchronizer-gradle-test.log 2>&1; echo "exit code: $?"; grep -E '^BUILD |tests completed| FAILED$' .claude/temp/test-code-synchronizer-gradle-test.log
   ```
@@ -69,6 +69,8 @@ target path if actually needed for the test at hand.
   fails before the tests run, the `error:` lines and the `What went wrong` part of the log.
 - Resolve every failing test, regardless of what `# Loading the Area Details` specifies, except a test that fails
   because of a reported @src/main/ defect.
+- After the last test run, once nothing more needs to be read from the log, delete it whether the run passed or failed:
+  `rm .claude/temp/test-code-synchronizer-gradle-test.log`
 
 # Return the Result
 
@@ -76,18 +78,27 @@ target path if actually needed for the test at hand.
   1. The verdict, as the first line:
      - `TEST SYNC PASSED` alone, if the final test run passed and no @src/main/ defect was found.
      - `TEST SYNC FAILED` otherwise.
-  2. The final test run result, as `Final test run: PASSED` or
-     `Final test run: FAILED (<failed> of <total> tests failed)`.
+  2. The final test run result, as `Final test run: PASSED`,
+     `Final test run: FAILED (<failed> of <total> tests failed)`, or, for a build that failed before the tests ran,
+     `Final test run: FAILED (build failed before the tests ran)`.
   3. If a Termination ended bucket processing, its reason, as `Bucket processing terminated: Primary set is empty` or
      `Bucket processing terminated: every Target Class is unmatched`.
   4. Per processed area: which classes (marked Primary or Affected) got tests created, modified, or deleted.
   5. Unmatched classes dropped during Resolving Target Areas.
-  6. If the final test run failed, every failing test under `Failing tests:`, as below. Add the `Main` line only when
-     the failure comes from a @src/main/ defect.
+  6. If tests failed in the final test run, every failing test under `Failing tests:`, as below. Add the `Main` line
+     only when the failure comes from a @src/main/ defect.
      ```
      - Main: `<src/main path>:<line>` (<Class>#<method>)
        Test: `<src/test path>:<line>` (<TestClass>#<method>)
        Problem: <what is wrong, and how the test exposes it>
+     ```
+  7. If the build failed before the tests ran, its cause under `Build failure:`, as below, with one item per cause.
+     Leave out the `Location` line when the log names no file.
+     ```
+     - Task: `<failed Gradle task>`
+       Location: `<path>:<line>`
+       Error: <the error message from the log, verbatim>
+       Problem: <what is wrong>
      ```
 - Do not include test diffs or file contents in the message.
 - Do not write this result to a file.
