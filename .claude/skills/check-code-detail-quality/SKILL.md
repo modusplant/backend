@@ -1,6 +1,6 @@
 ---
 name: check-code-detail-quality
-description: Checks the unpushed changes under src/main/ against .claude/rules/convention/code/main-convention.md and each document under .claude/documents/policy/, with one `code-quality-checker` subagent per document, then returns either a pass or a rejection with the aggregated reasons.
+description: Checks the unpushed changes under src/main/ against .claude/rules/convention/code/main-code-convention.md and each document under .claude/documents/policy/, with one `code-quality-checker` subagent per document, then returns either a pass or a rejection with the aggregated reasons.
 ---
 
 # Preconditions
@@ -20,7 +20,7 @@ description: Checks the unpushed changes under src/main/ against .claude/rules/c
 
 # Standard Documents
 
-- `.claude/rules/convention/code/main-convention.md`
+- `.claude/rules/convention/code/main-code-convention.md`
 - Every `.md` file directly under `.claude/documents/policy/`
 
 # Workflow

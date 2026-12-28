@@ -53,7 +53,7 @@ The keyword of a word for a view is not always the word's text in that view:
 
 **`ProhibitedWordEngine`** — built once at application startup from the `prohibited_word` and `allowed_word` tables:
 - `create` normalizes every word into its keywords for each view and builds the tries of each view from them once (§2).
-  It fails listing every prohibited word whose `script` differs from the one that `data-prohibited-word-convention.md`
+  It fails listing every prohibited word whose `script` differs from the one that `prohibited-word-data-convention.md`
   derives from its lightly normalized text, which `ProhibitedWordScript.of` implements.
 - `match` builds the five views of the original text, searches each view's text with that view's tries, and returns a
   match for each keyword match of a prohibited word that §4 and §5 keep.

@@ -84,16 +84,15 @@ except these areas:
   - `term/` — glossaries of terms that several documents use, named `<prefix>-<target>-term.md`, or `<target>-term.md`
     without a prefix. Its prefixes are `communication-content` and `data`. The root document of a prefix, if any,
     `<prefix>-term.md`, holds the terms that all of its targets use.
-- `.claude/rules/<type>/<group>/<prefix>-<target>-<type>.md`, leaving out `<group>/` or `<prefix>-` when the document
-  has none — rules:
+- `.claude/rules/<type>/<group>/<target>-<group>-<type>.md`, or `.claude/rules/<type>/<target>-<type>.md` for a document
+  that fits no group — rules:
   - `convention` — constraints that govern everything in the project they apply to, code and documents alike. Its
-    prefixes are `data`, `document`, `main`, and `test`.
+    groups are `code`, `data`, and `document`.
   - `details` — implementation details specific to one area, stating no convention, not even an exception to one. Its
-    prefixes are `main` and `test`.
-  - A group is a directory named after the kind of target that its documents cover (e.g. `code`). A document that fits
-    no group sits directly under `.claude/rules/<type>/`.
-  - A prefix groups the documents of one type on related targets. The root document of a prefix, `<prefix>-<type>.md`,
-    holds what is common to all of those targets; a prefix may have no root document, or only a root document.
+    only group is `code`.
+  - A group holds the documents of one type on related targets, and its name is both their directory and the part of
+    their file names after the target. The root document of a group, if any, `<group>-<type>.md`, holds what is common
+    to all of those targets.
 - `.claude/specifications/<goal>/*.md` — spec documents, one directory per implementation goal.
 
 ## Claude Document Hierarchy
@@ -109,8 +108,9 @@ A Claude document hierarchy is a parent document and the child documents that de
 | 4 | Policy documents (정책 문서) (`.claude/documents/policy/*.md`), tech-stack documents (기술 스택 문서) (`.claude/documents/tech-stack/*.md`) |
 | 5 | Details documents (세부 사항 문서) (`.claude/rules/details/**/*.md`) |
 
-- **Dependency boundary**: The level 1 documents form one boundary, the term documents without a prefix form one, and
-  the documents that share a type and a prefix form one. Every other document is a boundary of its own.
+- **Dependency boundary**: The level 1 documents form one boundary, the term documents without a prefix form one, the
+  term documents that share a prefix form one, and the rule documents that share a type and a group form one. Every
+  other document is a boundary of its own.
 - **Direction**: A document may depend on any document of a higher level (a smaller number), but on a document of its
   own level only within the same dependency boundary, except that a term document may depend on any other term
   document, within its dependency boundary or across one. A document outside the table has only the level 1 documents

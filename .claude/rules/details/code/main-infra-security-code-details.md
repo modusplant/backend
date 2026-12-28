@@ -8,7 +8,7 @@ paths:
 ## Parent Document
 
 - `.claude/documents/policy/account-access-control-policy.md`
-- `.claude/rules/details/code/main-infra-jwt-details.md`
+- `.claude/rules/details/code/main-infra-jwt-code-details.md`
 
 ---
 
