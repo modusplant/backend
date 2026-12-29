@@ -66,7 +66,8 @@ public class SearchPostRepositoryJooqAdapter implements SearchPostRepository {
             matchedCommentsCte = name("matched_comments").as(
                     selectDistinct(COMM_COMMENT.POST_ULID)
                             .from(COMM_COMMENT)
-                            .where(COMM_COMMENT.IS_DELETED.isFalse())
+                            .where(COMM_COMMENT.IS_DELETED_SOFTLY.isFalse())
+                            .and(COMM_COMMENT.IS_DELETED_BY_ABUSE_REPORT.isFalse())
                             .and(ilikeConditionForComment)
             );
             ctes.add(matchedCommentsCte);
@@ -123,6 +124,7 @@ public class SearchPostRepositoryJooqAdapter implements SearchPostRepository {
         CommonTableExpression<?> searchHitsCte = name("search_hits").as(
                 searchHitsFromStep
                         .where(COMM_POST.IS_PUBLISHED.isTrue())
+                        .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                         .and(COMM_POST.PUBLISHED_AT.isNotNull())
                         .and(buildCategoryConditions(primaryCategoryId, secondaryCategoryIds))
                         .and(matchCondition)
@@ -244,7 +246,8 @@ public class SearchPostRepositoryJooqAdapter implements SearchPostRepository {
                                     .as("has_matched_comment")
                     )
                             .from(COMM_COMMENT)
-                            .where(COMM_COMMENT.IS_DELETED.isFalse())
+                            .where(COMM_COMMENT.IS_DELETED_SOFTLY.isFalse())
+                            .and(COMM_COMMENT.IS_DELETED_BY_ABUSE_REPORT.isFalse())
                             .and(wordSimilarityCondition)
                             .groupBy(COMM_COMMENT.POST_ULID)
             );
@@ -358,6 +361,7 @@ public class SearchPostRepositoryJooqAdapter implements SearchPostRepository {
         CommonTableExpression<?> searchHitsCte = name("search_hits").as(
                 searchHitsFromStep
                         .where(COMM_POST.IS_PUBLISHED.isTrue())
+                        .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                         .and(COMM_POST.PUBLISHED_AT.isNotNull())
                         .and(buildCategoryConditions(primaryCategoryId, secondaryCategoryIds))
                         .and(indexMatchCondition)

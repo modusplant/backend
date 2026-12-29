@@ -8,8 +8,6 @@ import kr.modusplant.domains.member.domain.event.CommentAbuseReportDismissEvent;
 import kr.modusplant.domains.member.domain.event.PostAbuseReportApproveEvent;
 import kr.modusplant.domains.member.domain.event.PostAbuseReportDismissEvent;
 import kr.modusplant.domains.member.domain.vo.ReportPageSize;
-import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
-import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportRepository;
@@ -322,22 +320,20 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("반려되지 않은 게시글일 때 dismissPostAbuse로 게시글 신고 반려 후 읽기 모델 반환")
-    void testDismissPostAbuse_givenNotDismissedPost_willReturnReadModel() {
+    @DisplayName("반려되지 않은 게시글일 때 dismissPostAbuse로 게시글 신고 반려")
+    void testDismissPostAbuse_givenNotDismissedPost_willProcessAction() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
         given(reportDashboardRepository.isDismissedInPostAbuseReportDashboard(any())).willReturn(false);
-        given(reportDashboardRepository.dismissPostAbuseReport(any())).willReturn(testPostAbuseReportDashboardReadModel);
         willDoNothing().given(applicationEventPublisher).publishEvent(any(PostAbuseReportDismissEvent.class));
 
         // when
-        PostAbuseReportDashboardReadModel readModel = memberAdminController.dismissPostAbuse(testPostAbuseReportDismissRecord);
+        memberAdminController.dismissPostAbuse(testPostAbuseReportDismissRecord);
 
         // then
         InOrder inOrder = inOrder(reportDashboardRepository, applicationEventPublisher);
         inOrder.verify(reportDashboardRepository, times(1)).dismissPostAbuseReport(any());
         inOrder.verify(applicationEventPublisher, times(1)).publishEvent(any(PostAbuseReportDismissEvent.class));
-        assertThat(readModel).isEqualTo(testPostAbuseReportDashboardReadModel);
     }
 
     @Test
@@ -373,22 +369,20 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("승인되지 않은 게시글일 때 approvePostAbuse로 게시글 신고 승인 후 읽기 모델 반환")
-    void testApprovePostAbuse_givenNotApprovedPost_willReturnReadModel() {
+    @DisplayName("승인되지 않은 게시글일 때 approvePostAbuse로 게시글 신고 승인")
+    void testApprovePostAbuse_givenNotApprovedPost_willProcessAction() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
         given(reportDashboardRepository.isApprovedInPostAbuseReportDashboard(any())).willReturn(false);
-        given(reportDashboardRepository.approvePostAbuseReport(any())).willReturn(testPostAbuseReportDashboardReadModel);
         willDoNothing().given(applicationEventPublisher).publishEvent(any(PostAbuseReportApproveEvent.class));
 
         // when
-        PostAbuseReportDashboardReadModel readModel = memberAdminController.approvePostAbuse(testPostAbuseReportApproveRecord);
+        memberAdminController.approvePostAbuse(testPostAbuseReportApproveRecord);
 
         // then
         InOrder inOrder = inOrder(reportDashboardRepository, applicationEventPublisher);
         inOrder.verify(reportDashboardRepository, times(1)).approvePostAbuseReport(any());
         inOrder.verify(applicationEventPublisher, times(1)).publishEvent(any(PostAbuseReportApproveEvent.class));
-        assertThat(readModel).isEqualTo(testPostAbuseReportDashboardReadModel);
     }
 
     @Test
@@ -517,22 +511,20 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("반려되지 않은 댓글일 때 dismissCommentAbuse로 댓글 신고 반려 후 읽기 모델 반환")
-    void testDismissCommentAbuse_givenNotDismissedComment_willReturnReadModel() {
+    @DisplayName("반려되지 않은 댓글일 때 dismissCommentAbuse로 댓글 신고 반려")
+    void testDismissCommentAbuse_givenNotDismissedComment_willProcessAction() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
         given(reportDashboardRepository.isDismissedInCommentAbuseReportDashboard(any())).willReturn(false);
-        given(reportDashboardRepository.dismissCommentAbuseReport(any())).willReturn(testCommentAbuseReportDashboardReadModel);
         willDoNothing().given(applicationEventPublisher).publishEvent(any(CommentAbuseReportDismissEvent.class));
 
         // when
-        CommentAbuseReportDashboardReadModel readModel = memberAdminController.dismissCommentAbuse(testCommentAbuseReportDismissRecord);
+        memberAdminController.dismissCommentAbuse(testCommentAbuseReportDismissRecord);
 
         // then
         InOrder inOrder = inOrder(reportDashboardRepository, applicationEventPublisher);
         inOrder.verify(reportDashboardRepository, times(1)).dismissCommentAbuseReport(any());
         inOrder.verify(applicationEventPublisher, times(1)).publishEvent(any(CommentAbuseReportDismissEvent.class));
-        assertThat(readModel).isEqualTo(testCommentAbuseReportDashboardReadModel);
     }
 
     @Test
@@ -568,22 +560,20 @@ class MemberAdminControllerTest {
     }
 
     @Test
-    @DisplayName("승인되지 않은 댓글일 때 approveCommentAbuse로 댓글 신고 승인 후 읽기 모델 반환")
-    void testApproveCommentAbuse_givenNotApprovedComment_willReturnReadModel() {
+    @DisplayName("승인되지 않은 댓글일 때 approveCommentAbuse로 댓글 신고 승인")
+    void testApproveCommentAbuse_givenNotApprovedComment_willProcessAction() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
         given(reportDashboardRepository.isApprovedInCommentAbuseReportDashboard(any())).willReturn(false);
-        given(reportDashboardRepository.approveCommentAbuseReport(any())).willReturn(testCommentAbuseReportDashboardReadModel);
         willDoNothing().given(applicationEventPublisher).publishEvent(any(CommentAbuseReportApproveEvent.class));
 
         // when
-        CommentAbuseReportDashboardReadModel readModel = memberAdminController.approveCommentAbuse(testCommentAbuseReportApproveRecord);
+        memberAdminController.approveCommentAbuse(testCommentAbuseReportApproveRecord);
 
         // then
         InOrder inOrder = inOrder(reportDashboardRepository, applicationEventPublisher);
         inOrder.verify(reportDashboardRepository, times(1)).approveCommentAbuseReport(any());
         inOrder.verify(applicationEventPublisher, times(1)).publishEvent(any(CommentAbuseReportApproveEvent.class));
-        assertThat(readModel).isEqualTo(testCommentAbuseReportDashboardReadModel);
     }
 
     @Test

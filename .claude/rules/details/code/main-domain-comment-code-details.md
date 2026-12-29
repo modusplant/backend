@@ -17,6 +17,8 @@ paths:
 
 - `CommentRegisterRollbackEvent`, which has the idempotency marker of the request removed on a rollback, is published
   before the reservation, because a reservation can fail after it sets the marker.
+- The idempotency marker is removed synchronously on a rollback, because a retry sent right after the failure response
+  would otherwise find the marker and end as a duplicate request without saving the comment.
 - A missing counter of the sibling comment order in Redis is set to the largest order stored in the DB before `INCR`.
 
 ---

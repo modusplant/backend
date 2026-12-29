@@ -38,6 +38,7 @@ import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithIm
 import kr.modusplant.domains.member.usecase.response.MemberProfileResponseWithImageUrl;
 import kr.modusplant.domains.member.usecase.response.ProposalOrBugReportPrepareResponse;
 import kr.modusplant.domains.post.common.util.framework.outbound.jpa.entity.PostEntityTestUtils;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import kr.modusplant.infrastructure.jwt.task.AccessTokenBlacklistTask;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
@@ -59,12 +60,17 @@ import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_BASIC_USER_ACCESS_TOKEN;
 import static kr.modusplant.domains.account.social.common.constant.SocialStringConstant.TEST_SOCIAL_KAKAO_CODE;
@@ -617,7 +623,7 @@ class MemberControllerTest implements
     void testLikePost_givenValidParameter_willLikePost() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isUnliked(any(), any())).willReturn(true);
         willDoNothing().given(activitySubjectPostRepository).like(any(), any());
@@ -636,7 +642,7 @@ class MemberControllerTest implements
     void testValidateBeforeUsingLikeOrBookmarkFunction_givenAlreadyLikedValue_willDoNothing() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isUnliked(any(), any())).willReturn(false);
 
@@ -682,7 +688,7 @@ class MemberControllerTest implements
     void testValidateBeforeLikePost_givenNotPublishedActivitySubjectPost_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
 
         // when
@@ -698,7 +704,7 @@ class MemberControllerTest implements
     void testUnlikePost_givenValidParameter_willUnlikePost() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isLiked(any(), any())).willReturn(true);
         willDoNothing().given(activitySubjectPostRepository).unlike(any(), any());
@@ -715,7 +721,7 @@ class MemberControllerTest implements
     void testValidateBeforeUsingLikeOrBookmarkFunction_givenAlreadyUnlikedValue_willDoNothing() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isLiked(any(), any())).willReturn(false);
 
@@ -760,7 +766,7 @@ class MemberControllerTest implements
     void testValidateBeforeUnlikePost_givenNotPublishedActivitySubjectPost_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
 
         // when
@@ -776,7 +782,7 @@ class MemberControllerTest implements
     void testBookmarkPost_givenValidParameter_willBookmarkPost() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isNotBookmarked(any(), any())).willReturn(true);
         willDoNothing().given(activitySubjectPostRepository).bookmark(any(), any());
@@ -793,7 +799,7 @@ class MemberControllerTest implements
     void testValidateBeforeUsingLikeOrBookmarkFunction_givenAlreadyBookmarkedValue_willDoNothing() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isNotBookmarked(any(), any())).willReturn(false);
 
@@ -838,7 +844,7 @@ class MemberControllerTest implements
     void testValidateBeforeBookmark_givenNotPublishedActivitySubjectPost_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
 
         // when
@@ -854,7 +860,7 @@ class MemberControllerTest implements
     void testCancelPostBookmark_givenValidParameter_willCancelPostBookmark() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isBookmarked(any(), any())).willReturn(true);
         willDoNothing().given(activitySubjectPostRepository).cancelBookmark(any(), any());
@@ -871,7 +877,7 @@ class MemberControllerTest implements
     void testValidateBeforeUsingLikeOrBookmarkFunction_givenAlreadyCancelledBookmarkValue_willDoNothing() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(activitySubjectPostRepository.isBookmarked(any(), any())).willReturn(false);
 
@@ -916,7 +922,7 @@ class MemberControllerTest implements
     void testValidateBeforeCancelBookmark_givenNotPublishedActivitySubjectPost_willThrowException() {
         // given
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
 
         // when
@@ -995,7 +1001,7 @@ class MemberControllerTest implements
     class ChooseCommentTest {
         private void givenValidChoice() {
             willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-            willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+            willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
             willDoNothing().given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
             willDoNothing().given(memberValidationHelper).validateIfMemberWrotePost(any(), any());
             given(activitySubjectPostRepository.isInQnaPrimaryCategory(any())).willReturn(true);
@@ -1056,7 +1062,7 @@ class MemberControllerTest implements
         void testChooseComment_givenNotFoundActivitySubjectComment_willThrowException() {
             // given
             willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-            willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+            willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
             willThrow(notFoundEntityExceptionForActivitySubjectComment).given(memberValidationHelper).validateIfActivitySubjectCommentExists(any());
 
             // when
@@ -1309,7 +1315,7 @@ class MemberControllerTest implements
         // given
         given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(reportRepository.isMemberAbusePost(any(), any())).willReturn(false);
         given(reportRepository.reportPostAbuse(any(), any())).willReturn(testReportTime);
@@ -1360,7 +1366,7 @@ class MemberControllerTest implements
         // given
         given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(false);
 
         // when
@@ -1393,7 +1399,7 @@ class MemberControllerTest implements
         // given
         given(jwtTokenProvider.getMemberUuidFromToken(any(), eq(ACCESS))).willReturn(MEMBER_BASIC_USER_UUID);
         willDoNothing().given(memberValidationHelper).validateIfMemberExists(any());
-        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostExists(any());
+        willDoNothing().given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
         given(activitySubjectPostRepository.isPublished(any())).willReturn(true);
         given(reportRepository.isMemberAbusePost(any(), any())).willReturn(true);
 
@@ -1617,5 +1623,46 @@ class MemberControllerTest implements
             // then
             assertThat(invalidValueException.getErrorCode()).isEqualTo(MISMATCHED_AUTH_INFO);
         }
+    }
+
+    @Nested
+    @DisplayName("삭제된 게시글에 대한 회원 활동 거부")
+    class RejectActivityOnDeletedPostTest {
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("kr.modusplant.domains.member.adapter.controller.MemberControllerTest#provideActivitiesOnPost")
+        @DisplayName("삭제된 게시글에 대한 회원 활동 시 저장과 이벤트 발행 없이 예외 반환")
+        void testActivity_givenDeletedPost_willThrowException(String activityName, Consumer<MemberController> activity) {
+            // given
+            willThrow(new NotAccessibleException(
+                    PostErrorCode.SOFTLY_DELETED_POST, "activitySubjectPostId", TEST_POST_ULID))
+                    .given(memberValidationHelper).validateIfActivitySubjectPostIsNotDeleted(any());
+
+            // when
+            NotAccessibleException exception = assertThrows(NotAccessibleException.class,
+                    () -> activity.accept(memberController));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+            verifyNoInteractions(activitySubjectPostRepository, activitySubjectCommentRepository,
+                    activitySubjectPostCacheRepository, reportRepository, applicationEventPublisher);
+        }
+    }
+
+    private static Stream<Arguments> provideActivitiesOnPost() {
+        return Stream.of(
+                createActivityArguments("게시글 좋아요", controller -> controller.likePost(testMemberPostLikeRecord)),
+                createActivityArguments("게시글 좋아요 취소", controller -> controller.unlikePost(testMemberPostUnlikeRecord)),
+                createActivityArguments("게시글 북마크", controller -> controller.bookmarkPost(testMemberPostBookmarkRecord)),
+                createActivityArguments("게시글 북마크 취소",
+                        controller -> controller.cancelPostBookmark(testMemberPostBookmarkCancelRecord)),
+                createActivityArguments("댓글 좋아요", controller -> controller.likeComment(testMemberCommentLikeRecord)),
+                createActivityArguments("댓글 좋아요 취소", controller -> controller.unlikeComment(testMemberCommentUnlikeRecord)),
+                createActivityArguments("댓글 채택", controller -> controller.chooseComment(testMemberCommentChooseRecord)),
+                createActivityArguments("게시글 신고", controller -> controller.reportPostAbuse(testPostAbuseReportRecord)),
+                createActivityArguments("댓글 신고", controller -> controller.reportCommentAbuse(testCommentAbuseReportRecord)));
+    }
+
+    private static Arguments createActivityArguments(String activityName, Consumer<MemberController> activity) {
+        return Arguments.of(activityName, activity);
     }
 }

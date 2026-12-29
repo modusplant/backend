@@ -4,7 +4,9 @@ import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 
 public interface ParentPostRepository {
 
-    boolean isParentPostExists(ParentPostId parentPostId);
+    boolean isExists(ParentPostId parentPostId);
 
-    boolean isParentPostPublished(ParentPostId parentPostId);
+    boolean isDeletedSoftly(ParentPostId parentPostId);
+
+    boolean isPublished(ParentPostId parentPostId);
 }

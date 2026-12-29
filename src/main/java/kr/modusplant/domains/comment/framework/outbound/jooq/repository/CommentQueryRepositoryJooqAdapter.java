@@ -1,6 +1,7 @@
 package kr.modusplant.domains.comment.framework.outbound.jooq.repository;
 
 import jakarta.annotation.Nullable;
+import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyCommentViewerId;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
@@ -33,7 +34,10 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
     private final CommCommentLike commentLike = CommCommentLike.COMM_COMMENT_LIKE;
     private final SiteMemberProf memberProf = SiteMemberProf.SITE_MEMBER_PROF;
 
-    private final Field<Boolean> isLiked = DSL.when(commentLike.MEMB_UUID.isNotNull(), true).otherwise(false);
+    private final Field<Boolean> isLiked =
+            DSL.when(commentLike.MEMB_UUID.isNotNull(), true).otherwise(false);
+    private final Condition isNotDeleted =
+            commComment.IS_DELETED_SOFTLY.isFalse().and(commComment.IS_DELETED_BY_ABUSE_REPORT.isFalse());
 
     public List<CommentOfPostReadModel> findByPost(ParentPostId parentPostId, CommentViewerId commentViewerId) {
         return dsl.select(getCommentOfPostFields())
@@ -82,13 +86,15 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                 commComment.LIKE_COUNT,
                 isLiked,
                 commComment.CREATED_AT,
-                commComment.IS_DELETED,
+                commComment.IS_DELETED_SOFTLY,
+                commComment.IS_DELETED_BY_ABUSE_REPORT,
                 commComment.IS_CHOSEN,
                 commComment.EDITED_AT,
                 commComment.REPLY_TO_PATH,
                 replyToComment.PATH,
                 replyToMember.NICKNAME,
-                replyToComment.IS_DELETED,
+                replyToComment.IS_DELETED_SOFTLY,
+                replyToComment.IS_DELETED_BY_ABUSE_REPORT,
                 replyToMember.IS_WITHDRAWN);
     }
 
@@ -116,6 +122,11 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
     }
 
     private CommentOfPostReadModel toCommentOfPostReadModel(Record record) {
+        CommentDeletionType deletionType = CommentDeletionType.from(
+                record.getValue(commComment.IS_DELETED_SOFTLY), record.getValue(commComment.IS_DELETED_BY_ABUSE_REPORT));
+        CommentDeletionType replyToDeletionType = CommentDeletionType.from(
+                record.getValue(replyToComment.IS_DELETED_SOFTLY), record.getValue(replyToComment.IS_DELETED_BY_ABUSE_REPORT));
+
         return new CommentOfPostReadModel(
                 record.getValue(memberProf.IMAGE_PATH),
                 record.getValue(siteMember.NICKNAME),
@@ -126,13 +137,15 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                 record.getValue(isLiked),
                 record.getValue(commComment.CREATED_AT).withNano(0),
                 record.getValue(commComment.EDITED_AT) == null ? null : record.getValue(commComment.EDITED_AT).withNano(0),
-                record.getValue(commComment.IS_DELETED),
+                deletionType != null,
+                deletionType,
                 record.getValue(commComment.IS_CHOSEN),
                 record.getValue(commComment.REPLY_TO_PATH),
                 record.getValue(replyToComment.PATH) != null, // 답글 대상 행이 없으면 NULL → false
                 record.getValue(replyToMember.NICKNAME),
-                Boolean.TRUE.equals(record.getValue(replyToComment.IS_DELETED)), // 답글 대상이 없으면 NULL → false
-                Boolean.TRUE.equals(record.getValue(replyToMember.IS_WITHDRAWN)) // 답글 대상이 없으면 NULL → false
+                replyToDeletionType != null, // 답글 대상 행이 없으면 NULL → false
+                replyToDeletionType,
+                Boolean.TRUE.equals(record.getValue(replyToMember.IS_WITHDRAWN)) // 답글 대상 행이 없으면 NULL → false
         );
     }
 
@@ -141,8 +154,10 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
         Optional<Record1<Integer>> totalComments = dsl.selectCount()
                 .from(commComment)
                 .join(siteMember).on(commComment.AUTH_MEMB_UUID.eq(siteMember.UUID))
-                .where(commComment.AUTH_MEMB_UUID.eq(commentAuthorId.getValue())
-                        .and(commComment.IS_DELETED.isFalse()))
+                .join(commPost).on(commComment.POST_ULID.eq(commPost.ULID))
+                .where(commComment.AUTH_MEMB_UUID.eq(commentAuthorId.getValue()))
+                .and(isNotDeleted)
+                .and(commPost.IS_DELETED_SOFTLY.isFalse())
                 .fetchOptional();
 
         if(totalComments.isPresent()) {
@@ -164,7 +179,8 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                     .leftJoin(commentLike).on(commComment.POST_ULID.eq(commentLike.POST_ULID)
                             .and(commComment.PATH.eq(commentLike.PATH)))
                     .where(commComment.AUTH_MEMB_UUID.eq(commentAuthorId.getValue()))
-                    .and(commComment.IS_DELETED.isFalse())
+                    .and(isNotDeleted)
+                    .and(commPost.IS_DELETED_SOFTLY.isFalse())
                     .groupBy(commComment.CONTENT, commComment.CREATED_AT,
                             commPost.TITLE, commPost.ULID, commentLike.MEMB_UUID)
                     .orderBy(commComment.CREATED_AT.desc())
@@ -254,18 +270,7 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                         .from(commComment)
                         .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                         .and(commComment.PATH.eq(path.getValue()))
-                        .and(commComment.IS_DELETED.isTrue())
-        );
-    }
-
-    @Override
-    public boolean isCommentDeletedByAuthor(ParentPostId parentPostId, CommentPath path) {
-        return dsl.fetchExists(
-                dsl.selectOne()
-                        .from(commComment)
-                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
-                        .and(commComment.PATH.eq(path.getValue()))
-                        .and(commComment.IS_DELETED_BY_AUTHOR.isTrue())
+                        .and(isNotDeleted.not())
         );
     }
 
@@ -278,21 +283,6 @@ public class CommentQueryRepositoryJooqAdapter implements CommentQueryRepository
                         .where(commComment.POST_ULID.eq(parentPostId.getValue()))
                         .and(commComment.PATH.eq(path.getValue()))
                         .and(siteMember.IS_WITHDRAWN.isTrue())
-        );
-    }
-
-    @Override
-    public boolean isReplyToCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path) {
-        return dsl.fetchExists(
-                dsl.selectOne()
-                        .from(commComment)
-                        .join(replyToComment).on(
-                                replyToComment.POST_ULID.eq(commComment.POST_ULID)
-                                        .and(replyToComment.PATH.eq(commComment.REPLY_TO_PATH)))
-                        .join(replyToMember).on(replyToComment.AUTH_MEMB_UUID.eq(replyToMember.UUID))
-                        .where(commComment.POST_ULID.eq(parentPostId.getValue()))
-                        .and(commComment.PATH.eq(path.getValue()))
-                        .and(replyToMember.IS_WITHDRAWN.isTrue())
         );
     }
 

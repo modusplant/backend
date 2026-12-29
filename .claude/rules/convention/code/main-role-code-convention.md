@@ -91,6 +91,7 @@ The layer may depend on `shared.library`.
 - **Helper** (`adapter/helper/`):
   - `*ValidationHelper`: precondition checks through the repository ports of its own domain
   - `*IOHelper`: external I/O (e.g. S3)
+  - any other `*Helper`: work that only its own domain needs, which a domain adds at its discretion
 - **Event Listener** (`adapter/listener/`): consumes an `*Event` or a `*Task` and carries out the follow-up work that
   its own domain is responsible for. Work that must succeed or fail together with the publisher runs inside the
   transaction of the publisher; work whose failure must not affect the publisher runs after that transaction ends.
@@ -105,8 +106,8 @@ The layer may depend on `shared.library`.
   serialization) and delegates to the adapter Controller.
 - **HTTP Cache** (`framework/inbound/web/cache/`): evaluates `If-None-Match` / `If-Modified-Since` request headers
   against the resource's current ETag and last-modified timestamp.
-- **jOOQ Repository** (`framework/outbound/jooq/repository/`): serves bulk reads, aggregations, complex joins (avoiding
-  N+1 queries), paginated read models, and bulk cascade deletes that JPA cascade cannot express.
+- **jOOQ Repository** (`framework/outbound/jooq/repository/`): serves bulk operations, aggregations, complex joins
+  (avoiding N+1 queries), and paginated read models.
 - **Entity Record** (`framework/outbound/jpa/entity/record/`): holds the value of one JSON column of a JPA entity, or
   one element of a JSON array column. Used only by JPA entities and the classes that build them.
 - **JPA Repository** (`framework/outbound/jpa/repository/`): serves simple DML and writes through Hibernate dirty
@@ -130,10 +131,12 @@ Every path is relative to the directory of an infra. A class under `listener/`, 
 
 - **REST Controller** (`web/rest/`): delegates to a service of the infra instead of an adapter Controller.
 - **Persistence Classes** (`persistence/jpa/`, `persistence/redis/`): there are no ports and repository adapters.
+- **Persistence Access**: a service (`service/`) and an event listener (`listener/`) may depend directly on the
+  persistence classes of their infra and on the jOOQ repositories, entity records, and JPA repositories of domains
+  (§2.4).
 
 The other components have these roles:
 
-- **Service** (`service/`): uses persistence classes (domains' included) directly.
 - **Model** (`model/`): only carries data between classes, such as a record, a request or response body, or an
   authentication principal.
 - **JPA Store** (`persistence/jpa/repository/`): `*JpaStore` class that combines the injected Spring Data JPA

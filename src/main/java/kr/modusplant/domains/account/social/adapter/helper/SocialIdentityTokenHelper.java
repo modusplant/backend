@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.social.adapter;
+package kr.modusplant.domains.account.social.adapter.helper;
 
 import io.jsonwebtoken.Claims;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
@@ -8,7 +8,7 @@ import kr.modusplant.domains.account.social.usecase.record.TempTokenInfo;
 import kr.modusplant.infrastructure.jwt.provider.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import static kr.modusplant.infrastructure.jwt.enums.JwtTokenType.SOCIAL_TEMP;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 public class SocialIdentityTokenHelper {

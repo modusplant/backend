@@ -40,8 +40,8 @@ public class CommentMapperImpl implements CommentMapper {
                 readModel.profileImage() == null ? null : fileService.generateGetPresignedUrl(readModel.profileImage()),
                 readModel.nickname(), readModel.isWithdrawn(), readModel.path(), readModel.content(), readModel.likeCount(),
                 readModel.isLiked(), readModel.createdAt(), readModel.updatedAt(), readModel.isDeleted(),
-                readModel.isChosen(), readModel.replyToPath(), replyToIsExisted, replyToNickname, replyToIsDeleted,
-                readModel.replyToIsWithdrawn()
+                readModel.deletionType(), readModel.isChosen(), readModel.replyToPath(), replyToIsExisted, replyToNickname, replyToIsDeleted,
+                readModel.replyToDeletionType(), readModel.replyToIsWithdrawn()
         );
     }
 }

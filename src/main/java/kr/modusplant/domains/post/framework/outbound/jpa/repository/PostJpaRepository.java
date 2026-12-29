@@ -15,6 +15,8 @@ import java.util.Optional;
 public interface PostJpaRepository extends UlidPrimaryRepository<PostEntity>, CreatedAtAndUpdatedAtRepository<PostEntity>, JpaRepository<PostEntity, String> {
     Optional<PostEntity> findByUlid(String ulid);
 
+    boolean existsByUlidAndIsDeletedSoftlyFalse(String ulid);
+
     @Modifying
     @Query("UPDATE PostEntity t SET t.viewCount = :viewCount WHERE t.ulid = :ulid AND t.viewCount < :viewCount")
     int updateViewCount(@Param("ulid") String ulid, @Param("viewCount") Long viewCount);

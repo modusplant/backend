@@ -5,11 +5,11 @@ import kr.modusplant.domains.comment.common.util.domain.vo.CommentPathTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.ParentPostIdTestUtils;
 import kr.modusplant.domains.comment.domain.exception.DeletedReplyToCommentException;
 import kr.modusplant.domains.comment.domain.exception.WithdrawnCommentAuthorException;
-import kr.modusplant.domains.comment.domain.exception.WithdrawnReplyToCommentAuthorException;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentAuthorRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.ParentPostRepository;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.exception.NotFoundValueException;
@@ -58,21 +58,46 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     }
 
     @Test
-    @DisplayName("존재하는 게시글 검증 시 활동 수행")
-    void testValidateIfParentPostExists_givenExistingPost_willProcessAction() {
+    @DisplayName("삭제되지 않은 게시글 검증 시 활동 수행")
+    void testValidateIfParentPostIsNotDeleted_givenUndeletedPost_willProcessAction() {
         // given
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(false);
 
         // when & then
-        assertDoesNotThrow(() -> helper.validateIfParentPostExists(testParentPostId));
-        then(parentPostRepository).should(times(1)).isParentPostExists(testParentPostId);
+        assertDoesNotThrow(() -> helper.validateIfParentPostIsNotDeleted(testParentPostId));
+        then(parentPostRepository).should(times(1)).isDeletedSoftly(testParentPostId);
     }
 
     @Test
-    @DisplayName("존재하지 않는 게시글 검증 시 예외 반환")
+    @DisplayName("삭제된 게시글의 삭제되지 않음 검증 시 예외 반환")
+    void testValidateIfParentPostIsNotDeleted_givenDeletedPost_willThrowException() {
+        // given
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(true);
+
+        // when
+        NotAccessibleException ex = assertThrows(NotAccessibleException.class,
+                () -> helper.validateIfParentPostIsNotDeleted(testParentPostId));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 존재 검증 시 활동 수행")
+    void testValidateIfParentPostExists_givenDeletedPost_willProcessAction() {
+        // given
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(true);
+
+        // when & then
+        assertDoesNotThrow(() -> helper.validateIfParentPostExists(testParentPostId));
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 게시글의 존재 검증 시 예외 반환")
     void testValidateIfParentPostExists_givenNonExistentPost_willThrowException() {
         // given
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(false);
 
         // when
         NotFoundValueException ex = assertThrows(NotFoundValueException.class,
@@ -86,18 +111,18 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     @DisplayName("게시된 게시글 검증 시 활동 수행")
     void testValidateIfParentPostIsPublished_givenPublishedPost_willProcessAction() {
         // given
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(true);
 
         // when & then
         assertDoesNotThrow(() -> helper.validateIfParentPostIsPublished(testParentPostId));
-        then(parentPostRepository).should(times(1)).isParentPostPublished(testParentPostId);
+        then(parentPostRepository).should(times(1)).isPublished(testParentPostId);
     }
 
     @Test
     @DisplayName("게시되지 않은 게시글 검증 시 예외 반환")
     void testValidateIfParentPostIsPublished_givenUnpublishedPost_willThrowException() {
         // given
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(false);
 
         // when
         InvalidValueException ex = assertThrows(InvalidValueException.class,
@@ -183,31 +208,6 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     }
 
     @Test
-    @DisplayName("탈퇴하지 않은 답글 대상 댓글 저자 검증 시 활동 수행")
-    void testValidateIfReplyToCommentAuthorIsNotWithdrawn_givenNotWithdrawnAuthor_willProcessAction() {
-        // given
-        given(queryRepository.isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(false);
-
-        // when & then
-        assertDoesNotThrow(() -> helper.validateIfReplyToCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
-        then(queryRepository).should(times(1)).isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath);
-    }
-
-    @Test
-    @DisplayName("탈퇴한 답글 대상 댓글 저자 검증 시 예외 반환")
-    void testValidateIfReplyToCommentAuthorIsNotWithdrawn_givenWithdrawnAuthor_willThrowException() {
-        // given
-        given(queryRepository.isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath)).willReturn(true);
-
-        // when
-        WithdrawnReplyToCommentAuthorException ex = assertThrows(WithdrawnReplyToCommentAuthorException.class,
-                () -> helper.validateIfReplyToCommentAuthorIsNotWithdrawn(testParentPostId, testCommentPath));
-
-        // then
-        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_REPLY_TO_COMMENT_AUTHOR);
-    }
-
-    @Test
     @DisplayName("작성자 본인이 작성한 댓글 검증 시 활동 수행")
     void testValidateIfCommentWrittenByAuthor_givenCommentWrittenByAuthor_willProcessAction() {
         // given
@@ -240,14 +240,16 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     void testValidateIfAuthorCanWriteWithinPost_givenAllConditionsMet_willProcessAction() {
         // given
         given(authorRepository.isExists(testCommentAuthorId)).willReturn(true);
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(true);
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(true);
 
         // when & then
         assertDoesNotThrow(() -> helper.validateIfAuthorCanWriteWithinPost(testParentPostId, testCommentAuthorId));
         then(authorRepository).should(times(1)).isExists(testCommentAuthorId);
-        then(parentPostRepository).should(times(1)).isParentPostExists(testParentPostId);
-        then(parentPostRepository).should(times(1)).isParentPostPublished(testParentPostId);
+        then(parentPostRepository).should(times(1)).isExists(testParentPostId);
+        then(parentPostRepository).should(times(1)).isDeletedSoftly(testParentPostId);
+        then(parentPostRepository).should(times(1)).isPublished(testParentPostId);
     }
 
     @Test
@@ -255,8 +257,9 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     void testValidateIfAuthorCanWriteWithinPost_givenUnpublishedPost_willThrowException() {
         // given
         given(authorRepository.isExists(testCommentAuthorId)).willReturn(true);
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(true);
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(false);
 
         // when
         InvalidValueException ex = assertThrows(InvalidValueException.class,
@@ -271,8 +274,9 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     void testValidateIfAuthorCanWriteCommentWithinPost_givenAllConditionsMet_willProcessAction() {
         // given
         given(authorRepository.isExists(testCommentAuthorId)).willReturn(true);
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(true);
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(true);
         given(queryRepository.isCommentExists(testParentPostId, testCommentPath)).willReturn(true);
         given(queryRepository.isCommentWrittenByAuthor(
                 testParentPostId, testCommentPath, testCommentAuthorId)).willReturn(true);
@@ -285,12 +289,30 @@ public class CommentValidationHelperTest implements ParentPostIdTestUtils, Comme
     }
 
     @Test
+    @DisplayName("작성자가 삭제된 게시글의 댓글을 수정/삭제할 때 예외 반환")
+    void testValidateIfAuthorCanWriteCommentWithinPost_givenDeletedPost_willThrowException() {
+        // given
+        given(authorRepository.isExists(testCommentAuthorId)).willReturn(true);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(true);
+
+        // when
+        NotAccessibleException ex = assertThrows(NotAccessibleException.class,
+                () -> helper.validateIfAuthorCanWriteCommentWithinPost(testParentPostId, testCommentPath, testCommentAuthorId));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        then(queryRepository).shouldHaveNoInteractions();
+    }
+
+    @Test
     @DisplayName("작성자가 기존 댓글을 수정/삭제할 때 본인이 작성한 댓글이 아니면 예외 반환")
     void testValidateIfAuthorCanWriteCommentWithinPost_givenCommentNotWrittenByAuthor_willThrowException() {
         // given
         given(authorRepository.isExists(testCommentAuthorId)).willReturn(true);
-        given(parentPostRepository.isParentPostExists(testParentPostId)).willReturn(true);
-        given(parentPostRepository.isParentPostPublished(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isExists(testParentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(testParentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(testParentPostId)).willReturn(true);
         given(queryRepository.isCommentExists(testParentPostId, testCommentPath)).willReturn(true);
         given(queryRepository.isCommentWrittenByAuthor(
                 testParentPostId, testCommentPath, testCommentAuthorId)).willReturn(false);

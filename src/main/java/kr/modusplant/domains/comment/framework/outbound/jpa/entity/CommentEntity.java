@@ -52,11 +52,11 @@ public class CommentEntity {
     @ToString.Exclude
     private String content;
 
-    @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted;
+    @Column(name = "is_deleted_softly", nullable = false)
+    private Boolean isDeletedSoftly;
 
-    @Column(name = "is_deleted_by_author", nullable = false)
-    private Boolean isDeletedByAuthor;
+    @Column(name = "is_deleted_by_abuse_report", nullable = false)
+    private Boolean isDeletedByAbuseReport;
 
     @Column(name = "is_chosen", nullable = false)
     private Boolean isChosen;
@@ -80,18 +80,16 @@ public class CommentEntity {
         this.likeCount = Math.max(0, this.likeCount - 1);
     }
 
-    public void markAsDeleted() {
-        this.isDeleted = true;
+    public void markAsDeletedSoftly() {
+        this.isDeletedSoftly = true;
     }
 
-    public void markAsDeletedByAuthor() {
-        this.isDeleted = true;
-        this.isDeletedByAuthor = true;
+    public void markAsDeletedByAbuseReport() {
+        this.isDeletedByAbuseReport = true;
     }
 
-    public void markAsNotDeleted() {
-        this.isDeleted = false;
-        this.isDeletedByAuthor = false;
+    public void markAsNotDeletedByAbuseReport() {
+        this.isDeletedByAbuseReport = false;
     }
 
     public void markAsChosen() {
@@ -130,11 +128,11 @@ public class CommentEntity {
         if (this.likeCount == null) {
             this.likeCount = 0;
         }
-        if (this.isDeleted == null) {
-            this.isDeleted = false;
+        if (this.isDeletedSoftly == null) {
+            this.isDeletedSoftly = false;
         }
-        if (this.isDeletedByAuthor == null) {
-            this.isDeletedByAuthor = false;
+        if (this.isDeletedByAbuseReport == null) {
+            this.isDeletedByAbuseReport = false;
         }
         if (this.isChosen == null) {
             this.isChosen = false;
@@ -144,7 +142,7 @@ public class CommentEntity {
     private CommentEntity(
             PostEntity post, String path, String replyToPath,
             MemberEntity authMember, Integer likeCount,
-            String content, Boolean isDeleted, Boolean isDeletedByAuthor, Boolean isChosen
+            String content, Boolean isDeletedSoftly, Boolean isDeletedByAbuseReport, Boolean isChosen
     ) {
         this.post = post;
         this.path = path;
@@ -152,8 +150,8 @@ public class CommentEntity {
         this.authMember = authMember;
         this.likeCount = likeCount;
         this.content = content;
-        this.isDeleted = isDeleted;
-        this.isDeletedByAuthor = isDeletedByAuthor;
+        this.isDeletedSoftly = isDeletedSoftly;
+        this.isDeletedByAbuseReport = isDeletedByAbuseReport;
         this.isChosen = isChosen;
     }
 
@@ -168,8 +166,8 @@ public class CommentEntity {
         private MemberEntity authMember;
         private Integer likeCount;
         private String content;
-        private Boolean isDeleted;
-        private Boolean isDeletedByAuthor;
+        private Boolean isDeletedSoftly;
+        private Boolean isDeletedByAbuseReport;
         private Boolean isChosen;
 
         public CommentEntityBuilder post(final PostEntity post) {
@@ -202,13 +200,13 @@ public class CommentEntity {
             return this;
         }
 
-        public CommentEntityBuilder isDeleted(final Boolean isDeleted) {
-            this.isDeleted = isDeleted;
+        public CommentEntityBuilder isDeletedSoftly(final Boolean isDeletedSoftly) {
+            this.isDeletedSoftly = isDeletedSoftly;
             return this;
         }
 
-        public CommentEntityBuilder isDeletedByAuthor(final Boolean isDeletedByAuthor) {
-            this.isDeletedByAuthor = isDeletedByAuthor;
+        public CommentEntityBuilder isDeletedByAbuseReport(final Boolean isDeletedByAbuseReport) {
+            this.isDeletedByAbuseReport = isDeletedByAbuseReport;
             return this;
         }
 
@@ -224,14 +222,14 @@ public class CommentEntity {
             this.authMember = commentEntity.getAuthMember();
             this.likeCount = commentEntity.getLikeCount();
             this.content = commentEntity.getContent();
-            this.isDeleted = commentEntity.getIsDeleted();
-            this.isDeletedByAuthor = commentEntity.getIsDeletedByAuthor();
+            this.isDeletedSoftly = commentEntity.getIsDeletedSoftly();
+            this.isDeletedByAbuseReport = commentEntity.getIsDeletedByAbuseReport();
             this.isChosen = commentEntity.getIsChosen();
             return this;
         }
 
         public CommentEntity build() {
-            return new CommentEntity(this.post, this.path, this.replyToPath, this.authMember, this.likeCount, this.content, this.isDeleted, this.isDeletedByAuthor, this.isChosen
+            return new CommentEntity(this.post, this.path, this.replyToPath, this.authMember, this.likeCount, this.content, this.isDeletedSoftly, this.isDeletedByAbuseReport, this.isChosen
             );
         }
     }

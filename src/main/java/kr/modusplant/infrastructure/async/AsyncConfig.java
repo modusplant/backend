@@ -49,6 +49,12 @@ public class AsyncConfig implements AsyncConfigurer {
         return createVirtualThreadExecutor("virtual-domain-post-");
     }
 
+    /* 댓글 도메인 전용 executor : 가상 스레드 */
+    @Bean(name = COMMENT_DOMAIN_EXECUTOR)
+    public ExecutorService commentDomainExecutor() {
+        return createVirtualThreadExecutor("virtual-domain-comment-");
+    }
+
     /* 소셜 도메인 전용 executor : 가상 스레드 */
     @Bean(name = SOCIAL_DOMAIN_EXECUTOR)
     public ExecutorService socialDomainExecutor() {
@@ -92,6 +98,7 @@ public class AsyncConfig implements AsyncConfigurer {
                         ASYNC_DEFAULT_EXECUTOR, asyncDefaultExecutor(),
                         MEMBER_DOMAIN_EXECUTOR, memberDomainExecutor(),
                         POST_DOMAIN_EXECUTOR, postDomainExecutor(),
+                        COMMENT_DOMAIN_EXECUTOR, commentDomainExecutor(),
                         SOCIAL_DOMAIN_EXECUTOR, socialDomainExecutor(),
                         NOTIFICATION_DOMAIN_EXECUTOR, notificationExecutor(),
                         AWS_EXECUTOR, awsExecutor(),

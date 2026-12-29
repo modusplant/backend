@@ -60,7 +60,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("차가운 카운터로 새 요청 예약 시 DB 하한값에서 발급된 CommentPath 반환")
-    void testReservePath_givenNewRequestWithColdCounter_willReturnCommentPath() {
+    void testReservePathWithIdempotencyMarker_givenNewRequestWithColdCounter_willReturnCommentPath() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(true);
@@ -68,7 +68,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         given(valueOperations.increment(counterKey("ROOT"))).willReturn(5L);
 
         // when
-        Optional<CommentPath> result = repository.reservePath(
+        Optional<CommentPath> result = repository.reservePathWithIdempotencyMarker(
                 testParentPostId, testCommentRootPath, testCommentAuthorId, () -> 4);
 
         // then
@@ -81,13 +81,13 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("이미 처리된 요청이면 멱등성 마커의 만료 시간을 갱신하지 않고 빈 Optional 반환")
-    void testReservePath_givenDuplicateRequest_willReturnEmptyOptional() {
+    void testReservePathWithIdempotencyMarker_givenDuplicateRequest_willReturnEmptyOptional() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(eq(idempotencyKey("1")), eq(""), eq(IDEMPOTENCY_TTL))).willReturn(false);
 
         // when
-        Optional<CommentPath> result = repository.reservePath(
+        Optional<CommentPath> result = repository.reservePathWithIdempotencyMarker(
                 testParentPostId, testCommentRootPath, testCommentAuthorId, FAILING_DATABASE_LOOKUP);
 
         // then
@@ -99,7 +99,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("살아 있는 카운터로 예약 시 DB 조회 없이 CommentPath 반환")
-    void testReservePath_givenWarmSiblingCounter_willReturnCommentPath() {
+    void testReservePathWithIdempotencyMarker_givenWarmSiblingCounter_willReturnCommentPath() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(true);
@@ -107,7 +107,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         given(valueOperations.increment(counterKey("ROOT"))).willReturn(3L);
 
         // when
-        Optional<CommentPath> result = repository.reservePath(
+        Optional<CommentPath> result = repository.reservePathWithIdempotencyMarker(
                 testParentPostId, testCommentRootPath, testCommentAuthorId, FAILING_DATABASE_LOOKUP);
 
         // then
@@ -118,7 +118,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("중첩 경로 예약 시 부모 경로가 접두어로 붙은 CommentPath 반환")
-    void testReservePath_givenNestedPath_willReturnParentPrefixedCommentPath() {
+    void testReservePathWithIdempotencyMarker_givenNestedPath_willReturnParentPrefixedCommentPath() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(true);
@@ -126,7 +126,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         given(valueOperations.increment(counterKey("1"))).willReturn(4L);
 
         // when
-        Optional<CommentPath> result = repository.reservePath(
+        Optional<CommentPath> result = repository.reservePathWithIdempotencyMarker(
                 testParentPostId, testCommentPath, testCommentAuthorId, () -> 3);
 
         // then
@@ -137,14 +137,14 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("Redis가 null을 응답하면 예외 반환")
-    void testReservePath_givenNullReplyFromRedis_willThrowException() {
+    void testReservePathWithIdempotencyMarker_givenNullReplyFromRedis_willThrowException() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(null);
 
         // when
         ConnectionFailedException ex = assertThrows(ConnectionFailedException.class,
-                () -> repository.reservePath(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> 0));
+                () -> repository.reservePathWithIdempotencyMarker(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> 0));
 
         // then
         assertThat(ex.getErrorCode()).isEqualTo(GeneralErrorCode.CONNECTION_FAILED);
@@ -152,7 +152,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("DB 하한값 조회 중 데이터 접근 오류 발생 시 Redis 연결 실패로 변환하지 않고 그대로 예외 반환")
-    void testReservePath_givenDatabaseFailure_willThrowException() {
+    void testReservePathWithIdempotencyMarker_givenDatabaseFailure_willThrowException() {
         // given
         QueryTimeoutException databaseFailure = new QueryTimeoutException("database down");
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
@@ -161,7 +161,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
         // when
         QueryTimeoutException ex = assertThrows(QueryTimeoutException.class,
-                () -> repository.reservePath(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> {
+                () -> repository.reservePathWithIdempotencyMarker(testParentPostId, testCommentRootPath, testCommentAuthorId, () -> {
                     throw databaseFailure;
                 }));
 
@@ -220,8 +220,8 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
     }
 
     @Test
-    @DisplayName("두 키 계열에 캐시가 있으면 모두 만료시키고 만료된 키 개수 long 반환")
-    void testEvictAllPathCaches_givenKeysInBothFamilies_willReturnLong() {
+    @DisplayName("두 키 계열에 캐시가 있으면 모두 제거하고 제거된 키 개수 long 반환")
+    void testRemoveAll_givenKeysInBothFamilies_willReturnLong() {
         // given
         Cursor<String> idempotencyCursor = cursorOf(List.of(idempotencyKey("1"), idempotencyKey("1.2")));
         Cursor<String> siblingOrderCursor = cursorOf(List.of(counterKey("ROOT")));
@@ -230,7 +230,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         List<List<String>> unlinkedBatches = recordUnlinkedBatches();
 
         // when
-        long result = repository.evictAllPathCaches();
+        long result = repository.removeAll();
 
         // then
         assertThat(result).isEqualTo(3L);
@@ -242,8 +242,8 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
     }
 
     @Test
-    @DisplayName("일괄 크기를 넘는 키가 있으면 일괄 크기 단위로 나누어 만료시키고 만료된 키 개수 long 반환")
-    void testEvictAllPathCaches_givenMoreKeysThanBatchSize_willReturnLong() {
+    @DisplayName("일괄 크기를 넘는 키가 있으면 일괄 크기 단위로 나누어 제거하고 제거된 키 개수 long 반환")
+    void testRemoveAll_givenMoreKeysThanBatchSize_willReturnLong() {
         // given
         List<String> keys = IntStream.rangeClosed(1, SCAN_BATCH_SIZE + 1)
                 .mapToObj(order -> idempotencyKey(String.valueOf(order)))
@@ -255,7 +255,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         List<List<String>> unlinkedBatches = recordUnlinkedBatches();
 
         // when
-        long result = repository.evictAllPathCaches();
+        long result = repository.removeAll();
 
         // then
         assertThat(result).isEqualTo(SCAN_BATCH_SIZE + 1L);
@@ -264,7 +264,7 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
 
     @Test
     @DisplayName("일치하는 키가 없으면 삭제 없이 0을 long으로 반환")
-    void testEvictAllPathCaches_givenNoMatchingKeys_willReturnLong() {
+    void testRemoveAll_givenNoMatchingKeys_willReturnLong() {
         // given
         Cursor<String> idempotencyCursor = cursorOf(List.of());
         Cursor<String> siblingOrderCursor = cursorOf(List.of());
@@ -272,11 +272,32 @@ public class CommentCacheRedisRepositoryTest implements ParentPostIdTestUtils, C
         given(stringRedisTemplate.scan(argThat(scanPattern(SIBLING_ORDER_SCAN_PATTERN)))).willReturn(siblingOrderCursor);
 
         // when
-        long result = repository.evictAllPathCaches();
+        long result = repository.removeAll();
 
         // then
         assertThat(result).isZero();
         then(stringRedisTemplate).should(never()).unlink(anyCollection());
+    }
+
+    @Test
+    @DisplayName("게시글 식별자로 해당 게시글의 멱등성 마커와 형제 순서 카운터 제거 활동 수행")
+    void testRemoveAllByPostId_givenParentPostId_willProcessAction() {
+        // given
+        Cursor<String> idempotencyCursor = cursorOf(List.of(idempotencyKey("1"), idempotencyKey("1.2")));
+        Cursor<String> siblingOrderCursor = cursorOf(List.of(counterKey("ROOT"), counterKey("1")));
+        given(stringRedisTemplate.scan(argThat(scanPattern("comment:idempotency:post:" + TEST_POST_ULID
+                + ":comment-path:*:member-uuid:*")))).willReturn(idempotencyCursor);
+        given(stringRedisTemplate.scan(argThat(scanPattern("comment:sibling-order:post:" + TEST_POST_ULID
+                + ":parent:*")))).willReturn(siblingOrderCursor);
+        List<List<String>> unlinkedBatches = recordUnlinkedBatches();
+
+        // when
+        repository.removeAllByPostId(testParentPostId);
+
+        // then
+        assertThat(unlinkedBatches).containsExactly(
+                List.of(idempotencyKey("1"), idempotencyKey("1.2")),
+                List.of(counterKey("ROOT"), counterKey("1")));
     }
 
     @SuppressWarnings("unchecked")

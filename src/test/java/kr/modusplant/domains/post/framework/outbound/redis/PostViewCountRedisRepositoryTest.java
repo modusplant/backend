@@ -194,6 +194,16 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         assertThat(result.get(TEST_POST_ULID)).isEqualTo(10L);
     }
 
+    @Test
+    @DisplayName("게시글 식별자로 조회수 키 제거 활동 수행")
+    void testRemove_givenPostId_willProcessAction() {
+        // when
+        postViewCountRedisRepository.remove(testPostId);
+
+        // then
+        then(stringRedisTemplate).should().unlink(KEY_FORMAT.formatted(TEST_POST_ULID));
+    }
+
     @SuppressWarnings("unchecked")
     private Cursor<String> cursorOf(List<String> keys) {
         Iterator<String> iterator = keys.iterator();

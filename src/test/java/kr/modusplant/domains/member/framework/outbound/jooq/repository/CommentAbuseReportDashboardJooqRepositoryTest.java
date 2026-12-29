@@ -1,25 +1,26 @@
 package kr.modusplant.domains.member.framework.outbound.jooq.repository;
 
+import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.member.common.util.usecase.model.read.CommentAbuseReportDashboardReadModelTestUtils;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
+import kr.modusplant.domains.post.domain.enums.PostDeletionType;
 import kr.modusplant.shared.enums.BooleanWithUnknown;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider;
 import kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.RecordedStatement;
-import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.jooq.Result;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
-import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_COMMENT_ABUSE_REPORT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.createResult;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseReportDashboardReadModelTestUtils {
     private static final String ORDER_AND_LIMIT = " order by comm_comment_abuse_report_dashboard.post_ulid desc, "
@@ -28,43 +29,6 @@ class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseRepor
             AbuseReportStatus.UNCHECKED.name(), AbuseReportStatus.UNCHECKED.getValue(),
             AbuseReportStatus.DISMISSED.name(), AbuseReportStatus.DISMISSED.getValue(),
             AbuseReportStatus.BLINDED.getValue()};
-
-    @Test
-    @DisplayName("게시글의 식별자와 댓글 경로로 CommentAbuseReportDashboardReadModel 반환")
-    void testGetReadModelByPostUlidAndPath_givenExistingReport_willReturnCommentAbuseReportDashboardReadModel() {
-        // given
-        StatementRecordingDataProvider provider = StatementRecordingDataProvider.create(createReadModelResult());
-        CommentAbuseReportDashboardJooqRepository repository = createRepository(provider);
-
-        // when
-        CommentAbuseReportDashboardReadModel result =
-                repository.getReadModelByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH);
-
-        // then
-        assertThat(result).isEqualTo(testCommentAbuseReportDashboardReadModel);
-        RecordedStatement statement = provider.getOnlyRecordedStatement();
-        assertThat(statement.sql()).endsWith("from comm_comment_abuse_report_dashboard "
-                + "left outer join comm_comment on (comm_comment_abuse_report_dashboard.post_ulid = comm_comment.post_ulid "
-                + "and comm_comment_abuse_report_dashboard.path = comm_comment.path) "
-                + "left outer join site_member on comm_comment.auth_memb_uuid = site_member.uuid "
-                + "where (comm_comment_abuse_report_dashboard.post_ulid = ? and comm_comment_abuse_report_dashboard.path = ?)");
-        assertThat(statement.bindings()).startsWith(STATUS_VALUE_BINDINGS).endsWith(TEST_POST_ULID, TEST_COMMENT_PATH);
-    }
-
-    @Test
-    @DisplayName("존재하지 않는 신고 조회 시 예외 반환")
-    void testGetReadModelByPostUlidAndPath_givenNotFoundReport_willThrowException() {
-        // given
-        CommentAbuseReportDashboardJooqRepository repository =
-                createRepository(StatementRecordingDataProvider.create(createResult()));
-
-        // when
-        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
-                () -> repository.getReadModelByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH));
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT_ABUSE_REPORT);
-    }
 
     @Test
     @DisplayName("상태와 커서로 List 반환")
@@ -80,7 +44,14 @@ class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseRepor
         // then
         assertThat(result).isEqualTo(testCommentAbuseReportDashboardReadModelList);
         RecordedStatement statement = provider.getOnlyRecordedStatement();
-        assertThat(statement.sql()).endsWith("where ((comm_comment_abuse_report_dashboard.post_ulid < ? "
+        assertThat(statement.sql())
+                .contains("(comm_comment.is_deleted_softly = true or comm_comment.is_deleted_by_abuse_report = true)")
+                .endsWith("from comm_comment_abuse_report_dashboard "
+                + "left outer join comm_post on comm_comment_abuse_report_dashboard.post_ulid = comm_post.ulid "
+                + "left outer join comm_comment on (comm_comment_abuse_report_dashboard.post_ulid = comm_comment.post_ulid "
+                + "and comm_comment_abuse_report_dashboard.path = comm_comment.path) "
+                + "left outer join site_member on comm_comment.auth_memb_uuid = site_member.uuid "
+                + "where ((comm_comment_abuse_report_dashboard.post_ulid < ? "
                 + "or (comm_comment_abuse_report_dashboard.post_ulid = ? and comm_comment_abuse_report_dashboard.path < ?)) "
                 + "and comm_comment_abuse_report_dashboard.status = ?)" + ORDER_AND_LIMIT);
         assertThat(statement.bindings()).startsWith(STATUS_VALUE_BINDINGS).endsWith(
@@ -105,19 +76,47 @@ class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseRepor
         assertThat(statement.bindings()).hasSize(STATUS_VALUE_BINDINGS.length + 1).endsWith(TEST_REPORT_SIZE + 1L);
     }
 
-    @Test
-    @DisplayName("댓글이 없는 신고 조회 시 탈퇴 여부를 알 수 없는 CommentAbuseReportDashboardReadModel 반환")
-    void testGetReadModelByPostUlidAndPath_givenReportWithoutComment_willReturnCommentAbuseReportDashboardReadModel() {
+    @ParameterizedTest
+    @CsvSource({"true, false, SOFT", "false, true, ABUSE_REPORT", "true, true, SOFT"})
+    @DisplayName("삭제된 게시글과 댓글의 신고 조회 시 삭제 여부와 유형을 담은 List 반환")
+    void testGetReadModelsByPageSizeAndStatusAndCursor_givenDeletedPostAndDeletedComment_willReturnList(
+            boolean isDeletedSoftly, boolean isDeletedByAbuseReport, CommentDeletionType deletionType) {
         // given
-        CommentAbuseReportDashboardJooqRepository repository =
-                createRepository(StatementRecordingDataProvider.create(createReadModelResult(null)));
+        CommentAbuseReportDashboardJooqRepository repository = createRepository(StatementRecordingDataProvider.create(
+                createReadModelResult(true, true, isDeletedSoftly, isDeletedByAbuseReport, false)));
 
         // when
-        CommentAbuseReportDashboardReadModel result =
-                repository.getReadModelByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH);
+        List<CommentAbuseReportDashboardReadModel> result =
+                repository.getReadModelsByPageSizeAndStatusAndCursor(TEST_REPORT_SIZE, null, null, null);
 
         // then
-        assertThat(result.isWithdrawn()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+        assertThat(result).singleElement().satisfies(readModel -> {
+            assertThat(readModel.isPostDeleted()).isEqualTo(BooleanWithUnknown.TRUE.getValue());
+            assertThat(readModel.postDeletionType()).isEqualTo(PostDeletionType.SOFT);
+            assertThat(readModel.isDeleted()).isEqualTo(BooleanWithUnknown.TRUE.getValue());
+            assertThat(readModel.deletionType()).isEqualTo(deletionType);
+        });
+    }
+
+    @Test
+    @DisplayName("게시글과 댓글이 없는 신고 조회 시 삭제 여부와 탈퇴 여부를 알 수 없는 List 반환")
+    void testGetReadModelsByPageSizeAndStatusAndCursor_givenReportWithoutPostAndComment_willReturnList() {
+        // given
+        CommentAbuseReportDashboardJooqRepository repository = createRepository(StatementRecordingDataProvider.create(
+                createReadModelResult(null, null, null, null, null)));
+
+        // when
+        List<CommentAbuseReportDashboardReadModel> result =
+                repository.getReadModelsByPageSizeAndStatusAndCursor(TEST_REPORT_SIZE, null, null, null);
+
+        // then
+        assertThat(result).singleElement().satisfies(readModel -> {
+            assertThat(readModel.isPostDeleted()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+            assertThat(readModel.postDeletionType()).isNull();
+            assertThat(readModel.isDeleted()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+            assertThat(readModel.deletionType()).isNull();
+            assertThat(readModel.isWithdrawn()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+        });
     }
 
     private CommentAbuseReportDashboardJooqRepository createRepository(StatementRecordingDataProvider provider) {
@@ -125,13 +124,16 @@ class CommentAbuseReportDashboardJooqRepositoryTest implements CommentAbuseRepor
     }
 
     private Result<?> createReadModelResult() {
-        return createReadModelResult(false);
+        return createReadModelResult(false, false, false, false, false);
     }
 
-    private Result<?> createReadModelResult(Boolean isWithdrawn) {
+    private Result<?> createReadModelResult(
+            Boolean isPostDeletedSoftly, Boolean isCommentDeleted, Boolean isCommentDeletedSoftly,
+            Boolean isCommentDeletedByAbuseReport, Boolean isWithdrawn) {
         CommentAbuseReportDashboardReadModel readModel = testCommentAbuseReportDashboardReadModel;
         return createResult(new Object[][]{{
-                readModel.postUlid(), readModel.path(), readModel.content(), readModel.reportCount(),
+                readModel.postUlid(), readModel.path(), readModel.content(), isPostDeletedSoftly, isCommentDeleted,
+                isCommentDeletedSoftly, isCommentDeletedByAbuseReport, readModel.reportCount(),
                 readModel.status(), readModel.statusValue(), readModel.firstReportedAt(), readModel.lastReportedAt(),
                 readModel.isAutoDetected(), readModel.autoDetectedAt(), readModel.displayTimestamp(), readModel.nickname(),
                 isWithdrawn}});

@@ -17,7 +17,8 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .content(testPostContent.getContent())
                 .thumbnailPath(testPostContent.getThumbnailPath())
                 .isPublished(true)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 
     default PostEntityBuilder createPublishedPostEntityBuilderWithUuid() {
@@ -29,7 +30,8 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .content(testPostContent.getContent())
                 .thumbnailPath(testPostContent.getThumbnailPath())
                 .isPublished(true)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 
     default PostEntityBuilder createDraftPostEntityBuilder() {
@@ -40,7 +42,8 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .content(testPostContent.getContent())
                 .thumbnailPath(testPostContent.getThumbnailPath())
                 .isPublished(false)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 
     default PostEntityBuilder createDraftPostEntityBuilderWithUuid() {
@@ -52,7 +55,8 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .content(testPostContent.getContent())
                 .thumbnailPath(testPostContent.getThumbnailPath())
                 .isPublished(false)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 
     default PostEntityBuilder createDraftPostEntityBuilderWithoutContent() {
@@ -61,7 +65,8 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .viewCount(0L)
                 .title(testPostContent.getTitle())
                 .isPublished(false)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 
     default PostEntityBuilder createDraftPostEntityBuilderWithoutContentWithUuid() {
@@ -71,6 +76,7 @@ public interface PostEntityTestUtils extends PostTestUtils, MemberEntityTestUtil
                 .viewCount(0L)
                 .title(testPostContent.getTitle())
                 .isPublished(false)
-                .editedAt(TEST_POST_EDITED_AT);
+                .editedAt(TEST_POST_EDITED_AT)
+                .isDeletedSoftly(false);
     }
 }

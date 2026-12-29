@@ -11,6 +11,8 @@ import kr.modusplant.shared.enums.PostType;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
 import java.util.Optional;
@@ -79,6 +81,32 @@ class ActivitySubjectPostRepositoryJpaAdapterTest implements PostEntityTestUtils
 
         // when & then
         NotFoundEntityException notFoundEntityException = assertThrows(NotFoundEntityException.class, () -> activitySubjectPostIdRepositoryJpaAdapter.isPublished(testActivitySubjectPostId));
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_POST);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("isDeleted로 게시글의 삭제 여부 반환")
+    void testIsDeleted_givenPost_willReturnBoolean(boolean isDeletedSoftly) {
+        // given
+        given(postJpaRepository.findByUlid(testActivitySubjectPostId.getValue())).willReturn(
+                Optional.of(createPublishedPostEntityBuilder().isDeletedSoftly(isDeletedSoftly).build()));
+
+        // when & then
+        assertThat(activitySubjectPostIdRepositoryJpaAdapter.isDeleted(testActivitySubjectPostId)).isEqualTo(isDeletedSoftly);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 게시글로 인해 isDeleted 실행 실패")
+    void testIsDeleted_givenNotFoundPost_willThrowException() {
+        // given
+        given(postJpaRepository.findByUlid(testActivitySubjectPostId.getValue())).willReturn(Optional.empty());
+
+        // when
+        NotFoundEntityException notFoundEntityException = assertThrows(NotFoundEntityException.class,
+                () -> activitySubjectPostIdRepositoryJpaAdapter.isDeleted(testActivitySubjectPostId));
+
+        // then
         assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_POST);
     }
 

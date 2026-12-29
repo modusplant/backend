@@ -21,6 +21,7 @@ import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.shared.exception.InvalidValueException;
+import kr.modusplant.shared.exception.NotFoundValueException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -48,9 +49,11 @@ public class CommentController {
 
     @Transactional(readOnly = true)
     public List<CommentOfPostResponse> gatherByPost_v1(String postUlid, UUID authorId) {
-        commentValidationHelper.validateIfParentPostExists(ParentPostId.create(postUlid));
+        ParentPostId parentPostId = ParentPostId.create(postUlid);
+        commentValidationHelper.validateIfParentPostExists(parentPostId);
+        commentValidationHelper.validateIfParentPostIsNotDeleted(parentPostId);
 
-        return queryRepository.findByPost(ParentPostId.create(postUlid), CommentViewerId.create(authorId))
+        return queryRepository.findByPost(parentPostId, CommentViewerId.create(authorId))
                 .stream().map(mapper::toCommentOfPostResponse)
                 .toList();
     }
@@ -61,6 +64,7 @@ public class CommentController {
         CommentPageSize pageSize = CommentPageSize.create(size);
         CommentViewerId commentViewerId = CommentViewerId.create(authorId);
         commentValidationHelper.validateIfParentPostExists(parentPostId);
+        commentValidationHelper.validateIfParentPostIsNotDeleted(parentPostId);
 
         List<CommentOfPostResponse> responses;
         if (lastPath != null) { // 특정 lastPath 이후부터 조회
@@ -115,7 +119,7 @@ public class CommentController {
         applicationEventPublisher.publishEvent(
                 CommentRegisterRollbackEvent.create(authorId, request.postId(), request.path()));
         Optional<CommentPath> optionalReservedPath =
-                cacheRepository.reservePath(parentPostId, path, commentAuthorId,
+                cacheRepository.reservePathWithIdempotencyMarker(parentPostId, path, commentAuthorId,
                         () -> queryRepository.findMaximumSiblingPathOrder(parentPostId, path));
         if (optionalReservedPath.isEmpty()) {
             return;
@@ -141,7 +145,6 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
-        commentValidationHelper.validateIfReplyToCommentAuthorIsNotWithdrawn(parentPostId, path);
         ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
                 prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
 
@@ -169,7 +172,7 @@ public class CommentController {
         }
         String parentCommentPath = pathValue.substring(0, pathValue.lastIndexOf("."));
         if (!queryRepository.isCommentExists(parentPostId, CommentPath.create(parentCommentPath))) {
-            throw new InvalidValueException(CommentErrorCode.NOT_FOUND_PARENT_COMMENT, "commentPath");
+            throw new NotFoundValueException(CommentErrorCode.NOT_FOUND_PARENT_COMMENT, "commentPath");
         }
     }
 

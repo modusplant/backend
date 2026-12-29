@@ -1,6 +1,7 @@
 package kr.modusplant.domains.member.adapter.helper;
 
 import kr.modusplant.domains.member.usecase.port.repository.*;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
@@ -111,6 +112,34 @@ class MemberValidationHelperTest {
 
             // then
             assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_MEMBER_PROFILE);
+        }
+    }
+
+    @Nested
+    @DisplayName("타겟 게시글의 삭제 여부 검증")
+    class ValidateIfActivitySubjectPostIsNotDeletedTest {
+        @Test
+        @DisplayName("타겟 게시글이 삭제되지 않았을 때 삭제 검증 활동 수행")
+        void testValidateIfActivitySubjectPostIsNotDeleted_givenUndeletedPost_willProcessAction() {
+            // given
+            given(activitySubjectPostRepository.isDeleted(testActivitySubjectPostId)).willReturn(false);
+
+            // when & then
+            assertDoesNotThrow(() -> memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(testActivitySubjectPostId));
+        }
+
+        @Test
+        @DisplayName("타겟 게시글이 삭제되었을 때 예외 반환")
+        void testValidateIfActivitySubjectPostIsNotDeleted_givenDeletedPost_willThrowException() {
+            // given
+            given(activitySubjectPostRepository.isDeleted(testActivitySubjectPostId)).willReturn(true);
+
+            // when
+            NotAccessibleException exception = assertThrows(NotAccessibleException.class,
+                    () -> memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(testActivitySubjectPostId));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
         }
     }
 

@@ -42,6 +42,7 @@ class PostEntityTest implements PostEntityTestUtils {
                 .likeCount(null)
                 .viewCount(null)
                 .isPublished(null)
+                .isDeletedSoftly(null)
                 .build();
 
         // when
@@ -52,6 +53,7 @@ class PostEntityTest implements PostEntityTestUtils {
         assertThat(post.getLikeCount()).isEqualTo(0);
         assertThat(post.getViewCount()).isEqualTo(0L);
         assertThat(post.getIsPublished()).isEqualTo(false);
+        assertThat(post.getIsDeletedSoftly()).isEqualTo(false);
     }
 
     @ParameterizedTest
@@ -111,6 +113,19 @@ class PostEntityTest implements PostEntityTestUtils {
         post.updateEditedAt(localDateTime);
 
         assertThat(post.getEditedAt()).isEqualTo(localDateTime);
+    }
+
+    @Test
+    @DisplayName("소프트 삭제 상태로 전환하는 활동 수행")
+    void testMarkAsDeletedSoftly_givenUndeletedPost_willProcessAction() {
+        // given
+        PostEntity post = createPublishedPostEntityBuilder().build();
+
+        // when
+        post.markAsDeletedSoftly();
+
+        // then
+        assertThat(post.getIsDeletedSoftly()).isTrue();
     }
 
     @Test

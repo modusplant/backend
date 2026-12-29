@@ -8,6 +8,7 @@ import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.domain.vo.ReportTime;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
+import kr.modusplant.domains.post.domain.event.PostDeleteEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,7 +54,7 @@ public class MemberEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
     public void removeChosenCommentCache(CommentChooseRollbackEvent event) {
         try {
-            activitySubjectPostCacheRepository.removeChooseCache(
+            activitySubjectPostCacheRepository.removeChooseCacheByCommentId(
                     ActivitySubjectCommentId.create(
                             ActivitySubjectPostId.create(event.getPostUlid()),
                             ActivitySubjectCommentPath.create(event.getCommentPath())));
@@ -66,13 +67,23 @@ public class MemberEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void removeChosenCommentCache(CommentAbuseReportApproveEvent event) {
         try {
-            activitySubjectPostCacheRepository.removeChooseCache(
+            activitySubjectPostCacheRepository.removeChooseCacheByCommentId(
                     ActivitySubjectCommentId.create(
                             ActivitySubjectPostId.create(event.getPostUlid()),
                             ActivitySubjectCommentPath.create(event.getPath())));
         } catch (Exception e) {
             log.error("[Member Domain] 댓글 채택 캐시 제거 실패 - postUlid = {}, commentPath = {}",
                     event.getPostUlid(), event.getPath());
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void removeChosenCommentCache(PostDeleteEvent event) {
+        try {
+            activitySubjectPostCacheRepository.removeChooseCacheByPostId(
+                    ActivitySubjectPostId.create(event.getPostUlid()));
+        } catch (Exception e) {
+            log.error("[Member Domain] 삭제된 게시글의 댓글 채택 캐시 제거 실패 - postUlid = {}", event.getPostUlid(), e);
         }
     }
 

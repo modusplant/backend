@@ -8,6 +8,7 @@ import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
@@ -119,12 +120,14 @@ class ActivitySubjectCommentRepositoryJpaAdapterTest {
         assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT);
     }
 
-    @Test
+    @ParameterizedTest
+    @CsvSource({"true, false", "false, true", "true, true"})
     @DisplayName("isDeleted로 true 반환")
-    void testIsDeleted_givenDeletedComment_willReturnTrue() {
+    void testIsDeleted_givenDeletedComment_willReturnTrue(boolean isDeletedSoftly, boolean isDeletedByAbuseReport) {
         // given
         CommentEntity mockComment = mock(CommentEntity.class);
-        given(mockComment.getIsDeleted()).willReturn(true);
+        given(mockComment.getIsDeletedSoftly()).willReturn(isDeletedSoftly);
+        given(mockComment.getIsDeletedByAbuseReport()).willReturn(isDeletedByAbuseReport);
         given(commentJpaRepository.findByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(Optional.of(mockComment));
 
         // when & then
@@ -136,7 +139,8 @@ class ActivitySubjectCommentRepositoryJpaAdapterTest {
     void testIsDeleted_givenNotDeletedComment_willReturnFalse() {
         // given
         CommentEntity mockComment = mock(CommentEntity.class);
-        given(mockComment.getIsDeleted()).willReturn(false);
+        given(mockComment.getIsDeletedSoftly()).willReturn(false);
+        given(mockComment.getIsDeletedByAbuseReport()).willReturn(false);
         given(commentJpaRepository.findByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(Optional.of(mockComment));
 
         // when & then

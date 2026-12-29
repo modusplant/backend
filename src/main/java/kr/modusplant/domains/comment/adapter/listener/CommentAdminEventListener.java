@@ -4,7 +4,6 @@ import kr.modusplant.domains.comment.adapter.helper.CommentValidationHelper;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentCommandRepository;
-import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
 import kr.modusplant.domains.member.domain.event.CommentAbuseReportApproveEvent;
 import kr.modusplant.domains.member.domain.event.CommentAbuseReportDismissEvent;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CommentAdminEventListener {
     private final CommentCommandRepository commandRepository;
-    private final CommentQueryRepository queryRepository;
     private final CommentValidationHelper commentValidationHelper;
 
     @EventListener
@@ -24,7 +22,7 @@ public class CommentAdminEventListener {
         CommentPath commentPath = CommentPath.create(event.getPath());
         validateIfCommentCanBeHandled(parentPostId, commentPath);
 
-        commandRepository.deleteComment(parentPostId, commentPath);
+        commandRepository.deleteCommentByAbuseReport(parentPostId, commentPath);
     }
 
     @EventListener
@@ -33,9 +31,7 @@ public class CommentAdminEventListener {
         CommentPath commentPath = CommentPath.create(event.getPath());
         validateIfCommentCanBeHandled(parentPostId, commentPath);
 
-        if (!queryRepository.isCommentDeletedByAuthor(parentPostId, commentPath)) {
-            commandRepository.restoreComment(parentPostId, commentPath);
-        }
+        commandRepository.restoreComment(parentPostId, commentPath);
     }
 
     private void validateIfCommentCanBeHandled(ParentPostId parentPostId, CommentPath commentPath) {

@@ -64,6 +64,10 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
         return result;
     }
 
+    public void remove(PostId postId) {
+        stringRedisTemplate.unlink(generatedKey(postId.getValue()));
+    }
+
     private String generatedKey(String ulid) {
         return KEY_FORMAT.formatted(ulid);
     }

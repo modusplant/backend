@@ -69,8 +69,8 @@ public class CommentEntityTest implements CommentEntityTestUtils {
                 .post(postEntity)
                 .authMember(member)
                 .likeCount(null)
-                .isDeleted(null)
-                .isDeletedByAuthor(null)
+                .isDeletedSoftly(null)
+                .isDeletedByAbuseReport(null)
                 .isChosen(null)
                 .build();
 
@@ -81,59 +81,46 @@ public class CommentEntityTest implements CommentEntityTestUtils {
 
         // then
         assertThat(commentEntity.getLikeCount()).isEqualTo(0);
-        assertThat(commentEntity.getIsDeleted()).isEqualTo(false);
-        assertThat(commentEntity.getIsDeletedByAuthor()).isEqualTo(false);
+        assertThat(commentEntity.getIsDeletedSoftly()).isEqualTo(false);
+        assertThat(commentEntity.getIsDeletedByAbuseReport()).isEqualTo(false);
         assertThat(commentEntity.getIsChosen()).isEqualTo(false);
     }
 
     @Test
-    @DisplayName("markAsDeleted으로 isDeleted을 true로 전환")
-    void testMarkAsDeleted_givenNothing_willConvertIsDeletedToTrue() {
+    @DisplayName("markAsDeletedSoftly로 isDeletedSoftly만 true로 전환")
+    void testMarkAsDeletedSoftly_givenNothing_willConvertIsDeletedSoftlyToTrue() {
         // given & when
-        commentEntity.markAsDeleted();
+        commentEntity.markAsDeletedSoftly();
 
         // then
-        assertEquals(true, commentEntity.getIsDeleted());
+        assertEquals(true, commentEntity.getIsDeletedSoftly());
+        assertNotEquals(true, commentEntity.getIsDeletedByAbuseReport());
     }
 
     @Test
-    @DisplayName("markAsDeletedByAuthor로 isDeleted와 isDeletedByAuthor를 true로 전환")
-    void testMarkAsDeletedByAuthor_givenNothing_willConvertIsDeletedAndIsDeletedByAuthorToTrue() {
+    @DisplayName("markAsDeletedByAbuseReport로 isDeletedByAbuseReport만 true로 전환")
+    void testMarkAsDeletedByAbuseReport_givenNothing_willConvertIsDeletedByAbuseReportToTrue() {
         // given & when
-        commentEntity.markAsDeletedByAuthor();
+        commentEntity.markAsDeletedByAbuseReport();
 
         // then
-        assertEquals(true, commentEntity.getIsDeleted());
-        assertEquals(true, commentEntity.getIsDeletedByAuthor());
+        assertEquals(true, commentEntity.getIsDeletedByAbuseReport());
+        assertNotEquals(true, commentEntity.getIsDeletedSoftly());
     }
 
     @Test
-    @DisplayName("markAsNotDeleted로 isDeleted와 isDeletedByAuthor를 false로 전환")
-    void testMarkAsNotDeleted_givenCommentDeletedByAuthor_willConvertIsDeletedAndIsDeletedByAuthorToFalse() {
+    @DisplayName("소프트 삭제된 댓글에 대한 markAsNotDeletedByAbuseReport로 isDeletedByAbuseReport만 false로 전환")
+    void testMarkAsNotDeletedByAbuseReport_givenDeletedSoftlyComment_willConvertIsDeletedByAbuseReportToFalse() {
         // given
-        commentEntity.markAsDeletedByAuthor();
+        commentEntity.markAsDeletedSoftly();
+        commentEntity.markAsDeletedByAbuseReport();
 
         // when
-        commentEntity.markAsNotDeleted();
+        commentEntity.markAsNotDeletedByAbuseReport();
 
         // then
-        assertEquals(false, commentEntity.getIsDeleted());
-        assertEquals(false, commentEntity.getIsDeletedByAuthor());
-    }
-
-    @Test
-    @DisplayName("작성자가 삭제한 뒤 복구된 댓글에 대한 markAsDeleted로 isDeletedByAuthor를 false로 유지")
-    void testMarkAsDeleted_givenCommentRestoredAfterDeletionByAuthor_willKeepIsDeletedByAuthorFalse() {
-        // given
-        commentEntity.markAsDeletedByAuthor();
-        commentEntity.markAsNotDeleted();
-
-        // when
-        commentEntity.markAsDeleted();
-
-        // then
-        assertEquals(true, commentEntity.getIsDeleted());
-        assertEquals(false, commentEntity.getIsDeletedByAuthor());
+        assertEquals(false, commentEntity.getIsDeletedByAbuseReport());
+        assertEquals(true, commentEntity.getIsDeletedSoftly());
     }
 
     @Test

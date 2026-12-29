@@ -1,7 +1,9 @@
 package kr.modusplant.domains.post.adapter.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import kr.modusplant.domains.post.adapter.helper.PostValidationHelper;
 import kr.modusplant.domains.post.domain.aggregate.Post;
+import kr.modusplant.domains.post.domain.event.PostDeleteEvent;
 import kr.modusplant.domains.post.domain.exception.ContentProcessingException;
 import kr.modusplant.domains.post.domain.exception.PostAccessDeniedException;
 import kr.modusplant.domains.post.domain.exception.PostNotFoundException;
@@ -44,8 +46,8 @@ public class PostController {
     private final ContentDataProcessorPort contentDataProcessorPort;
     private final PostViewCountRepository postViewCountRepository;
     private final PostViewLockRepository postViewLockRepository;
-    private final PostArchiveRepository postArchiveRepository;
     private final PostRecentlyViewRepository postRecentlyViewRepository;
+    private final PostValidationHelper postValidationHelper;
     private final PendingFileService pendingFileService;
     private final ProhibitedWordHolder prohibitedWordHolder;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -67,6 +69,7 @@ public class PostController {
 
     public PostDetailResponse getByUlid(String ulid, UUID currentMemberUuid, UUID guestId) {
         PostId postId = PostId.create(ulid);
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(postId);
         return postQueryRepository.findPostDetailByPostId(postId,currentMemberUuid)
                 .filter(PostDetailReadModel::isPublished)
                 .map(postDetail -> {
@@ -82,7 +85,9 @@ public class PostController {
     }
 
     public PostDetailDataResponse getDataByUlid(String ulid, UUID currentMemberUuid) {
-        return postQueryRepository.findPostDetailDataByPostId(PostId.create(ulid))
+        PostId postId = PostId.create(ulid);
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(postId);
+        return postQueryRepository.findPostDetailDataByPostId(postId)
                 .filter(postDetailData -> postDetailData.isPublished() || postDetailData.authorUuid().equals(currentMemberUuid))
                 .map(postDetailData -> postMapper.toPostDetailDataResponse(
                         postDetailData,
@@ -130,7 +135,9 @@ public class PostController {
 
     @Transactional
     public void updatePost(String ulid, PostRequest postRequest, boolean isPublished, UUID currentMemberUuid) throws IOException {
-        Post post = postRepository.getPostByUlid(PostId.create(ulid)).orElseThrow(PostNotFoundException::new);
+        PostId postId = PostId.create(ulid);
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(postId);
+        Post post = postRepository.getPostByUlid(postId).orElseThrow(PostNotFoundException::new);
         if (!post.getPostAuthorId().equals(PostAuthorId.fromUuid(currentMemberUuid))) {
             throw new PostAccessDeniedException();
         }
@@ -175,24 +182,18 @@ public class PostController {
 
     @Transactional
     public void deletePost(String ulid, UUID currentMemberUuid) {
-        Post post = postRepository.getPostByUlid(PostId.create(ulid)).orElseThrow(PostNotFoundException::new);
+        PostId postId = PostId.create(ulid);
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(postId);
+        Post post = postRepository.getPostByUlid(postId).orElseThrow(PostNotFoundException::new);
         if (!post.getPostAuthorId().equals(PostAuthorId.fromUuid(currentMemberUuid))) {
             throw new PostAccessDeniedException();
         }
-        if (post.getStatus().isPublished()) {
-            postArchiveRepository.save(PostId.create(ulid));
-            postRepository.deletePostLikeByPostId(post.getPostId());
-            postRepository.deletePostBookmarkByPostId(post.getPostId());
-            postRepository.deletePostAbuseReportByPostId(post.getPostId());
-            postRepository.deletePostRecentlyViewRecordByPostId(post.getPostId());
-        }
-        postRepository.deletePostAbuseReportDashboardByPostId(post.getPostId());
-        postRepository.deletePostAutoAbuseReportByPostId(post.getPostId());
-        contentDataProcessorPort.deleteFiles(post.getPostContent().getContent());
-        postRepository.delete(post);
+        postRepository.deleteSoftly(post.getPostId());
+        applicationEventPublisher.publishEvent(PostDeleteEvent.create(ulid));
     }
 
     public Long readViewCount(String ulid) {
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(PostId.create(ulid));
         Long redisViewCount = postViewCountRepository.read(PostId.create(ulid));
         if (redisViewCount != null) {
             return redisViewCount;
@@ -204,6 +205,7 @@ public class PostController {
 
     @Transactional
     public Long increaseViewCount(String ulid, UUID currentMemberUuid, UUID guestId) {
+        postValidationHelper.validateIfPostIsNotDeletedSoftly(PostId.create(ulid));
         // 조회수 어뷰징 정책 - 사용자는 게시글 1개당 ttl에 1번 조회수 증가
         boolean isLocked = true;
         if (currentMemberUuid != null) {

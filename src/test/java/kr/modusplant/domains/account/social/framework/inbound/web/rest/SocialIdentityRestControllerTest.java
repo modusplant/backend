@@ -1,6 +1,6 @@
 package kr.modusplant.domains.account.social.framework.inbound.web.rest;
 
-import kr.modusplant.domains.account.social.adapter.SocialIdentityTokenHelper;
+import kr.modusplant.domains.account.social.adapter.helper.SocialIdentityTokenHelper;
 import kr.modusplant.domains.account.social.adapter.controller.SocialIdentityController;
 import kr.modusplant.domains.account.social.common.util.usecase.record.TempTokenInfoTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.request.SocialAuthRequestTestUtils;

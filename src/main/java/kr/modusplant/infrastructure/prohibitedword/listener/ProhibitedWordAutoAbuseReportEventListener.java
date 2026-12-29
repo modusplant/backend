@@ -61,8 +61,8 @@ public class ProhibitedWordAutoAbuseReportEventListener {
                 () -> {
                     ProhibitedWordAnalysisResult analysisResult = prohibitedWordHolder.analyzeProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {
-                        if (!postJpaRepository.existsByUlid(event.getPostUlid())) {
-                            log.warn("[Prohibited Word] 게시글이 없어 자동 신고 반영 스킵 - postUlid = {}", event.getPostUlid());
+                        if (!postJpaRepository.existsByUlidAndIsDeletedSoftlyFalse(event.getPostUlid())) {
+                            log.warn("[Prohibited Word] 게시글이 없거나 삭제되어 자동 신고 반영 스킵 - postUlid = {}", event.getPostUlid());
                             return;
                         }
                         autoAbuseReportJpaStore.autoReportPostAbuse(
@@ -83,6 +83,11 @@ public class ProhibitedWordAutoAbuseReportEventListener {
                 () -> {
                     ProhibitedWordAnalysisResult analysisResult = prohibitedWordHolder.analyzeProhibitedWord(event.getMatches());
                     transactionTemplate.executeWithoutResult(status -> {
+                        if (!postJpaRepository.existsByUlidAndIsDeletedSoftlyFalse(event.getPostUlid())) {
+                            log.warn("[Prohibited Word] 게시글이 없거나 삭제되어 댓글 자동 신고 반영 스킵 - postUlid = {}, path = {}",
+                                    event.getPostUlid(), event.getPath());
+                            return;
+                        }
                         if (!commentJpaRepository.existsByPostUlidAndPath(event.getPostUlid(), event.getPath())) {
                             log.warn("[Prohibited Word] 댓글이 없어 자동 신고 반영 스킵 - postUlid = {}, path = {}",
                                     event.getPostUlid(), event.getPath());

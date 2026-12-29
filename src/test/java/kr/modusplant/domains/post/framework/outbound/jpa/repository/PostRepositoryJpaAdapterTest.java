@@ -9,6 +9,8 @@ import kr.modusplant.domains.post.common.util.framework.outbound.jpa.entity.Prim
 import kr.modusplant.domains.post.common.util.framework.outbound.jpa.entity.SecondaryCategoryEntityTestUtils;
 import kr.modusplant.domains.post.common.util.usecase.model.PostReadModelTestUtils;
 import kr.modusplant.domains.post.domain.aggregate.Post;
+import kr.modusplant.domains.post.domain.exception.PostNotFoundException;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PrimaryCategoryEntity;
@@ -21,6 +23,9 @@ import kr.modusplant.domains.post.framework.outbound.redis.PostViewCountRedisRep
 import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.PostAutoAbuseReportJpaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
@@ -29,6 +34,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
@@ -262,6 +268,65 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         verify(postJpaRepository).deleteByUlid(testPostId.getValue());
     }
 
+    @ParameterizedTest
+    @CsvSource({"150, 150", "1, 100", ", 100"})
+    @DisplayName("더 큰 조회수를 남기고 게시글을 소프트 삭제하는 활동 수행")
+    void testDeleteSoftly_givenPostId_willProcessAction(Long cachedViewCount, Long expectedViewCount) {
+        // given
+        PostEntity postEntity = createPublishedPostEntityBuilderWithUuid().viewCount(100L).build();
+        given(postJpaRepository.findByUlid(testPostId.getValue())).willReturn(Optional.of(postEntity));
+        given(postViewCountRedisRepository.read(testPostId)).willReturn(cachedViewCount);
+
+        // when
+        postRepositoryJpaAdapter.deleteSoftly(testPostId);
+
+        // then
+        assertThat(postEntity.getIsDeletedSoftly()).isTrue();
+        assertThat(postEntity.getViewCount()).isEqualTo(expectedViewCount);
+        verify(postJpaRepository).save(postEntity);
+        verify(postJpaRepository, never()).deleteByUlid(any());
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 게시글의 소프트 삭제 시 예외 반환")
+    void testDeleteSoftly_givenNotFoundPostId_willThrowException() {
+        // given
+        given(postJpaRepository.findByUlid(testPostId.getValue())).willReturn(Optional.empty());
+
+        // when
+        PostNotFoundException exception =
+                assertThrows(PostNotFoundException.class, () -> postRepositoryJpaAdapter.deleteSoftly(testPostId));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.POST_NOT_FOUND);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("게시글의 소프트 삭제 여부 반환")
+    void testIsDeletedSoftly_givenExistingPost_willReturnBoolean(boolean isDeletedSoftly) {
+        // given
+        given(postJpaRepository.findByUlid(testPostId.getValue()))
+                .willReturn(Optional.of(createPublishedPostEntityBuilderWithUuid().isDeletedSoftly(isDeletedSoftly).build()));
+
+        // when & then
+        assertThat(postRepositoryJpaAdapter.isDeletedSoftly(testPostId)).isEqualTo(isDeletedSoftly);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 게시글의 소프트 삭제 여부 확인 시 예외 반환")
+    void testIsDeletedSoftly_givenNotFoundPostId_willThrowException() {
+        // given
+        given(postJpaRepository.findByUlid(testPostId.getValue())).willReturn(Optional.empty());
+
+        // when
+        PostNotFoundException exception =
+                assertThrows(PostNotFoundException.class, () -> postRepositoryJpaAdapter.isDeletedSoftly(testPostId));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.POST_NOT_FOUND);
+    }
+
     @Test
     @DisplayName("postid로 Post 가져오기")
     void testGetPostByUlid_givenPostId_willReturnPost() {
@@ -395,7 +460,7 @@ class PostRepositoryJpaAdapterTest implements PostTestUtils, PostEntityTestUtils
         postRepositoryJpaAdapter.deletePostRecentlyViewRecordByPostId(post.getPostId());
 
         // then
-        verify(postRecentlyViewRedisRepository).removePostsFromAllViewers(List.of(testPostId));
+        verify(postRecentlyViewRedisRepository).removePostsFromAllPostView(List.of(testPostId));
     }
 
 }

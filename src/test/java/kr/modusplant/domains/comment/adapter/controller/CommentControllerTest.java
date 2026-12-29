@@ -8,27 +8,30 @@ import kr.modusplant.domains.comment.domain.event.CommentRegisterEvent;
 import kr.modusplant.domains.comment.domain.event.CommentRegisterRollbackEvent;
 import kr.modusplant.domains.comment.domain.exception.DeletedReplyToCommentException;
 import kr.modusplant.domains.comment.domain.exception.WithdrawnCommentAuthorException;
-import kr.modusplant.domains.comment.domain.exception.WithdrawnReplyToCommentAuthorException;
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.domain.vo.nullobject.EmptyReplyToCommentPath;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
 import kr.modusplant.domains.comment.usecase.port.mapper.CommentMapper;
+import kr.modusplant.domains.comment.usecase.port.repository.CommentAuthorRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentCacheRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentCommandRepository;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
+import kr.modusplant.domains.comment.usecase.port.repository.ParentPostRepository;
 import kr.modusplant.domains.comment.usecase.request.CommentRegisterRequest;
 import kr.modusplant.domains.comment.usecase.request.CommentUpdateRequest;
 import kr.modusplant.domains.comment.usecase.response.CommentCursorPageResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
 import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.event.CommentProhibitedWordMatchInspectedEvent;
 import kr.modusplant.infrastructure.prohibitedword.model.ProhibitedWordInspectionAndMaskingResult;
 import kr.modusplant.shared.exception.ConnectionFailedException;
 import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.NotAccessibleException;
+import kr.modusplant.shared.exception.NotFoundValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
@@ -77,7 +80,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     void testGatherByPost_v1_givenNonExistentPost_willThrowException() {
         // given
         doThrow(new NotFoundEntityException(EntityErrorCode.NOT_FOUND_POST, "post"))
-                .when(validationHelper).validateIfParentPostExists(ParentPostId.create(TEST_POST_ULID));
+                .when(validationHelper).validateIfParentPostIsNotDeleted(ParentPostId.create(TEST_POST_ULID));
 
         // when
         NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
@@ -103,7 +106,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
 
         // then
         assertThat(result).containsExactly(response);
-        then(validationHelper).should(times(1)).validateIfParentPostExists(ParentPostId.create(TEST_POST_ULID));
+        then(validationHelper).should(times(1)).validateIfParentPostIsNotDeleted(ParentPostId.create(TEST_POST_ULID));
     }
 
     @Test
@@ -155,7 +158,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     void testGatherByPost_v2_givenNonExistentPost_willThrowException() {
         // given
         doThrow(new NotFoundEntityException(EntityErrorCode.NOT_FOUND_POST, "post"))
-                .when(validationHelper).validateIfParentPostExists(ParentPostId.create(TEST_POST_ULID));
+                .when(validationHelper).validateIfParentPostIsNotDeleted(ParentPostId.create(TEST_POST_ULID));
 
         // when
         NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
@@ -209,7 +212,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         assertThat(result.lastPath()).isEqualTo("1.1");
         assertThat(result.hasNext()).isTrue();
         assertThat(result.size()).isEqualTo(2);
-        then(validationHelper).should(times(1)).validateIfParentPostExists(ParentPostId.create(TEST_POST_ULID));
+        then(validationHelper).should(times(1)).validateIfParentPostIsNotDeleted(ParentPostId.create(TEST_POST_ULID));
         then(validationHelper).should(never()).validateIfCommentExists(any(), any());
     }
 
@@ -306,7 +309,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         given(queryRepository.isCommentExists(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1"))).willReturn(false);
 
         // when
-        InvalidValueException ex = assertThrows(InvalidValueException.class,
+        NotFoundValueException ex = assertThrows(NotFoundValueException.class,
                 () -> controller.register(request, MEMBER_BASIC_USER_UUID));
 
         // then
@@ -431,7 +434,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         String content = "reply";
         CommentRegisterRequest request = new CommentRegisterRequest("1.1", TEST_POST_ULID, "1.2", content);
         given(queryRepository.isCommentExists(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1"))).willReturn(true);
-        given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
+        given(cacheRepository.reservePathWithIdempotencyMarker(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.3")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord(content)).willReturn(new ProhibitedWordInspectionAndMaskingResult(content, List.of()));
@@ -456,7 +459,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     void testRegister_givenAlreadyReservedRequest_willProcessAction() {
         // given
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", "content");
-        given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
+        given(cacheRepository.reservePathWithIdempotencyMarker(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any())).willReturn(Optional.empty());
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord("content"))
                 .willReturn(new ProhibitedWordInspectionAndMaskingResult("**", List.of(testProhibitedWordMatch)));
@@ -476,7 +479,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         // given
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", "content");
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord("content")).willReturn(new ProhibitedWordInspectionAndMaskingResult("content", List.of()));
-        given(cacheRepository.reservePath(any(), any(), any(), any()))
+        given(cacheRepository.reservePathWithIdempotencyMarker(any(), any(), any(), any()))
                 .willThrow(new ConnectionFailedException(GeneralErrorCode.CONNECTION_FAILED, "redis"));
 
         // when
@@ -488,7 +491,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         ArgumentCaptor<CommentRegisterRollbackEvent> captor = ArgumentCaptor.forClass(CommentRegisterRollbackEvent.class);
         InOrder inOrder = inOrder(publisher, cacheRepository);
         inOrder.verify(publisher).publishEvent(captor.capture());
-        inOrder.verify(cacheRepository).reservePath(any(), any(), any(), any());
+        inOrder.verify(cacheRepository).reservePathWithIdempotencyMarker(any(), any(), any(), any());
         assertThat(captor.getValue().getAuthorId()).isEqualTo(MEMBER_BASIC_USER_UUID);
         assertThat(captor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
         assertThat(captor.getValue().getRequestedCommentPath()).isEqualTo("1");
@@ -501,7 +504,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         // given
         String content = "hello";
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", content);
-        given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
+        given(cacheRepository.reservePathWithIdempotencyMarker(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord(content)).willReturn(new ProhibitedWordInspectionAndMaskingResult(content, List.of()));
@@ -528,7 +531,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         String content = "reply";
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1.2", content);
         given(queryRepository.isCommentExists(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1"))).willReturn(true);
-        given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
+        given(cacheRepository.reservePathWithIdempotencyMarker(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.2")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord(content)).willReturn(new ProhibitedWordInspectionAndMaskingResult(content, List.of()));
@@ -549,7 +552,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         String content = "reply";
         CommentRegisterRequest request = new CommentRegisterRequest("", TEST_POST_ULID, "1.2", content);
         given(queryRepository.isCommentExists(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1"))).willReturn(true);
-        given(cacheRepository.reservePath(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
+        given(cacheRepository.reservePathWithIdempotencyMarker(eq(ParentPostId.create(TEST_POST_ULID)), eq(CommentPath.create("1.2")),
                 eq(CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID)), any()))
                 .willReturn(Optional.of(CommentPath.create("1.2")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord(content)).willReturn(new ProhibitedWordInspectionAndMaskingResult(content, List.of()));
@@ -588,7 +591,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         String rawContent = "욕설 포함 내용";
         String maskedContent = "** 포함 내용";
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", rawContent);
-        given(cacheRepository.reservePath(any(), any(), any(), any()))
+        given(cacheRepository.reservePathWithIdempotencyMarker(any(), any(), any(), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord(rawContent))
                 .willReturn(new ProhibitedWordInspectionAndMaskingResult(maskedContent, List.of(testProhibitedWordMatch)));
@@ -619,7 +622,7 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     void testRegister_givenValidRequest_willProcessAction() {
         // given
         CommentRegisterRequest request = new CommentRegisterRequest(null, TEST_POST_ULID, "1", "content");
-        given(cacheRepository.reservePath(any(), any(), any(), any()))
+        given(cacheRepository.reservePathWithIdempotencyMarker(any(), any(), any(), any()))
                 .willReturn(Optional.of(CommentPath.create("2")));
         given(prohibitedWordHolder.inspectAndMaskProhibitedWord("content")).willReturn(new ProhibitedWordInspectionAndMaskingResult("content", List.of()));
 
@@ -632,23 +635,6 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
     }
 
     // ---------- updateContent ----------
-
-    @Test
-    @DisplayName("답글 대상 댓글의 저자가 탈퇴한 댓글 수정 시 예외 반환")
-    void testUpdateContent_givenWithdrawnReplyToCommentAuthor_willThrowException() {
-        // given
-        CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", "updated content");
-        doThrow(new WithdrawnReplyToCommentAuthorException())
-                .when(validationHelper).validateIfReplyToCommentAuthorIsNotWithdrawn(ParentPostId.create(TEST_POST_ULID), CommentPath.create("1.2"));
-
-        // when
-        WithdrawnReplyToCommentAuthorException ex = assertThrows(WithdrawnReplyToCommentAuthorException.class,
-                () -> controller.updateContent(request, MEMBER_BASIC_USER_UUID));
-
-        // then
-        assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.WITHDRAWN_REPLY_TO_COMMENT_AUTHOR);
-        then(commandRepository).shouldHaveNoInteractions();
-    }
 
     @Test
     @DisplayName("유효한 수정 요청 시 검증 위임 후 내용 갱신하는 활동 수행")
@@ -673,6 +659,38 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         assertThat(eventCaptor.getValue().getPath()).isEqualTo("1.2");
         assertThat(eventCaptor.getValue().getMatches()).isEqualTo(List.of(List.of()));
         assertThat(eventCaptor.getValue().isMaskCharacterPresent()).isFalse();
+    }
+
+    @Test
+    @DisplayName("답글 대상 댓글의 저자가 탈퇴한 답글의 내용을 갱신하는 활동 수행")
+    void testUpdateContent_givenWithdrawnReplyToCommentAuthor_willProcessAction() {
+        // given
+        ParentPostId parentPostId = ParentPostId.create(TEST_POST_ULID);
+        CommentPath path = CommentPath.create("1.2");
+        CommentAuthorId authorId = CommentAuthorId.fromUuid(MEMBER_BASIC_USER_UUID);
+        CommentAuthorRepository authorRepository = Mockito.mock(CommentAuthorRepository.class);
+        ParentPostRepository parentPostRepository = Mockito.mock(ParentPostRepository.class);
+        CommentController controllerWithActualValidation = new CommentController(mapper, queryRepository,
+                commandRepository, cacheRepository,
+                new CommentValidationHelper(queryRepository, authorRepository, parentPostRepository),
+                prohibitedWordHolder, publisher);
+        given(authorRepository.isExists(authorId)).willReturn(true);
+        given(parentPostRepository.isExists(parentPostId)).willReturn(true);
+        given(parentPostRepository.isDeletedSoftly(parentPostId)).willReturn(false);
+        given(parentPostRepository.isPublished(parentPostId)).willReturn(true);
+        given(queryRepository.isCommentExists(parentPostId, path)).willReturn(true);
+        given(queryRepository.isCommentWrittenByAuthor(parentPostId, path, authorId)).willReturn(true);
+        given(queryRepository.isCommentAuthorWithdrawn(any(), any())).willReturn(true);
+        given(prohibitedWordHolder.inspectAndMaskProhibitedWord("updated content"))
+                .willReturn(new ProhibitedWordInspectionAndMaskingResult("updated content", List.of()));
+
+        // when
+        controllerWithActualValidation.updateContent(
+                new CommentUpdateRequest(TEST_POST_ULID, "1.2", "updated content"), MEMBER_BASIC_USER_UUID);
+
+        // then
+        then(commandRepository).should(times(1))
+                .updateContent(parentPostId, path, CommentContent.create("updated content"));
     }
 
     @Test
@@ -716,6 +734,23 @@ public class CommentControllerTest implements ParentPostIdTestUtils, CommentAuth
         // then
         assertThat(ex.getErrorCode()).isEqualTo(CommentErrorCode.NOT_WRITTEN_COMMENT_BY_AUTHOR);
         then(commandRepository).should(never()).updateContent(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 댓글 수정 시 예외 반환")
+    void testUpdateContent_givenDeletedPost_willThrowException() {
+        // given
+        CommentUpdateRequest request = new CommentUpdateRequest(TEST_POST_ULID, "1.2", "updated content");
+        doThrow(new NotAccessibleException(PostErrorCode.SOFTLY_DELETED_POST, "parentPost", TEST_POST_ULID))
+                .when(validationHelper).validateIfAuthorCanWriteCommentWithinPost(any(), any(), any());
+
+        // when
+        NotAccessibleException ex = assertThrows(NotAccessibleException.class,
+                () -> controller.updateContent(request, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        then(commandRepository).shouldHaveNoInteractions();
     }
 
     // ---------- delete ----------

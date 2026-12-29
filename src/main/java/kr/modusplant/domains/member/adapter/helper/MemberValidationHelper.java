@@ -5,6 +5,7 @@ import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.domain.vo.ReportId;
 import kr.modusplant.domains.member.usecase.port.repository.*;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
@@ -60,6 +61,12 @@ public class MemberValidationHelper {
     public void validateIfActivitySubjectPostExists(ActivitySubjectPostId activitySubjectPostId) {
         if (!activitySubjectPostRepository.isIdExist(activitySubjectPostId)) {
             throw new NotFoundEntityException(NOT_FOUND_ACTIVITY_SUBJECT_POST_ID, "activitySubjectPostId");
+        }
+    }
+
+    public void validateIfActivitySubjectPostIsNotDeleted(ActivitySubjectPostId activitySubjectPostId) {
+        if (activitySubjectPostRepository.isDeleted(activitySubjectPostId)) {
+            throw new NotAccessibleException(PostErrorCode.SOFTLY_DELETED_POST, "activitySubjectPostId", activitySubjectPostId.getValue());
         }
     }
 

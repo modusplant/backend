@@ -2,6 +2,7 @@ package kr.modusplant.domains.comment.framework.outbound.jooq.repository;
 
 import kr.modusplant.domains.comment.common.util.domain.vo.*;
 import kr.modusplant.domains.comment.common.util.domain.vo.nullobject.EmptyCommentViewerIdTestUtils;
+import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.comment.domain.vo.CommentPath;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
@@ -15,6 +16,7 @@ import org.jooq.tools.jdbc.MockResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -69,25 +71,18 @@ public class CommentQueryRepositoryJooqAdapterTest implements
     @DisplayName("게시글의 식별자와 댓글 경로로 삭제된 댓글인지 확인 시 True 반환")
     void testIsCommentDeleted_givenDeletedComment_willReturnTrue() {
         // given
-        // isTrue()는 true를 바인딩하지 않고 SQL에 인라인으로 렌더링한다
-        MockDataProvider provider = ctx -> {
-            Object[] bindings = ctx.bindings();
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Field<Boolean> existsField = DSL.field("exists", Boolean.class);
-            Result<Record1<Boolean>> result = dsl.newResult(existsField);
-            result.add(dsl.newRecord(existsField).values(
-                    bindings[0].equals(testParentPostId.getValue())
-                            && bindings[1].equals(testCommentPath.getValue())
-                            && ctx.sql().toLowerCase().contains("\"is_deleted\" = true")));
-            return new MockResult[] { new MockResult(0, result) };
-        };
-        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
+        StatementRecordingDataProvider provider = StatementRecordingDataProvider.create(createExistsResult(true));
+        CommentQueryRepositoryJooqAdapter repository = new CommentQueryRepositoryJooqAdapter(provider.createDslContext());
 
         // when
         boolean result = repository.isCommentDeleted(testParentPostId, testCommentPath);
 
         // then
         assertThat(result).isEqualTo(true);
+        assertThat(provider.getOnlyRecordedStatement().sql()).contains("not ("
+                + "comm_comment.is_deleted_softly = false and comm_comment.is_deleted_by_abuse_report = false)");
+        assertThat(provider.getOnlyRecordedStatement().bindings())
+                .containsExactly(testParentPostId.getValue(), testCommentPath.getValue());
     }
 
     @Test
@@ -105,46 +100,6 @@ public class CommentQueryRepositoryJooqAdapterTest implements
 
         // when
         boolean result = repository.isCommentDeleted(testParentPostId, testCommentPath);
-
-        // then
-        assertThat(result).isEqualTo(false);
-    }
-
-    @Test
-    @DisplayName("게시글의 식별자와 댓글 경로로 작성자가 삭제한 댓글인지 확인 시 True 반환")
-    void testIsCommentDeletedByAuthor_givenCommentDeletedByAuthor_willReturnTrue() {
-        // given
-        MockDataProvider provider = ctx -> {
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Field<Boolean> existsField = DSL.field("exists", Boolean.class);
-            Result<Record1<Boolean>> result = dsl.newResult(existsField);
-            result.add(dsl.newRecord(existsField).values(ctx.sql().contains("is_deleted_by_author")));
-            return new MockResult[] { new MockResult(0, result) };
-        };
-        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
-
-        // when
-        boolean result = repository.isCommentDeletedByAuthor(testParentPostId, testCommentPath);
-
-        // then
-        assertThat(result).isEqualTo(true);
-    }
-
-    @Test
-    @DisplayName("게시글의 식별자와 댓글 경로로 작성자가 삭제하지 않은 댓글인지 확인 시 False 반환")
-    void testIsCommentDeletedByAuthor_givenCommentNotDeletedByAuthor_willReturnFalse() {
-        // given
-        MockDataProvider provider = ctx -> {
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Field<Boolean> existsField = DSL.field("exists", Boolean.class);
-            Result<Record1<Boolean>> result = dsl.newResult(existsField);
-            result.add(dsl.newRecord(existsField).values(false));
-            return new MockResult[] { new MockResult(0, result) };
-        };
-        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
-
-        // when
-        boolean result = repository.isCommentDeletedByAuthor(testParentPostId, testCommentPath);
 
         // then
         assertThat(result).isEqualTo(false);
@@ -197,35 +152,13 @@ public class CommentQueryRepositoryJooqAdapterTest implements
     @Test
     @DisplayName("게시글의 식별자로 댓글 읽기 모델 목록 가져오기")
     void testFindByPost_givenValidPostId_willReturnCommentOfPostReadModelList() {
-        // given: column order must match CommentQueryRepositoryJooqAdapter#findByPost's select list
-        // (profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt, replyToPath, replyToIsExisted, replyToNickname, replyToIsDeleted)
-        Field<String> profileImage = DSL.field("profile_image", String.class);
-        Field<String> nickname = DSL.field("nickname", String.class);
-        Field<Boolean> isWithdrawn = DSL.field("is_withdrawn", Boolean.class);
-        Field<String> path = DSL.field("path", String.class);
-        Field<String> content = DSL.field("content", String.class);
-        Field<Integer> likeCount = DSL.field("like_count", Integer.class);
-        Field<Boolean> isLiked = DSL.field("is_liked", Boolean.class);
-        Field<LocalDateTime> createdAt = DSL.field("created_at", LocalDateTime.class);
-        Field<Boolean> isDeleted = DSL.field("is_deleted", Boolean.class);
-        Field<Boolean> isChosen = DSL.field("is_chosen", Boolean.class);
-        Field<LocalDateTime> editedAt = DSL.field("edited_at", LocalDateTime.class);
-        Field<String> replyToPath = DSL.field("reply_to_path", String.class);
-        Field<String> replyToCommentPath = DSL.field("reply_to_comment_path", String.class);
-        Field<String> replyToNickname = DSL.field("reply_to_nickname", String.class);
-        Field<Boolean> replyToIsDeleted = DSL.field("reply_to_is_deleted", Boolean.class);
-        Field<Boolean> replyToIsWithdrawn = DSL.field("reply_to_is_withdrawn", Boolean.class);
-
+        // given
         MockDataProvider provider = ctx -> {
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Result<Record16<String, String, Boolean, String, String, Integer, Boolean, LocalDateTime, Boolean, Boolean, LocalDateTime, String, String, String, Boolean, Boolean>> result =
-                    dsl.newResult(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
-            result.add(dsl.newRecord(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn)
-                    .values("profile.png", "nickname", false, testCommentPath.getValue(), testCommentContent.getValue(),
-                            3, true, testDateTime, false, true, testDateTime,
-                            testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), "replyToNickname", true, false));
+            Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
+            result.getFirst().fromArray("profile.png", "nickname", false, testCommentPath.getValue(),
+                    testCommentContent.getValue(), 3, true, testDateTime, false, false, true, testDateTime,
+                    testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), "replyToNickname",
+                    true, false, false);
             return new MockResult[] { new MockResult(1, result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
@@ -246,44 +179,51 @@ public class CommentQueryRepositoryJooqAdapterTest implements
         assertThat(readModel.createdAt()).isEqualTo(testDateTime.withNano(0));
         assertThat(readModel.updatedAt()).isEqualTo(testDateTime.withNano(0));
         assertThat(readModel.isDeleted()).isFalse();
+        assertThat(readModel.deletionType()).isNull();
         assertThat(readModel.isChosen()).isTrue();
         assertThat(readModel.replyToPath()).isEqualTo(testReplyToCommentPath.getValue());
         assertThat(readModel.replyToIsExisted()).isTrue();
         assertThat(readModel.replyToNickname()).isEqualTo("replyToNickname");
         assertThat(readModel.replyToIsDeleted()).isTrue();
+        assertThat(readModel.replyToDeletionType()).isEqualTo(CommentDeletionType.SOFT);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, false, SOFT", "false, true, ABUSE_REPORT", "true, true, SOFT"})
+    @DisplayName("삭제된 댓글과 답글 대상의 삭제 유형을 담은 CommentOfPostReadModel 목록 반환")
+    void testFindByPost_givenDeletedComment_willReturnCommentOfPostReadModelList(
+            boolean isDeletedSoftly, boolean isDeletedByAbuseReport, CommentDeletionType deletionType) {
+        // given
+        MockDataProvider provider = ctx -> {
+            Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
+            result.getFirst().fromArray("profile.png", "nickname", false, testCommentPath.getValue(),
+                    testCommentContent.getValue(), 3, true, testDateTime, isDeletedSoftly, isDeletedByAbuseReport,
+                    false, testDateTime, testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(),
+                    "replyToNickname", isDeletedSoftly, isDeletedByAbuseReport, false);
+            return new MockResult[] { new MockResult(result.size(), result) };
+        };
+        CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
+
+        // when
+        List<CommentOfPostReadModel> result = repository.findByPost(testParentPostId, testCommentViewerId);
+
+        // then
+        CommentOfPostReadModel readModel = result.getFirst();
+        assertThat(readModel.isDeleted()).isTrue();
+        assertThat(readModel.deletionType()).isEqualTo(deletionType);
+        assertThat(readModel.replyToIsDeleted()).isTrue();
+        assertThat(readModel.replyToDeletionType()).isEqualTo(deletionType);
     }
 
     @Test
     @DisplayName("답글 대상 삭제 여부가 NULL인 경우 CommentOfPostReadModelList 반환")
     void testFindByPost_givenNullReplyToIsDeleted_willReturnCommentOfPostReadModelList() {
-        // given: a root comment has no reply target, so the LEFT JOIN yields NULL for reply_to_is_deleted
-        Field<String> profileImage = DSL.field("profile_image", String.class);
-        Field<String> nickname = DSL.field("nickname", String.class);
-        Field<Boolean> isWithdrawn = DSL.field("is_withdrawn", Boolean.class);
-        Field<String> path = DSL.field("path", String.class);
-        Field<String> content = DSL.field("content", String.class);
-        Field<Integer> likeCount = DSL.field("like_count", Integer.class);
-        Field<Boolean> isLiked = DSL.field("is_liked", Boolean.class);
-        Field<LocalDateTime> createdAt = DSL.field("created_at", LocalDateTime.class);
-        Field<Boolean> isDeleted = DSL.field("is_deleted", Boolean.class);
-        Field<Boolean> isChosen = DSL.field("is_chosen", Boolean.class);
-        Field<LocalDateTime> editedAt = DSL.field("edited_at", LocalDateTime.class);
-        Field<String> replyToPath = DSL.field("reply_to_path", String.class);
-        Field<String> replyToCommentPath = DSL.field("reply_to_comment_path", String.class);
-        Field<String> replyToNickname = DSL.field("reply_to_nickname", String.class);
-        Field<Boolean> replyToIsDeleted = DSL.field("reply_to_is_deleted", Boolean.class);
-        Field<Boolean> replyToIsWithdrawn = DSL.field("reply_to_is_withdrawn", Boolean.class);
-
+        // given: a root comment has no reply target, so the LEFT JOIN yields NULL for its deletion columns
         MockDataProvider provider = ctx -> {
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Result<Record16<String, String, Boolean, String, String, Integer, Boolean, LocalDateTime, Boolean, Boolean, LocalDateTime, String, String, String, Boolean, Boolean>> result =
-                    dsl.newResult(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
-            result.add(dsl.newRecord(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn)
-                    .values("profile.png", "nickname", false, testCommentPath.getValue(), testCommentContent.getValue(),
-                            3, true, testDateTime, false, true, testDateTime,
-                            null, null, null, null, null));
+            Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
+            result.getFirst().fromArray("profile.png", "nickname", false, testCommentPath.getValue(),
+                    testCommentContent.getValue(), 3, true, testDateTime, false, false, true, testDateTime,
+                    null, null, null, null, null, null);
             return new MockResult[] { new MockResult(1, result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
@@ -298,39 +238,18 @@ public class CommentQueryRepositoryJooqAdapterTest implements
         assertThat(readModel.replyToIsExisted()).isFalse();
         assertThat(readModel.replyToNickname()).isNull();
         assertThat(readModel.replyToIsDeleted()).isFalse();
+        assertThat(readModel.replyToDeletionType()).isNull();
     }
 
     @Test
     @DisplayName("답글 대상 행이 없는 경우 답글 대상 존재 여부가 false인 CommentOfPostReadModelList 반환")
     void testFindByPost_givenMissingReplyToComment_willReturnCommentOfPostReadModelList() {
         // given: the reply target was hard-deleted, so the LEFT JOIN yields NULL for every reply-target column
-        Field<String> profileImage = DSL.field("profile_image", String.class);
-        Field<String> nickname = DSL.field("nickname", String.class);
-        Field<Boolean> isWithdrawn = DSL.field("is_withdrawn", Boolean.class);
-        Field<String> path = DSL.field("path", String.class);
-        Field<String> content = DSL.field("content", String.class);
-        Field<Integer> likeCount = DSL.field("like_count", Integer.class);
-        Field<Boolean> isLiked = DSL.field("is_liked", Boolean.class);
-        Field<LocalDateTime> createdAt = DSL.field("created_at", LocalDateTime.class);
-        Field<Boolean> isDeleted = DSL.field("is_deleted", Boolean.class);
-        Field<Boolean> isChosen = DSL.field("is_chosen", Boolean.class);
-        Field<LocalDateTime> editedAt = DSL.field("edited_at", LocalDateTime.class);
-        Field<String> replyToPath = DSL.field("reply_to_path", String.class);
-        Field<String> replyToCommentPath = DSL.field("reply_to_comment_path", String.class);
-        Field<String> replyToNickname = DSL.field("reply_to_nickname", String.class);
-        Field<Boolean> replyToIsDeleted = DSL.field("reply_to_is_deleted", Boolean.class);
-        Field<Boolean> replyToIsWithdrawn = DSL.field("reply_to_is_withdrawn", Boolean.class);
-
         MockDataProvider provider = ctx -> {
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Result<Record16<String, String, Boolean, String, String, Integer, Boolean, LocalDateTime, Boolean, Boolean, LocalDateTime, String, String, String, Boolean, Boolean>> result =
-                    dsl.newResult(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
-            result.add(dsl.newRecord(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn)
-                    .values("profile.png", "nickname", false, testCommentPath.getValue(), testCommentContent.getValue(),
-                            3, true, testDateTime, false, true, testDateTime,
-                            testReplyToCommentPath.getValue(), null, null, null, null));
+            Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
+            result.getFirst().fromArray("profile.png", "nickname", false, testCommentPath.getValue(),
+                    testCommentContent.getValue(), 3, true, testDateTime, false, false, true, testDateTime,
+                    testReplyToCommentPath.getValue(), null, null, null, null, null);
             return new MockResult[] { new MockResult(1, result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
@@ -345,6 +264,7 @@ public class CommentQueryRepositoryJooqAdapterTest implements
         assertThat(readModel.replyToIsExisted()).isFalse();
         assertThat(readModel.replyToNickname()).isNull();
         assertThat(readModel.replyToIsDeleted()).isFalse();
+        assertThat(readModel.replyToDeletionType()).isNull();
     }
 
     @Test
@@ -352,31 +272,11 @@ public class CommentQueryRepositoryJooqAdapterTest implements
     void testFindByPost_givenValidPostId_willProcessAction() {
         // given: MockDataProvider does not execute ORDER BY / JOIN, so assert the ordering
         // contract against the generated SQL text instead of the returned row order
-        Field<String> profileImage = DSL.field("profile_image", String.class);
-        Field<String> nickname = DSL.field("nickname", String.class);
-        Field<Boolean> isWithdrawn = DSL.field("is_withdrawn", Boolean.class);
-        Field<String> path = DSL.field("path", String.class);
-        Field<String> content = DSL.field("content", String.class);
-        Field<Integer> likeCount = DSL.field("like_count", Integer.class);
-        Field<Boolean> isLiked = DSL.field("is_liked", Boolean.class);
-        Field<LocalDateTime> createdAt = DSL.field("created_at", LocalDateTime.class);
-        Field<Boolean> isDeleted = DSL.field("is_deleted", Boolean.class);
-        Field<Boolean> isChosen = DSL.field("is_chosen", Boolean.class);
-        Field<LocalDateTime> editedAt = DSL.field("edited_at", LocalDateTime.class);
-        Field<String> replyToPath = DSL.field("reply_to_path", String.class);
-        Field<String> replyToCommentPath = DSL.field("reply_to_comment_path", String.class);
-        Field<String> replyToNickname = DSL.field("reply_to_nickname", String.class);
-        Field<Boolean> replyToIsDeleted = DSL.field("reply_to_is_deleted", Boolean.class);
-        Field<Boolean> replyToIsWithdrawn = DSL.field("reply_to_is_withdrawn", Boolean.class);
-
         String[] capturedSql = new String[1];
         MockDataProvider provider = ctx -> {
             capturedSql[0] = ctx.sql().toLowerCase();
-            DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
-            Result<Record16<String, String, Boolean, String, String, Integer, Boolean, LocalDateTime, Boolean, Boolean, LocalDateTime, String, String, String, Boolean, Boolean>> result =
-                    dsl.newResult(profileImage, nickname, isWithdrawn, path, content, likeCount, isLiked, createdAt, isDeleted, isChosen, editedAt,
-                            replyToPath, replyToCommentPath, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
-            return new MockResult[] { new MockResult(0, result) };
+            Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
+            return new MockResult[] { new MockResult(result.size(), result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
 
@@ -402,8 +302,8 @@ public class CommentQueryRepositoryJooqAdapterTest implements
             capturedSql.add(ctx.sql().toLowerCase());
             Result<Record> result = createCommentOfPostResult(testCommentPath.getValue());
             result.getFirst().fromArray(null, null, true, testCommentPath.getValue(),
-                    testCommentContent.getValue(), 3, true, testDateTime, false, true, testDateTime,
-                    testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), null, false, true);
+                    testCommentContent.getValue(), 3, true, testDateTime, false, false, true, testDateTime,
+                    testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), null, false, false, true);
             return new MockResult[] { new MockResult(result.size(), result) };
         };
         CommentQueryRepositoryJooqAdapter repository = createRepository(provider);
@@ -469,21 +369,6 @@ public class CommentQueryRepositoryJooqAdapterTest implements
         // when & then
         assertThat(repository.isCommentAuthorWithdrawn(testParentPostId, testCommentPath)).isEqualTo(isWithdrawn);
         assertThat(provider.getOnlyRecordedStatement().sql()).contains("is_withdrawn = true");
-        assertThat(provider.getOnlyRecordedStatement().bindings())
-                .containsExactly(testParentPostId.getValue(), testCommentPath.getValue());
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    @DisplayName("답글 대상 댓글 저자의 탈퇴 여부 반환")
-    void testIsReplyToCommentAuthorWithdrawn_givenCommentPath_willReturnBoolean(boolean isWithdrawn) {
-        // given
-        StatementRecordingDataProvider provider = StatementRecordingDataProvider.create(createExistsResult(isWithdrawn));
-        CommentQueryRepositoryJooqAdapter repository = new CommentQueryRepositoryJooqAdapter(provider.createDslContext());
-
-        // when & then
-        assertThat(repository.isReplyToCommentAuthorWithdrawn(testParentPostId, testCommentPath)).isEqualTo(isWithdrawn);
-        assertThat(provider.getOnlyRecordedStatement().sql()).contains("reply_to_path").contains("is_withdrawn = true");
         assertThat(provider.getOnlyRecordedStatement().bindings())
                 .containsExactly(testParentPostId.getValue(), testCommentPath.getValue());
     }
@@ -613,20 +498,23 @@ public class CommentQueryRepositoryJooqAdapterTest implements
                 DSL.field("like_count", Integer.class),
                 DSL.field("is_liked", Boolean.class),
                 DSL.field("created_at", LocalDateTime.class),
-                DSL.field("is_deleted", Boolean.class),
+                DSL.field("is_deleted_softly", Boolean.class),
+                DSL.field("is_deleted_by_abuse_report", Boolean.class),
                 DSL.field("is_chosen", Boolean.class),
                 DSL.field("edited_at", LocalDateTime.class),
                 DSL.field("reply_to_path", String.class),
                 DSL.field("reply_to_comment_path", String.class),
                 DSL.field("reply_to_nickname", String.class),
-                DSL.field("reply_to_is_deleted", Boolean.class),
+                DSL.field("reply_to_is_deleted_softly", Boolean.class),
+                DSL.field("reply_to_is_deleted_by_abuse_report", Boolean.class),
                 DSL.field("reply_to_is_withdrawn", Boolean.class)
         };
         Result<Record> result = dsl.newResult(fields);
         Record record = dsl.newRecord(fields);
         record.fromArray("profile.png", "nickname", false, commentPath,
-                testCommentContent.getValue(), 3, true, testDateTime, false, true, testDateTime,
-                testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), "replyToNickname", false, false);
+                testCommentContent.getValue(), 3, true, testDateTime, false, false, true, testDateTime,
+                testReplyToCommentPath.getValue(), testReplyToCommentPath.getValue(), "replyToNickname",
+                false, false, false);
         result.add(record);
         return result;
     }
@@ -764,10 +652,15 @@ public class CommentQueryRepositoryJooqAdapterTest implements
 
         assertThat(capturedSql).hasSize(2);
         assertThat(capturedBindings.getFirst()).contains(testCommentAuthorId.getValue());
-        assertThat(capturedSql.getFirst()).contains("\"is_deleted\" = false");
+        assertThat(capturedSql.getFirst())
+                .contains("\"comm_comment\".\"is_deleted_softly\" = false")
+                .contains("\"comm_comment\".\"is_deleted_by_abuse_report\" = false")
+                .contains("\"comm_post\".\"is_deleted_softly\" = false");
         assertThat(capturedBindings.get(1)).contains(testCommentAuthorId.getValue());
         // 작성자 댓글 목록만 삭제된 댓글을 제외하고, 게시글 댓글 수 서브쿼리는 삭제된 댓글을 포함한다
-        assertThat(capturedSql.get(1).split("\"is_deleted\" = false", -1)).hasSize(2);
+        assertThat(capturedSql.get(1)).containsOnlyOnce("\"comm_comment\".\"is_deleted_softly\" = false")
+                .containsOnlyOnce("\"comm_comment\".\"is_deleted_by_abuse_report\" = false")
+                .containsOnlyOnce("\"comm_post\".\"is_deleted_softly\" = false");
         assertThat(capturedSql.get(1)).contains("offset ? rows fetch next ? rows only");
     }
 

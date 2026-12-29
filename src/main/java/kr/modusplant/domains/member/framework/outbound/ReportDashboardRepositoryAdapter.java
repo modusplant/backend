@@ -109,25 +109,23 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
     }
 
     @Override
-    public PostAbuseReportDashboardReadModel dismissPostAbuseReport(ActivitySubjectPostId postId) {
+    public void dismissPostAbuseReport(ActivitySubjectPostId postId) {
         PostAbuseReportDashboardEntity entity =
                 postAbuseReportDashboardJpaRepository.findById(postId.getValue())
                         .orElseThrow(() ->
                                 new NotFoundEntityException(NOT_FOUND_POST_ABUSE_REPORT, "postAbuseReport"));
         entity.dismiss();
         postAbuseReportDashboardJpaRepository.saveAndFlush(entity);
-        return postAbuseReportDashboardJooqRepository.getReadModelByPostId(postId.getValue());
     }
 
     @Override
-    public PostAbuseReportDashboardReadModel approvePostAbuseReport(ActivitySubjectPostId postId) {
+    public void approvePostAbuseReport(ActivitySubjectPostId postId) {
         PostAbuseReportDashboardEntity entity =
                 postAbuseReportDashboardJpaRepository.findById(postId.getValue())
                         .orElseThrow(() ->
                                 new NotFoundEntityException(NOT_FOUND_POST_ABUSE_REPORT, "postAbuseReport"));
         entity.approve();
         postAbuseReportDashboardJpaRepository.saveAndFlush(entity);
-        return postAbuseReportDashboardJooqRepository.getReadModelByPostId(postId.getValue());
     }
 
     @Override
@@ -190,7 +188,7 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
     }
 
     @Override
-    public CommentAbuseReportDashboardReadModel dismissCommentAbuseReport(ActivitySubjectCommentId commentId) {
+    public void dismissCommentAbuseReport(ActivitySubjectCommentId commentId) {
         String postUlid = commentId.getActivitySubjectPostId().getValue();
         String path = commentId.getActivitySubjectCommentPath().getValue();
         CommentAbuseReportDashboardCompositeKey compositeKey =
@@ -201,11 +199,10 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
                                 new NotFoundEntityException(NOT_FOUND_COMMENT_ABUSE_REPORT, "commentAbuseReport"));
         dashboardEntity.dismiss();
         commentAbuseReportDashboardJpaRepository.saveAndFlush(dashboardEntity);
-        return commentAbuseReportDashboardJooqRepository.getReadModelByPostUlidAndPath(postUlid, path);
     }
 
     @Override
-    public CommentAbuseReportDashboardReadModel approveCommentAbuseReport(ActivitySubjectCommentId commentId) {
+    public void approveCommentAbuseReport(ActivitySubjectCommentId commentId) {
         String postUlid = commentId.getActivitySubjectPostId().getValue();
         String path = commentId.getActivitySubjectCommentPath().getValue();
         CommentAbuseReportDashboardCompositeKey compositeKey =
@@ -216,7 +213,6 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
                                 new NotFoundEntityException(NOT_FOUND_COMMENT_ABUSE_REPORT, "commentAbuseReport"));
         dashboardEntity.approve();
         commentAbuseReportDashboardJpaRepository.saveAndFlush(dashboardEntity);
-        return commentAbuseReportDashboardJooqRepository.getReadModelByPostUlidAndPath(postUlid, path);
     }
 
     @Override

@@ -177,7 +177,7 @@ class PostRecentlyViewRedisRepositoryTest implements PostIdTestUtils {
     @SuppressWarnings("unchecked")
     @Test
     @DisplayName("게시글 식별자 목록으로 모든 조회자의 최근 본 게시글에서 게시글 삭제 활동 수행")
-    void testRemovePostsFromAllViewers_givenPostIds_willRemovePostsFromAllViewers() {
+    void testRemovePostsFromAllPostView_givenPostIds_willRemovePostsFromAllPostView() {
         // given
         String postViewersKey = POST_VIEWERS_KEY_FORMAT.formatted(testPostId.getValue());
         ZSetOperations.TypedTuple<String> tuple = Mockito.mock(ZSetOperations.TypedTuple.class);
@@ -190,7 +190,7 @@ class PostRecentlyViewRedisRepositoryTest implements PostIdTestUtils {
         given(stringRedisTemplate.getStringSerializer()).willReturn(StringRedisSerializer.UTF_8);
 
         // when
-        postRecentlyViewRedisRepository.removePostsFromAllViewers(List.of(testPostId));
+        postRecentlyViewRedisRepository.removePostsFromAllPostView(List.of(testPostId));
 
         // then
         ArgumentCaptor<RedisCallback<Object>> callbackCaptor = ArgumentCaptor.forClass(RedisCallback.class);

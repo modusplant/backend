@@ -11,8 +11,6 @@ import jakarta.validation.constraints.Pattern;
 import kr.modusplant.domains.member.adapter.controller.MemberAdminController;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.domain.enums.ProposalOrBugReportStatus;
-import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
-import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.record.*;
 import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboardResponse;
@@ -158,7 +156,7 @@ public class MemberAdminRestController {
             description = "게시글 신고를 반려합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/dismiss")
-    public ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> dismissPostAbuseReport(
+    public ResponseEntity<DataResponse<Void>> dismissPostAbuseReport(
             @Parameter(
                     description = "반려할 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
@@ -172,9 +170,8 @@ public class MemberAdminRestController {
             @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
             @AuthenticationPrincipal(expression = "uuid")
             UUID memberId) {
-        PostAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid, memberId));
-        return ResponseEntity.ok().body(DataResponse.ok(readModel));
+        memberAdminController.dismissPostAbuse(new PostAbuseReportDismissRecord(postUlid, memberId));
+        return ResponseEntity.ok().body(DataResponse.ok());
     }
 
     @Operation(
@@ -182,7 +179,7 @@ public class MemberAdminRestController {
             description = "게시글 신고를 승인합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/approve")
-    public ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> approvePostAbuseReport(
+    public ResponseEntity<DataResponse<Void>> approvePostAbuseReport(
             @Parameter(
                     description = "승인할 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
@@ -196,9 +193,8 @@ public class MemberAdminRestController {
             @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
             @AuthenticationPrincipal(expression = "uuid")
             UUID memberId) {
-        PostAbuseReportDashboardReadModel readModel =
-                memberAdminController.approvePostAbuse(new PostAbuseReportApproveRecord(postUlid, memberId));
-        return ResponseEntity.ok().body(DataResponse.ok(readModel));
+        memberAdminController.approvePostAbuse(new PostAbuseReportApproveRecord(postUlid, memberId));
+        return ResponseEntity.ok().body(DataResponse.ok());
     }
 
     @Operation(
@@ -250,7 +246,7 @@ public class MemberAdminRestController {
             description = "댓글 신고를 반려합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/path/{path}/dismiss")
-    public ResponseEntity<DataResponse<CommentAbuseReportDashboardReadModel>> dismissCommentAbuseReport(
+    public ResponseEntity<DataResponse<Void>> dismissCommentAbuseReport(
             @Parameter(
                     description = "반려할 댓글이 속한 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
@@ -273,9 +269,8 @@ public class MemberAdminRestController {
             @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
             @AuthenticationPrincipal(expression = "uuid")
             UUID memberId) {
-        CommentAbuseReportDashboardReadModel readModel =
-                memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path, memberId));
-        return ResponseEntity.ok().body(DataResponse.ok(readModel));
+        memberAdminController.dismissCommentAbuse(new CommentAbuseReportDismissRecord(postUlid, path, memberId));
+        return ResponseEntity.ok().body(DataResponse.ok());
     }
 
     @Operation(
@@ -283,7 +278,7 @@ public class MemberAdminRestController {
             description = "댓글 신고를 승인합니다."
     )
     @PostMapping(value = "/report/abuse/post/{postUlid}/path/{path}/approve")
-    public ResponseEntity<DataResponse<CommentAbuseReportDashboardReadModel>> approveCommentAbuseReport(
+    public ResponseEntity<DataResponse<Void>> approveCommentAbuseReport(
             @Parameter(
                     description = "승인할 댓글이 속한 게시글의 식별자",
                     schema = @Schema(type = "string", format = "ulid", pattern = REGEX_ULID)
@@ -306,8 +301,7 @@ public class MemberAdminRestController {
             @NotNull(message = "회원 ID를 찾을 수 없습니다. ")
             @AuthenticationPrincipal(expression = "uuid")
             UUID memberId) {
-        CommentAbuseReportDashboardReadModel readModel =
-                memberAdminController.approveCommentAbuse(new CommentAbuseReportApproveRecord(postUlid, path, memberId));
-        return ResponseEntity.ok().body(DataResponse.ok(readModel));
+        memberAdminController.approveCommentAbuse(new CommentAbuseReportApproveRecord(postUlid, path, memberId));
+        return ResponseEntity.ok().body(DataResponse.ok());
     }
 }

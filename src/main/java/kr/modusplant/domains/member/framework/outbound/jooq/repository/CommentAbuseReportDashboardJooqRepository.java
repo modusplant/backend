@@ -2,10 +2,11 @@ package kr.modusplant.domains.member.framework.outbound.jooq.repository;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
+import kr.modusplant.domains.post.domain.enums.PostDeletionType;
 import kr.modusplant.shared.enums.BooleanWithUnknown;
-import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.jooq.*;
 import org.jooq.Record;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_COMMENT_ABUSE_REPORT;
 import static kr.modusplant.jooq.Tables.*;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.val;
@@ -24,20 +24,6 @@ import static org.jooq.impl.DSL.val;
 @RequiredArgsConstructor
 public class CommentAbuseReportDashboardJooqRepository {
     private final DSLContext dsl;
-
-    public @Nonnull CommentAbuseReportDashboardReadModel getReadModelByPostUlidAndPath(String postUlid, String path) {
-        return dsl.select(getDashboardFields())
-                .from(COMM_COMMENT_ABUSE_REPORT_DASHBOARD)
-                .leftJoin(COMM_COMMENT)
-                .on(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(COMM_COMMENT.POST_ULID)
-                        .and(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH.eq(COMM_COMMENT.PATH)))
-                .leftJoin(SITE_MEMBER)
-                .on(COMM_COMMENT.AUTH_MEMB_UUID.eq(SITE_MEMBER.UUID))
-                .where(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(postUlid)
-                        .and(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH.eq(path)))
-                .fetchOptional(getDashboardReadModelMapper())
-                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT_ABUSE_REPORT, "commentAbuseReport"));
-    }
 
     public @Nonnull List<CommentAbuseReportDashboardReadModel> getReadModelsByPageSizeAndStatusAndCursor(
             Integer reportPageSize,
@@ -55,6 +41,8 @@ public class CommentAbuseReportDashboardJooqRepository {
 
         return dsl.select(getDashboardFields())
                 .from(COMM_COMMENT_ABUSE_REPORT_DASHBOARD)
+                .leftJoin(COMM_POST)
+                .on(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(COMM_POST.ULID))
                 .leftJoin(COMM_COMMENT)
                 .on(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(COMM_COMMENT.POST_ULID)
                         .and(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH.eq(COMM_COMMENT.PATH)))
@@ -73,6 +61,10 @@ public class CommentAbuseReportDashboardJooqRepository {
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID,
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH,
                 COMM_COMMENT.CONTENT,
+                COMM_POST.IS_DELETED_SOFTLY,
+                getIsDeletedFieldFromCommComment(),
+                COMM_COMMENT.IS_DELETED_SOFTLY,
+                COMM_COMMENT.IS_DELETED_BY_ABUSE_REPORT,
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.REPORT_COUNT,
                 COMM_COMMENT_ABUSE_REPORT_DASHBOARD.STATUS,
                 getStatusValueFieldFromCommCommentAbuseReportDashboard(),
@@ -91,6 +83,12 @@ public class CommentAbuseReportDashboardJooqRepository {
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.POST_ULID),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.PATH),
                 record.get(COMM_COMMENT.CONTENT),
+                BooleanWithUnknown.fromNullableBoolean(record.get(COMM_POST.IS_DELETED_SOFTLY)).getValue(),
+                PostDeletionType.from(record.get(COMM_POST.IS_DELETED_SOFTLY)),
+                BooleanWithUnknown.fromNullableBoolean(record.get(getIsDeletedFieldFromCommComment())).getValue(),
+                CommentDeletionType.from(
+                        record.get(COMM_COMMENT.IS_DELETED_SOFTLY),
+                        record.get(COMM_COMMENT.IS_DELETED_BY_ABUSE_REPORT)),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.REPORT_COUNT),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.STATUS),
                 record.get(getStatusValueFieldFromCommCommentAbuseReportDashboard()),
@@ -104,8 +102,9 @@ public class CommentAbuseReportDashboardJooqRepository {
         );
     }
 
-    private @Nonnull Field<LocalDateTime> getDisplayTimestampField() {
-        return COMM_COMMENT_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT.as("displayTimestamp");
+    private @Nonnull Field<Boolean> getIsDeletedFieldFromCommComment() {
+        return DSL.field(COMM_COMMENT.IS_DELETED_SOFTLY.isTrue().or(COMM_COMMENT.IS_DELETED_BY_ABUSE_REPORT.isTrue()))
+                .as("isDeleted");
     }
 
     private @Nonnull Field<String> getStatusValueFieldFromCommCommentAbuseReportDashboard() {
@@ -114,5 +113,9 @@ public class CommentAbuseReportDashboardJooqRepository {
                 .when(AbuseReportStatus.DISMISSED.name(), val(AbuseReportStatus.DISMISSED.getValue()))
                 .otherwise(val(AbuseReportStatus.BLINDED.getValue()))
                 .as("statusValue");
+    }
+
+    private @Nonnull Field<LocalDateTime> getDisplayTimestampField() {
+        return COMM_COMMENT_ABUSE_REPORT_DASHBOARD.LAST_REPORTED_AT.as("displayTimestamp");
     }
 }

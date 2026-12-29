@@ -29,22 +29,21 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
     private static final String SIBLING_ORDER_KEY_FORMAT = "comment:sibling-order:post:%s:parent:%s";
     // parentPath가 빈 문자열(루트)일 때 카운터 키에 넣을 리터럴 식별자 (빈 식별자 방지)
     private static final String ROOT_PARENT_IDENTIFIER = "ROOT";
-    // 댓글 경로가 포함된 모든 캐시 키 서식 목록
-    private static final List<String> ALL_COMMENT_FORMAT_LIST =
+    // 댓글 경로가 포함된 모든 캐시 키의 스캔 패턴 목록
+    private static final List<String> ALL_PATH_CACHE_KEY_PATTERNS =
             List.of("comment:idempotency:*", "comment:sibling-order:*");
 
     private static final Duration IDEMPOTENCY_TTL = Duration.ofSeconds(5);
     private static final Duration SIBLING_ORDER_TTL = Duration.ofHours(1);
 
     @Override
-    public Optional<CommentPath> reservePath(ParentPostId parentPostId,
-                                             CommentPath path,
-                                             CommentAuthorId commentAuthorId,
-                                             IntSupplier getMaximumSiblingPathOrderFromDB) {
+    public Optional<CommentPath> reservePathWithIdempotencyMarker(ParentPostId parentPostId,
+                                                                  CommentPath requestedPath,
+                                                                  CommentAuthorId commentAuthorId,
+                                                                  IntSupplier getMaximumSiblingPathOrderFromDB) {
         String postIdValue = parentPostId.getValue();
-        String pathValue = path.getValue();
-        String idempotencyKey =
-                IDEMPOTENCY_KEY_FORMAT.formatted(postIdValue, pathValue, commentAuthorId.getValue());
+        String pathValue = requestedPath.getValue();
+        String idempotencyKey = getIdempotencyKey(parentPostId, requestedPath, commentAuthorId);
 
         Boolean reserveSucceeded = stringRedisTemplate.opsForValue().setIfAbsent(idempotencyKey, "", IDEMPOTENCY_TTL);
         if (reserveSucceeded == null) {
@@ -65,8 +64,7 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
 
     @Override
     public void removeIdempotencyMarker(ParentPostId parentPostId, CommentPath requestedPath, CommentAuthorId commentAuthorId) {
-        String idempotencyKey = IDEMPOTENCY_KEY_FORMAT.formatted(
-                parentPostId.getValue(), requestedPath.getValue(), commentAuthorId.getValue());
+        String idempotencyKey = getIdempotencyKey(parentPostId, requestedPath, commentAuthorId);
         try {
             stringRedisTemplate.delete(idempotencyKey);
         } catch (ConnectionFailedException e) {
@@ -76,12 +74,21 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
     }
 
     @Override
-    public long evictAllPathCaches() {
-        long evictedCount = 0;
-        for (String format : ALL_COMMENT_FORMAT_LIST) {
-            evictedCount += RedisUtils.unlinkKeysInBatch(stringRedisTemplate, format);
-        }
-        return evictedCount;
+    public void removeAllByPostId(ParentPostId parentPostId) {
+        String postIdValue = parentPostId.getValue();
+        removeAllByKeyPatterns(List.of(
+                IDEMPOTENCY_KEY_FORMAT.formatted(postIdValue, "*", "*"),
+                SIBLING_ORDER_KEY_FORMAT.formatted(postIdValue, "*")));
+    }
+
+    @Override
+    public long removeAll() {
+        return removeAllByKeyPatterns(ALL_PATH_CACHE_KEY_PATTERNS);
+    }
+
+    private String getParentPath(String path) {
+        int lastDotIndex = path.lastIndexOf('.');
+        return lastDotIndex < 0 ? "" : path.substring(0, lastDotIndex);
     }
 
     private long issueNextSiblingPathOrder(String postIdValue, String parentPath,
@@ -104,8 +111,16 @@ public class CommentCacheRedisRepository implements CommentCacheRepository {
         return nextPathOrder;
     }
 
-    private String getParentPath(String path) {
-        int lastDotIndex = path.lastIndexOf('.');
-        return lastDotIndex < 0 ? "" : path.substring(0, lastDotIndex);
+    private String getIdempotencyKey(ParentPostId parentPostId, CommentPath requestedPath, CommentAuthorId commentAuthorId) {
+        return IDEMPOTENCY_KEY_FORMAT.formatted(
+                parentPostId.getValue(), requestedPath.getValue(), commentAuthorId.getValue());
+    }
+
+    private long removeAllByKeyPatterns(List<String> keyPatterns) {
+        long removedCount = 0;
+        for (String keyPattern : keyPatterns) {
+            removedCount += RedisUtils.unlinkKeysInBatch(stringRedisTemplate, keyPattern);
+        }
+        return removedCount;
     }
 }

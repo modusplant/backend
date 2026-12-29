@@ -18,11 +18,11 @@ public class CommentJpaMapperImpl implements CommentJpaMapper {
                 .replyToPath(comment.getReplyToPath().getValue())
                 .authMember(commentAuthor)
                 .content(comment.getContent().getValue())
-                .isDeleted(mapIsDeleted(comment.getStatus()))
+                .isDeletedSoftly(mapIsDeletedSoftly(comment.getStatus()))
                 .build();
     }
 
-    private boolean mapIsDeleted(CommentStatus status) {
+    private boolean mapIsDeletedSoftly(CommentStatus status) {
         return switch (status.getValue()) {
             case ACTIVE -> false;
             case DELETED -> true;

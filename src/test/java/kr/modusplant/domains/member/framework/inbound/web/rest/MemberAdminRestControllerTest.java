@@ -3,8 +3,6 @@ package kr.modusplant.domains.member.framework.inbound.web.rest;
 import kr.modusplant.domains.member.adapter.controller.MemberAdminController;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.domain.enums.ProposalOrBugReportStatus;
-import kr.modusplant.domains.member.usecase.model.read.CommentAbuseReportDashboardReadModel;
-import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.response.CommentAbuseReportDashboardResponse;
 import kr.modusplant.domains.member.usecase.response.PostAbuseReportDashboardResponse;
@@ -23,8 +21,6 @@ import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_ADMIN_UUID;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_ULID;
-import static kr.modusplant.domains.member.common.util.usecase.model.read.CommentAbuseReportDashboardReadModelTestUtils.testCommentAbuseReportDashboardReadModel;
-import static kr.modusplant.domains.member.common.util.usecase.model.read.PostAbuseReportDashboardReadModelTestUtils.testPostAbuseReportDashboardReadModel;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.ProposalOrBugReportDashboardReadModelTestUtils.testProposalOrBugReportDashboardCheckedReadModel;
 import static kr.modusplant.domains.member.common.util.usecase.record.CommentAbuseReportApproveRecordTestUtils.testCommentAbuseReportApproveRecord;
 import static kr.modusplant.domains.member.common.util.usecase.record.CommentAbuseReportDismissRecordTestUtils.testCommentAbuseReportDismissRecord;
@@ -43,6 +39,7 @@ import static kr.modusplant.shared.library.jackson.JacksonConfig.objectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willDoNothing;
+import static org.mockito.Mockito.verify;
 
 class MemberAdminRestControllerTest {
     @SuppressWarnings("unused")
@@ -108,35 +105,29 @@ class MemberAdminRestControllerTest {
     }
 
     @Test
-    @DisplayName("dismissPostAbuseReport로 응답 반환")
+    @DisplayName("dismissPostAbuseReport로 데이터 없는 응답 반환")
     void testDismissPostAbuseReport_givenValidRequest_willReturnResponse() {
-        // given
-        given(memberAdminController.dismissPostAbuse(testPostAbuseReportDismissRecord)).willReturn(testPostAbuseReportDashboardReadModel);
-
-        // when
-        ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> responseEntity =
+        // given & when
+        ResponseEntity<DataResponse<Void>> responseEntity =
                 memberAdminRestController.dismissPostAbuseReport(TEST_POST_ULID, MEMBER_BASIC_ADMIN_UUID);
 
         // then
+        verify(memberAdminController).dismissPostAbuse(testPostAbuseReportDismissRecord);
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString()).isEqualTo(DataResponse.ok(testPostAbuseReportDashboardReadModel).toString());
+        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString()).isEqualTo(DataResponse.ok().toString());
     }
 
     @Test
-    @DisplayName("approvePostAbuseReport로 응답 반환")
+    @DisplayName("approvePostAbuseReport로 데이터 없는 응답 반환")
     void testApprovePostAbuseReport_givenValidRequest_willReturnResponse() {
-        // given
-        given(memberAdminController.approvePostAbuse(testPostAbuseReportApproveRecord))
-                .willReturn(testPostAbuseReportDashboardReadModel);
-
-        // when
-        ResponseEntity<DataResponse<PostAbuseReportDashboardReadModel>> responseEntity =
+        // given & when
+        ResponseEntity<DataResponse<Void>> responseEntity =
                 memberAdminRestController.approvePostAbuseReport(TEST_POST_ULID, MEMBER_BASIC_ADMIN_UUID);
 
         // then
+        verify(memberAdminController).approvePostAbuse(testPostAbuseReportApproveRecord);
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString())
-                .isEqualTo(DataResponse.ok(testPostAbuseReportDashboardReadModel).toString());
+        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString()).isEqualTo(DataResponse.ok().toString());
     }
 
     @Test
@@ -157,36 +148,28 @@ class MemberAdminRestControllerTest {
     }
 
     @Test
-    @DisplayName("dismissCommentAbuseReport로 응답 반환")
+    @DisplayName("dismissCommentAbuseReport로 데이터 없는 응답 반환")
     void testDismissCommentAbuseReport_givenValidRequest_willReturnResponse() {
-        // given
-        given(memberAdminController.dismissCommentAbuse(testCommentAbuseReportDismissRecord))
-                .willReturn(testCommentAbuseReportDashboardReadModel);
-
-        // when
-        ResponseEntity<DataResponse<CommentAbuseReportDashboardReadModel>> responseEntity =
+        // given & when
+        ResponseEntity<DataResponse<Void>> responseEntity =
                 memberAdminRestController.dismissCommentAbuseReport(TEST_POST_ULID, TEST_COMMENT_PATH, MEMBER_BASIC_ADMIN_UUID);
 
         // then
+        verify(memberAdminController).dismissCommentAbuse(testCommentAbuseReportDismissRecord);
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString())
-                .isEqualTo(DataResponse.ok(testCommentAbuseReportDashboardReadModel).toString());
+        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString()).isEqualTo(DataResponse.ok().toString());
     }
 
     @Test
-    @DisplayName("approveCommentAbuseReport로 응답 반환")
+    @DisplayName("approveCommentAbuseReport로 데이터 없는 응답 반환")
     void testApproveCommentAbuseReport_givenValidRequest_willReturnResponse() {
-        // given
-        given(memberAdminController.approveCommentAbuse(testCommentAbuseReportApproveRecord))
-                .willReturn(testCommentAbuseReportDashboardReadModel);
-
-        // when
-        ResponseEntity<DataResponse<CommentAbuseReportDashboardReadModel>> responseEntity =
+        // given & when
+        ResponseEntity<DataResponse<Void>> responseEntity =
                 memberAdminRestController.approveCommentAbuseReport(TEST_POST_ULID, TEST_COMMENT_PATH, MEMBER_BASIC_ADMIN_UUID);
 
         // then
+        verify(memberAdminController).approveCommentAbuse(testCommentAbuseReportApproveRecord);
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString())
-                .isEqualTo(DataResponse.ok(testCommentAbuseReportDashboardReadModel).toString());
+        assertThat(Objects.requireNonNull(responseEntity.getBody()).toString()).isEqualTo(DataResponse.ok().toString());
     }
 }

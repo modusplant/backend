@@ -55,7 +55,8 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
 
         // then
         assertPage(result);
-        String condition = " where (comm_post.is_published = true and comm_post.auth_memb_uuid = cast(? as uuid))";
+        String condition = " where (comm_post.is_published = true "
+                + "and comm_post.is_deleted_softly = false and comm_post.auth_memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
         assertThat(statements).hasSize(2);
         assertThat(statements.getFirst().sql()).isEqualTo("select count(*) from comm_post" + condition);
@@ -101,7 +102,8 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         // then
         assertThat(result.getContent()).containsExactly(readModel, readModelWithEmptyValue);
         assertThat(result.getTotalElements()).isEqualTo(4L);
-        String condition = " where (comm_post.is_published = false and comm_post.auth_memb_uuid = cast(? as uuid))";
+        String condition = " where (comm_post.is_published = false "
+                + "and comm_post.is_deleted_softly = false and comm_post.auth_memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
         assertThat(statements).hasSize(2);
         assertThat(statements.getFirst().sql()).isEqualTo("select count(*) from comm_post" + condition);
@@ -141,7 +143,7 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql())
                 .contains(IS_LIKED_FIELD, IS_BOOKMARKED_FIELD, COMMENT_COUNT_JOIN)
-                .endsWith(" where comm_post.ulid in (?, ?)");
+                .endsWith(" where (comm_post.ulid in (?, ?) and comm_post.is_deleted_softly = false)");
         assertThat(statement.bindings()).containsExactly(
                 0, MEMBER_BASIC_USER_UUID, MEMBER_BASIC_USER_UUID, TEST_POST_ULID2, TEST_POST_ULID);
     }
@@ -177,7 +179,8 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         // then
         assertPage(result);
         String table = " from comm_post_like join comm_post on comm_post_like.post_ulid = comm_post.ulid";
-        String condition = " where (comm_post.is_published = true and comm_post_like.memb_uuid = cast(? as uuid))";
+        String condition = " where (comm_post.is_published = true "
+                + "and comm_post.is_deleted_softly = false and comm_post_like.memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
         assertThat(statements).hasSize(2);
         assertThat(statements.getFirst().sql()).isEqualTo("select count(*)" + table + condition);
@@ -217,7 +220,8 @@ class PostQueryForMemberRepositoryJooqAdapterTest implements AuthorIdTestUtils, 
         // then
         assertPage(result);
         String table = " from comm_post_bookmark join comm_post on comm_post_bookmark.post_ulid = comm_post.ulid";
-        String condition = " where (comm_post.is_published = true and comm_post_bookmark.memb_uuid = cast(? as uuid))";
+        String condition = " where (comm_post.is_published = true "
+                + "and comm_post.is_deleted_softly = false and comm_post_bookmark.memb_uuid = cast(? as uuid))";
         List<RecordedStatement> statements = provider.getRecordedStatements();
         assertThat(statements).hasSize(2);
         assertThat(statements.getFirst().sql()).isEqualTo("select count(*)" + table + condition);

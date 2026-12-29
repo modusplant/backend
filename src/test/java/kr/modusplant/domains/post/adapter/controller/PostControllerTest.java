@@ -2,6 +2,7 @@ package kr.modusplant.domains.post.adapter.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import kr.modusplant.domains.post.adapter.helper.PostValidationHelper;
 import kr.modusplant.domains.post.adapter.mapper.PostMapperImpl;
 import kr.modusplant.domains.post.common.util.domain.aggregate.PostTestUtils;
 import kr.modusplant.domains.post.common.util.usecase.model.PostReadModelTestUtils;
@@ -10,6 +11,7 @@ import kr.modusplant.domains.post.common.util.usecase.request.PostRequestTestUti
 import kr.modusplant.domains.post.common.util.usecase.response.PostFileUploadUrlResponseTestUtils;
 import kr.modusplant.domains.post.common.util.usecase.response.PostResponseTestUtils;
 import kr.modusplant.domains.post.domain.aggregate.Post;
+import kr.modusplant.domains.post.domain.event.PostDeleteEvent;
 import kr.modusplant.domains.post.domain.exception.EmptyValueException;
 import kr.modusplant.domains.post.domain.exception.PostAccessDeniedException;
 import kr.modusplant.domains.post.domain.exception.PostNotFoundException;
@@ -29,6 +31,7 @@ import kr.modusplant.domains.post.usecase.response.*;
 import kr.modusplant.infrastructure.prohibitedword.ProhibitedWordHolder;
 import kr.modusplant.infrastructure.prohibitedword.common.util.ProhibitedWordHolderTestUtils;
 import kr.modusplant.infrastructure.prohibitedword.event.PostProhibitedWordMatchInspectedEvent;
+import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.library.aws.service.PendingFileService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -68,16 +71,21 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     private final ContentDataProcessorPort contentDataProcessorPort = Mockito.mock(ContentDataProcessorPort.class);
     private final PostViewCountRepository postViewCountRepository = Mockito.mock(PostViewCountRepository.class);
     private final PostViewLockRepository postViewLockRepository = Mockito.mock(PostViewLockRepository.class);
-    private final PostArchiveRepository postArchiveRepository = Mockito.mock(PostArchiveRepository.class);
     private final PostRecentlyViewRepository postRecentlyViewRepository = Mockito.mock(PostRecentlyViewRepository.class);
+    private final PostValidationHelper postValidationHelper = Mockito.mock(PostValidationHelper.class);
     private final PendingFileService pendingFileService = Mockito.mock(PendingFileService.class);
     private final ProhibitedWordHolder prohibitedWordHolder = ProhibitedWordHolderTestUtils.createProhibitedWordHolder();
     private final ApplicationEventPublisher applicationEventPublisher = Mockito.mock(ApplicationEventPublisher.class);
-    private final PostController postController = new PostController(postMapper, postRepository, postQueryRepository, postQueryForMemberRepository, contentDataProcessorPort, postViewCountRepository,postViewLockRepository,postArchiveRepository, postRecentlyViewRepository, pendingFileService, prohibitedWordHolder, applicationEventPublisher);
+    private final PostController postController = new PostController(postMapper, postRepository, postQueryRepository, postQueryForMemberRepository, contentDataProcessorPort, postViewCountRepository,postViewLockRepository, postRecentlyViewRepository, postValidationHelper, pendingFileService, prohibitedWordHolder, applicationEventPublisher);
 
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(postController, "ttlMinutes", 10L);
+    }
+
+    private void givenPostDeletedSoftly() {
+        willThrow(new NotAccessibleException(PostErrorCode.SOFTLY_DELETED_POST, "post", TEST_POST_ULID))
+                .given(postValidationHelper).validateIfPostIsNotDeletedSoftly(testPostId);
     }
 
     @Test
@@ -163,6 +171,20 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     }
 
     @Test
+    @DisplayName("삭제된 게시글의 상세 조회 시 예외 반환")
+    void testGetByUlid_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.getByUlid(TEST_POST_ULID, MEMBER_BASIC_USER_UUID, null));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verifyNoInteractions(postQueryRepository, postViewCountRepository, postRecentlyViewRepository);
+    }
+
+    @Test
     @DisplayName("작성자가 ULID로 게시된 게시글 데이터 조회하기")
     void testGetDataByUlid_givenPublishedPostAndAuthor_willReturnPostDetail() throws IOException {
         // given
@@ -212,6 +234,20 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postQueryRepository).findPostDetailDataByPostId(any(PostId.class));
         verify(contentDataProcessorPort, never()).convertFileSrcToFullFileSrcWithFileKey(any(JsonNode.class));
         verify(contentDataProcessorPort, never()).extractOriginalFilenameFromFileKey(anyString());
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 데이터 조회 시 예외 반환")
+    void testGetDataByUlid_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.getDataByUlid(TEST_POST_ULID, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verifyNoInteractions(postQueryRepository, contentDataProcessorPort);
     }
 
     @Test
@@ -622,6 +658,21 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     }
 
     @Test
+    @DisplayName("삭제된 게시글의 수정 시 예외 반환")
+    void testUpdatePost_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.updatePost(TEST_POST_ULID, requestAllTypes, true, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verify(postRepository, never()).update(any(Post.class));
+        verifyNoInteractions(contentDataProcessorPort);
+    }
+
+    @Test
     @DisplayName("작성자가 아닌 회원이 게시글 수정 시 예외 반환")
     void testUpdatePost_givenNonAuthor_willThrowException() {
         // given
@@ -637,87 +688,83 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
     }
 
     @Test
-    @DisplayName("게시글 삭제 후 발행된 게시글은 아카이브에 저장")
-    void testDeletePost_givenPublishedPost_willArchiveAndDelete() {
+    @DisplayName("발행된 게시글을 관련 데이터와 파일을 남기고 소프트 삭제하는 활동 수행")
+    void testDeletePost_givenPublishedPost_willProcessAction() {
         // given
-        Post existingPost = createPublishedPost2();
-
-        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(existingPost));
-        willDoNothing().given(postArchiveRepository).save(any(PostId.class));
-        willDoNothing().given(postRepository).deletePostLikeByPostId(any(PostId.class));
-        willDoNothing().given(postRepository).deletePostBookmarkByPostId(any(PostId.class));
-        willDoNothing().given(postRepository).deletePostAbuseReportByPostId(any(PostId.class));
-        willDoNothing().given(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
-        willDoNothing().given(postRepository).deletePostRecentlyViewRecordByPostId(any(PostId.class));
-        willDoNothing().given(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
-        willDoNothing().given(postRepository).delete(any(Post.class));
+        given(postRepository.getPostByUlid(testPostId)).willReturn(Optional.of(createPublishedPost2()));
 
         // when
         postController.deletePost(TEST_POST_ULID, MEMBER_BASIC_USER_UUID);
 
         // then
-        verify(postRepository).getPostByUlid(any(PostId.class));
-        verify(postArchiveRepository).save(any(PostId.class));
-        verify(postRepository).deletePostLikeByPostId(any(PostId.class));
-        verify(postRepository).deletePostBookmarkByPostId(any(PostId.class));
-        verify(postRepository).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
-        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
-        verify(postRepository).deletePostRecentlyViewRecordByPostId(any(PostId.class));
-        verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
-        verify(postRepository).delete(any(Post.class));
+        verifyOnlySoftDeletion();
     }
 
     @Test
-    @DisplayName("임시저장 게시글은 아카이브 없이 삭제")
-    void testDeletePost_givenDraftPost_willDeleteWithoutArchive() {
+    @DisplayName("임시저장 게시글을 관련 데이터와 파일을 남기고 소프트 삭제하는 활동 수행")
+    void testDeletePost_givenDraftPost_willProcessAction() {
         // given
-        Post existingPost = createDraftPost2();
-
-        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(existingPost));
-        willDoNothing().given(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
-        willDoNothing().given(postRepository).delete(any(Post.class));
+        given(postRepository.getPostByUlid(testPostId)).willReturn(Optional.of(createDraftPost2()));
 
         // when
         postController.deletePost(TEST_POST_ULID, MEMBER_BASIC_USER_UUID);
 
         // then
-        verify(postRepository).getPostByUlid(any(PostId.class));
-        verify(postArchiveRepository, never()).save(any(PostId.class));
-        verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
-        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
-        verify(contentDataProcessorPort).deleteFiles(any(JsonNode.class));
-        verify(postRepository).delete(any(Post.class));
+        verifyOnlySoftDeletion();
     }
 
     @Test
-    @DisplayName("빈 값이 포함된 임시저장 게시글은 아카이브 없이 삭제")
-    void testDeletePost_givenDraftPostWithEmptyValue_willDeleteWithoutArchive() {
+    @DisplayName("빈 값이 포함된 임시저장 게시글을 소프트 삭제하는 활동 수행")
+    void testDeletePost_givenDraftPostWithEmptyValue_willProcessAction() {
         // given
-        Post existingPost = createDraftPostWithEmptyValue2();
-
-        given(postRepository.getPostByUlid(any(PostId.class))).willReturn(Optional.of(existingPost));
-        willDoNothing().given(contentDataProcessorPort).deleteFiles(null);
-        willDoNothing().given(postRepository).delete(any(Post.class));
+        given(postRepository.getPostByUlid(testPostId)).willReturn(Optional.of(createDraftPostWithEmptyValue2()));
 
         // when
         postController.deletePost(TEST_POST_ULID, MEMBER_BASIC_USER_UUID);
 
         // then
-        verify(postRepository).getPostByUlid(any(PostId.class));
-        verify(postArchiveRepository, never()).save(any(PostId.class));
-        verify(postRepository, never()).deletePostLikeByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostBookmarkByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostAbuseReportByPostId(any(PostId.class));
-        verify(postRepository).deletePostAbuseReportDashboardByPostId(any(PostId.class));
-        verify(postRepository).deletePostAutoAbuseReportByPostId(any(PostId.class));
-        verify(postRepository, never()).deletePostRecentlyViewRecordByPostId(any(PostId.class));
-        verify(contentDataProcessorPort).deleteFiles(null);
-        verify(postRepository).delete(any(Post.class));
+        verifyOnlySoftDeletion();
+    }
+
+    @Test
+    @DisplayName("작성자가 아닌 회원이 게시글 삭제 시 예외 반환")
+    void testDeletePost_givenNonAuthor_willThrowException() {
+        // given
+        given(postRepository.getPostByUlid(testPostId)).willReturn(Optional.of(createPublishedPost2()));
+
+        // when
+        PostAccessDeniedException exception = assertThrows(PostAccessDeniedException.class, () -> postController.deletePost(TEST_POST_ULID, UUID.randomUUID()));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.POST_ACCESS_DENIED);
+        verify(postRepository, never()).deleteSoftly(any(PostId.class));
+        verifyNoInteractions(applicationEventPublisher);
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 삭제 시 예외 반환")
+    void testDeletePost_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.deletePost(TEST_POST_ULID, MEMBER_BASIC_USER_UUID));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verify(postRepository, never()).deleteSoftly(any(PostId.class));
+        verifyNoInteractions(applicationEventPublisher);
+    }
+
+    private void verifyOnlySoftDeletion() {
+        verify(postValidationHelper).validateIfPostIsNotDeletedSoftly(testPostId);
+        verify(postRepository).getPostByUlid(testPostId);
+        verify(postRepository).deleteSoftly(testPostId);
+        verifyNoMoreInteractions(postRepository);
+        verifyNoInteractions(contentDataProcessorPort);
+        ArgumentCaptor<PostDeleteEvent> eventCaptor = ArgumentCaptor.forClass(PostDeleteEvent.class);
+        verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getPostUlid()).isEqualTo(TEST_POST_ULID);
     }
 
     @Test
@@ -755,6 +802,34 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         verify(postViewCountRepository).read(any(PostId.class));
         verify(postRepository).getViewCountByUlid(any(PostId.class));
         verify(postViewCountRepository).writeIfAbsent(any(PostId.class), eq(dbViewCount));
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 조회수 조회 시 예외 반환")
+    void testReadViewCount_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.readViewCount(TEST_POST_ULID));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verifyNoInteractions(postViewCountRepository);
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글의 조회수 증가 시 예외 반환")
+    void testIncreaseViewCount_givenDeletedPost_willThrowException() {
+        // given
+        givenPostDeletedSoftly();
+
+        // when
+        NotAccessibleException exception = assertThrows(NotAccessibleException.class, () -> postController.increaseViewCount(TEST_POST_ULID, MEMBER_BASIC_USER_UUID, null));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
+        verifyNoInteractions(postViewLockRepository, postViewCountRepository);
     }
 
     @Test

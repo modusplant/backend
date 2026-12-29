@@ -1,12 +1,10 @@
 package kr.modusplant.domains.post.framework.outbound.jooq.repository;
 
-import kr.modusplant.domains.post.framework.outbound.jooq.record.PostUlidAndContentRecord;
-import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static kr.modusplant.jooq.Tables.COMM_POST;
@@ -15,15 +13,15 @@ import static kr.modusplant.jooq.Tables.COMM_POST;
 @RequiredArgsConstructor
 public class PostJooqRepository {
     private final DSLContext dsl;
-    private final JsonbJsonNodeConverter jsonbJsonNodeConverter = new JsonbJsonNodeConverter();
 
-    public List<PostUlidAndContentRecord> getDraftPostUlidAndContentsByMemberId(UUID memberId) {
-        return dsl.select(COMM_POST.ULID, COMM_POST.CONTENT)
-                .from(COMM_POST)
+    public void markDraftsAsDeletedSoftlyByMemberId(UUID memberId) {
+        dsl.update(COMM_POST)
+                .set(COMM_POST.IS_DELETED_SOFTLY, true)
+                .set(COMM_POST.UPDATED_AT, LocalDateTime.now())
+                .set(COMM_POST.VER, COMM_POST.VER.plus(1))
                 .where(COMM_POST.AUTH_MEMB_UUID.eq(memberId)
-                        .and(COMM_POST.IS_PUBLISHED.isFalse()))
-                .fetch(postRecord -> new PostUlidAndContentRecord(
-                        postRecord.get(COMM_POST.ULID),
-                        jsonbJsonNodeConverter.from(postRecord.get(COMM_POST.CONTENT))));
+                        .and(COMM_POST.IS_PUBLISHED.isFalse())
+                        .and(COMM_POST.IS_DELETED_SOFTLY.isFalse()))
+                .execute();
     }
 }

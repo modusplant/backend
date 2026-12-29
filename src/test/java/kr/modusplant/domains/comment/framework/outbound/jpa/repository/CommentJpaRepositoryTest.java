@@ -19,11 +19,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 @RepositoryOnlyContext
@@ -35,15 +37,18 @@ public class CommentJpaRepositoryTest implements
     private final SecondaryCategoryJpaRepository secondaryCategoryRepository;
     private final PostJpaRepository postRepository;
     private final MemberJpaRepository memberRepository;
+    private final TestEntityManager entityManager;
 
     @Autowired
     public CommentJpaRepositoryTest(CommentJpaRepository commentRepository, PrimaryCategoryJpaRepository primaryCategoryRepository, SecondaryCategoryJpaRepository secondaryCategoryRepository,
-                                    PostJpaRepository postRepository, MemberJpaRepository memberRepository) {
+                                    PostJpaRepository postRepository, MemberJpaRepository memberRepository,
+                                    TestEntityManager entityManager) {
         this.commentRepository = commentRepository;
         this.primaryCategoryRepository = primaryCategoryRepository;
         this.secondaryCategoryRepository = secondaryCategoryRepository;
         this.postRepository = postRepository;
         this.memberRepository = memberRepository;
+        this.entityManager = entityManager;
     }
 
     private PostEntity savedPostEntity;
@@ -74,7 +79,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when
@@ -93,7 +98,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when
@@ -111,7 +116,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when
@@ -129,7 +134,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when
@@ -147,7 +152,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when
@@ -165,7 +170,7 @@ public class CommentJpaRepositoryTest implements
         CommentEntity chosenComment = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(false)
+                .isDeletedSoftly(false)
                 .isChosen(true)
                 .build();
         CommentEntity savedCommentEntity = commentRepository.save(chosenComment);
@@ -185,7 +190,7 @@ public class CommentJpaRepositoryTest implements
         commentRepository.save(createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(false)
+                .isDeletedSoftly(false)
                 .isChosen(false)
                 .build());
 
@@ -197,13 +202,50 @@ public class CommentJpaRepositoryTest implements
     }
 
     @Test
+    @DisplayName("댓글 엔터티의 소프트 삭제 시 updatedAt 갱신")
+    void testMarkAsDeletedSoftly_givenSavedComment_willUpdateUpdatedAt() {
+        // given
+        saveComment(savedPostEntity);
+        entityManager.flush();
+        entityManager.clear();
+        CommentEntity comment = findComment(savedPostEntity, "1");
+        LocalDateTime updatedAtBeforeDeletion = comment.getUpdatedAt();
+
+        // when
+        comment.markAsDeletedSoftly();
+        commentRepository.saveAll(List.of(comment));
+        entityManager.flush();
+        entityManager.clear();
+
+        // then
+        CommentEntity result = findComment(savedPostEntity, "1");
+        assertThat(result.getIsDeletedSoftly()).isTrue();
+        assertThat(result.getUpdatedAt()).isAfter(updatedAtBeforeDeletion);
+    }
+
+    private void saveComment(PostEntity post) {
+        commentRepository.save(createCommentEntityBuilder()
+                .post(post)
+                .authMember(savedMemberEntity)
+                .path("1")
+                .replyToPath(null)
+                .isDeletedSoftly(false)
+                .isDeletedByAbuseReport(false)
+                .build());
+    }
+
+    private CommentEntity findComment(PostEntity post, String path) {
+        return commentRepository.findByPostUlidAndPath(post.getUlid(), path).orElseThrow();
+    }
+
+    @Test
     @DisplayName("댓글 엔터티 toString 호출 시 순환 오류 발생 여부 확인")
     void testToString_givenCommCommentEntity_willReturnRepresentative() {
         // given
         CommentEntity commentEntity = createCommentEntityBuilder()
                 .post(savedPostEntity)
                 .authMember(savedMemberEntity)
-                .isDeleted(true)
+                .isDeletedSoftly(true)
                 .build();
 
         // when

@@ -3,6 +3,7 @@ package kr.modusplant.domains.member.framework.outbound.redis;
 import kr.modusplant.domains.comment.framework.outbound.jpa.entity.CommentEntity;
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
+import kr.modusplant.domains.member.domain.vo.ActivitySubjectPostId;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.shared.exception.ExistsValueException;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +51,7 @@ public class ActivitySubjectPostCacheRedisRepository implements ActivitySubjectP
     }
 
     @Override
-    public void removeChooseCache(ActivitySubjectCommentId activitySubjectCommentId) {
+    public void removeChooseCacheByCommentId(ActivitySubjectCommentId activitySubjectCommentId) {
         String chosenCommentKey = CHOSEN_COMMENT_KEY_FORMAT.formatted(
                 activitySubjectCommentId.getActivitySubjectPostId().getValue());
         String path = activitySubjectCommentId.getActivitySubjectCommentPath().getValue();
@@ -58,6 +59,11 @@ public class ActivitySubjectPostCacheRedisRepository implements ActivitySubjectP
         if (path.equals(stringRedisTemplate.opsForValue().get(chosenCommentKey))) {
             stringRedisTemplate.delete(chosenCommentKey);
         }
+    }
+
+    @Override
+    public void removeChooseCacheByPostId(ActivitySubjectPostId activitySubjectPostId) {
+        stringRedisTemplate.delete(CHOSEN_COMMENT_KEY_FORMAT.formatted(activitySubjectPostId.getValue()));
     }
 
     private Optional<String> findChosenPathFromCache(String postId) {

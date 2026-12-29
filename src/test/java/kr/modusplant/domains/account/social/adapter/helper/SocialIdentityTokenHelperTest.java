@@ -1,4 +1,4 @@
-package kr.modusplant.domains.account.social.adapter;
+package kr.modusplant.domains.account.social.adapter.helper;
 
 import io.jsonwebtoken.Claims;
 import kr.modusplant.domains.account.social.common.util.usecase.record.TempTokenInfoTestUtils;

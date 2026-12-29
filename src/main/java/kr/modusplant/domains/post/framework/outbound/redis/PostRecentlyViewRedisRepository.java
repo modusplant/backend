@@ -96,7 +96,7 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
         stringRedisTemplate.unlink(memberPostsKey);
     }
 
-    public void removePostsFromAllViewers(List<PostId> postIds) {
+    public void removePostsFromAllPostView(List<PostId> postIds) {
         RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
         for (PostId postId : postIds) {
             byte[] rawPostUlid = serializer.serialize(postId.getValue());

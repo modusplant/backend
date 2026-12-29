@@ -48,7 +48,8 @@ class SearchPostRepositoryJooqAdapterTest implements SearchPostReadModelTestUtil
     private static final String THREE_LETTER_PATTERN = "%장미꽃%";
     private static final String UNFILTERED_EVALUATED_HITS = "evaluated_hits as (select * from search_hits) select ";
     private static final String PUBLISHED_POST_CONDITION =
-            "where (comm_post.is_published = true and comm_post.published_at is not null and ";
+            "where (comm_post.is_published = true and comm_post.is_deleted_softly = false "
+                    + "and comm_post.published_at is not null and ";
 
     @SuppressWarnings("unused")
     private final ObjectMapperHolder objectMapperHolder = new ObjectMapperHolder(JacksonConfig.objectMapper());
@@ -121,7 +122,8 @@ class SearchPostRepositoryJooqAdapterTest implements SearchPostReadModelTestUtil
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql())
                 .startsWith("with matched_comments as (select distinct comm_comment.post_ulid from comm_comment "
-                        + "where (comm_comment.is_deleted = false and comm_comment.content ilike ? escape '$'))")
+                        + "where (comm_comment.is_deleted_softly = false "
+                        + "and comm_comment.is_deleted_by_abuse_report = false and comm_comment.content ilike ? escape '$'))")
                 .contains("left outer join matched_comments on comm_post.ulid = matched_comments.post_ulid")
                 .contains("or matched_comments.post_ulid is not null)");
         assertThat(statement.bindings())
@@ -242,7 +244,8 @@ class SearchPostRepositoryJooqAdapterTest implements SearchPostReadModelTestUtil
                 .startsWith("with matched_comments as (select comm_comment.post_ulid, "
                         + "max(word_similarity(?, comm_comment.content)) as comment_wsim, "
                         + "bool_or((comm_comment.content ilike ? escape '$')) as has_matched_comment from comm_comment "
-                        + "where (comm_comment.is_deleted = false and ((comm_comment.content %> ?) "
+                        + "where (comm_comment.is_deleted_softly = false "
+                        + "and comm_comment.is_deleted_by_abuse_report = false and ((comm_comment.content %> ?) "
                         + "or comm_comment.content ilike ? escape '$')) group by comm_comment.post_ulid)")
                 .contains("case when comm_post.title ilike ? escape '$' then ? "
                         + "when comm_post.content_text ilike ? escape '$' then ? "

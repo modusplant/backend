@@ -34,6 +34,13 @@ public class ActivitySubjectPostRepositoryJpaAdapter implements ActivitySubjectP
     }
 
     @Override
+    public boolean isDeleted(ActivitySubjectPostId activitySubjectPostId) {
+        return postJpaRepository.findByUlid(activitySubjectPostId.getValue())
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST, "post"))
+                .getIsDeletedSoftly().equals(true);
+    }
+
+    @Override
     public boolean isInQnaPrimaryCategory(ActivitySubjectPostId activitySubjectPostId) {
         PrimaryCategoryEntity primaryCategory = postJpaRepository.findByUlid(activitySubjectPostId.getValue())
                 .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST, "post"))

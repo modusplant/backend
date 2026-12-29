@@ -72,8 +72,7 @@ public class PostRepositoryJpaAdapter implements PostRepository {
                 : null;
         postEntity.updatePrimaryCategory(primaryCategoryEntity);
         postEntity.updateSecondaryCategory(secondaryCategoryEntity);
-        Long viewCount = postViewCountRedisRepository.read(post.getPostId());
-        if (viewCount != null && viewCount > postEntity.getViewCount()) postEntity.updateViewCount(viewCount);
+        applyCachedViewCount(postEntity, post.getPostId());
         postEntity.updateTitle(post.getPostContent().getTitle());
         postEntity.updateContent(post.getPostContent().getContent());
         postEntity.updateThumbnailPath(post.getPostContent().getThumbnailPath());
@@ -89,6 +88,19 @@ public class PostRepositoryJpaAdapter implements PostRepository {
     @Override
     public void delete(Post post) {
         postJpaRepository.deleteByUlid(post.getPostId().getValue());
+    }
+
+    @Override
+    public void deleteSoftly(PostId postId) {
+        PostEntity postEntity = postJpaRepository.findByUlid(postId.getValue()).orElseThrow(PostNotFoundException::new);
+        applyCachedViewCount(postEntity, postId);
+        postEntity.markAsDeletedSoftly();
+        postJpaRepository.save(postEntity);
+    }
+
+    @Override
+    public boolean isDeletedSoftly(PostId postId) {
+        return postJpaRepository.findByUlid(postId.getValue()).orElseThrow(PostNotFoundException::new).getIsDeletedSoftly();
     }
 
     @Override
@@ -133,7 +145,11 @@ public class PostRepositoryJpaAdapter implements PostRepository {
 
     @Override
     public void deletePostRecentlyViewRecordByPostId(PostId postId) {
-        postRecentlyViewRedisRepository.removePostsFromAllViewers(List.of(postId));
+        postRecentlyViewRedisRepository.removePostsFromAllPostView(List.of(postId));
     }
 
+    private void applyCachedViewCount(PostEntity postEntity, PostId postId) {
+        Long viewCount = postViewCountRedisRepository.read(postId);
+        if (viewCount != null && viewCount > postEntity.getViewCount()) postEntity.updateViewCount(viewCount);
+    }
 }

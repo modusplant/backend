@@ -1,10 +1,23 @@
 package kr.modusplant.domains.account.social.domain.vo;
 
+import kr.modusplant.domains.account.shared.exception.EmptyAccountIdException;
+import kr.modusplant.domains.account.shared.exception.enums.AccountErrorCode;
 import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
 import kr.modusplant.domains.account.social.domain.vo.nullobject.EmptySocialAccountId;
 import kr.modusplant.shared.enums.Role;
+import kr.modusplant.shared.exception.EmptyValueException;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
+import kr.modusplant.shared.exception.supers.ErrorCode;
+import kr.modusplant.shared.kernel.Email;
+import kr.modusplant.shared.kernel.Nickname;
+import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,6 +60,53 @@ class SocialAccountProfileTest implements SocialAccountProfileTestUtils {
         assertThat(newProfile.getAccountId()).isSameAs(EmptySocialAccountId.create());
         assertThat(newProfile.getSocialCredentials()).isEqualTo(testKakaoSocialCredentials);
         assertThat(newProfile.getEmail()).isEqualTo(testKakaoUserEmail);
+    }
+
+    @Test
+    @DisplayName("null인 계정 식별자로 SocialAccountProfile 생성 시 예외 반환")
+    void testCreate_givenNullAccountId_willThrowException() {
+        // when
+        EmptyAccountIdException exception = assertThrows(EmptyAccountIdException.class,
+                () -> SocialAccountProfile.create(
+                        null, testKakaoSocialCredentials, testKakaoUserEmail, testKakaoUserNickname, Role.USER));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(AccountErrorCode.EMPTY_ACCOUNT_ID);
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideFieldsWithOneNull")
+    @DisplayName("null인 필드로 SocialAccountProfile 생성 시 예외 반환")
+    void testCreate_givenNullField_willThrowException(
+            SocialCredentials socialCredentials, Email email, Nickname nickname, Role role, ErrorCode expectedErrorCode) {
+        // when
+        EmptyValueException exception = assertThrows(EmptyValueException.class,
+                () -> SocialAccountProfile.create(testKakaoAccountId, socialCredentials, email, nickname, role));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(expectedErrorCode);
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideFieldsWithOneNull")
+    @DisplayName("null인 필드로 새로운 계정 프로필 생성 시 예외 반환")
+    void testCreateNewAccount_givenNullField_willThrowException(
+            SocialCredentials socialCredentials, Email email, Nickname nickname, Role role, ErrorCode expectedErrorCode) {
+        // when
+        EmptyValueException exception = assertThrows(EmptyValueException.class,
+                () -> SocialAccountProfile.createNewAccount(socialCredentials, email, nickname, role));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(expectedErrorCode);
+    }
+
+    private static Stream<Arguments> provideFieldsWithOneNull() {
+        return Stream.of(
+                Arguments.of(null, testKakaoUserEmail, testKakaoUserNickname, Role.USER, GeneralErrorCode.EMPTY_VALUE),
+                Arguments.of(testKakaoSocialCredentials, null, testKakaoUserNickname, Role.USER, KernelErrorCode.EMPTY_EMAIL),
+                Arguments.of(testKakaoSocialCredentials, testKakaoUserEmail, null, Role.USER, KernelErrorCode.EMPTY_NICKNAME),
+                Arguments.of(testKakaoSocialCredentials, testKakaoUserEmail, testKakaoUserNickname, null, GeneralErrorCode.EMPTY_VALUE)
+        );
     }
 
     @Test

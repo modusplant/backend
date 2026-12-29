@@ -15,6 +15,7 @@ import java.util.Optional;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
+import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils.testActivitySubjectPostId;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.EXISTS_CHOSEN_COMMENT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -184,44 +185,54 @@ class ActivitySubjectPostCacheRedisRepositoryTest implements CommentEntityTestUt
     }
 
     @Test
-    @DisplayName("같은 경로가 캐시에 있을 때 removeChooseCache 실행 시 활동 수행")
-    void testRemoveChooseCache_givenCachedSamePath_willProcessAction() {
+    @DisplayName("같은 경로가 캐시에 있을 때 removeChooseCacheByCommentId 실행 시 활동 수행")
+    void testRemoveChooseCacheByCommentId_givenCachedSamePath_willProcessAction() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.get(CHOSEN_COMMENT_KEY)).willReturn(TEST_COMMENT_PATH);
 
         // when
-        repository.removeChooseCache(testActivitySubjectCommentId);
+        repository.removeChooseCacheByCommentId(testActivitySubjectCommentId);
 
         // then
         then(stringRedisTemplate).should(times(1)).delete(CHOSEN_COMMENT_KEY);
     }
 
     @Test
-    @DisplayName("다른 경로가 캐시에 있을 때 removeChooseCache 실행 시 활동 수행")
-    void testRemoveChooseCache_givenCachedDifferentPath_willProcessAction() {
+    @DisplayName("다른 경로가 캐시에 있을 때 removeChooseCacheByCommentId 실행 시 활동 수행")
+    void testRemoveChooseCacheByCommentId_givenCachedDifferentPath_willProcessAction() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.get(CHOSEN_COMMENT_KEY)).willReturn(OTHER_PATH);
 
         // when
-        repository.removeChooseCache(testActivitySubjectCommentId);
+        repository.removeChooseCacheByCommentId(testActivitySubjectCommentId);
 
         // then
         then(stringRedisTemplate).should(never()).delete(any(String.class));
     }
 
     @Test
-    @DisplayName("캐시가 비어 있을 때 removeChooseCache 실행 시 활동 수행")
-    void testRemoveChooseCache_givenEmptyCache_willProcessAction() {
+    @DisplayName("캐시가 비어 있을 때 removeChooseCacheByCommentId 실행 시 활동 수행")
+    void testRemoveChooseCacheByCommentId_givenEmptyCache_willProcessAction() {
         // given
         given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
         given(valueOperations.get(CHOSEN_COMMENT_KEY)).willReturn(null);
 
         // when
-        repository.removeChooseCache(testActivitySubjectCommentId);
+        repository.removeChooseCacheByCommentId(testActivitySubjectCommentId);
 
         // then
         then(stringRedisTemplate).should(never()).delete(any(String.class));
+    }
+
+    @Test
+    @DisplayName("게시글의 식별자로 removeChooseCacheByPostId 실행 시 활동 수행")
+    void testRemoveChooseCacheByPostId_givenPostId_willProcessAction() {
+        // given & when
+        repository.removeChooseCacheByPostId(testActivitySubjectPostId);
+
+        // then
+        then(stringRedisTemplate).should(times(1)).delete(CHOSEN_COMMENT_KEY);
     }
 }

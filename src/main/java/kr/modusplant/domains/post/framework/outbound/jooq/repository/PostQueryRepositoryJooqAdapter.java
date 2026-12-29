@@ -68,6 +68,7 @@ public class PostQueryRepositoryJooqAdapter implements PostQueryRepository {
                                 .asTable("cc")
                 ).on(COMM_POST.ULID.eq(field("cc.post_ulid",String.class)))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(buildCategoryConditions(primaryCategoryId, secondaryCategoryIds))
                 .and(buildCursorCondition(cursorUlid))
                 .orderBy(COMM_POST.PUBLISHED_AT.desc(), COMM_POST.ULID.desc())
@@ -110,6 +111,7 @@ public class PostQueryRepositoryJooqAdapter implements PostQueryRepository {
                 .leftJoin(SITE_MEMBER).on(COMM_POST.AUTH_MEMB_UUID.eq(SITE_MEMBER.UUID))
                 .leftJoin(SITE_MEMBER_PROF).on(SITE_MEMBER.UUID.eq(SITE_MEMBER_PROF.UUID))
                 .where(COMM_POST.ULID.eq(postId.getValue()))
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST.IS_PUBLISHED.isTrue())
                 .fetchOne()
         ).map(postJooqMapper::toPostDetailReadModel);
@@ -137,6 +139,7 @@ public class PostQueryRepositoryJooqAdapter implements PostQueryRepository {
                 .leftJoin(COMM_SECO_CATE).on(COMM_POST.SECO_CATE_ID.eq(COMM_SECO_CATE.ID))
                 .leftJoin(SITE_MEMBER).on(COMM_POST.AUTH_MEMB_UUID.eq(SITE_MEMBER.UUID))
                 .where(COMM_POST.ULID.eq(postId.getValue()))
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .fetchOne()
         ).map(postJooqMapper::toPostDetailDataReadModel);
     }

@@ -77,6 +77,9 @@ public class PostEntity {
     @Column(name = "edited_at", nullable = false)
     private LocalDateTime editedAt;
 
+    @Column(name = "is_deleted_softly", nullable = false)
+    private Boolean isDeletedSoftly;
+
     @Column(name = CREATED_AT, nullable = false, updatable = false)
     @CreatedDate
     private LocalDateTime createdAt;
@@ -134,6 +137,10 @@ public class PostEntity {
         this.editedAt = editedAt;
     }
 
+    public void markAsDeletedSoftly() {
+        this.isDeletedSoftly = true;
+    }
+
     public String getETagSource() {
         return getUlid() + "-" + getVer();
     }
@@ -161,9 +168,12 @@ public class PostEntity {
         if (this.isPublished == null) {
             this.isPublished = false;
         }
+        if (this.isDeletedSoftly == null) {
+            this.isDeletedSoftly = false;
+        }
     }
 
-    private PostEntity(String ulid, PrimaryCategoryEntity primaryCategory, SecondaryCategoryEntity secondaryCategory, MemberEntity authMember, Integer likeCount, Long viewCount, String title, JsonNode content, String thumbnailPath, Boolean isPublished, LocalDateTime publishedAt, LocalDateTime editedAt) {
+    private PostEntity(String ulid, PrimaryCategoryEntity primaryCategory, SecondaryCategoryEntity secondaryCategory, MemberEntity authMember, Integer likeCount, Long viewCount, String title, JsonNode content, String thumbnailPath, Boolean isPublished, LocalDateTime publishedAt, LocalDateTime editedAt, Boolean isDeletedSoftly) {
         this.ulid = ulid;
         this.primaryCategory = primaryCategory;
         this.secondaryCategory = secondaryCategory;
@@ -176,6 +186,7 @@ public class PostEntity {
         this.isPublished = isPublished;
         this.publishedAt = publishedAt;
         this.editedAt = editedAt;
+        this.isDeletedSoftly = isDeletedSoftly;
     }
 
     public static PostEntityBuilder builder() {
@@ -195,6 +206,7 @@ public class PostEntity {
         private Boolean isPublished;
         private LocalDateTime publishedAt;
         private LocalDateTime editedAt;
+        private Boolean isDeletedSoftly;
 
         public PostEntityBuilder ulid(final String ulid) {
             this.ulid = ulid;
@@ -256,6 +268,11 @@ public class PostEntity {
             return this;
         }
 
+        public PostEntityBuilder isDeletedSoftly(final Boolean isDeletedSoftly) {
+            this.isDeletedSoftly = isDeletedSoftly;
+            return this;
+        }
+
         public PostEntityBuilder post(final PostEntity postEntity) {
             this.ulid = postEntity.ulid;
             this.primaryCategory = postEntity.primaryCategory;
@@ -269,11 +286,12 @@ public class PostEntity {
             this.isPublished = postEntity.isPublished;
             this.publishedAt = postEntity.publishedAt;
             this.editedAt = postEntity.editedAt;
+            this.isDeletedSoftly = postEntity.isDeletedSoftly;
             return this;
         }
 
         public PostEntity build() {
-            return new PostEntity(this.ulid, this.primaryCategory, this.secondaryCategory, this.authMember, this.likeCount, this.viewCount, this.title, this.content, this.thumbnailPath, this.isPublished, this.publishedAt, this.editedAt);
+            return new PostEntity(this.ulid, this.primaryCategory, this.secondaryCategory, this.authMember, this.likeCount, this.viewCount, this.title, this.content, this.thumbnailPath, this.isPublished, this.publishedAt, this.editedAt, this.isDeletedSoftly);
         }
 
     }

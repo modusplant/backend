@@ -1,5 +1,6 @@
 package kr.modusplant.domains.member.framework.outbound.jpa.repository;
 
+import kr.modusplant.domains.comment.framework.outbound.jpa.entity.CommentEntity;
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.member.domain.vo.ActivitySubjectCommentId;
 import kr.modusplant.domains.member.domain.vo.MemberId;
@@ -39,11 +40,11 @@ public class ActivitySubjectCommentRepositoryJpaAdapter implements ActivitySubje
 
     @Override
     public boolean isDeleted(ActivitySubjectCommentId activitySubjectCommentId) {
-        return commentJpaRepository.findByPostUlidAndPath(
+        CommentEntity comment = commentJpaRepository.findByPostUlidAndPath(
                 activitySubjectCommentId.getActivitySubjectPostId().getValue(),
                 activitySubjectCommentId.getActivitySubjectCommentPath().getValue())
-                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT, "comment"))
-                .getIsDeleted().equals(true);
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT, "comment"));
+        return comment.getIsDeletedSoftly() || comment.getIsDeletedByAbuseReport();
     }
 
     @Override

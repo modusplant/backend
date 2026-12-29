@@ -114,28 +114,26 @@ public class MemberAdminController {
         }
     }
 
-    public PostAbuseReportDashboardReadModel dismissPostAbuse(PostAbuseReportDismissRecord record) {
+    public void dismissPostAbuse(PostAbuseReportDismissRecord record) {
         ActivitySubjectPostId postId = ActivitySubjectPostId.create(record.postUlid());
         memberValidationHelper.validateIfMemberIsAdmin(MemberId.fromUuid(record.memberId()));
         memberValidationHelper.validateIfActivitySubjectPostExists(postId);
         if (reportDashboardRepository.isDismissedInPostAbuseReportDashboard(postId)) {
             throw new ExistsValueException(EXISTS_POST_ABUSE_REPORT_DISMISSED, "status");
         }
-        PostAbuseReportDashboardReadModel readModel = reportDashboardRepository.dismissPostAbuseReport(postId);
+        reportDashboardRepository.dismissPostAbuseReport(postId);
         applicationEventPublisher.publishEvent(PostAbuseReportDismissEvent.create(postId.getValue()));
-        return readModel;
     }
 
-    public PostAbuseReportDashboardReadModel approvePostAbuse(PostAbuseReportApproveRecord record) {
+    public void approvePostAbuse(PostAbuseReportApproveRecord record) {
         ActivitySubjectPostId postId = ActivitySubjectPostId.create(record.postUlid());
         memberValidationHelper.validateIfMemberIsAdmin(MemberId.fromUuid(record.memberId()));
         memberValidationHelper.validateIfActivitySubjectPostExists(postId);
         if (reportDashboardRepository.isApprovedInPostAbuseReportDashboard(postId)) {
             throw new ExistsValueException(EXISTS_POST_ABUSE_REPORT_BLINDED, "status");
         }
-        PostAbuseReportDashboardReadModel readModel = reportDashboardRepository.approvePostAbuseReport(postId);
+        reportDashboardRepository.approvePostAbuseReport(postId);
         applicationEventPublisher.publishEvent(PostAbuseReportApproveEvent.create(postId.getValue()));
-        return readModel;
     }
 
     public CommentAbuseReportDashboardResponse getCommentAbuseReport(CommentAbuseReportGetRecord record) {
@@ -173,7 +171,7 @@ public class MemberAdminController {
         }
     }
 
-    public CommentAbuseReportDashboardReadModel dismissCommentAbuse(CommentAbuseReportDismissRecord record) {
+    public void dismissCommentAbuse(CommentAbuseReportDismissRecord record) {
         ActivitySubjectPostId postId = ActivitySubjectPostId.create(record.postUlid());
         ActivitySubjectCommentPath commentPath = ActivitySubjectCommentPath.create(record.path());
         ActivitySubjectCommentId commentId = ActivitySubjectCommentId.create(postId, commentPath);
@@ -182,13 +180,12 @@ public class MemberAdminController {
         if (reportDashboardRepository.isDismissedInCommentAbuseReportDashboard(commentId)) {
             throw new ExistsValueException(EXISTS_COMMENT_ABUSE_REPORT_DISMISSED, "status");
         }
-        CommentAbuseReportDashboardReadModel readModel = reportDashboardRepository.dismissCommentAbuseReport(commentId);
+        reportDashboardRepository.dismissCommentAbuseReport(commentId);
         applicationEventPublisher.publishEvent(
                 CommentAbuseReportDismissEvent.create(postId.getValue(), commentPath.getValue()));
-        return readModel;
     }
 
-    public CommentAbuseReportDashboardReadModel approveCommentAbuse(CommentAbuseReportApproveRecord record) {
+    public void approveCommentAbuse(CommentAbuseReportApproveRecord record) {
         ActivitySubjectPostId postId = ActivitySubjectPostId.create(record.postUlid());
         ActivitySubjectCommentPath commentPath = ActivitySubjectCommentPath.create(record.path());
         ActivitySubjectCommentId commentId = ActivitySubjectCommentId.create(postId, commentPath);
@@ -197,9 +194,8 @@ public class MemberAdminController {
         if (reportDashboardRepository.isApprovedInCommentAbuseReportDashboard(commentId)) {
             throw new ExistsValueException(EXISTS_COMMENT_ABUSE_REPORT_BLINDED, "status");
         }
-        CommentAbuseReportDashboardReadModel readModel = reportDashboardRepository.approveCommentAbuseReport(commentId);
+        reportDashboardRepository.approveCommentAbuseReport(commentId);
         applicationEventPublisher.publishEvent(
                 CommentAbuseReportApproveEvent.create(postId.getValue(), commentPath.getValue()));
-        return readModel;
     }
 }

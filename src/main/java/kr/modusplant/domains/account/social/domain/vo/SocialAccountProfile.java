@@ -1,10 +1,14 @@
 package kr.modusplant.domains.account.social.domain.vo;
 
+import kr.modusplant.domains.account.shared.exception.EmptyAccountIdException;
 import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.domains.account.social.domain.vo.nullobject.EmptySocialAccountId;
 import kr.modusplant.shared.enums.Role;
+import kr.modusplant.shared.exception.EmptyValueException;
+import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
+import kr.modusplant.shared.kernel.enums.KernelErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,11 +25,31 @@ public class SocialAccountProfile {
     private final Role role;
 
     public static SocialAccountProfile create(AccountId accountId, SocialCredentials socialCredentials, Email email, Nickname nickname, Role role) {
+        if (accountId == null) {
+            throw new EmptyAccountIdException();
+        }
+        validateCommonFields(socialCredentials, email, nickname, role);
         return new SocialAccountProfile(SocialAccountId.create(accountId.getValue()), socialCredentials, email, nickname, role);
     }
 
     public static SocialAccountProfile createNewAccount(SocialCredentials socialCredentials, Email email, Nickname nickname, Role role) {
+        validateCommonFields(socialCredentials, email, nickname, role);
         return new SocialAccountProfile(EmptySocialAccountId.create(), socialCredentials, email, nickname, role);
+    }
+
+    private static void validateCommonFields(SocialCredentials socialCredentials, Email email, Nickname nickname, Role role) {
+        if (socialCredentials == null) {
+            throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "socialCredentials");
+        }
+        if (email == null) {
+            throw new EmptyValueException(KernelErrorCode.EMPTY_EMAIL, "email");
+        }
+        if (nickname == null) {
+            throw new EmptyValueException(KernelErrorCode.EMPTY_NICKNAME, "nickname");
+        }
+        if (role == null) {
+            throw new EmptyValueException(GeneralErrorCode.EMPTY_VALUE, "role");
+        }
     }
 
     @Override

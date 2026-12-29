@@ -2,8 +2,7 @@ package kr.modusplant.domains.comment.domain.event;
 
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
 import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
-import kr.modusplant.shared.exception.InvalidValueException;
-import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
+import kr.modusplant.shared.exception.EmptyValueException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -52,7 +51,7 @@ class CommentRegisterEventTest {
         @DisplayName("actorId가 null일 때 예외 반환")
         void testCreate_givenNullActorId_willThrowException() {
             // given & when
-            InvalidValueException exception = assertThrows(InvalidValueException.class, () ->
+            EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
                     CommentRegisterEvent.create(null, TEST_NOTIFICATION_POST_ULID, TEST_NOTIFICATION_COMMENT_PATH_DEPTH3, TEST_NOTIFICATION_COMMENT_PREVIEW));
 
             // then
@@ -60,14 +59,25 @@ class CommentRegisterEventTest {
         }
 
         @Test
+        @DisplayName("postUlid가 비어 있을 때 예외 반환")
+        void testCreate_givenEmptyPostUlid_willThrowException() {
+            // given & when
+            EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
+                    CommentRegisterEvent.create(TEST_NOTIFICATION_ACTOR_ID, "", TEST_NOTIFICATION_COMMENT_PATH_DEPTH1, TEST_NOTIFICATION_COMMENT_PREVIEW));
+
+            // then
+            assertThat(exception.getErrorCode()).isEqualTo(CommentErrorCode.EMPTY_POST_ID);
+        }
+
+        @Test
         @DisplayName("commentPath가 비어 있을 때 예외 반환")
         void testCreate_givenEmptyCommentPath_willThrowException() {
             // given & when
-            InvalidValueException exception = assertThrows(InvalidValueException.class, () ->
+            EmptyValueException exception = assertThrows(EmptyValueException.class, () ->
                     CommentRegisterEvent.create(TEST_NOTIFICATION_ACTOR_ID, TEST_NOTIFICATION_POST_ULID, "", TEST_NOTIFICATION_COMMENT_PREVIEW));
 
             // then
-            assertThat(exception.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_COMMENT);
+            assertThat(exception.getErrorCode()).isEqualTo(CommentErrorCode.EMPTY_COMMENT_PATH);
         }
 
     }

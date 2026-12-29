@@ -15,13 +15,13 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
-public class CommentPathCacheEvictionFlywayCallbackTest {
+public class CommentPathCacheRemovalFlywayCallbackTest {
     private final CommentCacheRepository cacheRepository = Mockito.mock(CommentCacheRepository.class);
     private final Context context = Mockito.mock(Context.class);
     private final MigrationInfo migrationInfo = Mockito.mock(MigrationInfo.class);
 
-    private final CommentPathCacheEvictionFlywayCallback callback =
-            new CommentPathCacheEvictionFlywayCallback(cacheRepository);
+    private final CommentPathCacheRemovalFlywayCallback callback =
+            new CommentPathCacheRemovalFlywayCallback(cacheRepository);
 
     private static final MigrationVersion COMMENT_PATH_MIGRATION_VERSION = MigrationVersion.fromVersion("5.2.3");
     private static final MigrationVersion OTHER_MIGRATION_VERSION = MigrationVersion.fromVersion("5.2.2");
@@ -77,8 +77,8 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
     }
 
     @Test
-    @DisplayName("댓글 경로 마이그레이션 적용 후 마이그레이션 성공 종료 시 경로 캐시 만료")
-    void testHandle_givenCommentPathMigrationAppliedAndMigrateSucceeded_willEvictAllPathCaches() {
+    @DisplayName("댓글 경로 마이그레이션 적용 후 마이그레이션 성공 종료 시 경로 캐시 제거")
+    void testHandle_givenCommentPathMigrationAppliedAndMigrateSucceeded_willRemoveAll() {
         // given
         given(context.getMigrationInfo()).willReturn(migrationInfo);
         given(migrationInfo.getVersion()).willReturn(COMMENT_PATH_MIGRATION_VERSION);
@@ -88,12 +88,12 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_MIGRATE, context);
 
         // then
-        then(cacheRepository).should(times(1)).evictAllPathCaches();
+        then(cacheRepository).should(times(1)).removeAll();
     }
 
     @Test
-    @DisplayName("댓글 경로 마이그레이션 적용 후 마이그레이션 실패 종료 시 경로 캐시 만료")
-    void testHandle_givenCommentPathMigrationAppliedAndMigrateFailed_willEvictAllPathCaches() {
+    @DisplayName("댓글 경로 마이그레이션 적용 후 마이그레이션 실패 종료 시 경로 캐시 제거")
+    void testHandle_givenCommentPathMigrationAppliedAndMigrateFailed_willRemoveAll() {
         // given
         given(context.getMigrationInfo()).willReturn(migrationInfo);
         given(migrationInfo.getVersion()).willReturn(COMMENT_PATH_MIGRATION_VERSION);
@@ -103,12 +103,12 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_MIGRATE_ERROR, context);
 
         // then
-        then(cacheRepository).should(times(1)).evictAllPathCaches();
+        then(cacheRepository).should(times(1)).removeAll();
     }
 
     @Test
-    @DisplayName("마이그레이션 단위 종료 시점에는 경로 캐시를 만료시키지 않음")
-    void testHandle_givenOnlyAfterEachMigrateEvent_willSkipEviction() {
+    @DisplayName("마이그레이션 단위 종료 시점에는 경로 캐시를 제거하지 않음")
+    void testHandle_givenOnlyAfterEachMigrateEvent_willSkipRemoval() {
         // given
         given(context.getMigrationInfo()).willReturn(migrationInfo);
         given(migrationInfo.getVersion()).willReturn(COMMENT_PATH_MIGRATION_VERSION);
@@ -117,12 +117,12 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_EACH_MIGRATE, context);
 
         // then
-        then(cacheRepository).should(never()).evictAllPathCaches();
+        then(cacheRepository).should(never()).removeAll();
     }
 
     @Test
-    @DisplayName("다른 버전의 마이그레이션만 적용되면 경로 캐시를 만료시키지 않음")
-    void testHandle_givenOtherMigrationApplied_willSkipEviction() {
+    @DisplayName("다른 버전의 마이그레이션만 적용되면 경로 캐시를 제거하지 않음")
+    void testHandle_givenOtherMigrationApplied_willSkipRemoval() {
         // given
         given(context.getMigrationInfo()).willReturn(migrationInfo);
         given(migrationInfo.getVersion()).willReturn(OTHER_MIGRATION_VERSION);
@@ -132,12 +132,12 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_MIGRATE, context);
 
         // then
-        then(cacheRepository).should(never()).evictAllPathCaches();
+        then(cacheRepository).should(never()).removeAll();
     }
 
     @Test
-    @DisplayName("마이그레이션 정보가 없으면 경로 캐시를 만료시키지 않음")
-    void testHandle_givenNullMigrationInfo_willSkipEviction() {
+    @DisplayName("마이그레이션 정보가 없으면 경로 캐시를 제거하지 않음")
+    void testHandle_givenNullMigrationInfo_willSkipRemoval() {
         // given
         given(context.getMigrationInfo()).willReturn(null);
 
@@ -146,12 +146,12 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_MIGRATE, context);
 
         // then
-        then(cacheRepository).should(never()).evictAllPathCaches();
+        then(cacheRepository).should(never()).removeAll();
     }
 
     @Test
-    @DisplayName("경로 캐시 만료 후 다시 마이그레이션이 종료되면 중복 만료하지 않음")
-    void testHandle_givenMigrateFinishedTwiceAfterCommentPathMigration_willEvictAllPathCachesOnce() {
+    @DisplayName("경로 캐시 제거 후 다시 마이그레이션이 종료되면 중복 제거하지 않음")
+    void testHandle_givenMigrateFinishedTwiceAfterCommentPathMigration_willRemoveAllOnce() {
         // given
         given(context.getMigrationInfo()).willReturn(migrationInfo);
         given(migrationInfo.getVersion()).willReturn(COMMENT_PATH_MIGRATION_VERSION);
@@ -162,7 +162,7 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         callback.handle(Event.AFTER_MIGRATE, context);
 
         // then
-        then(cacheRepository).should(times(1)).evictAllPathCaches();
+        then(cacheRepository).should(times(1)).removeAll();
     }
 
     @Test
@@ -172,6 +172,6 @@ public class CommentPathCacheEvictionFlywayCallbackTest {
         String result = callback.getCallbackName();
 
         // then
-        assertThat(result).isEqualTo("CommentPathCacheEvictionFlywayCallback");
+        assertThat(result).isEqualTo("CommentPathCacheRemovalFlywayCallback");
     }
 }

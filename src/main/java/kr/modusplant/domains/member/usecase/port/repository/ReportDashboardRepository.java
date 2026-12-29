@@ -32,9 +32,9 @@ public interface ReportDashboardRepository {
 
     void reflectPostAbuseReport(ActivitySubjectPostId postId, ReportTime reportTime);
 
-    PostAbuseReportDashboardReadModel dismissPostAbuseReport(ActivitySubjectPostId postId);
+    void dismissPostAbuseReport(ActivitySubjectPostId postId);
 
-    PostAbuseReportDashboardReadModel approvePostAbuseReport(ActivitySubjectPostId postId);
+    void approvePostAbuseReport(ActivitySubjectPostId postId);
 
     boolean isDismissedInPostAbuseReportDashboard(ActivitySubjectPostId postId);
 
@@ -47,9 +47,9 @@ public interface ReportDashboardRepository {
 
     void reflectCommentAbuseReport(ActivitySubjectCommentId commentId, ReportTime reportTime);
 
-    CommentAbuseReportDashboardReadModel dismissCommentAbuseReport(ActivitySubjectCommentId commentId);
+    void dismissCommentAbuseReport(ActivitySubjectCommentId commentId);
 
-    CommentAbuseReportDashboardReadModel approveCommentAbuseReport(ActivitySubjectCommentId commentId);
+    void approveCommentAbuseReport(ActivitySubjectCommentId commentId);
 
     boolean isDismissedInCommentAbuseReportDashboard(ActivitySubjectCommentId commentId);
 

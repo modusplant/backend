@@ -2,6 +2,7 @@ package kr.modusplant.domains.comment.framework.inbound.web.cache;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import kr.modusplant.domains.comment.adapter.helper.CommentValidationHelper;
 import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 import kr.modusplant.domains.comment.framework.inbound.web.cache.model.CommentCacheData;
@@ -40,16 +41,19 @@ public class CommentCacheService {
     private final PostJpaRepository postJpaRepository;
     private final MemberJpaRepository memberJpaRepository;
     private final CommentQueryRepository commentQueryRepository;
+    private final CommentValidationHelper commentValidationHelper;
 
     private final PasswordEncoder passwordEncoder;
 
     public CommentCacheService(PostJpaRepository postJpaRepository,
                                MemberJpaRepository memberJpaRepository,
                                CommentQueryRepository commentQueryRepository,
+                               CommentValidationHelper commentValidationHelper,
                                @Qualifier("pbkdf2PasswordEncoder") PasswordEncoder passwordEncoder) {
         this.postJpaRepository = postJpaRepository;
         this.memberJpaRepository = memberJpaRepository;
         this.commentQueryRepository = commentQueryRepository;
+        this.commentValidationHelper = commentValidationHelper;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -62,6 +66,7 @@ public class CommentCacheService {
     ) {
         PostEntity postEntity = postJpaRepository.findByUlid(postUlid.getValue())
                 .orElseThrow( () -> new NotFoundEntityException(EntityErrorCode.NOT_FOUND_POST, "post"));
+        commentValidationHelper.validateIfParentPostIsNotDeleted(postUlid);
 
         // 댓글의 최신 변경 시각 조회
         LocalDateTime latestCommentUpdatedAt = commentQueryRepository.findLatestUpdatedAtByPost(postUlid)

@@ -13,6 +13,10 @@ public interface PostRepository {
 
     void delete(Post post);
 
+    void deleteSoftly(PostId postId);
+
+    boolean isDeletedSoftly(PostId postId);
+
     Optional<Post> getPostByUlid(PostId postId);
 
     Long getViewCountByUlid(PostId postId);

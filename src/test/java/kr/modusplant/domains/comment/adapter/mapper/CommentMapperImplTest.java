@@ -2,6 +2,7 @@ package kr.modusplant.domains.comment.adapter.mapper;
 
 import kr.modusplant.domains.comment.common.util.usecase.model.CommentOfAuthorPageModelTestUtils;
 import kr.modusplant.domains.comment.common.util.usecase.model.CommentOfPostReadModelTestUtils;
+import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
 import kr.modusplant.domains.comment.usecase.response.CommentOfPostResponse;
@@ -9,6 +10,8 @@ import kr.modusplant.domains.comment.usecase.response.CommentOffsetPageResponse;
 import kr.modusplant.shared.library.aws.service.AmazonS3Service;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -64,9 +67,10 @@ public class CommentMapperImplTest implements
                 testCommentOfPostReadModel.content(), testCommentOfPostReadModel.likeCount(),
                 testCommentOfPostReadModel.isLiked(), testCommentOfPostReadModel.createdAt(),
                 testCommentOfPostReadModel.updatedAt(), testCommentOfPostReadModel.isDeleted(),
+                testCommentOfPostReadModel.deletionType(),
                 testCommentOfPostReadModel.isChosen(), testCommentOfPostReadModel.replyToPath(), testCommentOfPostReadModel.replyToIsExisted(),
                 testCommentOfPostReadModel.replyToNickname(), testCommentOfPostReadModel.replyToIsDeleted(),
-                testCommentOfPostReadModel.replyToIsWithdrawn());
+                testCommentOfPostReadModel.replyToDeletionType(), testCommentOfPostReadModel.replyToIsWithdrawn());
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -81,7 +85,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenDeletedReplyToComment_willReturnResponseWithNullReplyToNickname() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), true, testCommentOfPostReadModel.replyToNickname(), true, false);
+                testCommentOfPostReadModel.replyToPath(), true, testCommentOfPostReadModel.replyToNickname(), CommentDeletionType.SOFT, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -91,6 +95,7 @@ public class CommentMapperImplTest implements
         assertThat(result.replyToIsExisted()).isTrue();
         assertThat(result.replyToNickname()).isNull();
         assertThat(result.replyToIsDeleted()).isTrue();
+        assertThat(result.replyToDeletionType()).isEqualTo(CommentDeletionType.SOFT);
     }
 
     @Test
@@ -98,7 +103,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenMissingReplyToComment_willReturnResponseWithDeletedReplyTo() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), false, null, false, false);
+                testCommentOfPostReadModel.replyToPath(), false, null, null, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -108,13 +113,14 @@ public class CommentMapperImplTest implements
         assertThat(result.replyToIsExisted()).isFalse();
         assertThat(result.replyToNickname()).isNull();
         assertThat(result.replyToIsDeleted()).isTrue();
+        assertThat(result.replyToDeletionType()).isNull();
     }
 
     @Test
     @DisplayName("답글 대상이 없는 읽기 모델을 응답으로 변환")
     public void testToCommentOfPostResponse_givenNoReplyToPath_willReturnResponseWithoutReplyTo() {
         // given
-        CommentOfPostReadModel readModel = createReadModelWithReplyTo(null, false, null, false, false);
+        CommentOfPostReadModel readModel = createReadModelWithReplyTo(null, false, null, null, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -131,7 +137,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenWithdrawnReplyToAuthor_willReturnResponseWithWithdrawnReplyTo() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), true, null, false, true);
+                testCommentOfPostReadModel.replyToPath(), true, null, null, true);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -150,7 +156,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenDeletedReplyToCommentOfWithdrawnAuthor_willReturnResponseWithBothFlags() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
-                testCommentOfPostReadModel.replyToPath(), true, null, true, true);
+                testCommentOfPostReadModel.replyToPath(), true, null, CommentDeletionType.ABUSE_REPORT, true);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -160,6 +166,7 @@ public class CommentMapperImplTest implements
         assertThat(result.replyToIsExisted()).isTrue();
         assertThat(result.replyToNickname()).isNull();
         assertThat(result.replyToIsDeleted()).isTrue();
+        assertThat(result.replyToDeletionType()).isEqualTo(CommentDeletionType.ABUSE_REPORT);
         assertThat(result.replyToIsWithdrawn()).isTrue();
     }
 
@@ -171,7 +178,7 @@ public class CommentMapperImplTest implements
                 null, null, true, testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
                 testCommentOfPostReadModel.likeCount(), testCommentOfPostReadModel.isLiked(),
                 testCommentOfPostReadModel.createdAt(), testCommentOfPostReadModel.updatedAt(),
-                false, testCommentOfPostReadModel.isChosen(), null, false, null, false, false);
+                false, null, testCommentOfPostReadModel.isChosen(), null, false, null, false, null, false);
 
         // when
         CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
@@ -182,6 +189,27 @@ public class CommentMapperImplTest implements
         assertThat(result.isWithdrawn()).isTrue();
         assertThat(result.content()).isEqualTo(testCommentOfPostReadModel.content());
         assertThat(result.isDeleted()).isFalse();
+    }
+
+    @ParameterizedTest
+    @EnumSource(CommentDeletionType.class)
+    @DisplayName("삭제된 댓글의 읽기 모델을 삭제 유형이 유지된 응답으로 변환")
+    public void testToCommentOfPostResponse_givenDeletedComment_willReturnResponseWithDeletionType(
+            CommentDeletionType deletionType) {
+        // given
+        CommentOfPostReadModel readModel = new CommentOfPostReadModel(
+                null, testCommentOfPostReadModel.nickname(), false, testCommentOfPostReadModel.path(),
+                testCommentOfPostReadModel.content(), testCommentOfPostReadModel.likeCount(),
+                testCommentOfPostReadModel.isLiked(), testCommentOfPostReadModel.createdAt(),
+                testCommentOfPostReadModel.updatedAt(), true, deletionType, testCommentOfPostReadModel.isChosen(),
+                null, false, null, false, null, false);
+
+        // when
+        CommentOfPostResponse result = mapper.toCommentOfPostResponse(readModel);
+
+        // then
+        assertThat(result.isDeleted()).isTrue();
+        assertThat(result.deletionType()).isEqualTo(deletionType);
     }
 
     @Test
@@ -205,14 +233,15 @@ public class CommentMapperImplTest implements
     }
 
     private CommentOfPostReadModel createReadModelWithReplyTo(
-            String replyToPath, boolean replyToIsExisted, String replyToNickname, boolean replyToIsDeleted,
+            String replyToPath, boolean replyToIsExisted, String replyToNickname, CommentDeletionType replyToDeletionType,
             boolean replyToIsWithdrawn) {
         return new CommentOfPostReadModel(
                 testCommentOfPostReadModel.profileImage(), testCommentOfPostReadModel.nickname(),
                 testCommentOfPostReadModel.isWithdrawn(), testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
                 testCommentOfPostReadModel.likeCount(), testCommentOfPostReadModel.isLiked(),
                 testCommentOfPostReadModel.createdAt(), testCommentOfPostReadModel.updatedAt(),
-                testCommentOfPostReadModel.isDeleted(), testCommentOfPostReadModel.isChosen(),
-                replyToPath, replyToIsExisted, replyToNickname, replyToIsDeleted, replyToIsWithdrawn);
+                testCommentOfPostReadModel.isDeleted(), testCommentOfPostReadModel.deletionType(),
+                testCommentOfPostReadModel.isChosen(), replyToPath, replyToIsExisted, replyToNickname,
+                replyToDeletionType != null, replyToDeletionType, replyToIsWithdrawn);
     }
 }

@@ -1,11 +1,11 @@
 package kr.modusplant.domains.comment.domain.event;
 
 import kr.modusplant.domains.comment.domain.exception.enums.CommentErrorCode;
-import kr.modusplant.shared.exception.InvalidValueException;
-import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
+import kr.modusplant.shared.exception.EmptyValueException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.UUID;
 
@@ -20,13 +20,13 @@ public class CommentRegisterEvent {
 
     public static CommentRegisterEvent create(UUID authorId, String postUlid, String commentPath, String contentPreview) {
         if (authorId == null) {
-            throw new InvalidValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "authorId");
+            throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_AUTHOR, "authorId");
         }
-        if (postUlid == null || postUlid.isBlank()) {
-            throw new InvalidValueException(EntityErrorCode.NOT_FOUND_COMMENT, "postUlid");
+        if (StringUtils.isBlank(postUlid)) {
+            throw new EmptyValueException(CommentErrorCode.EMPTY_POST_ID, "postUlid");
         }
-        if (commentPath == null || commentPath.isBlank()) {
-            throw new InvalidValueException(EntityErrorCode.NOT_FOUND_COMMENT, "commentPath");
+        if (StringUtils.isBlank(commentPath)) {
+            throw new EmptyValueException(CommentErrorCode.EMPTY_COMMENT_PATH, "commentPath");
         }
         return new CommentRegisterEvent(authorId, postUlid, commentPath, contentPreview, getActionType(commentPath));
     }

@@ -11,9 +11,11 @@ public interface CommentCommandRepository {
 
     void updateContent(ParentPostId parentPostId, CommentPath path, CommentContent content);
 
-    void deleteComment(ParentPostId parentPostId, CommentPath path);
+    void deleteCommentByAbuseReport(ParentPostId parentPostId, CommentPath path);
 
     void deleteCommentByAuthor(ParentPostId parentPostId, CommentPath path);
+
+    void deleteCommentsByPost(ParentPostId parentPostId);
 
     void restoreComment(ParentPostId parentPostId, CommentPath path);
 }

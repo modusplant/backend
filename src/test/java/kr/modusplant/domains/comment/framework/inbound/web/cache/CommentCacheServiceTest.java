@@ -1,5 +1,6 @@
 package kr.modusplant.domains.comment.framework.inbound.web.cache;
 
+import kr.modusplant.domains.comment.adapter.helper.CommentValidationHelper;
 import kr.modusplant.domains.comment.domain.vo.CommentAuthorId;
 import kr.modusplant.domains.comment.domain.vo.ParentPostId;
 import kr.modusplant.domains.comment.framework.inbound.web.cache.model.CommentCacheData;
@@ -8,8 +9,10 @@ import kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode;
 import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
+import kr.modusplant.domains.post.domain.exception.enums.PostErrorCode;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
+import kr.modusplant.shared.exception.NotAccessibleException;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import org.junit.jupiter.api.DisplayName;
@@ -28,15 +31,17 @@ import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 
 class CommentCacheServiceTest {
 
     private final PostJpaRepository postJpaRepository = Mockito.mock(PostJpaRepository.class);
     private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
     private final CommentQueryRepository commentQueryRepository = Mockito.mock(CommentQueryRepository.class);
+    private final CommentValidationHelper commentValidationHelper = Mockito.mock(CommentValidationHelper.class);
     private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
     private final CommentCacheService service = new CommentCacheService(
-            postJpaRepository, memberJpaRepository, commentQueryRepository, passwordEncoder);
+            postJpaRepository, memberJpaRepository, commentQueryRepository, commentValidationHelper, passwordEncoder);
 
     private final ParentPostId testParentPostId = ParentPostId.create(TEST_POST_ULID);
     private final MemberId testMemberId = MemberId.fromUuid(MEMBER_BASIC_USER_UUID);
@@ -66,6 +71,22 @@ class CommentCacheServiceTest {
         // then
         assertThat(ex.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_POST);
         assertThat(ex.getEntityName()).isEqualTo("post");
+    }
+
+    @Test
+    @DisplayName("삭제된 게시글로 캐시 데이터 조회 시 예외 반환")
+    void testGetCacheDataByPost_givenDeletedPost_willThrowException() {
+        // given
+        givenPostFoundWithNoCommentActivity();
+        willThrow(new NotAccessibleException(PostErrorCode.SOFTLY_DELETED_POST, "parentPost", TEST_POST_ULID))
+                .given(commentValidationHelper).validateIfParentPostIsNotDeleted(testParentPostId);
+
+        // when
+        NotAccessibleException ex = assertThrows(NotAccessibleException.class,
+                () -> service.getCacheData(null, null, testParentPostId, null, null));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(PostErrorCode.SOFTLY_DELETED_POST);
     }
 
     @Test

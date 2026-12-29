@@ -8,4 +8,6 @@ public interface PostViewLockRepository {
     boolean lock(PostId postId, UUID memberUuid, long ttlMinutes);
 
     boolean lockAnonymous(PostId postId, UUID guestId, long ttlMinutes);
+
+    void removeAllByPostId(PostId postId);
 }

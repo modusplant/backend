@@ -13,14 +13,14 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * 댓글 경로를 일괄 변경하는 Flyway 마이그레이션(V5.2.3)이 적용된 실행에 한해, 마이그레이션 종료 후 댓글 경로가 포함된 모든 캐시를 만료시킨다.
+ * 댓글 경로를 일괄 변경하는 Flyway 마이그레이션(V5.2.3)이 적용된 실행에 한해, 마이그레이션 종료 후 댓글 경로가 포함된 모든 캐시를 제거한다.
  */
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class CommentPathCacheEvictionFlywayCallback implements Callback {
+public class CommentPathCacheRemovalFlywayCallback implements Callback {
     private static final MigrationVersion COMMENT_PATH_MIGRATION_VERSION = MigrationVersion.fromVersion("5.2.3");
-    // 마이그레이션은 각자의 트랜잭션에서 커밋되므로, 이후 마이그레이션이 실패해도 V5.2.3 적용 결과는 유지되어 만료가 필요함
+    // 마이그레이션은 각자의 트랜잭션에서 커밋되므로, 이후 마이그레이션이 실패해도 V5.2.3 적용 결과는 유지되어 제거가 필요함
     private static final Set<Event> MIGRATE_FINISH_EVENTS = Set.of(Event.AFTER_MIGRATE, Event.AFTER_MIGRATE_ERROR);
 
     private final CommentCacheRepository cacheRepository;
@@ -47,12 +47,12 @@ public class CommentPathCacheEvictionFlywayCallback implements Callback {
             return;
         }
 
-        // 트랜잭션 커밋 이후의 마이그레이션 종료 시점에 만료
+        // 트랜잭션 커밋 이후의 마이그레이션 종료 시점에 제거
         if (isCommentPathMigrationApplied) {
-            long evictedCount = cacheRepository.evictAllPathCaches();
+            long removedCount = cacheRepository.removeAll();
             isCommentPathMigrationApplied = false;
-            log.info("[Flyway] Evicted {} comment path cache keys after migration V{}",
-                    evictedCount, COMMENT_PATH_MIGRATION_VERSION);
+            log.info("[Flyway] Removed {} comment path cache keys after migration V{}",
+                    removedCount, COMMENT_PATH_MIGRATION_VERSION);
         }
     }
 

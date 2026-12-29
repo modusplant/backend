@@ -65,7 +65,7 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
                         + "and comm_post_bookmark.memb_uuid = cast(? as uuid))) as isBookmarked")
                 .contains("left outer join (select comm_comment.post_ulid, count(*) as comment_count from comm_comment "
                         + "group by comm_comment.post_ulid) as cc on comm_post.ulid = cc.post_ulid")
-                .endsWith("where comm_post.is_published = true" + ORDER_AND_LIMIT);
+                .endsWith("where (comm_post.is_published = true and comm_post.is_deleted_softly = false)" + ORDER_AND_LIMIT);
         assertThat(statement.bindings()).containsExactly(0, MEMBER_BASIC_USER_UUID, MEMBER_BASIC_USER_UUID, SIZE + 1L);
     }
 
@@ -100,7 +100,8 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         // then
         assertThat(result).containsExactly(TEST_POST_SUMMARY_READ_MODEL);
         RecordedStatement statement = provider.getOnlyRecordedStatement();
-        assertThat(statement.sql()).endsWith("where (comm_post.is_published = true and comm_post.pri_cate_id = ? "
+        assertThat(statement.sql()).endsWith("where (comm_post.is_published = true "
+                + "and comm_post.is_deleted_softly = false and comm_post.pri_cate_id = ? "
                 + "and comm_post.seco_cate_id in (?, ?))" + ORDER_AND_LIMIT);
         assertThat(statement.bindings()).endsWith(TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORY_ID_2,
                 TEST_COMM_SECONDARY_CATEGORY_ID_3, SIZE + 1L);
@@ -141,7 +142,8 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
                 .isEqualTo("select comm_post.published_at from comm_post where comm_post.ulid = ?");
         assertThat(statements.getFirst().bindings()).containsExactly(TEST_POST_ULID);
         assertThat(statements.getLast().sql())
-                .endsWith("where (comm_post.is_published = true and " + CURSOR_CONDITION + ")" + ORDER_AND_LIMIT);
+                .endsWith("where (comm_post.is_published = true and comm_post.is_deleted_softly = false and "
+                        + CURSOR_CONDITION + ")" + ORDER_AND_LIMIT);
         assertThat(statements.getLast().bindings())
                 .endsWith(Timestamp.valueOf(TEST_POST_PUBLISHED_AT), TEST_POST_ULID, SIZE + 1L);
     }
@@ -204,7 +206,8 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql())
                 .contains("left outer join site_member_prof on site_member.uuid = site_member_prof.uuid")
-                .endsWith("where (comm_post.ulid = ? and comm_post.is_published = true)");
+                .endsWith("where (comm_post.ulid = ? and comm_post.is_deleted_softly = false "
+                        + "and comm_post.is_published = true)");
         assertThat(statement.bindings()).containsExactly(MEMBER_BASIC_USER_UUID, MEMBER_BASIC_USER_UUID, TEST_POST_ULID);
     }
 
@@ -244,7 +247,7 @@ class PostQueryRepositoryJooqAdapterTest implements PostIdTestUtils, PostReadMod
         assertThat(statement.sql())
                 .contains("from comm_post left outer join comm_pri_cate on comm_post.pri_cate_id = comm_pri_cate.id "
                         + "left outer join comm_seco_cate on comm_post.seco_cate_id = comm_seco_cate.id")
-                .endsWith("where comm_post.ulid = ?");
+                .endsWith("where (comm_post.ulid = ? and comm_post.is_deleted_softly = false)");
         assertThat(statement.bindings()).containsExactly(TEST_POST_ULID);
     }
 

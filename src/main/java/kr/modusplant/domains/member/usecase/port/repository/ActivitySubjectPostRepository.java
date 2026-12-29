@@ -8,6 +8,8 @@ public interface ActivitySubjectPostRepository {
 
     boolean isPublished(ActivitySubjectPostId activitySubjectPostId);
 
+    boolean isDeleted(ActivitySubjectPostId activitySubjectPostId);
+
     boolean isInQnaPrimaryCategory(ActivitySubjectPostId activitySubjectPostId);
 
     boolean isLiked(MemberId memberId, ActivitySubjectPostId activitySubjectPostId);

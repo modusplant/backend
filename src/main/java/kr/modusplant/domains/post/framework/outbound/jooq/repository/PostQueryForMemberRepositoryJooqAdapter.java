@@ -32,6 +32,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
         long totalElements = dsl.selectCount()
                 .from(COMM_POST)
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST.AUTH_MEMB_UUID.eq(postAuthorId.getValue()))
                 .fetchOne(0, Long.class);
 
@@ -69,6 +70,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                                 .asTable("cc")
                 ).on(COMM_POST.ULID.eq(field("cc.post_ulid",String.class)))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST.AUTH_MEMB_UUID.eq(postAuthorId.getValue()))
                 .orderBy(COMM_POST.PUBLISHED_AT.desc(), COMM_POST.ULID.desc())
                 .limit(size)
@@ -85,6 +87,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
         long totalElements = dsl.selectCount()
                 .from(COMM_POST)
                 .where(COMM_POST.IS_PUBLISHED.isFalse())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST.AUTH_MEMB_UUID.eq(postAuthorId.getValue()))
                 .fetchOne(0, Long.class);
 
@@ -101,6 +104,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                 .leftOuterJoin(COMM_PRI_CATE).on(COMM_POST.PRI_CATE_ID.eq(COMM_PRI_CATE.ID))
                 .leftOuterJoin(COMM_SECO_CATE).on(COMM_POST.SECO_CATE_ID.eq(COMM_SECO_CATE.ID))
                 .where(COMM_POST.IS_PUBLISHED.isFalse())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST.AUTH_MEMB_UUID.eq(postAuthorId.getValue()))
                 .orderBy(COMM_POST.EDITED_AT.desc(), COMM_POST.ULID.desc())
                 .limit(size)
@@ -165,6 +169,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                                 .asTable("cc")
                 ).on(COMM_POST.ULID.eq(field("cc.post_ulid", String.class)))
                 .where(COMM_POST.ULID.in(ulidList))
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .fetch()
                 .map(postJooqMapper::toPostSummaryReadModel)
                 .stream()
@@ -179,6 +184,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                 .from(COMM_POST_LIKE)
                 .join(COMM_POST).on(COMM_POST_LIKE.POST_ULID.eq(COMM_POST.ULID))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST_LIKE.MEMB_UUID.eq(currentMemberUuid))
                 .fetchOne(0,Long.class);
 
@@ -214,6 +220,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                                 .asTable("cc")
                 ).on(COMM_POST.ULID.eq(field("cc.post_ulid", String.class)))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST_LIKE.MEMB_UUID.eq(currentMemberUuid))
                 .orderBy(COMM_POST_LIKE.CREATED_AT.desc(), COMM_POST.ULID.desc())
                 .limit(size)
@@ -231,6 +238,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                 .from(COMM_POST_BOOKMARK)
                 .join(COMM_POST).on(COMM_POST_BOOKMARK.POST_ULID.eq(COMM_POST.ULID))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST_BOOKMARK.MEMB_UUID.eq(currentMemberUuid))
                 .fetchOne(0,Long.class);
 
@@ -266,6 +274,7 @@ public class PostQueryForMemberRepositoryJooqAdapter implements PostQueryForMemb
                                 .asTable("cc")
                 ).on(COMM_POST.ULID.eq(field("cc.post_ulid", String.class)))
                 .where(COMM_POST.IS_PUBLISHED.isTrue())
+                .and(COMM_POST.IS_DELETED_SOFTLY.isFalse())
                 .and(COMM_POST_BOOKMARK.MEMB_UUID.eq(currentMemberUuid))
                 .orderBy(COMM_POST_BOOKMARK.CREATED_AT.desc(), COMM_POST.ULID.desc())
                 .limit(size)

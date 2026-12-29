@@ -5,9 +5,9 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import kr.modusplant.domains.member.domain.enums.AbuseReportStatus;
 import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
+import kr.modusplant.domains.post.domain.enums.PostDeletionType;
 import kr.modusplant.shared.enums.BooleanWithUnknown;
 import kr.modusplant.shared.library.jooq.converter.JsonbJsonNodeConverter;
-import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.jooq.*;
 import org.jooq.Record;
@@ -18,7 +18,6 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_POST_ABUSE_REPORT;
 import static kr.modusplant.jooq.Tables.*;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.val;
@@ -28,18 +27,6 @@ import static org.jooq.impl.DSL.val;
 public class PostAbuseReportDashboardJooqRepository {
     private final DSLContext dsl;
     private final JsonbJsonNodeConverter jsonConverter = new JsonbJsonNodeConverter();
-
-    public @Nonnull PostAbuseReportDashboardReadModel getReadModelByPostId(String postId) {
-        return dsl.select(getDashboardFields())
-                .from(COMM_POST_ABUSE_REPORT_DASHBOARD)
-                .leftJoin(COMM_POST)
-                .on(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(COMM_POST.ULID))
-                .leftJoin(SITE_MEMBER)
-                .on(COMM_POST.AUTH_MEMB_UUID.eq(SITE_MEMBER.UUID))
-                .where(COMM_POST_ABUSE_REPORT_DASHBOARD.POST_ULID.eq(postId))
-                .fetchOptional(getDashboardReadModelMapper())
-                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST_ABUSE_REPORT, "postAbuseReport"));
-    }
 
     public @Nonnull List<PostAbuseReportDashboardReadModel> getReadModelsByPageSizeAndStatusAndPostUlid(
             Integer reportPageSize,
@@ -70,6 +57,7 @@ public class PostAbuseReportDashboardJooqRepository {
                 COMM_POST.TITLE,
                 getConvertedContentFieldFromCommPost(),
                 COMM_POST.IS_PUBLISHED,
+                COMM_POST.IS_DELETED_SOFTLY,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.REPORT_COUNT,
                 COMM_POST_ABUSE_REPORT_DASHBOARD.STATUS,
                 getStatusValueFieldFromCommPostAbuseReportDashboard(),
@@ -89,6 +77,8 @@ public class PostAbuseReportDashboardJooqRepository {
                 record.get(COMM_POST.TITLE),
                 record.get(getConvertedContentFieldFromCommPost()),
                 record.get(COMM_POST.IS_PUBLISHED),
+                BooleanWithUnknown.fromNullableBoolean(record.get(COMM_POST.IS_DELETED_SOFTLY)).getValue(),
+                PostDeletionType.from(record.get(COMM_POST.IS_DELETED_SOFTLY)),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.REPORT_COUNT),
                 record.get(COMM_POST_ABUSE_REPORT_DASHBOARD.STATUS),
                 record.get(getStatusValueFieldFromCommPostAbuseReportDashboard()),

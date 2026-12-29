@@ -202,6 +202,8 @@ public class MemberController {
         ActivitySubjectCommentId activitySubjectCommentId = ActivitySubjectCommentId.create(
                 ActivitySubjectPostId.create(record.postUlid()), ActivitySubjectCommentPath.create(record.path()));
         memberValidationHelper.validateIfMemberExists(memberId);
+        memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectCommentId.getActivitySubjectPostId());
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectCommentId.getActivitySubjectPostId());
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
 
         if (activitySubjectCommentRepository.isUnliked(memberId, activitySubjectCommentId)) {
@@ -221,6 +223,8 @@ public class MemberController {
         ActivitySubjectCommentId activitySubjectCommentId = ActivitySubjectCommentId.create(
                 ActivitySubjectPostId.create(record.postUlid()), ActivitySubjectCommentPath.create(record.path()));
         memberValidationHelper.validateIfMemberExists(memberId);
+        memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectCommentId.getActivitySubjectPostId());
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectCommentId.getActivitySubjectPostId());
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
 
         if (activitySubjectCommentRepository.isLiked(memberId, activitySubjectCommentId)) {
@@ -361,6 +365,7 @@ public class MemberController {
     private void validateBeforeLikePost(MemberId memberId, ActivitySubjectPostId activitySubjectPostId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectPostId);
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_LIKE, "activitySubjectPostId", activitySubjectPostId.getValue());
@@ -370,6 +375,7 @@ public class MemberController {
     private void validateBeforeUnlikePost(MemberId memberId, ActivitySubjectPostId activitySubjectPostId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectPostId);
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_LIKE, "activitySubjectPostId", activitySubjectPostId.getValue());
@@ -381,6 +387,7 @@ public class MemberController {
         String commentPath = activitySubjectCommentId.getActivitySubjectCommentPath().getValue();
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectPostId);
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
         memberValidationHelper.validateIfMemberWrotePost(memberId, activitySubjectPostId);
         if (!activitySubjectPostRepository.isInQnaPrimaryCategory(activitySubjectPostId)) {
@@ -408,6 +415,7 @@ public class MemberController {
     private void validateBeforeBookmarkOrCancelPostBookmark(MemberId memberId, ActivitySubjectPostId activitySubjectPostId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectPostId);
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_BOOKMARK, "activitySubjectPostId", activitySubjectPostId.getValue());
@@ -431,6 +439,7 @@ public class MemberController {
     private void validateBeforeReportPostAbuse(MemberId memberId, ActivitySubjectPostId activitySubjectPostId) {
         memberValidationHelper.validateIfMemberExists(memberId);
         memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectPostId);
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectPostId);
         if (!activitySubjectPostRepository.isPublished(activitySubjectPostId)) {
             throw new NotAccessibleException(
                     NOT_ACCESSIBLE_POST_REPORT_FOR_ABUSE, "activitySubjectPostId", activitySubjectPostId.getValue());
@@ -445,6 +454,8 @@ public class MemberController {
 
     private void validateBeforeReportCommentAbuse(MemberId memberId, ActivitySubjectCommentId activitySubjectCommentId) {
         memberValidationHelper.validateIfMemberExists(memberId);
+        memberValidationHelper.validateIfActivitySubjectPostExists(activitySubjectCommentId.getActivitySubjectPostId());
+        memberValidationHelper.validateIfActivitySubjectPostIsNotDeleted(activitySubjectCommentId.getActivitySubjectPostId());
         memberValidationHelper.validateIfActivitySubjectCommentExists(activitySubjectCommentId);
         if (activitySubjectCommentRepository.isWrittenByMember(memberId, activitySubjectCommentId)) {
             throw new NotAccessibleException(

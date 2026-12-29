@@ -66,7 +66,7 @@ public class CommentJpaMapperImplTest implements CommentTestUtils, CommentEntity
         CommentEntity result = mapper.toCommCommentEntity(testInvalidComment, memberEntity, postEntity);
 
         // then
-        assertThat(result.getIsDeleted()).isTrue();
+        assertThat(result.getIsDeletedSoftly()).isTrue();
         assertThat(result.getPost()).isEqualTo(postEntity);
         assertThat(result.getAuthMember()).isEqualTo(memberEntity);
     }

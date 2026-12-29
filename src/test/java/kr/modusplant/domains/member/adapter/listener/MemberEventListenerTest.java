@@ -8,6 +8,7 @@ import kr.modusplant.domains.member.common.util.domain.vo.ReportTimeTestUtils;
 import kr.modusplant.domains.member.domain.vo.ReportTime;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
+import kr.modusplant.domains.post.common.util.domain.event.PostDeleteEventTestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,11 +27,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.*;
 
 class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentAbuseReportEventTestUtils,
         CommentAbuseReportApproveEventTestUtils, CommentChooseRollbackEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
-        ReportTimeTestUtils {
+        ReportTimeTestUtils, PostDeleteEventTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
     private final Semaphore adminSemaphore = Mockito.mock(Semaphore.class);
@@ -137,7 +139,7 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
         memberEventListener.removeChosenCommentCache(testCommentChooseRollbackEvent);
 
         // then
-        verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
+        verify(activitySubjectPostCacheRepository).removeChooseCacheByCommentId(testActivitySubjectCommentId);
     }
 
     @Test
@@ -145,7 +147,7 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
     void testRemoveChosenCommentCache_givenCacheFailure_willProcessAction() {
         // given
         doThrow(new RuntimeException()).when(activitySubjectPostCacheRepository)
-                .removeChooseCache(testActivitySubjectCommentId);
+                .removeChooseCacheByCommentId(testActivitySubjectCommentId);
 
         // when & then
         assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentChooseRollbackEvent));
@@ -158,7 +160,7 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
         memberEventListener.removeChosenCommentCache(testCommentAbuseReportApproveEvent);
 
         // then
-        verify(activitySubjectPostCacheRepository).removeChooseCache(testActivitySubjectCommentId);
+        verify(activitySubjectPostCacheRepository).removeChooseCacheByCommentId(testActivitySubjectCommentId);
     }
 
     @Test
@@ -166,9 +168,30 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
     void testRemoveChosenCommentCache_givenCacheFailureOnCommentAbuseReportApproveEvent_willProcessAction() {
         // given
         doThrow(new RuntimeException()).when(activitySubjectPostCacheRepository)
-                .removeChooseCache(testActivitySubjectCommentId);
+                .removeChooseCacheByCommentId(testActivitySubjectCommentId);
 
         // when & then
         assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testCommentAbuseReportApproveEvent));
+    }
+
+    @Test
+    @DisplayName("게시글 삭제 이벤트로 댓글 채택 캐시 제거 시 활동 수행")
+    void testRemoveChosenCommentCache_givenPostDeleteEvent_willProcessAction() {
+        // given & when
+        memberEventListener.removeChosenCommentCache(testPostDeleteEvent);
+
+        // then
+        verify(activitySubjectPostCacheRepository).removeChooseCacheByPostId(testActivitySubjectPostId);
+    }
+
+    @Test
+    @DisplayName("캐시 저장소 장애 상태에서 게시글 삭제 이벤트로 댓글 채택 캐시 제거 시 활동 수행")
+    void testRemoveChosenCommentCache_givenCacheFailureOnPostDeleteEvent_willProcessAction() {
+        // given
+        willThrow(new RuntimeException("Redis 연결 실패"))
+                .given(activitySubjectPostCacheRepository).removeChooseCacheByPostId(testActivitySubjectPostId);
+
+        // when & then
+        assertDoesNotThrow(() -> memberEventListener.removeChosenCommentCache(testPostDeleteEvent));
     }
 }
