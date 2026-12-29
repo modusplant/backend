@@ -1,8 +1,8 @@
 package kr.modusplant.domains.search.framework.outbound;
 
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.SecondaryCategoryEntity;
-import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJpaRepository;
-import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
+import kr.modusplant.domains.post.framework.outbound.jpa.repository.PrimaryCategoryJpaRepository;
+import kr.modusplant.domains.post.framework.outbound.jpa.repository.SecondaryCategoryJpaRepository;
 import kr.modusplant.domains.search.usecase.port.repository.SearchPostConditionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

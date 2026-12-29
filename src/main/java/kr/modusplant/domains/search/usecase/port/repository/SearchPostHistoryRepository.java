@@ -1,16 +1,16 @@
 package kr.modusplant.domains.search.usecase.port.repository;
 
 import kr.modusplant.domains.search.domain.vo.SearchKeyword;
+import kr.modusplant.domains.search.domain.vo.SearcherId;
 
 import java.util.List;
-import java.util.UUID;
 
 public interface SearchPostHistoryRepository {
-    void saveSearchKeyword(SearchKeyword keyword, UUID memberId);
+    void saveSearchKeyword(SearchKeyword searchKeyword, SearcherId searcherId);
 
-    List<String> getSearchHistory(UUID memberId, int size);
+    List<SearchKeyword> getSearchHistory(SearcherId searcherId, int size);
 
-    void removeSearchKeyword(SearchKeyword keyword, UUID memberUuid);
+    void removeSearchKeyword(SearchKeyword searchKeyword, SearcherId searcherId);
 
-    void removeAllSearchHistory(UUID memberId);
+    void removeAllSearchHistory(SearcherId searcherId);
 }

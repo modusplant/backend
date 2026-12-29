@@ -9,7 +9,7 @@ import kr.modusplant.domains.notification.domain.vo.NotificationStatus;
 import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.domains.notification.framework.outbound.jpa.entity.NotificationEntity;
 import kr.modusplant.domains.notification.framework.outbound.jpa.mapper.supers.NotificationJpaMapper;
-import kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers.NotificationJpaRepository;
+import kr.modusplant.domains.notification.framework.outbound.jpa.repository.NotificationJpaRepository;
 import kr.modusplant.domains.notification.usecase.port.repository.NotificationRepository;
 import kr.modusplant.shared.exception.InvalidValueException;
 import lombok.RequiredArgsConstructor;

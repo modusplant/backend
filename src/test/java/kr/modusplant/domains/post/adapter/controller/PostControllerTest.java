@@ -46,6 +46,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -94,15 +95,14 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         // given
         PostCategoryRequest categoryRequest = new PostCategoryRequest(testPrimaryCategoryId.getValue(), List.of(testSecondaryCategoryId.getValue()));
         UUID memberUuid = MEMBER_BASIC_USER_UUID;
-        String ulid = TEST_POST_ULID;
         int size = 10;
         List<PostSummaryReadModel> readModels = List.of(TEST_POST_SUMMARY_READ_MODEL);
 
-        given(postQueryRepository.findByCategoryWithCursor(testPrimaryCategoryId.getValue(), List.of(testSecondaryCategoryId.getValue()), memberUuid, ulid, size)).willReturn(readModels);
+        given(postQueryRepository.findByCategoryWithCursor(testPrimaryCategoryId, List.of(testSecondaryCategoryId), memberUuid, testPostId, size)).willReturn(readModels);
         given(contentDataProcessorPort.convertToPreview(any(JsonNode.class),any(String.class))).willReturn((ArrayNode) TEST_POST_CONTENT_TEXT_AND_IMAGE);
 
         // when
-        CursorLatestSortedPageResponse<PostSummaryResponse> result = postController.getAll(categoryRequest, memberUuid, ulid, size);
+        CursorLatestSortedPageResponse<PostSummaryResponse> result = postController.getAll(categoryRequest, memberUuid, TEST_POST_ULID, size);
 
         // then
         assertThat(result).isNotNull();
@@ -111,8 +111,40 @@ class PostControllerTest implements PostTestUtils, PostReadModelTestUtils, PostR
         assertThat(result.nextUlid()).isNull();
         assertThat(result.hasNext()).isFalse();
 
-        verify(postQueryRepository).findByCategoryWithCursor(testPrimaryCategoryId.getValue(), List.of(testSecondaryCategoryId.getValue()), memberUuid, ulid, size);
+        verify(postQueryRepository).findByCategoryWithCursor(testPrimaryCategoryId, List.of(testSecondaryCategoryId), memberUuid, testPostId, size);
         verify(contentDataProcessorPort).convertToPreview(TEST_POST_SUMMARY_READ_MODEL.content(),TEST_POST_SUMMARY_READ_MODEL.thumbnailPath());
+    }
+
+    @Test
+    @DisplayName("카테고리와 커서 없이 모든 발행된 게시글 조회")
+    void testGetAll_givenNullCategoryAndNullCursor_willReturnCursorPageResponse() {
+        // given
+        int size = 10;
+        given(postQueryRepository.findByCategoryWithCursor(null, null, MEMBER_BASIC_USER_UUID, null, size)).willReturn(List.of());
+
+        // when
+        CursorLatestSortedPageResponse<PostSummaryResponse> result =
+                postController.getAll(new PostCategoryRequest(null, null), MEMBER_BASIC_USER_UUID, null, size);
+
+        // then
+        assertThat(result.posts()).isEmpty();
+        verify(postQueryRepository).findByCategoryWithCursor(null, null, MEMBER_BASIC_USER_UUID, null, size);
+    }
+
+    @Test
+    @DisplayName("null 요소가 섞인 2차 카테고리로 조회 시 null 요소를 제외하고 조회")
+    void testGetAll_givenSecondaryCategoriesWithNullElement_willReturnCursorPageResponse() {
+        // given
+        int size = 10;
+        PostCategoryRequest categoryRequest = new PostCategoryRequest(
+                testPrimaryCategoryId.getValue(), Arrays.asList(testSecondaryCategoryId.getValue(), null));
+
+        // when
+        postController.getAll(categoryRequest, MEMBER_BASIC_USER_UUID, null, size);
+
+        // then
+        verify(postQueryRepository).findByCategoryWithCursor(
+                testPrimaryCategoryId, List.of(testSecondaryCategoryId), MEMBER_BASIC_USER_UUID, null, size);
     }
 
     @Test

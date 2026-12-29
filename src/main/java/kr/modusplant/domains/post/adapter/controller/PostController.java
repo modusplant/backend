@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -56,8 +57,17 @@ public class PostController {
     private long ttlMinutes;
 
     public CursorLatestSortedPageResponse<PostSummaryResponse> getAll(PostCategoryRequest postCategoryRequest, UUID currentMemberUuid, String lastUlid, int size) {
+        Integer primaryCategoryId = postCategoryRequest.primaryCategoryId();
+        List<Integer> secondaryCategoryIds = postCategoryRequest.secondaryCategoryIds();
         List<PostSummaryReadModel> readModels = postQueryRepository.findByCategoryWithCursor(
-                postCategoryRequest.primaryCategoryId(), postCategoryRequest.secondaryCategoryIds(), currentMemberUuid, lastUlid, size
+                primaryCategoryId != null ? PrimaryCategoryId.create(primaryCategoryId) : null,
+                // 요청 파라미터의 빈 항목(예: "1,")은 null 요소로 바인딩됨
+                secondaryCategoryIds != null
+                        ? secondaryCategoryIds.stream().filter(Objects::nonNull).map(SecondaryCategoryId::create).toList()
+                        : null,
+                currentMemberUuid,
+                lastUlid != null ? PostId.create(lastUlid) : null,
+                size
         );
         boolean hasNext = readModels.size() > size;
         List<PostSummaryResponse> responses = readModels.stream()

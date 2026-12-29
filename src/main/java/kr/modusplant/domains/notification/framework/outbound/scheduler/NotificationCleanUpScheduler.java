@@ -1,7 +1,7 @@
 package kr.modusplant.domains.notification.framework.outbound.scheduler;
 
 import jakarta.transaction.Transactional;
-import kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers.NotificationJpaRepository;
+import kr.modusplant.domains.notification.framework.outbound.jpa.repository.NotificationJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

@@ -6,7 +6,7 @@ import kr.modusplant.domains.notification.common.util.framework.outbound.jpa.ent
 import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.domains.notification.framework.outbound.jpa.entity.FcmTokenEntity;
 import kr.modusplant.domains.notification.framework.outbound.jpa.mapper.supers.FcmTokenJpaMapper;
-import kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers.FcmTokenJpaRepository;
+import kr.modusplant.domains.notification.framework.outbound.jpa.repository.FcmTokenJpaRepository;
 import kr.modusplant.shared.enums.Platform;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
@@ -48,7 +48,7 @@ class FcmTokenRepositoryAdapterTest implements FcmTokenEntityTestUtils {
             given(fcmTokenJpaRepository.findByToken(TEST_FCM_TOKEN_ANDROID)).willReturn(Optional.of(existingEntity));
 
             // when
-            fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_ANDROID, MEMBER_BASIC_USER_UUID, platform);
+            fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_ANDROID, RecipientId.fromUuid(MEMBER_BASIC_USER_UUID), platform);
 
             // then
             assertThat(existingEntity.getMember()).isEqualTo(memberEntity);
@@ -69,7 +69,7 @@ class FcmTokenRepositoryAdapterTest implements FcmTokenEntityTestUtils {
             given(fcmTokenJpaMapper.toFcmTokenEntity(TEST_FCM_TOKEN_WEB, memberEntity, platform)).willReturn(newEntity);
 
             // when
-            fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_WEB, MEMBER_BASIC_USER_UUID, platform);
+            fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_WEB, RecipientId.fromUuid(MEMBER_BASIC_USER_UUID), platform);
 
             // then
             verify(fcmTokenJpaRepository, times(1)).save(newEntity);
@@ -82,7 +82,7 @@ class FcmTokenRepositoryAdapterTest implements FcmTokenEntityTestUtils {
             given(memberJpaRepository.findByUuid(any())).willReturn(Optional.empty());
 
             // when & then
-            assertThrows(NotFoundEntityException.class, () -> fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_IOS, UUID.randomUUID(), Platform.IOS));
+            assertThrows(NotFoundEntityException.class, () -> fcmTokenRepositoryAdapter.saveOrUpdate(TEST_FCM_TOKEN_IOS, RecipientId.fromUuid(UUID.randomUUID()), Platform.IOS));
         }
     }
 

@@ -129,20 +129,6 @@ class PostRecentlyViewRedisRepositoryTest implements PostIdTestUtils {
         assertThat(totalCount).isZero();
     }
 
-    @Test
-    @DisplayName("회원 식별자와 게시글 식별자로 최근 본 게시글 삭제 활동 수행")
-    void testRemoveViewPost_givenMemberIdAndPostId_willRemoveViewPost() {
-        // given
-        String key = MEMBER_POSTS_KEY_FORMAT.formatted(MEMBER_BASIC_USER_UUID);
-        given(stringRedisTemplate.opsForZSet()).willReturn(zSetOperations);
-
-        // when
-        postRecentlyViewRedisRepository.removeViewPost(MEMBER_BASIC_USER_UUID, testPostId);
-
-        // then
-        verify(zSetOperations).remove(key, testPostId.getValue());
-    }
-
     @SuppressWarnings("unchecked")
     @Test
     @DisplayName("회원 식별자로 모든 게시글의 조회자 기록에서 회원 삭제 활동 수행")

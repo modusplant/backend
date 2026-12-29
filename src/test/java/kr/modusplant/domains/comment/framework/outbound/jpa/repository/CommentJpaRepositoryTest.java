@@ -11,9 +11,9 @@ import kr.modusplant.domains.post.common.util.framework.outbound.jpa.entity.Seco
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PrimaryCategoryEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.SecondaryCategoryEntity;
-import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJpaRepository;
-import kr.modusplant.domains.post.framework.outbound.jpa.mapper.SecondaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
+import kr.modusplant.domains.post.framework.outbound.jpa.repository.PrimaryCategoryJpaRepository;
+import kr.modusplant.domains.post.framework.outbound.jpa.repository.SecondaryCategoryJpaRepository;
 import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -208,7 +208,7 @@ public class CommentJpaRepositoryTest implements
         saveComment(savedPostEntity);
         entityManager.flush();
         entityManager.clear();
-        CommentEntity comment = findComment(savedPostEntity, "1");
+        CommentEntity comment = findComment(savedPostEntity);
         LocalDateTime updatedAtBeforeDeletion = comment.getUpdatedAt();
 
         // when
@@ -218,7 +218,7 @@ public class CommentJpaRepositoryTest implements
         entityManager.clear();
 
         // then
-        CommentEntity result = findComment(savedPostEntity, "1");
+        CommentEntity result = findComment(savedPostEntity);
         assertThat(result.getIsDeletedSoftly()).isTrue();
         assertThat(result.getUpdatedAt()).isAfter(updatedAtBeforeDeletion);
     }
@@ -234,8 +234,8 @@ public class CommentJpaRepositoryTest implements
                 .build());
     }
 
-    private CommentEntity findComment(PostEntity post, String path) {
-        return commentRepository.findByPostUlidAndPath(post.getUlid(), path).orElseThrow();
+    private CommentEntity findComment(PostEntity post) {
+        return commentRepository.findByPostUlidAndPath(post.getUlid(), "1").orElseThrow();
     }
 
     @Test

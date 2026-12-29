@@ -76,11 +76,6 @@ public class PostRecentlyViewRedisRepository implements PostRecentlyViewReposito
         return totalCount != null ? totalCount : 0;
     }
 
-    public void removeViewPost(UUID memberUuid, PostId postId) {
-        String memberPostsKey = generateMemberPostsKey(memberUuid.toString());
-        stringRedisTemplate.opsForZSet().remove(memberPostsKey, postId.getValue());
-    }
-
     public void removeMemberFromAllPostView(UUID memberUuid) {
         RedisSerializer<String> serializer = stringRedisTemplate.getStringSerializer();
         byte[] rawMemberUuid = serializer.serialize(memberUuid.toString());

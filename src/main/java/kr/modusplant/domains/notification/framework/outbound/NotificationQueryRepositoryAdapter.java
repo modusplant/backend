@@ -1,6 +1,9 @@
 package kr.modusplant.domains.notification.framework.outbound;
 
-import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
+import jakarta.annotation.Nullable;
+import kr.modusplant.domains.notification.domain.vo.NotificationId;
+import kr.modusplant.domains.notification.domain.vo.NotificationStatus;
+import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.domains.notification.framework.outbound.jooq.repository.NotificationQueryJooqRepository;
 import kr.modusplant.domains.notification.usecase.port.repository.NotificationQueryRepository;
 import kr.modusplant.domains.notification.usecase.record.NotificationReadModel;
@@ -8,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -16,7 +18,12 @@ public class NotificationQueryRepositoryAdapter implements NotificationQueryRepo
     private final NotificationQueryJooqRepository notificationQueryJooqRepository;
 
     @Override
-    public List<NotificationReadModel> findByStatusWithCursor(NotificationStatusType status, UUID currentMemberUuid, String cursorUlid, int size) {
-        return notificationQueryJooqRepository.findByStatusWithCursor(status, currentMemberUuid, cursorUlid, size);
+    public List<NotificationReadModel> findByStatusWithCursor(
+            @Nullable NotificationStatus status, RecipientId recipientId, @Nullable NotificationId cursorNotificationId, int size) {
+        return notificationQueryJooqRepository.findByStatusWithCursor(
+                status != null ? status.getStatus() : null,
+                recipientId.getValue(),
+                cursorNotificationId != null ? cursorNotificationId.getValue() : null,
+                size);
     }
 }

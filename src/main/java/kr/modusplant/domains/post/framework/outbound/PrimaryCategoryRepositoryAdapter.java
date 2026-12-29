@@ -1,8 +1,8 @@
 package kr.modusplant.domains.post.framework.outbound;
 
 import kr.modusplant.domains.post.domain.vo.PrimaryCategory;
-import kr.modusplant.domains.post.framework.outbound.jpa.mapper.PrimaryCategoryJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.mapper.supers.PrimaryCategoryJpaMapper;
+import kr.modusplant.domains.post.framework.outbound.jpa.repository.PrimaryCategoryJpaRepository;
 import kr.modusplant.domains.post.usecase.port.repository.PrimaryCategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

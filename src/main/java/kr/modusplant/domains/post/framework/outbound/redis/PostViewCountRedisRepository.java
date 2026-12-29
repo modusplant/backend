@@ -57,10 +57,10 @@ public class PostViewCountRedisRepository implements PostViewCountRepository {
         stringRedisTemplate.opsForValue().setIfAbsent(key, String.valueOf(viewCount));
     }
 
-    public Map<String, Long> findAll() {
-        Map<String, Long> result = new HashMap<>();
+    public Map<PostId, Long> findAll() {
+        Map<PostId, Long> result = new HashMap<>();
         RedisUtils.biConsumeKeysInBatch(stringRedisTemplate, KEY_FORMAT.formatted("*"),
-                (key, count) -> result.put(extractUlidFromKey(key), Long.valueOf(count)));
+                (key, count) -> result.put(PostId.create(extractUlidFromKey(key)), Long.valueOf(count)));
         return result;
     }
 

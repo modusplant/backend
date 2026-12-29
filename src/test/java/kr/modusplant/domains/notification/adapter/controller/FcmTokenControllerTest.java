@@ -1,5 +1,6 @@
 package kr.modusplant.domains.notification.adapter.controller;
 
+import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.domains.notification.usecase.port.repository.FcmTokenRepository;
 import kr.modusplant.domains.notification.usecase.request.FcmTokenRequest;
 import kr.modusplant.shared.enums.Platform;
@@ -31,7 +32,7 @@ class FcmTokenControllerTest {
         fcmTokenController.register(request, currentMemberUuid);
 
         // then
-        verify(fcmTokenRepository, times(1)).saveOrUpdate(token, currentMemberUuid, platform);
+        verify(fcmTokenRepository, times(1)).saveOrUpdate(token, RecipientId.fromUuid(currentMemberUuid), platform);
     }
 
     @Test
@@ -46,6 +47,6 @@ class FcmTokenControllerTest {
         fcmTokenController.register(request, currentMemberUuid);
 
         // then
-        verify(fcmTokenRepository, times(1)).saveOrUpdate(null, currentMemberUuid, platform);
+        verify(fcmTokenRepository, times(1)).saveOrUpdate(null, RecipientId.fromUuid(currentMemberUuid), platform);
     }
 }

@@ -68,7 +68,7 @@ class SearchPostControllerTest {
                 testSearchKeywordSimilarity1, testSearchResultListSize, testSearcherId))
                 .willReturn(testSearchPostReadModelList);
         given(searchPostTranslator.getJsonNodeContentPreview(TEST_POST_CONTENT, TEST_POST_CONTENT_THUMBNAIL_KEY)).willReturn(TEST_POST_CONTENT_JSON_NODE);
-        willDoNothing().given(searchPostHistoryRepository).saveSearchKeyword(testSearchKeyword, MEMBER_BASIC_USER_UUID);
+        willDoNothing().given(searchPostHistoryRepository).saveSearchKeyword(testSearchKeyword, testSearcherId);
 
         // when
         SearchPostRelevanceSortedPageResponse<SearchPostResponse> result =
@@ -225,6 +225,6 @@ class SearchPostControllerTest {
                 TEST_COMM_PRIMARY_CATEGORY_ID, TEST_COMM_SECONDARY_CATEGORIES_ID,
                 testSearchPostId, testSearchPostPublishedAt, testSearchPostImportanceTitle,
                 testSearchKeywordSimilarity1, testSearchResultListSize, testEmptySearcherId);
-        verify(searchPostHistoryRepository).saveSearchKeyword(testSearchKeyword, null);
+        verify(searchPostHistoryRepository).saveSearchKeyword(testSearchKeyword, testEmptySearcherId);
     }
 }

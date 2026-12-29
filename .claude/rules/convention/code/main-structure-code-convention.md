@@ -67,9 +67,6 @@ Every path is relative to the directory of a domain.
 
 ### 2.2 usecase/
 
-**Repository Ports** (`usecase/port/repository/`):
-- Parameters use domain VOs/Aggregates — no JPA entities or jOOQ records
-
 **Records** (`usecase/record/`):
 - Java records carrying raw types
 - A record serving one version of an operation that has an API version after `v1` ends with `_V{n}` (e.g.
@@ -151,6 +148,14 @@ ports directly:
 **Redis Repository** (`framework/outbound/redis/`) — stores its entries through a `StringRedisTemplate`:
 - A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in
   fixed-size batches
+
+**Repository Parameter** — the parameters and return types of a repository:
+- A Repository Adapter, a Redis Repository, and the usecase ports they implement use domain VOs, Entities, and
+  Aggregates, and a raw type only for a value that no VO represents. A value that only a VO of another domain represents
+  also stays a raw type.
+- Every other repository uses raw types, and no domain VOs, Entities, or Aggregates. A JPA Repository also uses JPA
+  entities and composite keys.
+- Every repository may use enums and the usecase types that carry query results (e.g. Read Models).
 
 **Scheduler** (`framework/outbound/scheduler/`) — `@Component`
 

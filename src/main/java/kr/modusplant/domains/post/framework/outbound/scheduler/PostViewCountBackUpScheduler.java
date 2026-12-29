@@ -1,5 +1,6 @@
 package kr.modusplant.domains.post.framework.outbound.scheduler;
 
+import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.redis.PostViewCountRedisRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +20,10 @@ public class PostViewCountBackUpScheduler {
     @Transactional
     @Scheduled(fixedRateString = "${scheduler.sync-interval-ms}")
     public void syncRedisViewCountToDatabase() {
-        Map<String,Long> viewCounts = postViewCountRedisRepository.findAll();
+        Map<PostId, Long> viewCounts = postViewCountRedisRepository.findAll();
 
-        for (Map.Entry<String, Long> entry : viewCounts.entrySet()) {
-            String ulid = entry.getKey();
+        for (Map.Entry<PostId, Long> entry : viewCounts.entrySet()) {
+            String ulid = entry.getKey().getValue();
             Long count = entry.getValue();
             postJpaRepository.updateViewCount(ulid,count);
         }

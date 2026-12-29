@@ -64,9 +64,8 @@ public class SearchPostController {
         );
 
         SearchResultListSize searchResultListSize = SearchResultListSize.create(record.size());
-        SearcherId searcherIdVO = SearcherId.create(record.memberId());
+        SearcherId searcherId = SearcherId.create(record.memberId());
         int resultListSize = searchResultListSize.getValue();
-        UUID searcherId = searcherIdVO.getValue();
         List<SearchPostReadModel> readModels;
 
         // 페이지네이션된 읽기 모델 반환
@@ -79,7 +78,7 @@ public class SearchPostController {
                     searchPost.getSearchPostOption().getSearchPostId(),
                     searchPost.getSearchPostOption().getSearchPostPublishedAt(),
                     searchResultListSize,
-                    searcherIdVO);
+                    searcherId);
         } else {
             readModels = searchPostRepository.searchByKeywordWithRelevance(
                     searchPost.getSearchKeyword(),
@@ -91,7 +90,7 @@ public class SearchPostController {
                     searchPost.getSearchPostOption().getSearchPostImportance(),
                     searchPost.getSearchPostOption().getSearchKeywordSimilarity(),
                     searchResultListSize,
-                    searcherIdVO);
+                    searcherId);
         }
         boolean hasNext = readModels.size() > resultListSize;
 
@@ -123,15 +122,17 @@ public class SearchPostController {
 
     @Transactional(readOnly = true)
     public List<String> getSearchHistory(UUID memberId, int size) {
-        return searchPostHistoryRepository.getSearchHistory(memberId, size);
+        return searchPostHistoryRepository.getSearchHistory(SearcherId.create(memberId), size).stream()
+                .map(SearchKeyword::getValue)
+                .toList();
     }
 
     public void deleteSearchKeyword(String keyword, UUID memberId) {
-        searchPostHistoryRepository.removeSearchKeyword(SearchKeyword.create(keyword), memberId);
+        searchPostHistoryRepository.removeSearchKeyword(SearchKeyword.create(keyword), SearcherId.create(memberId));
     }
 
     public void deleteAllSearchHistory(UUID currentMemberUuid) {
-        searchPostHistoryRepository.removeAllSearchHistory(currentMemberUuid);
+        searchPostHistoryRepository.removeAllSearchHistory(SearcherId.create(currentMemberUuid));
     }
 
     private void validateBeforeSearchByKeyword(Integer primaryCategoryId, List<Integer> secondaryCategoryIds) {

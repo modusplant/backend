@@ -4,10 +4,9 @@ import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.shared.enums.Platform;
 
 import java.util.List;
-import java.util.UUID;
 
 public interface FcmTokenRepository {
-    void saveOrUpdate(String token, UUID memberUuid, Platform platform);
+    void saveOrUpdate(String token, RecipientId recipientId, Platform platform);
 
     List<String> findTokensByRecipientId(RecipientId recipientId);
 

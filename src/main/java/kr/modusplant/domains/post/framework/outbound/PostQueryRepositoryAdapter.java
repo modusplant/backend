@@ -1,6 +1,9 @@
 package kr.modusplant.domains.post.framework.outbound;
 
+import jakarta.annotation.Nullable;
 import kr.modusplant.domains.post.domain.vo.PostId;
+import kr.modusplant.domains.post.domain.vo.PrimaryCategoryId;
+import kr.modusplant.domains.post.domain.vo.SecondaryCategoryId;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostQueryJooqRepository;
 import kr.modusplant.domains.post.usecase.port.repository.PostQueryRepository;
 import kr.modusplant.domains.post.usecase.record.PostDetailDataReadModel;
@@ -19,9 +22,17 @@ public class PostQueryRepositoryAdapter implements PostQueryRepository {
     private final PostQueryJooqRepository postQueryJooqRepository;
 
     @Override
-    public List<PostSummaryReadModel> findByCategoryWithCursor(Integer primaryCategoryId, List<Integer> secondaryCategoryIds, UUID currentMemberUuid, String cursorUlid, int size) {
+    public List<PostSummaryReadModel> findByCategoryWithCursor(
+            @Nullable PrimaryCategoryId primaryCategoryId, @Nullable List<SecondaryCategoryId> secondaryCategoryIds,
+            UUID currentMemberUuid, @Nullable PostId cursorPostId, int size) {
         return postQueryJooqRepository.findByCategoryWithCursor(
-                primaryCategoryId, secondaryCategoryIds, currentMemberUuid, cursorUlid, size);
+                primaryCategoryId != null ? primaryCategoryId.getValue() : null,
+                secondaryCategoryIds != null
+                        ? secondaryCategoryIds.stream().map(SecondaryCategoryId::getValue).toList()
+                        : null,
+                currentMemberUuid,
+                cursorPostId != null ? cursorPostId.getValue() : null,
+                size);
     }
 
     @Override

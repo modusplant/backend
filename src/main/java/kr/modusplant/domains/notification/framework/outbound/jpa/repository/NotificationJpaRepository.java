@@ -1,4 +1,4 @@
-package kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers;
+package kr.modusplant.domains.notification.framework.outbound.jpa.repository;
 
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
@@ -9,11 +9,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Repository
 public interface NotificationJpaRepository extends UlidPrimaryRepository<NotificationEntity>, JpaRepository<NotificationEntity, String> {
 
     @Modifying

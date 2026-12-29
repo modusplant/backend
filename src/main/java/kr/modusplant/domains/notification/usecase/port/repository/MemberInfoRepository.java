@@ -1,9 +1,13 @@
 package kr.modusplant.domains.notification.usecase.port.repository;
 
-import java.util.UUID;
+import kr.modusplant.domains.notification.domain.vo.ActorId;
+import kr.modusplant.domains.notification.domain.vo.RecipientId;
+import kr.modusplant.shared.kernel.Nickname;
 
 public interface MemberInfoRepository {
-    String getNicknameByUuid(UUID memberUuid);
+    Nickname getNicknameByActorId(ActorId actorId);
 
-    boolean isWithdrawn(UUID memberUuid);
+    boolean isWithdrawn(ActorId actorId);
+
+    boolean isWithdrawn(RecipientId recipientId);
 }

@@ -1,6 +1,7 @@
 package kr.modusplant.domains.search.framework.outbound.redis;
 
 import kr.modusplant.domains.search.domain.vo.SearchKeyword;
+import kr.modusplant.domains.search.domain.vo.SearcherId;
 import kr.modusplant.domains.search.usecase.port.repository.SearchPostHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -8,7 +9,10 @@ import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static kr.modusplant.shared.library.redis.RedisUtils.generateRedisKeyWithEqualCase;
@@ -22,8 +26,9 @@ public class SearchPostHistoryRedisRepository implements SearchPostHistoryReposi
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    public void saveSearchKeyword(SearchKeyword searchKeyword, UUID memberUuid) {
+    public void saveSearchKeyword(SearchKeyword searchKeyword, SearcherId searcherId) {
         String keyword = searchKeyword.getValue();
+        UUID memberUuid = searcherId.getValue();
         if (memberUuid == null) {
             return;
         }
@@ -45,8 +50,8 @@ public class SearchPostHistoryRedisRepository implements SearchPostHistoryReposi
         stringRedisTemplate.expire(key, TTL_DAYS, TimeUnit.DAYS);
     }
 
-    public List<String> getSearchHistory(UUID memberId, int size) {
-        String key = generatedKey(memberId);
+    public List<SearchKeyword> getSearchHistory(SearcherId searcherId, int size) {
+        String key = generatedKey(searcherId.getValue());
         double expiredScore = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(TTL_DAYS);
         ZSetOperations<String, String> zSet = stringRedisTemplate.opsForZSet();
 
@@ -55,20 +60,20 @@ public class SearchPostHistoryRedisRepository implements SearchPostHistoryReposi
 
         // 최신순으로 반환
         Set<String> keywords = zSet.reverseRange(key, 0, size-1);
-        return keywords != null ? new ArrayList<>(keywords) : Collections.emptyList();
+        return keywords != null ? keywords.stream().map(SearchKeyword::create).toList() : Collections.emptyList();
     }
 
-    public void removeSearchKeyword(SearchKeyword searchKeyword, UUID memberUuid) {
+    public void removeSearchKeyword(SearchKeyword searchKeyword, SearcherId searcherId) {
         String keyword = searchKeyword.getValue();
         if (!StringUtils.hasText(keyword)) {
             return;
         }
-        String key = generatedKey(memberUuid);
+        String key = generatedKey(searcherId.getValue());
         stringRedisTemplate.opsForZSet().remove(key, keyword);
     }
 
-    public void removeAllSearchHistory(UUID memberId) {
-        String key = generatedKey(memberId);
+    public void removeAllSearchHistory(SearcherId searcherId) {
+        String key = generatedKey(searcherId.getValue());
         stringRedisTemplate.delete(key);
     }
 

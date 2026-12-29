@@ -13,7 +13,7 @@ public interface PostViewCountRepository {
 
     void writeIfAbsent(PostId postId, Long viewCount);
 
-    Map<String, Long> findAll();
+    Map<PostId, Long> findAll();
 
     void remove(PostId postId);
 }

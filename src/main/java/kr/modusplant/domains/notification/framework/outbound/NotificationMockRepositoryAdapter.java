@@ -7,7 +7,7 @@ import kr.modusplant.domains.notification.domain.enums.NotificationActionType;
 import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
 import kr.modusplant.domains.notification.domain.vo.*;
 import kr.modusplant.domains.notification.framework.outbound.jpa.entity.NotificationEntity;
-import kr.modusplant.domains.notification.framework.outbound.jpa.repository.supers.NotificationJpaRepository;
+import kr.modusplant.domains.notification.framework.outbound.jpa.repository.NotificationJpaRepository;
 import kr.modusplant.domains.notification.usecase.port.repository.NotificationMockRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
 import lombok.RequiredArgsConstructor;

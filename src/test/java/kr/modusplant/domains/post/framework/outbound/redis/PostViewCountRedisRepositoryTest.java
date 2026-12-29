@@ -1,6 +1,7 @@
 package kr.modusplant.domains.post.framework.outbound.redis;
 
 import kr.modusplant.domains.post.common.util.domain.vo.PostIdTestUtils;
+import kr.modusplant.domains.post.domain.vo.PostId;
 import kr.modusplant.shared.library.jpa.generator.UlidIdGenerator;
 import org.hibernate.generator.EventType;
 import org.junit.jupiter.api.DisplayName;
@@ -138,12 +139,12 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         given(valueOperations.multiGet(keys)).willReturn(List.of("10", "20"));
 
         // when
-        Map<String, Long> result = postViewCountRedisRepository.findAll();
+        Map<PostId, Long> result = postViewCountRedisRepository.findAll();
 
         // then
         assertThat(result.size()).isEqualTo(2);
-        assertThat(result.get(TEST_POST_ULID)).isEqualTo(10L);
-        assertThat(result.get(ulid)).isEqualTo(20L);
+        assertThat(result.get(testPostId)).isEqualTo(10L);
+        assertThat(result.get(PostId.create(ulid))).isEqualTo(20L);
         then(cursor).should().close();
         then(stringRedisTemplate).should(never()).keys(anyString());
     }
@@ -167,7 +168,7 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         });
 
         // when
-        Map<String, Long> result = postViewCountRedisRepository.findAll();
+        Map<PostId, Long> result = postViewCountRedisRepository.findAll();
 
         // then
         assertThat(result.size()).isEqualTo(SCAN_BATCH_SIZE + 1);
@@ -187,11 +188,11 @@ class PostViewCountRedisRepositoryTest implements PostIdTestUtils {
         given(valueOperations.multiGet(keys)).willReturn(Arrays.asList("10", null));
 
         // when
-        Map<String, Long> result = postViewCountRedisRepository.findAll();
+        Map<PostId, Long> result = postViewCountRedisRepository.findAll();
 
         // then
         assertThat(result.size()).isEqualTo(1);
-        assertThat(result.get(TEST_POST_ULID)).isEqualTo(10L);
+        assertThat(result.get(testPostId)).isEqualTo(10L);
     }
 
     @Test

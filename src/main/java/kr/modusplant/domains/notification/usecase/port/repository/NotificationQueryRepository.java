@@ -1,13 +1,14 @@
 package kr.modusplant.domains.notification.usecase.port.repository;
 
-import kr.modusplant.domains.notification.domain.enums.NotificationStatusType;
+import jakarta.annotation.Nullable;
+import kr.modusplant.domains.notification.domain.vo.NotificationId;
+import kr.modusplant.domains.notification.domain.vo.NotificationStatus;
+import kr.modusplant.domains.notification.domain.vo.RecipientId;
 import kr.modusplant.domains.notification.usecase.record.NotificationReadModel;
 
 import java.util.List;
-import java.util.UUID;
-
-;
 
 public interface NotificationQueryRepository {
-    List<NotificationReadModel> findByStatusWithCursor(NotificationStatusType status, UUID currentMemberUuid, String cursorUlid, int size);
+    List<NotificationReadModel> findByStatusWithCursor(
+            @Nullable NotificationStatus status, RecipientId recipientId, @Nullable NotificationId cursorNotificationId, int size);
 }
