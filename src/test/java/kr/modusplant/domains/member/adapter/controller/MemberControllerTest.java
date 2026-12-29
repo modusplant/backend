@@ -25,10 +25,10 @@ import kr.modusplant.domains.member.domain.vo.MemberProfileImagePath;
 import kr.modusplant.domains.member.domain.vo.ReportImagePath;
 import kr.modusplant.domains.member.domain.vo.nullobject.EmptyMemberProfileIntroduction;
 import kr.modusplant.domains.member.framework.outbound.MemberRepositoryAdapter;
-import kr.modusplant.domains.member.framework.outbound.jpa.repository.ActivitySubjectCommentRepositoryJpaAdapter;
-import kr.modusplant.domains.member.framework.outbound.jpa.repository.ActivitySubjectPostRepositoryJpaAdapter;
+import kr.modusplant.domains.member.framework.outbound.ActivitySubjectCommentRepositoryAdapter;
+import kr.modusplant.domains.member.framework.outbound.ActivitySubjectPostRepositoryAdapter;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
-import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberProfileRepositoryJpaAdapter;
+import kr.modusplant.domains.member.framework.outbound.MemberProfileRepositoryAdapter;
 import kr.modusplant.domains.member.usecase.port.mapper.MemberProfileMapper;
 import kr.modusplant.domains.member.usecase.port.mapper.ProposalOrBugReportMapper;
 import kr.modusplant.domains.member.usecase.port.repository.*;
@@ -140,9 +140,9 @@ class MemberControllerTest implements
     private final MemberSocialTranslator memberSocialTranslator = Mockito.mock(MemberSocialTranslator.class);
 
     private final MemberRepository memberRepository = Mockito.mock(MemberRepositoryAdapter.class);
-    private final MemberProfileRepository memberProfileRepository = Mockito.mock(MemberProfileRepositoryJpaAdapter.class);
-    private final ActivitySubjectPostRepository activitySubjectPostRepository = Mockito.mock(ActivitySubjectPostRepositoryJpaAdapter.class);
-    private final ActivitySubjectCommentRepository activitySubjectCommentRepository = Mockito.mock(ActivitySubjectCommentRepositoryJpaAdapter.class);
+    private final MemberProfileRepository memberProfileRepository = Mockito.mock(MemberProfileRepositoryAdapter.class);
+    private final ActivitySubjectPostRepository activitySubjectPostRepository = Mockito.mock(ActivitySubjectPostRepositoryAdapter.class);
+    private final ActivitySubjectCommentRepository activitySubjectCommentRepository = Mockito.mock(ActivitySubjectCommentRepositoryAdapter.class);
     private final ActivitySubjectPostCacheRepository activitySubjectPostCacheRepository = Mockito.mock(ActivitySubjectPostCacheRepository.class);
     private final ReportRepository reportRepository = Mockito.mock(ReportRepository.class);
 

@@ -112,14 +112,13 @@ The layer may depend on `shared.library`.
   one element of a JSON array column. Used only by JPA entities and the classes that build them.
 - **JPA Repository** (`framework/outbound/jpa/repository/`): serves simple DML and writes through Hibernate dirty
   checking.
-- **Repository Adapter** (`framework/outbound/`): implements usecase repository ports, in one of three kinds by what it
-  is built over:
-  - `*RepositoryAdapter` (`framework/outbound/`): combines JPA and jOOQ repositories
-  - **JPA Repository Adapter**: `*RepositoryJpaAdapter` (`framework/outbound/jpa/repository/`), over the injected Spring
-    Data JPA repositories (other domains' included) and JPA mappers
-  - **jOOQ Repository Adapter**: `*RepositoryJooqAdapter` (`framework/outbound/jooq/repository/`), over jOOQ alone
-- **Redis Repository** (`framework/outbound/redis/`): implements a usecase cache port. Redis serves multi-purpose
-  caching (e.g. concurrency control) and the JWT access-token blacklist.
+- **Repository Adapter** (`framework/outbound/`): `*RepositoryAdapter`, implements usecase repository ports over JPA,
+  jOOQ, and Redis Repositories (other domains' included) and JPA mappers. It builds no SQL itself.
+- **Redis Repository** (`framework/outbound/redis/`): implements a usecase cache port. A Redis Repository may use the
+  JPA and jOOQ Repositories of any domain. Redis serves multi-purpose caching (e.g. concurrency control) and the JWT
+  access-token blacklist.
+- **Repository dependency direction**: Repository Adapter → (Redis Repository) → JPA Repository or jOOQ Repository,
+  where the Redis Repository may be skipped.
 - **Scheduler** (`framework/outbound/scheduler/`): runs `@Scheduled` jobs.
 
 ---

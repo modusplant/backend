@@ -195,7 +195,7 @@ Whether the state of the target class can change after its creation decides its 
 
 ### jOOQ Repositories
 
-- Applies to every class that builds SQL with a `DSLContext`, both `*JooqRepository` and `*JooqAdapter`.
+- Applies to every class that builds SQL with a `DSLContext` (`*JooqRepository`).
 - Build the `DSLContext` over jOOQ's `MockConnection` and `MockDataProvider` (`org.jooq.tools.jdbc`) instead of mocking
   it with Mockito. `StatementRecordingDataProvider` returns prepared results and records each executed statement.
 - Assert on the bound values, the SQL conditions that decide the result, and the mapping of the returned `Result`.

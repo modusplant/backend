@@ -143,9 +143,8 @@ Every path is relative to the directory of a domain.
 
 **JPA Repository** (`framework/outbound/jpa/repository/`) — `@Repository`; Spring Data JPA interface
 
-**Repository Adapter** (`framework/outbound/`, `framework/outbound/jpa/repository/`,
-`framework/outbound/jooq/repository/`) — `@Repository @RequiredArgsConstructor`; implements usecase
-repository ports directly:
+**Repository Adapter** (`framework/outbound/`) — `@Repository @RequiredArgsConstructor`; implements usecase repository
+ports directly:
 - A lookup that must return a value throws an exception when the row is absent; a state check runs only after the row's
   existence is verified, so it always returns a boolean
 
