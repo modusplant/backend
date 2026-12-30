@@ -38,8 +38,9 @@ Resolved per @.claude/documents/guide/git-command-usage-guide.md:
   - Pass every Primary class in one call, including those outside the mapping table. The docstring of the script
     describes its output. If it prints `ERROR`, report the message and terminate the skill.
   - The script looks up the users of each Primary class by its simple name. From a Primary class under
-    `framework/outbound/` other than a JPA entity, it also looks up the interfaces that the class implements, because
-    a controller names only the port, and it repeats the lookup from every such class it finds.
+    `adapter/mapper/`, or under `framework/outbound/` other than a JPA entity, it also looks up the interfaces that the
+    class implements, because a controller names only the port, and it repeats the lookup from every such class it
+    finds.
 
 # Watched API Surface
 

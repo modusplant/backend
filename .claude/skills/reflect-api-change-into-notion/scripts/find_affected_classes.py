@@ -96,7 +96,7 @@ def load_surface():
 
 def is_followed(path):
     """엔티티는 여러 도메인이 함께 사용하여 무관한 컨트롤러까지 이어지므로 제외한다."""
-    return "/framework/outbound/" in path and "/jpa/entity/" not in path
+    return "/adapter/mapper/" in path or ("/framework/outbound/" in path and "/jpa/entity/" not in path)
 
 
 @lru_cache(maxsize=None)
