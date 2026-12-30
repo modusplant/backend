@@ -12,3 +12,5 @@
 2026-12-24T17:37:16+09:00	V9.2.0__Alter_to_nullable_actor_nickname_for_comm_notification.sql	server-function
 2026-12-24T17:37:16+09:00	V9.0.0__Add_withdrawal_columns_to_site_member_and_drop_comm_comment_archive.sql	user-activity
 2026-12-24T17:37:16+09:00	V9.1.0__Alter_to_not_null_memb_uuid_for_prop_bug_rep.sql	user-activity
+2026-12-30T15:48:15+09:00	PostEntity.java	post
+2026-12-30T15:48:15+09:00	CommentEntity.java	user-activity

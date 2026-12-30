@@ -17,6 +17,7 @@ public class CommentJooqRepository {
         dsl.update(COMM_COMMENT)
                 .set(COMM_COMMENT.IS_DELETED_SOFTLY, true)
                 .set(COMM_COMMENT.UPDATED_AT, LocalDateTime.now())
+                .set(COMM_COMMENT.VER, COMM_COMMENT.VER.plus(1))
                 .where(COMM_COMMENT.POST_ULID.eq(postUlid)
                         .and(COMM_COMMENT.IS_DELETED_SOFTLY.isFalse()))
                 .execute();

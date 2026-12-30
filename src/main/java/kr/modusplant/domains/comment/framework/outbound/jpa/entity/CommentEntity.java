@@ -72,6 +72,11 @@ public class CommentEntity {
     @Column(name = "edited_at")
     private LocalDateTime editedAt;
 
+    @Version
+    @Column(nullable = false)
+    @ToString.Exclude
+    private Long ver;
+
     public boolean isDeleted() {
         return this.isDeletedSoftly || this.isDeletedByAbuseReport;
     }

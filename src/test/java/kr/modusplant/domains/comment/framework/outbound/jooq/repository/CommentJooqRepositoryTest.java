@@ -23,8 +23,8 @@ class CommentJooqRepositoryTest {
         // then
         RecordedStatement statement = provider.getOnlyRecordedStatement();
         assertThat(statement.sql()).isEqualTo("update comm_comment set is_deleted_softly = ?, "
-                + "updated_at = cast(? as timestamp(6)) "
+                + "updated_at = cast(? as timestamp(6)), ver = (comm_comment.ver + ?) "
                 + "where (comm_comment.post_ulid = ? and comm_comment.is_deleted_softly = false)");
-        assertThat(statement.bindings()).hasSize(3).doesNotContainNull().startsWith(true).endsWith(TEST_POST_ULID);
+        assertThat(statement.bindings()).hasSize(4).doesNotContainNull().startsWith(true).endsWith(1, TEST_POST_ULID);
     }
 }
