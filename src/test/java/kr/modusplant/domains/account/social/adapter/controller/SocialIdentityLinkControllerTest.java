@@ -1,5 +1,6 @@
 package kr.modusplant.domains.account.social.adapter.controller;
 
+import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.record.SocialUserInfoTestUtils;
 import kr.modusplant.domains.account.social.common.util.usecase.request.SocialAuthRequestTestUtils;
@@ -81,12 +82,11 @@ class SocialIdentityLinkControllerTest implements SocialAccountProfileTestUtils,
         @DisplayName("이메일 불일치 시 예외 반환")
         void testLinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
-            SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo;
             given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.linkSocialAccount(
-                    testNormalMemberId.getValue(), SocialProvider.KAKAO, mismatchUserInfo)
+                    testNormalMemberId.getValue(), SocialProvider.KAKAO, testKakaoSocialUserInfo)
             ).isInstanceOf(SocialAccountConflictException.class);
         }
 
@@ -114,6 +114,20 @@ class SocialIdentityLinkControllerTest implements SocialAccountProfileTestUtils,
             )).isInstanceOf(AlreadyRegisteredWithOtherProviderException.class);
         }
 
+    }
+
+    @Test
+    @DisplayName("소셜 전용 구글 계정으로 연동 시 예외 반환")
+    void testLinkSocialAccount_givenPureGoogleSocialAccount_willThrowException() {
+        // given
+        given(socialIdentityRepository.getSocialAccountProfileByAccountId(testGoogleAccountId))
+                .willReturn(testGoogleSocialAccountProfileWithBasicEmail);
+
+        // when & then
+        assertThatThrownBy(() -> socialIdentityLinkController.linkSocialAccount(
+                testGoogleAccountId.getValue(), SocialProvider.KAKAO, kakaoUserInfo
+        )).isInstanceOf(AlreadyRegisteredWithOtherProviderException.class)
+                .extracting("errorCode").isEqualTo(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_GOOGLE);
     }
 
     @Nested
@@ -149,12 +163,11 @@ class SocialIdentityLinkControllerTest implements SocialAccountProfileTestUtils,
         @DisplayName("소셜 전용 계정 연동 해제 시 예외 반환")
         void testUnlinkSocialAccount_givenPureSocialAccount_willThrowException() {
             // given
-            SocialUserInfo kakaoUserInfoWithKakaoEmail = testKakaoSocialUserInfo;
             given(socialIdentityRepository.getSocialAccountProfileByAccountId(testKakaoAccountId)).willReturn(testKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
-                    testKakaoAccountId.getValue(), SocialProvider.KAKAO, kakaoUserInfoWithKakaoEmail
+                    testKakaoAccountId.getValue(), SocialProvider.KAKAO, testKakaoSocialUserInfo
             )).isInstanceOf(SocialActionRequiredException.class);
         }
 
@@ -162,12 +175,11 @@ class SocialIdentityLinkControllerTest implements SocialAccountProfileTestUtils,
         @DisplayName("이메일 불일치 시 예외 반환")
         void testUnlinkSocialAccount_givenEmailMismatch_willThrowException() {
             // given
-            SocialUserInfo mismatchUserInfo = testKakaoSocialUserInfo; // 카카오 전용 이메일 (basicEmail 아님)
             given(socialIdentityRepository.getSocialAccountProfileByAccountId(testNormalMemberId)).willReturn(testBasicKakaoSocialAccountProfile);
 
             // when & then
             assertThatThrownBy(() -> socialIdentityLinkController.unlinkSocialAccount(
-                    testNormalMemberId.getValue(), SocialProvider.KAKAO, mismatchUserInfo)
+                    testNormalMemberId.getValue(), SocialProvider.KAKAO, testKakaoSocialUserInfo)
             ).isInstanceOf(SocialAccountConflictException.class);
         }
 

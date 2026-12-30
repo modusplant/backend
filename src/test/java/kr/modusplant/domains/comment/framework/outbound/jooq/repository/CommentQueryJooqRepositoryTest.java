@@ -1,5 +1,6 @@
 package kr.modusplant.domains.comment.framework.outbound.jooq.repository;
 
+import java.util.Optional;
 import kr.modusplant.domains.comment.common.util.domain.vo.*;
 import kr.modusplant.domains.comment.domain.enums.CommentDeletionType;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
@@ -574,6 +575,46 @@ public class CommentQueryJooqRepositoryTest implements
         assertThat(result.getTotalElements()).isEqualTo(0);
         assertThat(result.getContent()).isEmpty();
         assertThat(capturedSql).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("게시글 댓글의 최근 수정 시각을 담은 Optional 반환")
+    void testFindLatestUpdatedAtByPost_givenPostUlid_willReturnOptional(boolean hasComment) {
+        // given
+        LocalDateTime updatedAt = hasComment ? testDateTime : null;
+        CommentQueryJooqRepository repository = createRepository(ctx -> createMaxUpdatedAtResult(updatedAt));
+
+        // when
+        Optional<LocalDateTime> result = repository.findLatestUpdatedAtByPost(testParentPostId.getValue());
+
+        // then
+        assertThat(result).isEqualTo(Optional.ofNullable(updatedAt));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("작성자 댓글의 최근 수정 시각을 담은 Optional 반환")
+    void testFindLatestUpdatedAtByAuthor_givenAuthorId_willReturnOptional(boolean hasComment) {
+        // given
+        LocalDateTime updatedAt = hasComment ? testDateTime : null;
+        CommentQueryJooqRepository repository = createRepository(ctx -> createMaxUpdatedAtResult(updatedAt));
+
+        // when
+        Optional<LocalDateTime> result = repository.findLatestUpdatedAtByAuthor(testCommentAuthorId.getValue());
+
+        // then
+        assertThat(result).isEqualTo(Optional.ofNullable(updatedAt));
+    }
+
+    private MockResult[] createMaxUpdatedAtResult(LocalDateTime updatedAt) {
+        DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
+        Field<LocalDateTime> field = DSL.max(DSL.field("updated_at", LocalDateTime.class));
+        Result<Record1<LocalDateTime>> result = dsl.newResult(field);
+        Record1<LocalDateTime> record = dsl.newRecord(field);
+        record.value1(updatedAt);
+        result.add(record);
+        return new MockResult[] { new MockResult(1, result) };
     }
 
     // 컬럼 순서는 CommentQueryJooqRepository#findByAuthor의 목록 조회 select 순서와 일치해야 한다

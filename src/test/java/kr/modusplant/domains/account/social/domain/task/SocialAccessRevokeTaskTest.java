@@ -62,4 +62,20 @@ class SocialAccessRevokeTaskTest {
             assertThat(emptyValueException.getErrorCode()).isEqualTo(EMPTY_VALUE);
         }
     }
+
+    @Test
+    @DisplayName("소셜 액세스 토큰 원문을 담지 않은 문자열 반환")
+    void testToString_givenTask_willReturnString() {
+        // given
+        SocialAccessRevokeTask task = SocialAccessRevokeTask.create(
+                MEMBER_BASIC_USER_UUID, SocialProvider.KAKAO.getValue(), TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
+
+        // when
+        String result = task.toString();
+
+        // then
+        assertThat(result)
+                .contains(MEMBER_BASIC_USER_UUID.toString(), SocialProvider.KAKAO.getValue())
+                .doesNotContain(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
+    }
 }

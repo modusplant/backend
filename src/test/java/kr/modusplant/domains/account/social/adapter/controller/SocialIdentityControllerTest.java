@@ -176,6 +176,28 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
     }
 
     @Test
+    @DisplayName("구글 로그인 시 카카오로 가입된 계정이면 예외 반환")
+    void testHandleSocialLogin_givenKakaoAccountOnGoogleLogin_willThrowException() {
+        // given
+        SocialAuthClient authClient = mock(SocialAuthClient.class);
+        String code = testGoogleLoginRequest.code();
+        SocialUserInfo userInfo = mock(SocialUserInfo.class);
+
+        given(clientFactory.getClient(SocialProvider.GOOGLE)).willReturn(authClient);
+        given(authClient.getTokenInfo(code, false)).willReturn(userInfo);
+        given(userInfo.socialAccessToken()).willReturn(TEST_SOCIAL_GOOGLE_SOCIAL_ACCESS_TOKEN);
+        given(socialIdentityMapper.toSocialProfile(SocialProvider.GOOGLE, userInfo)).willReturn(testGoogleSocialProfile);
+        given(socialIdentityRepository.getSocialAccountProfileByEmail(testGoogleSocialProfile.getEmail()))
+                .willReturn(Optional.of(testKakaoSocialAccountProfile));
+
+        // when & then
+        assertThatThrownBy(() -> socialIdentityController.handleSocialLogin(SocialProvider.GOOGLE, code, false))
+                .isInstanceOf(AlreadyRegisteredWithOtherProviderException.class)
+                .extracting("errorCode").isEqualTo(SocialIdentityErrorCode.ALREADY_REGISTERED_WITH_KAKAO);
+        verify(authClient).revokeAccess(TEST_SOCIAL_GOOGLE_SOCIAL_ACCESS_TOKEN);
+    }
+
+    @Test
     @DisplayName("기존 소셜 계정일 경우 로그인 완료하기")
     void testHandleSocialLogin_givenExistingSocialAccountSocialAccountProfile_willReturnLoginResult() {
         // given

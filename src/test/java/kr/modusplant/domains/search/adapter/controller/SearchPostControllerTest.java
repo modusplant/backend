@@ -1,5 +1,6 @@
 package kr.modusplant.domains.search.adapter.controller;
 
+import java.util.List;
 import kr.modusplant.domains.search.adapter.mapper.SearchMapperImpl;
 import kr.modusplant.domains.search.adapter.translator.SearchPostTranslator;
 import kr.modusplant.domains.search.domain.enums.SearchPostSortCondition;
@@ -226,5 +227,39 @@ class SearchPostControllerTest {
                 testSearchPostId, testSearchPostPublishedAt, testSearchPostImportanceTitle,
                 testSearchKeywordSimilarity1, testSearchResultListSize, testEmptySearcherId);
         verify(searchPostHistoryRepository).saveSearchKeyword(testSearchKeyword, testEmptySearcherId);
+    }
+
+    @Test
+    @DisplayName("회원의 검색 기록을 문자열 목록으로 반환")
+    void testGetSearchHistory_givenMemberIdAndSize_willReturnList() {
+        // given
+        given(searchPostHistoryRepository.getSearchHistory(testSearcherId, TEST_SEARCH_POST_SIZE))
+                .willReturn(List.of(testSearchKeyword));
+
+        // when
+        List<String> result = searchPostController.getSearchHistory(MEMBER_BASIC_USER_UUID, TEST_SEARCH_POST_SIZE);
+
+        // then
+        assertThat(result).containsExactly(testSearchKeyword.getValue());
+    }
+
+    @Test
+    @DisplayName("검색 키워드 삭제 수행")
+    void testDeleteSearchKeyword_givenKeywordAndMemberId_willProcessDelete() {
+        // when
+        searchPostController.deleteSearchKeyword(TEST_SEARCH_KEYWORD, MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(searchPostHistoryRepository).removeSearchKeyword(testSearchKeyword, testSearcherId);
+    }
+
+    @Test
+    @DisplayName("검색 기록 전체 삭제 수행")
+    void testDeleteAllSearchHistory_givenMemberId_willProcessDelete() {
+        // when
+        searchPostController.deleteAllSearchHistory(MEMBER_BASIC_USER_UUID);
+
+        // then
+        verify(searchPostHistoryRepository).removeAllSearchHistory(testSearcherId);
     }
 }

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,6 +29,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @RepositoryOnlyContext
 public class CommentJpaRepositoryTest implements
@@ -244,6 +246,27 @@ public class CommentJpaRepositoryTest implements
         CommentEntity result = findComment(savedPostEntity);
         assertThat(result.getIsDeletedSoftly()).isTrue();
         assertThat(result.getUpdatedAt()).isAfter(updatedAtBeforeDeletion);
+    }
+
+    @Test
+    @DisplayName("조회한 뒤 버전이 변경된 댓글의 저장 시 예외 반환")
+    void testSaveAndFlush_givenCommentWithStaleVersion_willThrowException() {
+        // given
+        saveComment(savedPostEntity);
+        entityManager.flush();
+        entityManager.clear();
+        CommentEntity comment = findComment(savedPostEntity);
+        entityManager.getEntityManager()
+                .createNativeQuery("UPDATE comm_comment SET ver = ver + 1 WHERE post_ulid = :postUlid AND path = :path")
+                .setParameter("postUlid", savedPostEntity.getUlid())
+                .setParameter("path", comment.getPath())
+                .executeUpdate();
+
+        // when
+        comment.increaseLikeCount();
+
+        // then
+        assertThrows(ObjectOptimisticLockingFailureException.class, () -> commentRepository.saveAndFlush(comment));
     }
 
     private void saveComment(PostEntity post) {
