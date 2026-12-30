@@ -4,8 +4,8 @@ How this project implements the Bulkhead pattern as the Azure Architecture Cente
 cannot exhaust the database connections that API requests need, and API requests cannot exhaust those of background
 work.
 
-Applies to the creation of notifications, the reflection of abuse reports on the dashboards, the analysis of writes for
-prohibited words, and the database connections of every other operation.
+Applies to the creation of notifications, the reflection of abuse reports and auto abuse reports on the dashboards, the
+analysis of writes for prohibited words, and the database connections of every other operation.
 
 ---
 
@@ -24,7 +24,7 @@ prohibited words, and the database connections of every other operation.
 | Partition | Consumers |
 |---|---|
 | Notification bulkhead | Creation of notifications |
-| Admin bulkhead | Reflection of abuse reports on the dashboards, analysis of writes for prohibited words |
+| Admin bulkhead | Reflection of abuse reports and auto abuse reports on the dashboards, analysis of writes for prohibited words |
 | API share | Every other operation |
 
 - **Separate shares**: a task in a bulkhead takes no connection from the API share, so neither side waits for the

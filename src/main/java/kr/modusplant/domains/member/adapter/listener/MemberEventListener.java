@@ -9,6 +9,10 @@ import kr.modusplant.domains.member.domain.vo.ReportTime;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
 import kr.modusplant.domains.post.domain.event.PostDeleteEvent;
+import kr.modusplant.infrastructure.prohibitedword.event.CommentAutoAbuseReportDeleteEvent;
+import kr.modusplant.infrastructure.prohibitedword.event.CommentAutoAbuseReportEvent;
+import kr.modusplant.infrastructure.prohibitedword.event.PostAutoAbuseReportDeleteEvent;
+import kr.modusplant.infrastructure.prohibitedword.event.PostAutoAbuseReportEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -123,6 +127,72 @@ public class MemberEventListener {
                 log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
                 "[Member Domain] 댓글 신고 대시보드 삽입 또는 갱신 실패 - postUlid = {}, path = {}, createdAt = {}",
                 event.getPostUlid(), event.getPath(), event.getCreatedAt()
+        );
+    }
+
+    @Async(MEMBER_DOMAIN_EXECUTOR)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void reflectReportDashboard(PostAutoAbuseReportEvent event) {
+        acquireAndProcess(
+                adminSemaphore, timeoutMs,
+                () -> transactionTemplate.executeWithoutResult(status -> {
+                    ActivitySubjectPostId postId = ActivitySubjectPostId.create(event.getPostUlid());
+                    reportDashboardRepository.markPostAsAutoDetected(postId);
+                }),
+                log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
+                "[Member Domain] 게시글 신고 대시보드의 자동 신고 표시 실패 - postUlid = {}",
+                event.getPostUlid()
+        );
+    }
+
+    @Async(MEMBER_DOMAIN_EXECUTOR)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void reflectReportDashboard(PostAutoAbuseReportDeleteEvent event) {
+        acquireAndProcess(
+                adminSemaphore, timeoutMs,
+                () -> transactionTemplate.executeWithoutResult(status -> {
+                    ActivitySubjectPostId postId = ActivitySubjectPostId.create(event.getPostUlid());
+                    reportDashboardRepository.unmarkPostAsAutoDetected(postId);
+                }),
+                log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
+                "[Member Domain] 게시글 신고 대시보드의 자동 신고 표시 해제 실패 - postUlid = {}",
+                event.getPostUlid()
+        );
+    }
+
+    @Async(MEMBER_DOMAIN_EXECUTOR)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void reflectReportDashboard(CommentAutoAbuseReportEvent event) {
+        acquireAndProcess(
+                adminSemaphore, timeoutMs,
+                () -> transactionTemplate.executeWithoutResult(status -> {
+                    ActivitySubjectCommentId commentId =
+                            ActivitySubjectCommentId.create(
+                                    ActivitySubjectPostId.create(event.getPostUlid()),
+                                    ActivitySubjectCommentPath.create(event.getPath()));
+                    reportDashboardRepository.markCommentAsAutoDetected(commentId);
+                }),
+                log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
+                "[Member Domain] 댓글 신고 대시보드의 자동 신고 표시 실패 - postUlid = {}, path = {}",
+                event.getPostUlid(), event.getPath()
+        );
+    }
+
+    @Async(MEMBER_DOMAIN_EXECUTOR)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void reflectReportDashboard(CommentAutoAbuseReportDeleteEvent event) {
+        acquireAndProcess(
+                adminSemaphore, timeoutMs,
+                () -> transactionTemplate.executeWithoutResult(status -> {
+                    ActivitySubjectCommentId commentId =
+                            ActivitySubjectCommentId.create(
+                                    ActivitySubjectPostId.create(event.getPostUlid()),
+                                    ActivitySubjectCommentPath.create(event.getPath()));
+                    reportDashboardRepository.unmarkCommentAsAutoDetected(commentId);
+                }),
+                log, INTERRUPT_MESSAGE, TIMEOUT_MESSAGE,
+                "[Member Domain] 댓글 신고 대시보드의 자동 신고 표시 해제 실패 - postUlid = {}, path = {}",
+                event.getPostUlid(), event.getPath()
         );
     }
 }

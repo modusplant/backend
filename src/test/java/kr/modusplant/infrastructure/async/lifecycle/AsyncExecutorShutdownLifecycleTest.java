@@ -9,9 +9,13 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -29,7 +33,7 @@ class AsyncExecutorShutdownLifecycleTest {
         Map<String, ExecutorService> executors = new LinkedHashMap<>();
         executors.put("firstExecutor", firstExecutor);
         executors.put("secondExecutor", secondExecutor);
-        return new AsyncExecutorShutdownLifecycle(executors, timeout);
+        return new AsyncExecutorShutdownLifecycle(List.of(executors), timeout);
     }
 
     @Test
@@ -73,6 +77,102 @@ class AsyncExecutorShutdownLifecycleTest {
         verify(secondExecutor).awaitTermination(0L, TimeUnit.NANOSECONDS);
         verify(secondExecutor).shutdownNow();
         verify(firstExecutor, never()).shutdownNow();
+    }
+
+    @Test
+    @DisplayName("앞 단계의 작업이 종료 중에 다음 단계의 실행기로 제출한 작업까지 완료하는 활동 수행")
+    void testStop_givenTaskSubmittingToNextStage_willCompleteSubmittedTask() throws InterruptedException {
+        // given
+        ExecutorService submittingExecutor = Executors.newVirtualThreadPerTaskExecutor();
+        ExecutorService receivingExecutor = Executors.newVirtualThreadPerTaskExecutor();
+        AsyncExecutorShutdownLifecycle lifecycle = new AsyncExecutorShutdownLifecycle(
+                List.of(Map.of("submittingExecutor", submittingExecutor), Map.of("receivingExecutor", receivingExecutor)),
+                TIMEOUT);
+        CountDownLatch startLatch = new CountDownLatch(1);
+        AtomicBoolean isSubmittedTaskCompleted = new AtomicBoolean(false);
+        submittingExecutor.execute(() -> {
+            startLatch.countDown();
+            while (!submittingExecutor.isShutdown()) {
+                Thread.onSpinWait();
+            }
+            receivingExecutor.execute(() -> isSubmittedTaskCompleted.set(true));
+        });
+        startLatch.await();
+
+        // when
+        lifecycle.stop();
+
+        // then
+        assertThat(isSubmittedTaskCompleted).isTrue();
+        assertThat(receivingExecutor.isTerminated()).isTrue();
+    }
+
+    @Test
+    @DisplayName("앞 단계가 할당된 시간을 소진해도 다음 단계의 종료를 기다리는 활동 수행")
+    void testStop_givenAllottedTimeSpentByPreviousStage_willAwaitNextStage() throws InterruptedException {
+        // given
+        AsyncExecutorShutdownLifecycle lifecycle = new AsyncExecutorShutdownLifecycle(
+                List.of(Map.of("firstExecutor", firstExecutor), Map.of("secondExecutor", secondExecutor)),
+                Duration.ofSeconds(1));
+        willAnswer(invocation -> {
+            TimeUnit.NANOSECONDS.sleep(invocation.getArgument(0));
+            return false;
+        }).given(firstExecutor).awaitTermination(anyLong(), eq(TimeUnit.NANOSECONDS));
+        given(secondExecutor.awaitTermination(anyLong(), eq(TimeUnit.NANOSECONDS))).willReturn(true);
+
+        // when
+        lifecycle.stop();
+
+        // then
+        verify(firstExecutor).shutdownNow();
+        verify(secondExecutor).awaitTermination(longThat(nanos -> nanos > 0), eq(TimeUnit.NANOSECONDS));
+        verify(secondExecutor, never()).shutdownNow();
+    }
+
+    @Test
+    @DisplayName("앞 단계가 일찍 끝나면 남은 시간까지 다음 단계의 종료를 기다리는 활동 수행")
+    void testStop_givenPreviousStageFinishedEarly_willAwaitNextStageWithRemainingTime() throws InterruptedException {
+        // given
+        AsyncExecutorShutdownLifecycle lifecycle = new AsyncExecutorShutdownLifecycle(
+                List.of(Map.of("firstExecutor", firstExecutor), Map.of("secondExecutor", secondExecutor)),
+                TIMEOUT);
+        long halfOfTimeout = TIMEOUT.toNanos() / 2;
+        given(firstExecutor.awaitTermination(anyLong(), eq(TimeUnit.NANOSECONDS))).willReturn(true);
+        given(secondExecutor.awaitTermination(anyLong(), eq(TimeUnit.NANOSECONDS))).willReturn(true);
+
+        // when
+        lifecycle.stop();
+
+        // then
+        verify(firstExecutor).awaitTermination(
+                longThat(nanos -> nanos > 0 && nanos <= halfOfTimeout), eq(TimeUnit.NANOSECONDS));
+        verify(secondExecutor).awaitTermination(
+                longThat(nanos -> nanos > halfOfTimeout && nanos <= TIMEOUT.toNanos()), eq(TimeUnit.NANOSECONDS));
+    }
+
+    @Test
+    @DisplayName("앞 단계가 마감을 소진하면 다음 단계의 실행기도 닫고 강제 중단하는 활동 수행")
+    void testStop_givenDeadlineSpentByPreviousStage_willShutdownNowNextStage() throws InterruptedException {
+        // given
+        AsyncExecutorShutdownLifecycle lifecycle = new AsyncExecutorShutdownLifecycle(
+                List.of(Map.of("firstExecutor", firstExecutor), Map.of("secondExecutor", secondExecutor)),
+                Duration.ofMillis(10));
+        willAnswer(invocation -> {
+            Thread.sleep(50);
+            return false;
+        }).given(firstExecutor).awaitTermination(anyLong(), eq(TimeUnit.NANOSECONDS));
+        given(secondExecutor.awaitTermination(0L, TimeUnit.NANOSECONDS)).willReturn(false);
+
+        // when
+        lifecycle.stop();
+
+        // then
+        InOrder inOrder = inOrder(firstExecutor, secondExecutor);
+        inOrder.verify(firstExecutor).shutdown();
+        inOrder.verify(firstExecutor).shutdownNow();
+        inOrder.verify(secondExecutor).shutdown();
+        inOrder.verify(secondExecutor).awaitTermination(0L, TimeUnit.NANOSECONDS);
+        inOrder.verify(secondExecutor).shutdownNow();
     }
 
     @Test

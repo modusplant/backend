@@ -32,6 +32,10 @@ public interface ReportDashboardRepository {
 
     void reflectPostAbuseReport(ActivitySubjectPostId postId, ReportTime reportTime);
 
+    void markPostAsAutoDetected(ActivitySubjectPostId postId);
+
+    void unmarkPostAsAutoDetected(ActivitySubjectPostId postId);
+
     void dismissPostAbuseReport(ActivitySubjectPostId postId);
 
     void approvePostAbuseReport(ActivitySubjectPostId postId);
@@ -46,6 +50,10 @@ public interface ReportDashboardRepository {
             @Nullable ActivitySubjectCommentId lastCommentId);
 
     void reflectCommentAbuseReport(ActivitySubjectCommentId commentId, ReportTime reportTime);
+
+    void markCommentAsAutoDetected(ActivitySubjectCommentId commentId);
+
+    void unmarkCommentAsAutoDetected(ActivitySubjectCommentId commentId);
 
     void dismissCommentAbuseReport(ActivitySubjectCommentId commentId);
 

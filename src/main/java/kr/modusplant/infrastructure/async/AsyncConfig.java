@@ -10,6 +10,7 @@ import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
 
@@ -94,17 +95,20 @@ public class AsyncConfig implements AsyncConfigurer {
     @Bean
     public AsyncExecutorShutdownLifecycle asyncExecutorShutdownLifecycle(LifecycleProperties lifecycleProperties) {
         return new AsyncExecutorShutdownLifecycle(
-                Map.of(
-                        ASYNC_DEFAULT_EXECUTOR, asyncDefaultExecutor(),
-                        MEMBER_DOMAIN_EXECUTOR, memberDomainExecutor(),
-                        POST_DOMAIN_EXECUTOR, postDomainExecutor(),
-                        COMMENT_DOMAIN_EXECUTOR, commentDomainExecutor(),
-                        SOCIAL_DOMAIN_EXECUTOR, socialDomainExecutor(),
-                        NOTIFICATION_DOMAIN_EXECUTOR, notificationExecutor(),
-                        AWS_EXECUTOR, awsExecutor(),
-                        REDIS_EXECUTOR, redisExecutor(),
-                        JWT_EXECUTOR, jwtExecutor(),
-                        PROHIBITED_WORD_EXECUTOR, prohibitedWordExecutor()
+                // 다른 실행기에 작업을 제출하는 실행기는 그 실행기보다 앞 단계에 두어야, 종료 중에 제출한 작업이 거부되지 않는다.
+                List.of(
+                        Map.of(PROHIBITED_WORD_EXECUTOR, prohibitedWordExecutor()),
+                        Map.of(
+                                ASYNC_DEFAULT_EXECUTOR, asyncDefaultExecutor(),
+                                MEMBER_DOMAIN_EXECUTOR, memberDomainExecutor(),
+                                POST_DOMAIN_EXECUTOR, postDomainExecutor(),
+                                COMMENT_DOMAIN_EXECUTOR, commentDomainExecutor(),
+                                SOCIAL_DOMAIN_EXECUTOR, socialDomainExecutor(),
+                                NOTIFICATION_DOMAIN_EXECUTOR, notificationExecutor(),
+                                AWS_EXECUTOR, awsExecutor(),
+                                REDIS_EXECUTOR, redisExecutor(),
+                                JWT_EXECUTOR, jwtExecutor()
+                        )
                 ),
                 lifecycleProperties.getTimeoutPerShutdownPhase());
     }

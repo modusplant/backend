@@ -8,21 +8,30 @@ import kr.modusplant.domains.member.domain.vo.ReportPageSize;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.CommentAbuseReportDashboardJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.PostAbuseReportDashboardJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.ProposalOrBugReportDashboardJooqRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.compositekey.CommentAbuseReportDashboardCompositeKey;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportDashboardEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportDashboardJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportJpaRepository;
 import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardReadModel;
+import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.CommentAutoAbuseReportJpaRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.PostAutoAbuseReportJpaRepository;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Optional;
 
+import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_PATH;
 import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils.testActivitySubjectPostId;
@@ -37,8 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, CommentAbuseReportEntityTestUtils,
         ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils, PostAbuseReportDashboardEntityTestUtils,
@@ -47,6 +55,8 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     private final ProposalOrBugReportJpaRepository proposalOrBugReportJpaRepository = Mockito.mock(ProposalOrBugReportJpaRepository.class);
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository = Mockito.mock(PostAbuseReportDashboardJpaRepository.class);
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository = Mockito.mock(CommentAbuseReportDashboardJpaRepository.class);
+    private final PostAutoAbuseReportJpaRepository postAutoAbuseReportJpaRepository = Mockito.mock(PostAutoAbuseReportJpaRepository.class);
+    private final CommentAutoAbuseReportJpaRepository commentAutoAbuseReportJpaRepository = Mockito.mock(CommentAutoAbuseReportJpaRepository.class);
 
     private final ProposalOrBugReportDashboardJooqRepository proposalOrBugReportDashboardJooqRepository = Mockito.mock(ProposalOrBugReportDashboardJooqRepository.class);
     private final PostAbuseReportDashboardJooqRepository postAbuseReportDashboardJooqRepository = Mockito.mock(PostAbuseReportDashboardJooqRepository.class);
@@ -54,6 +64,7 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
 
     private final ReportDashboardRepositoryAdapter reportDashboardRepositoryAdapter = new ReportDashboardRepositoryAdapter(
             postJpaRepository, proposalOrBugReportJpaRepository, postAbuseReportDashboardJpaRepository, commentAbuseReportDashboardJpaRepository,
+            postAutoAbuseReportJpaRepository, commentAutoAbuseReportJpaRepository,
             proposalOrBugReportDashboardJooqRepository, postAbuseReportDashboardJooqRepository, commentAbuseReportDashboardJooqRepository);
 
     @Test
@@ -311,6 +322,265 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
         assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
         assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
         assertThat(entity.getLastReportedAt()).isEqualTo(testReportTime.getValue());
+    }
+
+    @Test
+    @DisplayName("대시보드 행이 없을 때 markPostAsAutoDetected로 활동 수행")
+    void testMarkPostAsAutoDetected_givenNoDashboard_willProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(
+                PostAutoAbuseReportEntity.builder().postUlid(TEST_POST_ULID).analyzedAt(TEST_REPORT_LATER_ANALYZED_AT).build()));
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
+        PostEntity postEntity = Mockito.mock(PostEntity.class);
+        given(postJpaRepository.findByUlid(TEST_POST_ULID)).willReturn(Optional.of(postEntity));
+
+        // when
+        reportDashboardRepositoryAdapter.markPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        ArgumentCaptor<PostAbuseReportDashboardEntity> entityCaptor = ArgumentCaptor.forClass(PostAbuseReportDashboardEntity.class);
+        verify(postAbuseReportDashboardJpaRepository).save(entityCaptor.capture());
+        PostAbuseReportDashboardEntity entity = entityCaptor.getValue();
+        assertThat(entity.getPost()).isSameAs(postEntity);
+        assertThat(entity.getReportCount()).isZero();
+        assertThat(entity.getFirstReportedAt()).isNull();
+        assertThat(entity.getLastReportedAt()).isNull();
+        assertThat(entity.getIsAutoDetected()).isTrue();
+        assertThat(entity.getAutoDetectedAt()).isEqualTo(TEST_REPORT_LATER_ANALYZED_AT);
+    }
+
+    @Test
+    @DisplayName("신고된 대시보드 행이 있을 때 markPostAsAutoDetected로 활동 수행")
+    void testMarkPostAsAutoDetected_givenReportedDashboard_willProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(
+                PostAutoAbuseReportEntity.builder().postUlid(TEST_POST_ULID).analyzedAt(TEST_REPORT_LATER_ANALYZED_AT).build()));
+        PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).build();
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.markPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getIsAutoDetected()).isTrue();
+        assertThat(entity.getAutoDetectedAt()).isEqualTo(TEST_REPORT_LATER_ANALYZED_AT);
+    }
+
+    @Test
+    @DisplayName("저장된 자동 신고가 없을 때 markPostAsAutoDetected로 활동 미수행")
+    void testMarkPostAsAutoDetected_givenNoAutoAbuseReport_willNotProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
+
+        // when
+        reportDashboardRepositoryAdapter.markPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verifyNoInteractions(postAbuseReportDashboardJpaRepository);
+    }
+
+    @Test
+    @DisplayName("자동 신고 전용 행이 있을 때 unmarkPostAsAutoDetected로 활동 수행")
+    void testUnmarkPostAsAutoDetected_givenAutoOnlyRow_willProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.existsById(TEST_POST_ULID)).willReturn(false);
+        PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardAutoOnlyEntityBuilder().build();
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository).delete(entity);
+        verify(postAbuseReportDashboardJpaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("신고된 대시보드 행이 있을 때 unmarkPostAsAutoDetected로 활동 수행")
+    void testUnmarkPostAsAutoDetected_givenReportedDashboard_willProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.existsById(TEST_POST_ULID)).willReturn(false);
+        PostAbuseReportDashboardEntity entity = createPostAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).isAutoDetected(true).autoDetectedAt(TEST_REPORT_ANALYZED_AT).build();
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository).save(entity);
+        verify(postAbuseReportDashboardJpaRepository, never()).delete(any());
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getIsAutoDetected()).isFalse();
+        assertThat(entity.getAutoDetectedAt()).isNull();
+    }
+
+    @Test
+    @DisplayName("대시보드 행이 없을 때 unmarkPostAsAutoDetected로 활동 미수행")
+    void testUnmarkPostAsAutoDetected_givenNoDashboard_willNotProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.existsById(TEST_POST_ULID)).willReturn(false);
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verify(postAbuseReportDashboardJpaRepository, never()).save(any());
+        verify(postAbuseReportDashboardJpaRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("저장된 자동 신고가 있을 때 unmarkPostAsAutoDetected로 활동 미수행")
+    void testUnmarkPostAsAutoDetected_givenStoredAutoAbuseReport_willNotProcessAction() {
+        // given
+        given(postAutoAbuseReportJpaRepository.existsById(TEST_POST_ULID)).willReturn(true);
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkPostAsAutoDetected(testActivitySubjectPostId);
+
+        // then
+        verifyNoInteractions(postAbuseReportDashboardJpaRepository);
+    }
+
+    @Test
+    @DisplayName("대시보드 행이 없을 때 markCommentAsAutoDetected로 활동 수행")
+    void testMarkCommentAsAutoDetected_givenNoDashboard_willProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.of(
+                CommentAutoAbuseReportEntity.builder().postUlid(TEST_POST_ULID).path(TEST_COMMENT_PATH).analyzedAt(TEST_REPORT_LATER_ANALYZED_AT).build()));
+        given(commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.empty());
+
+        // when
+        reportDashboardRepositoryAdapter.markCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        ArgumentCaptor<CommentAbuseReportDashboardEntity> entityCaptor = ArgumentCaptor.forClass(CommentAbuseReportDashboardEntity.class);
+        verify(commentAbuseReportDashboardJpaRepository).save(entityCaptor.capture());
+        CommentAbuseReportDashboardEntity entity = entityCaptor.getValue();
+        assertThat(entity.getPostUlid()).isEqualTo(TEST_POST_ULID);
+        assertThat(entity.getPath()).isEqualTo(TEST_COMMENT_PATH);
+        assertThat(entity.getReportCount()).isZero();
+        assertThat(entity.getFirstReportedAt()).isNull();
+        assertThat(entity.getLastReportedAt()).isNull();
+        assertThat(entity.getIsAutoDetected()).isTrue();
+        assertThat(entity.getAutoDetectedAt()).isEqualTo(TEST_REPORT_LATER_ANALYZED_AT);
+    }
+
+    @Test
+    @DisplayName("신고된 대시보드 행이 있을 때 markCommentAsAutoDetected로 활동 수행")
+    void testMarkCommentAsAutoDetected_givenReportedDashboard_willProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.of(
+                CommentAutoAbuseReportEntity.builder().postUlid(TEST_POST_ULID).path(TEST_COMMENT_PATH).analyzedAt(TEST_REPORT_LATER_ANALYZED_AT).build()));
+        CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).build();
+        given(commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.markCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository).save(entity);
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getIsAutoDetected()).isTrue();
+        assertThat(entity.getAutoDetectedAt()).isEqualTo(TEST_REPORT_LATER_ANALYZED_AT);
+    }
+
+    @Test
+    @DisplayName("저장된 자동 신고가 없을 때 markCommentAsAutoDetected로 활동 미수행")
+    void testMarkCommentAsAutoDetected_givenNoAutoAbuseReport_willNotProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.empty());
+
+        // when
+        reportDashboardRepositoryAdapter.markCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verifyNoInteractions(commentAbuseReportDashboardJpaRepository);
+    }
+
+    @Test
+    @DisplayName("자동 신고 전용 행이 있을 때 unmarkCommentAsAutoDetected로 활동 수행")
+    void testUnmarkCommentAsAutoDetected_givenAutoOnlyRow_willProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.existsById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(false);
+        CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardAutoOnlyEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository).delete(entity);
+        verify(commentAbuseReportDashboardJpaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("신고된 대시보드 행이 있을 때 unmarkCommentAsAutoDetected로 활동 수행")
+    void testUnmarkCommentAsAutoDetected_givenReportedDashboard_willProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.existsById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(false);
+        CommentAbuseReportDashboardEntity entity = createCommentAbuseReportDashboardDismissedEntityBuilder()
+                .reportCount(1).statusChangedAt(TEST_REPORT_DISMISSED_AT).isAutoDetected(true).autoDetectedAt(TEST_REPORT_ANALYZED_AT).build();
+        given(commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.of(entity));
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository).save(entity);
+        verify(commentAbuseReportDashboardJpaRepository, never()).delete(any());
+        assertThat(entity.getReportCount()).isEqualTo(1);
+        assertThat(entity.getStatus()).isEqualTo(AbuseReportStatus.DISMISSED);
+        assertThat(entity.getStatusChangedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getFirstReportedAt()).isEqualTo(TEST_REPORT_CREATED_AT);
+        assertThat(entity.getLastReportedAt()).isEqualTo(TEST_REPORT_DISMISSED_AT);
+        assertThat(entity.getIsAutoDetected()).isFalse();
+        assertThat(entity.getAutoDetectedAt()).isNull();
+    }
+
+    @Test
+    @DisplayName("대시보드 행이 없을 때 unmarkCommentAsAutoDetected로 활동 미수행")
+    void testUnmarkCommentAsAutoDetected_givenNoDashboard_willNotProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.existsById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(false);
+        given(commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(Optional.empty());
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verify(commentAbuseReportDashboardJpaRepository, never()).save(any());
+        verify(commentAbuseReportDashboardJpaRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("저장된 자동 신고가 있을 때 unmarkCommentAsAutoDetected로 활동 미수행")
+    void testUnmarkCommentAsAutoDetected_givenStoredAutoAbuseReport_willNotProcessAction() {
+        // given
+        given(commentAutoAbuseReportJpaRepository.existsById(new CommentAutoAbuseReportCompositeKey(TEST_POST_ULID, TEST_COMMENT_PATH))).willReturn(true);
+
+        // when
+        reportDashboardRepositoryAdapter.unmarkCommentAsAutoDetected(testActivitySubjectCommentId);
+
+        // then
+        verifyNoInteractions(commentAbuseReportDashboardJpaRepository);
     }
 
     @Test

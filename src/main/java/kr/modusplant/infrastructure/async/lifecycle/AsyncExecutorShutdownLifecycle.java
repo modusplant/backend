@@ -5,6 +5,7 @@ import org.springframework.boot.web.context.WebServerGracefulShutdownLifecycle;
 import org.springframework.context.SmartLifecycle;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -14,12 +15,12 @@ public class AsyncExecutorShutdownLifecycle implements SmartLifecycle {
 
     public static final int ASYNC_EXECUTOR_PHASE = WebServerGracefulShutdownLifecycle.SMART_LIFECYCLE_PHASE - 2048;
 
-    private final Map<String, ExecutorService> executors;
+    private final List<Map<String, ExecutorService>> executorStages;
     private final Duration terminationTimeout;
     private volatile boolean running;
 
-    public AsyncExecutorShutdownLifecycle(Map<String, ExecutorService> executors, Duration terminationTimeout) {
-        this.executors = executors;
+    public AsyncExecutorShutdownLifecycle(List<Map<String, ExecutorService>> executorStages, Duration terminationTimeout) {
+        this.executorStages = executorStages;
         this.terminationTimeout = terminationTimeout;
     }
 
@@ -30,9 +31,16 @@ public class AsyncExecutorShutdownLifecycle implements SmartLifecycle {
 
     @Override
     public void stop() {
-        executors.values().forEach(ExecutorService::shutdown);
         long deadline = System.nanoTime() + terminationTimeout.toNanos();
-        executors.forEach((name, executor) -> awaitTermination(name, executor, deadline));
+        int remainingStageCount = executorStages.size();
+        for (Map<String, ExecutorService> executors : executorStages) {
+            // 앞 단계가 지연되어도 뒤 단계의 대기 시간이 남도록, 남은 시간을 남은 단계 수로 나누어 할당한다.
+            long stageStartTime = System.nanoTime();
+            long stageDeadline = stageStartTime + (deadline - stageStartTime) / remainingStageCount;
+            executors.values().forEach(ExecutorService::shutdown);
+            executors.forEach((name, executor) -> awaitTermination(name, executor, stageDeadline));
+            remainingStageCount--;
+        }
         running = false;
     }
 

@@ -18,6 +18,11 @@ import kr.modusplant.domains.member.usecase.model.read.PostAbuseReportDashboardR
 import kr.modusplant.domains.member.usecase.model.read.ProposalOrBugReportDashboardReadModel;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.compositekey.CommentAutoAbuseReportCompositeKey;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.CommentAutoAbuseReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.entity.PostAutoAbuseReportEntity;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.CommentAutoAbuseReportJpaRepository;
+import kr.modusplant.infrastructure.prohibitedword.persistence.jpa.repository.PostAutoAbuseReportJpaRepository;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +42,8 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
     private final ProposalOrBugReportJpaRepository proposalOrBugReportJpaRepository;
     private final PostAbuseReportDashboardJpaRepository postAbuseReportDashboardJpaRepository;
     private final CommentAbuseReportDashboardJpaRepository commentAbuseReportDashboardJpaRepository;
+    private final PostAutoAbuseReportJpaRepository postAutoAbuseReportJpaRepository;
+    private final CommentAutoAbuseReportJpaRepository commentAutoAbuseReportJpaRepository;
 
     private final ProposalOrBugReportDashboardJooqRepository proposalOrBugReportDashboardJooqRepository;
     private final PostAbuseReportDashboardJooqRepository postAbuseReportDashboardJooqRepository;
@@ -106,6 +113,39 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
             dashboardEntity.updateLastReportedAt(reportTime);
             postAbuseReportDashboardJpaRepository.save(dashboardEntity);
         }
+    }
+
+    @Override
+    public void markPostAsAutoDetected(ActivitySubjectPostId postIdVO) {
+        String postId = postIdVO.getValue();
+        Optional<PostAutoAbuseReportEntity> optionalAutoAbuseReportEntity = postAutoAbuseReportJpaRepository.findById(postId);
+        if (optionalAutoAbuseReportEntity.isEmpty()) {
+            return;
+        }
+        PostAbuseReportDashboardEntity dashboardEntity = postAbuseReportDashboardJpaRepository.findById(postId)
+                .orElseGet(() -> PostAbuseReportDashboardEntity.builder()
+                        .post(postJpaRepository.findByUlid(postId)
+                                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST, "post")))
+                        .reportCount(0)
+                        .build());
+        dashboardEntity.markAsAutoDetected(optionalAutoAbuseReportEntity.get().getAnalyzedAt());
+        postAbuseReportDashboardJpaRepository.save(dashboardEntity);
+    }
+
+    @Override
+    public void unmarkPostAsAutoDetected(ActivitySubjectPostId postIdVO) {
+        String postId = postIdVO.getValue();
+        if (postAutoAbuseReportJpaRepository.existsById(postId)) {
+            return;
+        }
+        postAbuseReportDashboardJpaRepository.findById(postId).ifPresent(dashboardEntity -> {
+            if (dashboardEntity.getReportCount() == 0) {
+                postAbuseReportDashboardJpaRepository.delete(dashboardEntity);
+            } else {
+                dashboardEntity.unmarkAsAutoDetected();
+                postAbuseReportDashboardJpaRepository.save(dashboardEntity);
+            }
+        });
     }
 
     @Override
@@ -185,6 +225,44 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
             dashboardEntity.updateLastReportedAt(reportTime);
             commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
         }
+    }
+
+    @Override
+    public void markCommentAsAutoDetected(ActivitySubjectCommentId commentId) {
+        String postUlid = commentId.getActivitySubjectPostId().getValue();
+        String path = commentId.getActivitySubjectCommentPath().getValue();
+        Optional<CommentAutoAbuseReportEntity> optionalAutoAbuseReportEntity =
+                commentAutoAbuseReportJpaRepository.findById(new CommentAutoAbuseReportCompositeKey(postUlid, path));
+        if (optionalAutoAbuseReportEntity.isEmpty()) {
+            return;
+        }
+        CommentAbuseReportDashboardEntity dashboardEntity = commentAbuseReportDashboardJpaRepository
+                .findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
+                .orElseGet(() -> CommentAbuseReportDashboardEntity.builder()
+                        .postUlid(postUlid)
+                        .path(path)
+                        .reportCount(0)
+                        .build());
+        dashboardEntity.markAsAutoDetected(optionalAutoAbuseReportEntity.get().getAnalyzedAt());
+        commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
+    }
+
+    @Override
+    public void unmarkCommentAsAutoDetected(ActivitySubjectCommentId commentId) {
+        String postUlid = commentId.getActivitySubjectPostId().getValue();
+        String path = commentId.getActivitySubjectCommentPath().getValue();
+        if (commentAutoAbuseReportJpaRepository.existsById(new CommentAutoAbuseReportCompositeKey(postUlid, path))) {
+            return;
+        }
+        commentAbuseReportDashboardJpaRepository.findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
+                .ifPresent(dashboardEntity -> {
+                    if (dashboardEntity.getReportCount() == 0) {
+                        commentAbuseReportDashboardJpaRepository.delete(dashboardEntity);
+                    } else {
+                        dashboardEntity.unmarkAsAutoDetected();
+                        commentAbuseReportDashboardJpaRepository.save(dashboardEntity);
+                    }
+                });
     }
 
     @Override

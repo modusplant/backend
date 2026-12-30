@@ -9,6 +9,10 @@ import kr.modusplant.domains.member.domain.vo.ReportTime;
 import kr.modusplant.domains.member.usecase.port.repository.ActivitySubjectPostCacheRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportDashboardRepository;
 import kr.modusplant.domains.post.common.util.domain.event.PostDeleteEventTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.common.util.event.CommentAutoAbuseReportDeleteEventTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.common.util.event.CommentAutoAbuseReportEventTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.common.util.event.PostAutoAbuseReportDeleteEventTestUtils;
+import kr.modusplant.infrastructure.prohibitedword.common.util.event.PostAutoAbuseReportEventTestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +36,8 @@ import static org.mockito.Mockito.*;
 
 class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentAbuseReportEventTestUtils,
         CommentAbuseReportApproveEventTestUtils, CommentChooseRollbackEventTestUtils, ActivitySubjectPostIdTestUtils, ActivitySubjectCommentIdTestUtils,
-        ReportTimeTestUtils, PostDeleteEventTestUtils {
+        ReportTimeTestUtils, PostDeleteEventTestUtils, PostAutoAbuseReportEventTestUtils, PostAutoAbuseReportDeleteEventTestUtils,
+        CommentAutoAbuseReportEventTestUtils, CommentAutoAbuseReportDeleteEventTestUtils {
     private static final long TIMEOUT_MS = 1000L;
 
     private final Semaphore adminSemaphore = Mockito.mock(Semaphore.class);
@@ -83,6 +88,66 @@ class MemberEventListenerTest implements PostAbuseReportEventTestUtils, CommentA
         verify(memberValidationHelper).validateIfActivitySubjectCommentExists(testActivitySubjectCommentId);
         verify(reportDashboardRepository).reflectCommentAbuseReport(
                 testActivitySubjectCommentId, ReportTime.create(TEST_POST_CREATED_AT));
+        verify(adminSemaphore).release();
+    }
+
+    @Test
+    @DisplayName("게시글 자동 신고 이벤트로 신고 대시보드 반영 시 활동 수행")
+    void testReflectReportDashboard_givenPostAutoAbuseReportEvent_willMarkPostAsAutoDetected() throws InterruptedException {
+        // given
+        given(adminSemaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+
+        // when
+        memberEventListener.reflectReportDashboard(testPostAutoAbuseReportEvent);
+
+        // then
+        verifyNoInteractions(memberValidationHelper);
+        verify(reportDashboardRepository).markPostAsAutoDetected(testActivitySubjectPostId);
+        verify(adminSemaphore).release();
+    }
+
+    @Test
+    @DisplayName("게시글 자동 신고 삭제 이벤트로 신고 대시보드 반영 시 활동 수행")
+    void testReflectReportDashboard_givenPostAutoAbuseReportDeleteEvent_willUnmarkPostAsAutoDetected() throws InterruptedException {
+        // given
+        given(adminSemaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+
+        // when
+        memberEventListener.reflectReportDashboard(testPostAutoAbuseReportDeleteEvent);
+
+        // then
+        verifyNoInteractions(memberValidationHelper);
+        verify(reportDashboardRepository).unmarkPostAsAutoDetected(testActivitySubjectPostId);
+        verify(adminSemaphore).release();
+    }
+
+    @Test
+    @DisplayName("댓글 자동 신고 이벤트로 신고 대시보드 반영 시 활동 수행")
+    void testReflectReportDashboard_givenCommentAutoAbuseReportEvent_willMarkCommentAsAutoDetected() throws InterruptedException {
+        // given
+        given(adminSemaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+
+        // when
+        memberEventListener.reflectReportDashboard(testCommentAutoAbuseReportEvent);
+
+        // then
+        verifyNoInteractions(memberValidationHelper);
+        verify(reportDashboardRepository).markCommentAsAutoDetected(testActivitySubjectCommentId);
+        verify(adminSemaphore).release();
+    }
+
+    @Test
+    @DisplayName("댓글 자동 신고 삭제 이벤트로 신고 대시보드 반영 시 활동 수행")
+    void testReflectReportDashboard_givenCommentAutoAbuseReportDeleteEvent_willUnmarkCommentAsAutoDetected() throws InterruptedException {
+        // given
+        given(adminSemaphore.tryAcquire(TIMEOUT_MS, TimeUnit.MILLISECONDS)).willReturn(true);
+
+        // when
+        memberEventListener.reflectReportDashboard(testCommentAutoAbuseReportDeleteEvent);
+
+        // then
+        verifyNoInteractions(memberValidationHelper);
+        verify(reportDashboardRepository).unmarkCommentAsAutoDetected(testActivitySubjectCommentId);
         verify(adminSemaphore).release();
     }
 
