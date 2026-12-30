@@ -11,6 +11,8 @@ import kr.modusplant.domains.comment.common.util.usecase.model.CommentOfPostRead
 import kr.modusplant.domains.comment.framework.outbound.jooq.repository.CommentQueryJooqRepository;
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
+import kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,6 +27,7 @@ import java.util.Optional;
 
 import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST_COMMENT_CREATED_AT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
 
 class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, CommentPageSizeTestUtils, CommentPathTestUtils, CommentViewerIdTestUtils, ParentPostIdTestUtils, CommentOfAuthorPageModelTestUtils, CommentOfPostReadModelTestUtils, CommentEntityTestUtils {
@@ -163,25 +166,46 @@ class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, Com
     }
 
     @Test
-    @DisplayName("존재하지 않는 댓글의 경로로 false 반환")
-    void testIsCommentDeleted_givenNotFoundPath_willReturnFalse() {
+    @DisplayName("존재하지 않는 댓글의 삭제 여부 확인 시 예외 반환")
+    void testIsCommentDeleted_givenNotFoundPath_willThrowException() {
         // given
         given(commentJpaRepository.findByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
                 .willReturn(Optional.empty());
 
-        // when & then
-        assertThat(commentQueryRepositoryAdapter.isCommentDeleted(testParentPostId, testCommentPath)).isFalse();
+        // when
+        NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
+                () -> commentQueryRepositoryAdapter.isCommentDeleted(testParentPostId, testCommentPath));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_COMMENT);
     }
 
     @Test
     @DisplayName("저자가 탈퇴한 댓글의 경로로 true 반환")
     void testIsCommentAuthorWithdrawn_givenPathOfWithdrawnAuthor_willReturnTrue() {
         // given
+        given(commentJpaRepository.existsByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
+                .willReturn(true);
         given(commentQueryJooqRepository.isCommentAuthorWithdrawn(testParentPostId.getValue(), testCommentPath.getValue()))
                 .willReturn(true);
 
         // when & then
         assertThat(commentQueryRepositoryAdapter.isCommentAuthorWithdrawn(testParentPostId, testCommentPath)).isTrue();
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글의 저자 탈퇴 여부 확인 시 예외 반환")
+    void testIsCommentAuthorWithdrawn_givenNotFoundPath_willThrowException() {
+        // given
+        given(commentJpaRepository.existsByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
+                .willReturn(false);
+
+        // when
+        NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
+                () -> commentQueryRepositoryAdapter.isCommentAuthorWithdrawn(testParentPostId, testCommentPath));
+
+        // then
+        assertThat(ex.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_COMMENT);
     }
 
     @Test

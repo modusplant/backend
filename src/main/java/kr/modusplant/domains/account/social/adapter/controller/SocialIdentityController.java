@@ -64,7 +64,7 @@ public class SocialIdentityController {
                     socialAccessToken);
         }
         SocialAccountProfile existingAccount = existingAccountOptional.get();
-        AccountId existingAccountId = AccountId.fromUuid(existingAccount.getAccountId().getValue());
+        AccountId existingAccountId = existingAccount.getAccountId();
         // 연동 연결 : NEED_LINK
         if (existingAccount.getSocialCredentials().isPureBasic()) {
             getAccountStateException(existingAccountId).ifPresent(accountStateException -> {
@@ -121,14 +121,14 @@ public class SocialIdentityController {
         if (socialIdentityRepository.existsByNickname(nickname)) {
             throw new ExistsValueException(KernelErrorCode.EXISTS_NICKNAME, "nickname");
         }
-        SocialAccountProfile accountProfile = SocialAccountProfile.createNewAccount(
+        NewSocialAccountProfile newAccountProfile = NewSocialAccountProfile.create(
                 SocialCredentials.create(SocialProvider.toAuthProvider(tempTokenInfo.socialProvider()), tempTokenInfo.providerId()),
                 Email.create(tempTokenInfo.email()),
                 nickname,
                 Role.USER
         );
         AgreedTerms agreedTerms = AgreedTerms.create(AgreedTermVersion.create(signUpRequest.agreedTermsOfUseVersion()),AgreedTermVersion.create(signUpRequest.agreedPrivacyPolicyVersion()),AgreedTermVersion.create(signUpRequest.agreedCommunityPolicyVersion()));
-        return socialIdentityMapper.toLoginResult(socialIdentityRepository.saveSocialAccount(accountProfile, prohibitedWordHolder.maskProhibitedWord(signUpRequest.introduction()), agreedTerms));
+        return socialIdentityMapper.toLoginResult(socialIdentityRepository.saveSocialAccount(newAccountProfile, prohibitedWordHolder.maskProhibitedWord(signUpRequest.introduction()), agreedTerms));
     }
 
     // 기존 일반 계정과 연동

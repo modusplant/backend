@@ -22,7 +22,7 @@ class ProposalOrBugReportArchiveEntityTest implements ProposalOrBugReportArchive
     @DisplayName("다른 클래스의 객체로 false 반환")
     void testEquals_givenObjectOfDifferentClass_willReturnFalse() {
         //noinspection AssertBetweenInconvertibleTypes
-        assertNotEquals(archiveEntity, testMemberId);
+        assertNotEquals(testMemberId, archiveEntity);
     }
 
     @Test

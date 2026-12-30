@@ -5,6 +5,7 @@ import kr.modusplant.domains.account.identity.framework.outbound.jpa.entity.Memb
 import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.domains.account.social.common.util.domain.vo.AgreedTermsTestUtils;
 import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
+import kr.modusplant.domains.account.social.domain.vo.NewSocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.framework.outbound.jpa.mapper.supers.SocialIdentityJpaMapper;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.MemberEntityTestUtils;
@@ -132,16 +133,21 @@ class SocialIdentityRepositoryAdapterTest implements SocialAccountProfileTestUti
 
     @Test
     @DisplayName("신규 소셜 계정 저장 시 SocialAccountProfile을 반환")
-    void testSaveSocialAccount_givenSocialAccountProfileAndIntroductionAndAgreedTerms_willReturnSocialAccountProfile() {
+    void testSaveSocialAccount_givenNewSocialAccountProfileAndIntroductionAndAgreedTerms_willReturnSocialAccountProfile() {
         // given
+        NewSocialAccountProfile newSocialAccountProfile = NewSocialAccountProfile.create(
+                testKakaoSocialAccountProfile.getSocialCredentials(),
+                testKakaoSocialAccountProfile.getEmail(),
+                testKakaoSocialAccountProfile.getNickname(),
+                testKakaoSocialAccountProfile.getRole());
         MemberProfileEntity memberProfileEntity = createMemberProfileBasicUserEntityBuilder()
                 .member(kakaoMemberEntity)
                 .build();
         MemberTermEntity memberTermEntity = createMemberTermUserEntity();
 
-        given(socialIdentityJpaMapper.toMemberEntity(testKakaoSocialAccountProfile.getNickname(), testKakaoSocialAccountProfile.getRole())).willReturn(kakaoMemberEntity);
+        given(socialIdentityJpaMapper.toMemberEntity(newSocialAccountProfile.getNickname(), newSocialAccountProfile.getRole())).willReturn(kakaoMemberEntity);
         given(memberJpaRepository.save(kakaoMemberEntity)).willReturn(kakaoMemberEntity);
-        given(socialIdentityJpaMapper.toMemberAuthEntity(kakaoMemberEntity, testKakaoSocialAccountProfile.getSocialCredentials(), testKakaoSocialAccountProfile.getEmail()))
+        given(socialIdentityJpaMapper.toMemberAuthEntity(kakaoMemberEntity, newSocialAccountProfile.getSocialCredentials(), newSocialAccountProfile.getEmail()))
                 .willReturn(kakaoMemberAuthEntity);
         given(memberAuthJpaRepository.save(kakaoMemberAuthEntity)).willReturn(kakaoMemberAuthEntity);
         given(socialIdentityJpaMapper.toMemberProfileEntity(eq(kakaoMemberEntity), any(String.class))).willReturn(memberProfileEntity);
@@ -149,7 +155,7 @@ class SocialIdentityRepositoryAdapterTest implements SocialAccountProfileTestUti
         given(socialIdentityJpaMapper.toSocialAccountProfile(kakaoMemberEntity, kakaoMemberAuthEntity)).willReturn(testKakaoSocialAccountProfile);
 
         // when
-        SocialAccountProfile result = socialIdentityRepositoryAdapter.saveSocialAccount(testKakaoSocialAccountProfile, "소개글", testAgreedTerms);
+        SocialAccountProfile result = socialIdentityRepositoryAdapter.saveSocialAccount(newSocialAccountProfile, "소개글", testAgreedTerms);
 
         // then
         assertThat(result).isEqualTo(testKakaoSocialAccountProfile);

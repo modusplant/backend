@@ -12,6 +12,7 @@ import kr.modusplant.domains.account.social.domain.entity.SocialProfile;
 import kr.modusplant.domains.account.social.domain.exception.AlreadyRegisteredWithOtherProviderException;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
+import kr.modusplant.domains.account.social.domain.vo.NewSocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
 import kr.modusplant.domains.account.social.domain.vo.enums.SocialProvider;
@@ -280,13 +281,13 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         // given
         SocialSignUpRequest signUpRequest = testSocialSignUpRequest;
         TempTokenInfo tempTokenInfo = testGoogleTempTokenInfoWithBasicEmail;
-        SocialAccountProfile socialAccountProfile = SocialAccountProfile.createNewAccount(
+        NewSocialAccountProfile newSocialAccountProfile = NewSocialAccountProfile.create(
                 SocialCredentials.createGoogle(tempTokenInfo.providerId()),
                 Email.create(tempTokenInfo.email()),Nickname.create(signUpRequest.nickname()),Role.USER);
-        SocialAccountProfile newSocialAccountProfile = testGoogleSocialAccountProfileWithBasicEmail;
+        SocialAccountProfile savedSocialAccountProfile = testGoogleSocialAccountProfileWithBasicEmail;
         given(socialIdentityRepository.getSocialAccountProfileByEmail(Email.create(tempTokenInfo.email()))).willReturn(Optional.empty());
-        given(socialIdentityRepository.saveSocialAccount(socialAccountProfile,signUpRequest.introduction(),testAgreedTerms)).willReturn(newSocialAccountProfile);
-        given(socialIdentityMapper.toLoginResult(newSocialAccountProfile)).willReturn(testBasicSocialLoginResult);
+        given(socialIdentityRepository.saveSocialAccount(newSocialAccountProfile,signUpRequest.introduction(),testAgreedTerms)).willReturn(savedSocialAccountProfile);
+        given(socialIdentityMapper.toLoginResult(savedSocialAccountProfile)).willReturn(testBasicSocialLoginResult);
 
         // when
         LoginResult result = socialIdentityController.createNewAccount(signUpRequest,tempTokenInfo);

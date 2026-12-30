@@ -3,11 +3,11 @@ package kr.modusplant.domains.comment.framework.outbound;
 import jakarta.annotation.Nullable;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.framework.outbound.jooq.repository.CommentQueryJooqRepository;
-import kr.modusplant.domains.comment.framework.outbound.jpa.entity.CommentEntity;
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
+import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
+import static kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode.NOT_FOUND_COMMENT;
 
 @Repository
 @RequiredArgsConstructor
@@ -69,8 +71,8 @@ public class CommentQueryRepositoryAdapter implements CommentQueryRepository {
     @Override
     public boolean isCommentDeleted(ParentPostId parentPostId, CommentPath path) {
         return commentJpaRepository.findByPostUlidAndPath(parentPostId.getValue(), path.getValue())
-                .filter(CommentEntity::isDeleted)
-                .isPresent();
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT, "comment"))
+                .isDeleted();
     }
 
     @Override

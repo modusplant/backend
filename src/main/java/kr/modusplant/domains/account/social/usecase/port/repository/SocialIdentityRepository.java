@@ -3,6 +3,7 @@ package kr.modusplant.domains.account.social.usecase.port.repository;
 
 import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.domains.account.social.domain.vo.AgreedTerms;
+import kr.modusplant.domains.account.social.domain.vo.NewSocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
 import kr.modusplant.shared.kernel.Email;
@@ -18,7 +19,7 @@ public interface SocialIdentityRepository {
 
     SocialAccountProfile updateLoggedInAtAndGetProfile(AccountId accountId);
 
-    SocialAccountProfile saveSocialAccount(SocialAccountProfile profile, String intro, AgreedTerms agreedTerms);
+    SocialAccountProfile saveSocialAccount(NewSocialAccountProfile profile, String intro, AgreedTerms agreedTerms);
 
     SocialAccountProfile updateSocialLinkedAccount(AccountId accountId, SocialCredentials socialCredentials);
 

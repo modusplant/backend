@@ -6,6 +6,7 @@ import kr.modusplant.domains.account.shared.kernel.AccountId;
 import kr.modusplant.domains.account.social.domain.exception.SocialAccountConflictException;
 import kr.modusplant.domains.account.social.domain.exception.enums.SocialIdentityErrorCode;
 import kr.modusplant.domains.account.social.domain.vo.AgreedTerms;
+import kr.modusplant.domains.account.social.domain.vo.NewSocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialAccountProfile;
 import kr.modusplant.domains.account.social.domain.vo.SocialCredentials;
 import kr.modusplant.domains.account.social.framework.outbound.jpa.mapper.supers.SocialIdentityJpaMapper;
@@ -60,7 +61,7 @@ public class SocialIdentityRepositoryAdapter implements SocialIdentityRepository
     }
 
     @Override
-    public SocialAccountProfile saveSocialAccount(SocialAccountProfile profile, String introduction, AgreedTerms agreedTerms) {
+    public SocialAccountProfile saveSocialAccount(NewSocialAccountProfile profile, String introduction, AgreedTerms agreedTerms) {
         MemberEntity memberEntity = memberJpaRepository.save(socialIdentityJpaMapper.toMemberEntity(profile.getNickname(), profile.getRole()));
         MemberAuthEntity memberAuthEntity = memberAuthJpaRepository.save(socialIdentityJpaMapper.toMemberAuthEntity(memberEntity, profile.getSocialCredentials(), profile.getEmail()));
         memberProfileJpaRepository.save(socialIdentityJpaMapper.toMemberProfileEntity(memberEntity,introduction));

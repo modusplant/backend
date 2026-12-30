@@ -3,7 +3,6 @@ package kr.modusplant.domains.account.social.domain.vo;
 import kr.modusplant.domains.account.shared.exception.EmptyAccountIdException;
 import kr.modusplant.domains.account.shared.exception.enums.AccountErrorCode;
 import kr.modusplant.domains.account.social.common.util.domain.vo.SocialAccountProfileTestUtils;
-import kr.modusplant.domains.account.social.domain.vo.nullobject.EmptySocialAccountId;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.EmptyValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
@@ -37,29 +36,11 @@ class SocialAccountProfileTest implements SocialAccountProfileTestUtils {
 
         // then
         assertNotNull(profile);
-        assertThat(profile.getAccountId()).isEqualTo(SocialAccountId.create(testNormalMemberId.getValue()));
+        assertThat(profile.getAccountId()).isEqualTo(testNormalMemberId);
         assertThat(profile.getSocialCredentials()).isEqualTo(testBasicSocialCredentials);
         assertThat(profile.getEmail()).isEqualTo(testNormalUserEmail);
         assertThat(profile.getNickname()).isEqualTo(testNormalUserNickname);
         assertThat(profile.getRole()).isEqualTo(Role.USER);
-    }
-
-    @Test
-    @DisplayName("id 없이 새로운 계정 프로필 생성 시 빈 id를 지닌 SocialAccountProfile 반환")
-    void testCreateNewAccount_givenFieldsWithoutId_willReturnSocialAccountProfileWithEmptyId() {
-        // when
-        SocialAccountProfile newProfile = SocialAccountProfile.createNewAccount(
-                testKakaoSocialCredentials,
-                testKakaoUserEmail,
-                testKakaoUserNickname,
-                Role.USER
-        );
-
-        // then
-        assertNotNull(newProfile);
-        assertThat(newProfile.getAccountId()).isSameAs(EmptySocialAccountId.create());
-        assertThat(newProfile.getSocialCredentials()).isEqualTo(testKakaoSocialCredentials);
-        assertThat(newProfile.getEmail()).isEqualTo(testKakaoUserEmail);
     }
 
     @Test
@@ -82,19 +63,6 @@ class SocialAccountProfileTest implements SocialAccountProfileTestUtils {
         // when
         EmptyValueException exception = assertThrows(EmptyValueException.class,
                 () -> SocialAccountProfile.create(testKakaoAccountId, socialCredentials, email, nickname, role));
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(expectedErrorCode);
-    }
-
-    @ParameterizedTest
-    @MethodSource("provideFieldsWithOneNull")
-    @DisplayName("null인 필드로 새로운 계정 프로필 생성 시 예외 반환")
-    void testCreateNewAccount_givenNullField_willThrowException(
-            SocialCredentials socialCredentials, Email email, Nickname nickname, Role role, ErrorCode expectedErrorCode) {
-        // when
-        EmptyValueException exception = assertThrows(EmptyValueException.class,
-                () -> SocialAccountProfile.createNewAccount(socialCredentials, email, nickname, role));
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(expectedErrorCode);

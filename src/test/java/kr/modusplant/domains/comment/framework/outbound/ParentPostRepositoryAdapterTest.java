@@ -108,16 +108,16 @@ class ParentPostRepositoryAdapterTest implements ParentPostIdTestUtils, PostEnti
     }
 
     @Test
-    @DisplayName("존재하지 않는 게시글의 발행 여부 확인 시 false 반환")
-    void testIsPublished_givenNonExistentPost_willReturnFalse() {
+    @DisplayName("존재하지 않는 게시글의 발행 여부 확인 시 예외 반환")
+    void testIsPublished_givenNonExistentPost_willThrowException() {
         // given
         given(postRepository.findByUlid(testParentPostId.getValue())).willReturn(Optional.empty());
 
         // when
-        boolean result = parentPostRepositoryAdapter.isPublished(testParentPostId);
+        NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
+                () -> parentPostRepositoryAdapter.isPublished(testParentPostId));
 
         // then
-        assertThat(result).isFalse();
-        verify(postRepository).findByUlid(testParentPostId.getValue());
+        assertThat(ex.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_POST);
     }
 }
