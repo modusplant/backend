@@ -45,7 +45,7 @@ public class CommentMapperImpl implements CommentMapper {
             replyToNickname = readModel.replyToIsWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.replyToNickname();
         }
         return new CommentOfPostResponse(
-                readModel.profileImage() == null ? null : fileService.generateGetPresignedUrl(readModel.profileImage()),
+                readModel.isWithdrawn() || readModel.profileImage() == null ? null : fileService.generateGetPresignedUrl(readModel.profileImage()),
                 readModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.nickname(),
                 readModel.isWithdrawn(), readModel.path(), readModel.content(), readModel.likeCount(),
                 readModel.isLiked(), readModel.createdAt(), readModel.updatedAt(), readModel.isDeleted(),

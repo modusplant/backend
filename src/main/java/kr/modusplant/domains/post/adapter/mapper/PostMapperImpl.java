@@ -30,7 +30,7 @@ public class PostMapperImpl implements PostMapper {
                 postDetailReadModel.isWithdrawn() ? null : postDetailReadModel.authorUuid(),
                 postDetailReadModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : postDetailReadModel.nickname(),
                 postDetailReadModel.isWithdrawn(),
-                profileImageUrl,
+                postDetailReadModel.isWithdrawn() ? null : profileImageUrl,
                 postDetailReadModel.likeCount(),
                 viewCount==null ? 0 : viewCount,
                 postDetailReadModel.title(),
