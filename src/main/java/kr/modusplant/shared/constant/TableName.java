@@ -26,6 +26,7 @@ public final class TableName {
     public static final String PLANT_RECORD = "plant_record";
     public static final String PROHIBITED_WORD = "prohibited_word";
     public static final String PROP_BUG_REP = "prop_bug_rep";
+    public static final String PROP_BUG_REP_ARCHIVE = "prop_bug_rep_archive";
     public static final String SITE_MEMBER = "site_member";
     public static final String SITE_MEMBER_AUTH = "site_member_auth";
     public static final String SITE_MEMBER_PROF = "site_member_prof";

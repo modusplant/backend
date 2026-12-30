@@ -24,6 +24,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -199,6 +200,28 @@ public class CommentJpaRepositoryTest implements
 
         // then
         assertThat(result.isPresent()).isFalse();
+    }
+
+    @Test
+    @DisplayName("댓글을 작성한 회원의 식별자로 true 반환")
+    void testExistsByPostUlidAndPathAndAuthMemberUuid_givenWriterUuid_willReturnTrue() {
+        // given
+        saveComment(savedPostEntity);
+
+        // when & then
+        assertThat(commentRepository.existsByPostUlidAndPathAndAuthMemberUuid(
+                savedPostEntity.getUlid(), "1", savedMemberEntity.getUuid())).isTrue();
+    }
+
+    @Test
+    @DisplayName("댓글을 작성하지 않은 회원의 식별자로 false 반환")
+    void testExistsByPostUlidAndPathAndAuthMemberUuid_givenNonWriterUuid_willReturnFalse() {
+        // given
+        saveComment(savedPostEntity);
+
+        // when & then
+        assertThat(commentRepository.existsByPostUlidAndPathAndAuthMemberUuid(
+                savedPostEntity.getUlid(), "1", UUID.randomUUID())).isFalse();
     }
 
     @Test

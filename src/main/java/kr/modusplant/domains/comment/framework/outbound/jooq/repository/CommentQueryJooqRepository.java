@@ -245,25 +245,6 @@ public class CommentQueryJooqRepository {
         return maximumOrder == null ? 0 : maximumOrder;
     }
 
-    public boolean isCommentExists(String postUlid, String path) {
-        return dsl.fetchExists(
-                dsl.selectOne()
-                        .from(commComment)
-                        .where(commComment.POST_ULID.eq(postUlid))
-                        .and(commComment.PATH.eq(path))
-        );
-    }
-
-    public boolean isCommentDeleted(String postUlid, String path) {
-        return dsl.fetchExists(
-                dsl.selectOne()
-                        .from(commComment)
-                        .where(commComment.POST_ULID.eq(postUlid))
-                        .and(commComment.PATH.eq(path))
-                        .and(isNotDeleted.not())
-        );
-    }
-
     public boolean isCommentAuthorWithdrawn(String postUlid, String path) {
         return dsl.fetchExists(
                 dsl.selectOne()
@@ -272,16 +253,6 @@ public class CommentQueryJooqRepository {
                         .where(commComment.POST_ULID.eq(postUlid))
                         .and(commComment.PATH.eq(path))
                         .and(siteMember.IS_WITHDRAWN.isTrue())
-        );
-    }
-
-    public boolean isCommentWrittenByAuthor(String postUlid, String path, UUID authorId) {
-        return dsl.fetchExists(
-                dsl.selectOne()
-                        .from(commComment)
-                        .where(commComment.POST_ULID.eq(postUlid))
-                        .and(commComment.PATH.eq(path))
-                        .and(commComment.AUTH_MEMB_UUID.eq(authorId))
         );
     }
 }

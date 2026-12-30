@@ -45,7 +45,7 @@ public class ActivitySubjectCommentRepositoryAdapter implements ActivitySubjectC
                 activitySubjectCommentId.getActivitySubjectPostId().getValue(),
                 activitySubjectCommentId.getActivitySubjectCommentPath().getValue())
                 .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT, "comment"));
-        return comment.getIsDeletedSoftly() || comment.getIsDeletedByAbuseReport();
+        return comment.isDeleted();
     }
 
     @Override

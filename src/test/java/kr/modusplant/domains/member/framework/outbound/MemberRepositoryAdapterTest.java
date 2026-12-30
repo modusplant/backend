@@ -10,6 +10,7 @@ import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberWithdrawEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.mapper.MemberJpaMapperImpl;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberProfileJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberWithdrawJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
 import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
@@ -40,11 +41,12 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final MemberJpaMapperImpl memberJpaMapper = new MemberJpaMapperImpl();
     private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
+    private final MemberProfileJpaRepository memberProfileJpaRepository = Mockito.mock(MemberProfileJpaRepository.class);
     private final MemberWithdrawJpaRepository memberWithdrawJpaRepository = Mockito.mock(MemberWithdrawJpaRepository.class);
     private final MemberJooqRepository memberJooqRepository = Mockito.mock(MemberJooqRepository.class);
     private final PostJooqRepository postJooqRepository = Mockito.mock(PostJooqRepository.class);
     private final MemberRepositoryAdapter memberRepositoryAdapter = new MemberRepositoryAdapter(
-            eventPublisher, memberJpaMapper, memberJpaRepository, memberWithdrawJpaRepository,
+            eventPublisher, memberJpaMapper, memberJpaRepository, memberProfileJpaRepository, memberWithdrawJpaRepository,
             memberJooqRepository, postJooqRepository);
 
     @Test
@@ -195,7 +197,8 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         // given
         MemberEntity memberEntity = createMemberBasicUserEntityWithUuid();
         given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(memberEntity));
-        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(MEMBER_PROFILE_BASIC_USER_IMAGE_PATH);
+        given(memberProfileJpaRepository.findByUuid(testMemberId.getValue()))
+                .willReturn(Optional.of(createMemberProfileBasicUserEntityBuilder().member(memberEntity).build()));
         given(memberWithdrawJpaRepository.save(any())).willReturn(createWithdrawEntity(memberEntity));
 
         // when
@@ -220,7 +223,8 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
         // given
         MemberEntity memberEntity = createMemberBasicUserEntityWithUuid();
         given(memberJpaRepository.findByUuid(any())).willReturn(Optional.of(memberEntity));
-        given(memberJooqRepository.getProfileImagePathByMemberId(any())).willReturn(null);
+        given(memberProfileJpaRepository.findByUuid(testMemberId.getValue()))
+                .willReturn(Optional.of(createMemberProfileBasicUserEntityBuilder().member(memberEntity).imagePath(null).build()));
         given(memberWithdrawJpaRepository.save(any())).willReturn(createWithdrawEntity(memberEntity));
 
         // when
@@ -267,7 +271,7 @@ class MemberRepositoryAdapterTest implements MemberTestUtils, MemberProfileEntit
 
         // then
         assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_MEMBER_ID);
-        verifyNoInteractions(eventPublisher, memberJooqRepository, postJooqRepository, memberWithdrawJpaRepository);
+        verifyNoInteractions(eventPublisher, memberProfileJpaRepository, memberJooqRepository, postJooqRepository, memberWithdrawJpaRepository);
     }
 
     private MemberWithdrawEntity createWithdrawEntity(MemberEntity memberEntity) {

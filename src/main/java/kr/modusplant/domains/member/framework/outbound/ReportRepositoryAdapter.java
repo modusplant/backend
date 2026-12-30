@@ -5,15 +5,16 @@ import kr.modusplant.domains.comment.framework.outbound.jpa.entity.CommentEntity
 import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.member.domain.aggregate.ProposalOrBugReport;
 import kr.modusplant.domains.member.domain.vo.*;
-import kr.modusplant.domains.member.framework.outbound.jooq.repository.ProposalOrBugReportJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.ProposalOrBugReportEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.record.FilenameAndSrcEntityRecord;
+import kr.modusplant.domains.member.framework.outbound.jpa.mapper.supers.ProposalOrBugReportArchiveJpaMapper;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportArchiveJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportJpaRepository;
 import kr.modusplant.domains.member.usecase.port.repository.ReportRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
@@ -41,12 +42,13 @@ public class ReportRepositoryAdapter implements ReportRepository {
 
     private final MemberJpaRepository memberJpaRepository;
     private final ProposalOrBugReportJpaRepository proposalOrBugReportJpaRepository;
+    private final ProposalOrBugReportArchiveJpaRepository proposalOrBugReportArchiveJpaRepository;
     private final PostJpaRepository postJpaRepository;
     private final PostAbuseReportJpaRepository postAbuseReportJpaRepository;
     private final CommentJpaRepository commentJpaRepository;
     private final CommentAbuseReportJpaRepository commentAbuseReportJpaRepository;
 
-    private final ProposalOrBugReportJooqRepository proposalOrBugReportJooqRepository;
+    private final ProposalOrBugReportArchiveJpaMapper proposalOrBugReportArchiveJpaMapper;
 
     @Override
     public boolean isIdExistInProposalOrBugReport(ReportId reportId) {
@@ -153,11 +155,15 @@ public class ReportRepositoryAdapter implements ReportRepository {
     @Override
     public void removeProposalOrBugReport(ReportId reportIdVo) {
         String reportId = reportIdVo.getValue();
-        List<String> srcList = proposalOrBugReportJooqRepository.getImageFileKeysFromReportId(reportId);
-        if (!srcList.isEmpty()) {
-            applicationEventPublisher.publishEvent(ImagesRemoveTask.create(srcList));
+        ProposalOrBugReportEntity reportEntity = proposalOrBugReportJpaRepository.findByUlid(reportId)
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_PROPOSAL_OR_BUG_REPORT, "proposalOrBugReport"));
+        List<FilenameAndSrcEntityRecord> images = reportEntity.getImage();
+        if (images != null && !images.isEmpty()) {
+            applicationEventPublisher.publishEvent(
+                    ImagesRemoveTask.create(images.stream().map(FilenameAndSrcEntityRecord::src).toList()));
         }
-        proposalOrBugReportJooqRepository.archiveByReportId(reportId);
+        proposalOrBugReportArchiveJpaRepository.save(
+                proposalOrBugReportArchiveJpaMapper.toProposalOrBugReportArchiveEntity(reportEntity));
         proposalOrBugReportJpaRepository.deleteByUlid(reportId);
     }
 }

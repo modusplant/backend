@@ -5,12 +5,16 @@ import kr.modusplant.domains.comment.common.util.domain.vo.CommentPageSizeTestUt
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentPathTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.CommentViewerIdTestUtils;
 import kr.modusplant.domains.comment.common.util.domain.vo.ParentPostIdTestUtils;
+import kr.modusplant.domains.comment.common.util.framework.outbound.jpa.entity.CommentEntityTestUtils;
 import kr.modusplant.domains.comment.common.util.usecase.model.CommentOfAuthorPageModelTestUtils;
 import kr.modusplant.domains.comment.common.util.usecase.model.CommentOfPostReadModelTestUtils;
 import kr.modusplant.domains.comment.framework.outbound.jooq.repository.CommentQueryJooqRepository;
+import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +27,11 @@ import static kr.modusplant.domains.comment.common.constant.CommentConstant.TEST
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, CommentPageSizeTestUtils, CommentPathTestUtils, CommentViewerIdTestUtils, ParentPostIdTestUtils, CommentOfAuthorPageModelTestUtils, CommentOfPostReadModelTestUtils {
+class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, CommentPageSizeTestUtils, CommentPathTestUtils, CommentViewerIdTestUtils, ParentPostIdTestUtils, CommentOfAuthorPageModelTestUtils, CommentOfPostReadModelTestUtils, CommentEntityTestUtils {
+    private final CommentJpaRepository commentJpaRepository = Mockito.mock(CommentJpaRepository.class);
     private final CommentQueryJooqRepository commentQueryJooqRepository = Mockito.mock(CommentQueryJooqRepository.class);
     private final CommentQueryRepositoryAdapter commentQueryRepositoryAdapter =
-            new CommentQueryRepositoryAdapter(commentQueryJooqRepository);
+            new CommentQueryRepositoryAdapter(commentJpaRepository, commentQueryJooqRepository);
 
     @Test
     @DisplayName("게시글과 조회자로 List 반환")
@@ -121,22 +126,51 @@ class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, Com
     @DisplayName("존재하는 댓글의 경로로 true 반환")
     void testIsCommentExists_givenExistingPath_willReturnTrue() {
         // given
-        given(commentQueryJooqRepository.isCommentExists(testParentPostId.getValue(), testCommentPath.getValue()))
+        given(commentJpaRepository.existsByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
                 .willReturn(true);
 
         // when & then
         assertThat(commentQueryRepositoryAdapter.isCommentExists(testParentPostId, testCommentPath)).isTrue();
     }
 
-    @Test
+    @ParameterizedTest
+    @CsvSource({"true, false", "false, true", "true, true"})
     @DisplayName("삭제된 댓글의 경로로 true 반환")
-    void testIsCommentDeleted_givenDeletedPath_willReturnTrue() {
+    void testIsCommentDeleted_givenDeletedPath_willReturnTrue(boolean isDeletedSoftly, boolean isDeletedByAbuseReport) {
         // given
-        given(commentQueryJooqRepository.isCommentDeleted(testParentPostId.getValue(), testCommentPath.getValue()))
-                .willReturn(true);
+        given(commentJpaRepository.findByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
+                .willReturn(Optional.of(createCommentEntityBuilder()
+                        .isDeletedSoftly(isDeletedSoftly)
+                        .isDeletedByAbuseReport(isDeletedByAbuseReport)
+                        .build()));
 
         // when & then
         assertThat(commentQueryRepositoryAdapter.isCommentDeleted(testParentPostId, testCommentPath)).isTrue();
+    }
+
+    @Test
+    @DisplayName("삭제되지 않은 댓글의 경로로 false 반환")
+    void testIsCommentDeleted_givenNotDeletedPath_willReturnFalse() {
+        // given
+        given(commentJpaRepository.findByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
+                .willReturn(Optional.of(createCommentEntityBuilder()
+                        .isDeletedSoftly(false)
+                        .isDeletedByAbuseReport(false)
+                        .build()));
+
+        // when & then
+        assertThat(commentQueryRepositoryAdapter.isCommentDeleted(testParentPostId, testCommentPath)).isFalse();
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 댓글의 경로로 false 반환")
+    void testIsCommentDeleted_givenNotFoundPath_willReturnFalse() {
+        // given
+        given(commentJpaRepository.findByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
+                .willReturn(Optional.empty());
+
+        // when & then
+        assertThat(commentQueryRepositoryAdapter.isCommentDeleted(testParentPostId, testCommentPath)).isFalse();
     }
 
     @Test
@@ -154,7 +188,7 @@ class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, Com
     @DisplayName("댓글을 작성한 저자로 true 반환")
     void testIsCommentWrittenByAuthor_givenWriter_willReturnTrue() {
         // given
-        given(commentQueryJooqRepository.isCommentWrittenByAuthor(testParentPostId.getValue(), testCommentPath.getValue(), testCommentAuthorId.getValue()))
+        given(commentJpaRepository.existsByPostUlidAndPathAndAuthMemberUuid(testParentPostId.getValue(), testCommentPath.getValue(), testCommentAuthorId.getValue()))
                 .willReturn(true);
 
         // when & then

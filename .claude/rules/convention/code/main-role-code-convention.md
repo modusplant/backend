@@ -106,12 +106,17 @@ The layer may depend on `shared.library`.
   serialization) and delegates to the adapter Controller.
 - **HTTP Cache** (`framework/inbound/web/cache/`): evaluates `If-None-Match` / `If-Modified-Since` request headers
   against the resource's current ETag and last-modified timestamp.
-- **jOOQ Repository** (`framework/outbound/jooq/repository/`): serves bulk operations, aggregations, complex joins
-  (avoiding N+1 queries), and paginated read models.
+- **jOOQ Repository** (`framework/outbound/jooq/repository/`): serves bulk operations, aggregations, joins (avoiding
+  N+1 queries), and paginated read models.
 - **Entity Record** (`framework/outbound/jpa/entity/record/`): holds the value of one JSON column of a JPA entity, or
   one element of a JSON array column. Used only by JPA entities and the classes that build them.
 - **JPA Repository** (`framework/outbound/jpa/repository/`): serves simple DML and writes through Hibernate dirty
-  checking.
+  checking. It may also run a JPQL query, even for a bulk operation, when all of these conditions hold:
+  - The query uses a single entity and neither joins, aggregates, nor returns a Read Model. A path to the identifier of
+    an associated entity (e.g. `n.recipient.uuid`) is not a join.
+  - Without JPQL, the same work would load entities only to read one column, update them, or delete them.
+  - After an update or delete query, the same transaction does not use an affected entity that it loaded earlier,
+    because the persistence context still holds the old state.
 - **Repository Adapter** (`framework/outbound/`): `*RepositoryAdapter`, implements usecase repository ports over JPA,
   jOOQ, and Redis Repositories (other domains' included) and JPA mappers. It builds no SQL itself.
 - **Redis Repository** (`framework/outbound/redis/`): implements a usecase cache port. A Redis Repository may use the

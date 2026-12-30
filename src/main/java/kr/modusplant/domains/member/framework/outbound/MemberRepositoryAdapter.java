@@ -7,9 +7,11 @@ import kr.modusplant.domains.member.domain.vo.MemberId;
 import kr.modusplant.domains.member.domain.vo.MemberWithdrawOpinion;
 import kr.modusplant.domains.member.framework.outbound.jooq.repository.MemberJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberProfileEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberWithdrawEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.mapper.supers.MemberJpaMapper;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberProfileJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberWithdrawJpaRepository;
 import kr.modusplant.domains.member.usecase.port.repository.MemberRepository;
 import kr.modusplant.domains.post.framework.outbound.jooq.repository.PostJooqRepository;
@@ -36,6 +38,7 @@ public class MemberRepositoryAdapter implements MemberRepository {
     private final MemberJpaMapper memberJpaMapper;
     private final MemberJpaRepository memberJpaRepository;
 
+    private final MemberProfileJpaRepository memberProfileJpaRepository;
     private final MemberWithdrawJpaRepository memberWithdrawJpaRepository;
 
     private final MemberJooqRepository memberJooqRepository;
@@ -94,10 +97,10 @@ public class MemberRepositoryAdapter implements MemberRepository {
         MemberEntity memberEntity = memberJpaRepository.findByUuid(memberId)
                 .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_MEMBER_ID, "memberId"));
 
-        String memberProfileImageFileKey = memberJooqRepository.getProfileImagePathByMemberId(memberId);
-        if (!StringUtils.isBlank(memberProfileImageFileKey)) {
-            eventPublisher.publishEvent(ImagesRemoveTask.create(List.of(memberProfileImageFileKey)));
-        }
+        memberProfileJpaRepository.findByUuid(memberId)
+                .map(MemberProfileEntity::getImagePath)
+                .filter(StringUtils::isNotBlank)
+                .ifPresent(imagePath -> eventPublisher.publishEvent(ImagesRemoveTask.create(List.of(imagePath))));
         eventPublisher.publishEvent(MemberWithdrawEvent.create(memberId));
 
         postJooqRepository.markDraftsAsDeletedSoftlyByMemberId(memberId);

@@ -72,6 +72,10 @@ public class CommentEntity {
     @Column(name = "edited_at")
     private LocalDateTime editedAt;
 
+    public boolean isDeleted() {
+        return this.isDeletedSoftly || this.isDeletedByAbuseReport;
+    }
+
     public void increaseLikeCount() {
         this.likeCount++;
     }

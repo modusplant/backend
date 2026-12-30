@@ -1,7 +1,9 @@
 package kr.modusplant.domains.account.normal.framework.outbound;
 
+import kr.modusplant.domains.account.identity.common.util.framework.outbound.jpa.entity.MemberAuthEntityTestUtils;
+import kr.modusplant.domains.account.identity.framework.outbound.jpa.repository.MemberAuthJpaRepository;
 import kr.modusplant.domains.account.normal.domain.exception.enums.NormalIdentityErrorCode;
-import kr.modusplant.domains.account.normal.framework.outbound.jooq.repository.NormalIdentityReadJooqRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.kernel.common.util.EmailTestUtils;
 import kr.modusplant.shared.kernel.common.util.NicknameTestUtils;
@@ -18,17 +20,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
 
-class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, NicknameTestUtils {
-    private final NormalIdentityReadJooqRepository normalIdentityReadJooqRepository = Mockito.mock(NormalIdentityReadJooqRepository.class);
+class NormalIdentityReadRepositoryAdapterTest implements MemberAuthEntityTestUtils, EmailTestUtils, NicknameTestUtils {
+    private final MemberAuthJpaRepository memberAuthJpaRepository = Mockito.mock(MemberAuthJpaRepository.class);
+    private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
     private final NormalIdentityReadRepositoryAdapter normalIdentityReadRepositoryAdapter =
-            new NormalIdentityReadRepositoryAdapter(normalIdentityReadJooqRepository);
+            new NormalIdentityReadRepositoryAdapter(memberAuthJpaRepository, memberJpaRepository);
 
     @Test
     @DisplayName("회원의 식별자로 비밀번호 조회 시 String 반환")
     void testGetMemberPassword_givenValidMemberId_willReturnString() {
         // given
-        given(normalIdentityReadJooqRepository.findPasswordByMemberId(testNormalMemberId.getValue()))
-                .willReturn(Optional.of(MEMBER_AUTH_BASIC_USER_PW));
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue()))
+                .willReturn(Optional.of(createMemberAuthBasicUserEntityBuilder().build()));
 
         // when & then
         assertThat(normalIdentityReadRepositoryAdapter.getMemberPassword(testNormalMemberId)).isEqualTo(MEMBER_AUTH_BASIC_USER_PW);
@@ -38,7 +41,20 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하지 않는 회원의 식별자로 비밀번호 조회 시 예외 반환")
     void testGetMemberPassword_givenNotFoundMemberId_willThrowException() {
         // given
-        given(normalIdentityReadJooqRepository.findPasswordByMemberId(testNormalMemberId.getValue())).willReturn(Optional.empty());
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.empty());
+
+        // when & then
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> normalIdentityReadRepositoryAdapter.getMemberPassword(testNormalMemberId));
+        assertThat(exception.getErrorCode()).isEqualTo(NormalIdentityErrorCode.NOT_FOUND_ACCOUNT);
+    }
+
+    @Test
+    @DisplayName("소셜 회원의 식별자로 비밀번호 조회 시 예외 반환")
+    void testGetMemberPassword_givenSocialMemberId_willThrowException() {
+        // given
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue()))
+                .willReturn(Optional.of(createMemberAuthBasicGoogleEntityBuilder().build()));
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -50,8 +66,8 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("회원의 식별자로 이메일 조회 시 Email 반환")
     void testGetMemberEmail_givenValidMemberId_willReturnEmail() {
         // given
-        given(normalIdentityReadJooqRepository.findEmailByMemberId(testNormalMemberId.getValue()))
-                .willReturn(Optional.of(testNormalUserEmail.getValue()));
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue()))
+                .willReturn(Optional.of(createMemberAuthBasicUserEntityBuilder().email(testNormalUserEmail.getValue()).build()));
 
         // when & then
         assertThat(normalIdentityReadRepositoryAdapter.getMemberEmail(testNormalMemberId)).isEqualTo(testNormalUserEmail);
@@ -61,7 +77,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하지 않는 회원의 식별자로 이메일 조회 시 예외 반환")
     void testGetMemberEmail_givenNotFoundMemberId_willThrowException() {
         // given
-        given(normalIdentityReadJooqRepository.findEmailByMemberId(testNormalMemberId.getValue())).willReturn(Optional.empty());
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.empty());
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -73,8 +89,8 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("회원의 식별자로 인증 제공자 조회 시 AuthProvider 반환")
     void testGetAuthProvider_givenValidMemberId_willReturnAuthProvider() {
         // given
-        given(normalIdentityReadJooqRepository.findAuthProviderByMemberId(testNormalMemberId.getValue()))
-                .willReturn(Optional.of(AuthProvider.BASIC.name()));
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue()))
+                .willReturn(Optional.of(createMemberAuthBasicUserEntityBuilder().build()));
 
         // when & then
         assertThat(normalIdentityReadRepositoryAdapter.getAuthProvider(testNormalMemberId)).isEqualTo(AuthProvider.BASIC);
@@ -84,7 +100,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하지 않는 회원의 식별자로 인증 제공자 조회 시 예외 반환")
     void testGetAuthProvider_givenNotFoundMemberId_willThrowException() {
         // given
-        given(normalIdentityReadJooqRepository.findAuthProviderByMemberId(testNormalMemberId.getValue())).willReturn(Optional.empty());
+        given(memberAuthJpaRepository.findByUuid(testNormalMemberId.getValue())).willReturn(Optional.empty());
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -96,8 +112,8 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("이메일로 AuthProvider 반환")
     void testGetAuthProvider_givenValidEmail_willReturnAuthProvider() {
         // given
-        given(normalIdentityReadJooqRepository.findAuthProviderByEmail(testNormalUserEmail.getValue()))
-                .willReturn(Optional.of(AuthProvider.BASIC.name()));
+        given(memberAuthJpaRepository.findByEmail(testNormalUserEmail.getValue()))
+                .willReturn(Optional.of(createMemberAuthBasicUserEntityBuilder().build()));
 
         // when & then
         assertThat(normalIdentityReadRepositoryAdapter.getAuthProvider(testNormalUserEmail)).isEqualTo(AuthProvider.BASIC);
@@ -107,7 +123,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하지 않는 이메일로 인증 제공자 조회 시 예외 반환")
     void testGetAuthProvider_givenNotFoundEmail_willThrowException() {
         // given
-        given(normalIdentityReadJooqRepository.findAuthProviderByEmail(testNormalUserEmail.getValue())).willReturn(Optional.empty());
+        given(memberAuthJpaRepository.findByEmail(testNormalUserEmail.getValue())).willReturn(Optional.empty());
 
         // when & then
         NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
@@ -119,7 +135,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하는 회원의 식별자로 true 반환")
     void testExistsByMemberId_givenExistingMemberId_willReturnTrue() {
         // given
-        given(normalIdentityReadJooqRepository.existsByMemberId(testNormalMemberId.getValue()))
+        given(memberAuthJpaRepository.existsByUuid(testNormalMemberId.getValue()))
                 .willReturn(true);
 
         // when & then
@@ -130,7 +146,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하는 회원의 이메일로 true 반환")
     void testExistsByEmail_givenExistingEmail_willReturnTrue() {
         // given
-        given(normalIdentityReadJooqRepository.existsByEmail(testNormalUserEmail.getValue()))
+        given(memberAuthJpaRepository.existsByEmail(testNormalUserEmail.getValue()))
                 .willReturn(true);
 
         // when & then
@@ -141,7 +157,7 @@ class NormalIdentityReadRepositoryAdapterTest implements EmailTestUtils, Nicknam
     @DisplayName("존재하는 회원의 닉네임으로 true 반환")
     void testExistsByNickname_givenExistingNickname_willReturnTrue() {
         // given
-        given(normalIdentityReadJooqRepository.existsByNickname(testNormalUserNickname.getValue()))
+        given(memberJpaRepository.existsByNickname(testNormalUserNickname.getValue()))
                 .willReturn(true);
 
         // when & then

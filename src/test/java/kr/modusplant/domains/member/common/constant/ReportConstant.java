@@ -26,6 +26,7 @@ public final class ReportConstant {
     public static final LocalDateTime TEST_REPORT_DISMISSED_AT = LocalDateTime.of(2026, 5, 1, 6, 0);
     public static final LocalDateTime TEST_REPORT_BLINDED_AT = LocalDateTime.of(2026, 5, 1, 12, 0);
     public static final LocalDateTime TEST_REPORT_CHECKED_AT = LocalDateTime.of(2026, 5, 1, 0, 0);
+    public static final LocalDateTime TEST_REPORT_ARCHIVED_AT = LocalDateTime.of(2026, 5, 2, 0, 0);
     public static final LocalDateTime TEST_REPORT_CREATED_AT = LocalDateTime.of(2026, 4, 30, 0, 0);
     public static final LocalDateTime TEST_REPORT_ANALYZED_AT = LocalDateTime.of(2026, 4, 30, 6, 0);
     public static final LocalDateTime TEST_REPORT_LATER_ANALYZED_AT = LocalDateTime.of(2026, 4, 30, 12, 0);

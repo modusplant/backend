@@ -7,15 +7,19 @@ import kr.modusplant.domains.member.common.util.domain.aggregate.ProposalOrBugRe
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.CommentAbuseReportEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.PostAbuseReportEntityTestUtils;
 import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.ProposalBugReportEntityTestUtils;
+import kr.modusplant.domains.member.common.util.framework.outbound.jpa.entity.ProposalOrBugReportArchiveEntityTestUtils;
 import kr.modusplant.domains.member.domain.vo.ReportTime;
-import kr.modusplant.domains.member.framework.outbound.jooq.repository.ProposalOrBugReportJooqRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.CommentAbuseReportEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.PostAbuseReportEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.ProposalOrBugReportArchiveEntity;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.ProposalOrBugReportEntity;
+import kr.modusplant.domains.member.framework.outbound.jpa.entity.record.FilenameAndSrcEntityRecord;
+import kr.modusplant.domains.member.framework.outbound.jpa.mapper.supers.ProposalOrBugReportArchiveJpaMapper;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.CommentAbuseReportJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.MemberJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.PostAbuseReportJpaRepository;
+import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportArchiveJpaRepository;
 import kr.modusplant.domains.member.framework.outbound.jpa.repository.ProposalOrBugReportJpaRepository;
 import kr.modusplant.domains.post.framework.outbound.jpa.entity.PostEntity;
 import kr.modusplant.domains.post.framework.outbound.jpa.repository.PostJpaRepository;
@@ -24,6 +28,9 @@ import kr.modusplant.shared.library.aws.task.ImagesRemoveTask;
 import kr.modusplant.shared.library.jpa.exception.NotFoundEntityException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -31,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static kr.modusplant.domains.member.common.constant.MemberConstant.MEMBER_BASIC_USER_UUID;
+import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_PROPOSAL_OR_BUG_IMAGE_PATHS;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectCommentIdTestUtils.testActivitySubjectCommentId;
 import static kr.modusplant.domains.member.common.util.domain.vo.ActivitySubjectPostIdTestUtils.testActivitySubjectPostId;
 import static kr.modusplant.domains.member.common.util.domain.vo.MemberIdTestUtils.testMemberId;
@@ -47,20 +55,21 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 class ReportRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, CommentAbuseReportEntityTestUtils,
-        ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils {
+        ProposalOrBugReportTestUtils, ProposalBugReportEntityTestUtils, ProposalOrBugReportArchiveEntityTestUtils {
     private final PendingFileService pendingFileService = Mockito.mock(PendingFileService.class);
     private final ApplicationEventPublisher applicationEventPublisher = Mockito.mock(ApplicationEventPublisher.class);
 
     private final MemberJpaRepository memberJpaRepository = Mockito.mock(MemberJpaRepository.class);
     private final ProposalOrBugReportJpaRepository proposalOrBugReportJpaRepository = Mockito.mock(ProposalOrBugReportJpaRepository.class);
+    private final ProposalOrBugReportArchiveJpaRepository proposalOrBugReportArchiveJpaRepository = Mockito.mock(ProposalOrBugReportArchiveJpaRepository.class);
     private final PostJpaRepository postJpaRepository = Mockito.mock(PostJpaRepository.class);
     private final PostAbuseReportJpaRepository postAbuseReportJpaRepository = Mockito.mock(PostAbuseReportJpaRepository.class);
     private final CommentJpaRepository commentJpaRepository = Mockito.mock(CommentJpaRepository.class);
     private final CommentAbuseReportJpaRepository commentAbuseReportJpaRepository = Mockito.mock(CommentAbuseReportJpaRepository.class);
-    private final ProposalOrBugReportJooqRepository proposalOrBugReportJooqRepository = Mockito.mock(ProposalOrBugReportJooqRepository.class);
+    private final ProposalOrBugReportArchiveJpaMapper proposalOrBugReportArchiveJpaMapper = Mockito.mock(ProposalOrBugReportArchiveJpaMapper.class);
 
     private final ReportRepositoryAdapter reportRepositoryAdapter = new ReportRepositoryAdapter(
-            pendingFileService, applicationEventPublisher, memberJpaRepository, proposalOrBugReportJpaRepository, postJpaRepository, postAbuseReportJpaRepository, commentJpaRepository, commentAbuseReportJpaRepository, proposalOrBugReportJooqRepository);
+            pendingFileService, applicationEventPublisher, memberJpaRepository, proposalOrBugReportJpaRepository, proposalOrBugReportArchiveJpaRepository, postJpaRepository, postAbuseReportJpaRepository, commentJpaRepository, commentAbuseReportJpaRepository, proposalOrBugReportArchiveJpaMapper);
 
     @Test
     @DisplayName("보고서 식별자가 존재할 때 isIdExist로 보고서 존재 여부 반환")
@@ -337,28 +346,57 @@ class ReportRepositoryAdapterTest implements PostAbuseReportEntityTestUtils, Com
     }
 
     @Test
-    @DisplayName("이미지가 존재하는 리포트에 대해 removeProposalOrBugReport 실행 시 S3 삭제 및 아카이빙 수행")
-    void testRemoveProposalOrBugReport_givenImagesExist_willDeleteS3AndProcessArchive() {
+    @DisplayName("이미지가 존재하는 보고서의 식별자로 이미지 삭제 작업 발행 및 보고서 보관 활동 수행")
+    void testRemoveProposalOrBugReport_givenImagesExist_willPublishImagesRemoveTaskAndArchiveReport() {
         // given
-        given(proposalOrBugReportJooqRepository.getImageFileKeysFromReportId(any())).willReturn(TEST_POST_CONTENT_IMAGE_FILE_KEYS);
+        ProposalOrBugReportEntity reportEntity = createProposalBugReportEntityBuilder().build();
+        ProposalOrBugReportArchiveEntity archiveEntity = createProposalOrBugReportArchiveEntity();
+        given(proposalOrBugReportJpaRepository.findByUlid(testReportId.getValue())).willReturn(Optional.of(reportEntity));
+        given(proposalOrBugReportArchiveJpaMapper.toProposalOrBugReportArchiveEntity(reportEntity)).willReturn(archiveEntity);
 
         // when
         reportRepositoryAdapter.removeProposalOrBugReport(testReportId);
 
         // then
-        verify(applicationEventPublisher, times(1)).publishEvent(any(ImagesRemoveTask.class));
+        ArgumentCaptor<ImagesRemoveTask> captor = ArgumentCaptor.forClass(ImagesRemoveTask.class);
+        verify(applicationEventPublisher, times(1)).publishEvent(captor.capture());
+        assertThat(captor.getValue().getImageFileKeys())
+                .containsExactlyElementsOf(TEST_REPORT_PROPOSAL_OR_BUG_IMAGE_PATHS);
+        verify(proposalOrBugReportArchiveJpaRepository, times(1)).save(archiveEntity);
+        verify(proposalOrBugReportJpaRepository, times(1)).deleteByUlid(testReportId.getValue());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @DisplayName("이미지가 없는 보고서의 식별자로 보고서 보관 활동만 수행")
+    void testRemoveProposalOrBugReport_givenNoImages_willOnlyArchiveReport(List<FilenameAndSrcEntityRecord> images) {
+        // given
+        ProposalOrBugReportEntity reportEntity = createProposalBugReportEntityBuilder().image(images).build();
+        ProposalOrBugReportArchiveEntity archiveEntity = createProposalOrBugReportArchiveEntity();
+        given(proposalOrBugReportJpaRepository.findByUlid(testReportId.getValue())).willReturn(Optional.of(reportEntity));
+        given(proposalOrBugReportArchiveJpaMapper.toProposalOrBugReportArchiveEntity(reportEntity)).willReturn(archiveEntity);
+
+        // when
+        reportRepositoryAdapter.removeProposalOrBugReport(testReportId);
+
+        // then
+        verifyNoInteractions(applicationEventPublisher);
+        verify(proposalOrBugReportArchiveJpaRepository, times(1)).save(archiveEntity);
+        verify(proposalOrBugReportJpaRepository, times(1)).deleteByUlid(testReportId.getValue());
     }
 
     @Test
-    @DisplayName("이미지가 없는 리포트에 대해 removeProposalOrBugReport 실행 시 S3 삭제 생략 후 아카이빙 수행")
-    void testRemoveProposalOrBugReport_givenImagesEmpty_willProcessArchiveOnly() {
+    @DisplayName("존재하지 않는 보고서의 식별자로 보고서 제거 시 예외 반환")
+    void testRemoveProposalOrBugReport_givenNotFoundReport_willThrowException() {
         // given
-        given(proposalOrBugReportJooqRepository.getImageFileKeysFromReportId(any())).willReturn(List.of());
+        given(proposalOrBugReportJpaRepository.findByUlid(testReportId.getValue())).willReturn(Optional.empty());
 
         // when
-        reportRepositoryAdapter.removeProposalOrBugReport(testReportId);
+        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
+                () -> reportRepositoryAdapter.removeProposalOrBugReport(testReportId));
 
         // then
-        verify(applicationEventPublisher, times(0)).publishEvent(any());
+        assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_PROPOSAL_OR_BUG_REPORT);
+        verifyNoInteractions(applicationEventPublisher, proposalOrBugReportArchiveJpaRepository);
     }
 }

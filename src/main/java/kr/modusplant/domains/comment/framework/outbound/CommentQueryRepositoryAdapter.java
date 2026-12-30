@@ -3,6 +3,8 @@ package kr.modusplant.domains.comment.framework.outbound;
 import jakarta.annotation.Nullable;
 import kr.modusplant.domains.comment.domain.vo.*;
 import kr.modusplant.domains.comment.framework.outbound.jooq.repository.CommentQueryJooqRepository;
+import kr.modusplant.domains.comment.framework.outbound.jpa.entity.CommentEntity;
+import kr.modusplant.domains.comment.framework.outbound.jpa.repository.CommentJpaRepository;
 import kr.modusplant.domains.comment.usecase.model.CommentOfAuthorReadModel;
 import kr.modusplant.domains.comment.usecase.model.CommentOfPostReadModel;
 import kr.modusplant.domains.comment.usecase.port.repository.CommentQueryRepository;
@@ -18,6 +20,7 @@ import java.util.Optional;
 @Repository
 @RequiredArgsConstructor
 public class CommentQueryRepositoryAdapter implements CommentQueryRepository {
+    private final CommentJpaRepository commentJpaRepository;
     private final CommentQueryJooqRepository commentQueryJooqRepository;
 
     @Override
@@ -60,12 +63,14 @@ public class CommentQueryRepositoryAdapter implements CommentQueryRepository {
 
     @Override
     public boolean isCommentExists(ParentPostId parentPostId, CommentPath path) {
-        return commentQueryJooqRepository.isCommentExists(parentPostId.getValue(), path.getValue());
+        return commentJpaRepository.existsByPostUlidAndPath(parentPostId.getValue(), path.getValue());
     }
 
     @Override
     public boolean isCommentDeleted(ParentPostId parentPostId, CommentPath path) {
-        return commentQueryJooqRepository.isCommentDeleted(parentPostId.getValue(), path.getValue());
+        return commentJpaRepository.findByPostUlidAndPath(parentPostId.getValue(), path.getValue())
+                .filter(CommentEntity::isDeleted)
+                .isPresent();
     }
 
     @Override
@@ -75,7 +80,7 @@ public class CommentQueryRepositoryAdapter implements CommentQueryRepository {
 
     @Override
     public boolean isCommentWrittenByAuthor(ParentPostId parentPostId, CommentPath path, CommentAuthorId commentAuthorId) {
-        return commentQueryJooqRepository.isCommentWrittenByAuthor(
+        return commentJpaRepository.existsByPostUlidAndPathAndAuthMemberUuid(
                 parentPostId.getValue(), path.getValue(), commentAuthorId.getValue());
     }
 }

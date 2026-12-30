@@ -9,6 +9,8 @@ import kr.modusplant.infrastructure.context.RepositoryOnlyContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
@@ -84,6 +86,20 @@ public class CommentEntityTest implements CommentEntityTestUtils {
         assertThat(commentEntity.getIsDeletedSoftly()).isEqualTo(false);
         assertThat(commentEntity.getIsDeletedByAbuseReport()).isEqualTo(false);
         assertThat(commentEntity.getIsChosen()).isEqualTo(false);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, false, true", "false, true, true", "true, true, true", "false, false, false"})
+    @DisplayName("isDeleted로 댓글의 삭제 여부 반환")
+    void testIsDeleted_givenDeletionFlags_willReturnWhetherDeleted(boolean isDeletedSoftly, boolean isDeletedByAbuseReport, boolean expected) {
+        // given
+        CommentEntity comment = createCommentEntityBuilder()
+                .isDeletedSoftly(isDeletedSoftly)
+                .isDeletedByAbuseReport(isDeletedByAbuseReport)
+                .build();
+
+        // when & then
+        assertThat(comment.isDeleted()).isEqualTo(expected);
     }
 
     @Test

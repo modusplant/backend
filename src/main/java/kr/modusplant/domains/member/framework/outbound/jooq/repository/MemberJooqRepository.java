@@ -13,13 +13,6 @@ import static kr.modusplant.jooq.Tables.*;
 public class MemberJooqRepository {
     private final DSLContext dsl;
 
-    public String getProfileImagePathByMemberId(UUID memberId) {
-        return dsl.select(SITE_MEMBER_PROF.IMAGE_PATH)
-                .from(SITE_MEMBER_PROF)
-                .where(SITE_MEMBER_PROF.UUID.eq(memberId))
-                .fetchOneInto(String.class);
-    }
-
     public void deletePersonalRecordsByMemberId(UUID memberId) {
         dsl.batch(
                 dsl.deleteFrom(REFRESH_TOKEN)
