@@ -177,7 +177,7 @@ public class CommentMapperImplTest implements
     public void testToCommentOfPostResponse_givenWithdrawnAuthor_willReturnResponseWithContent() {
         // given
         CommentOfPostReadModel readModel = new CommentOfPostReadModel(
-                null, null, true, testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
+                testCommentOfPostReadModel.profileImage(), null, true, testCommentOfPostReadModel.path(), testCommentOfPostReadModel.content(),
                 testCommentOfPostReadModel.likeCount(), testCommentOfPostReadModel.isLiked(),
                 testCommentOfPostReadModel.createdAt(), testCommentOfPostReadModel.updatedAt(),
                 false, null, testCommentOfPostReadModel.isChosen(), null, false, null, false, null, false);
@@ -187,6 +187,7 @@ public class CommentMapperImplTest implements
 
         // then
         assertThat(result.profileImagePath()).isNull();
+        then(fileService).shouldHaveNoInteractions();
         assertThat(result.nickname()).isEqualTo(WITHDRAWN_MEMBER_DISPLAY_NICKNAME);
         assertThat(result.isWithdrawn()).isTrue();
         assertThat(result.content()).isEqualTo(testCommentOfPostReadModel.content());

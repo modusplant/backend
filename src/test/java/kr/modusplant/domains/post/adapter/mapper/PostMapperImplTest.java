@@ -67,7 +67,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
                 TEST_PUBLISHED_POST_DETAIL_READ_MODEL.isBookmarked());
 
         // when
-        PostDetailResponse result = postMapper.toPostDetailResponse(readModel, null, TEST_POST_CONTENT, 1L);
+        PostDetailResponse result = postMapper.toPostDetailResponse(readModel, MEMBER_PROFILE_BASIC_USER_IMAGE_URL, TEST_POST_CONTENT, 1L);
 
         // then
         assertNull(result.authorUuid());
