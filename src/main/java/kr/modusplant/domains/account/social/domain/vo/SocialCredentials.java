@@ -16,8 +16,8 @@ public class SocialCredentials {
     private final AuthProvider provider;
     private final String providerId;
 
-    private static final int KAKAO_PROVIDER_ID_LENGTH = 10;
-    private static final int GOOGLE_PROVIDER_ID_LENGTH = 21;
+    private static final int KAKAO_PROVIDER_ID_MAX_LENGTH = 19;
+    private static final int GOOGLE_PROVIDER_ID_MAX_LENGTH = 255;
 
     public static SocialCredentials create(AuthProvider provider, String providerId) {
         validateSocialProvider(provider,providerId);
@@ -57,11 +57,11 @@ public class SocialCredentials {
             throw new EmptyValueException(SocialIdentityErrorCode.EMPTY_PROVIDER_ID);
         }
         if ((provider == AuthProvider.KAKAO || provider == AuthProvider.BASIC_KAKAO)
-                && providerId.length() != KAKAO_PROVIDER_ID_LENGTH) {
+                && providerId.length() > KAKAO_PROVIDER_ID_MAX_LENGTH) {
             throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
         }
         if ((provider == AuthProvider.GOOGLE || provider == AuthProvider.BASIC_GOOGLE)
-                && providerId.length() != GOOGLE_PROVIDER_ID_LENGTH) {
+                && providerId.length() > GOOGLE_PROVIDER_ID_MAX_LENGTH) {
             throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
         }
     }

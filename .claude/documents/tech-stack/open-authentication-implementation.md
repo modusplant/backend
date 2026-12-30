@@ -137,7 +137,7 @@ withdrawal of a member with a social account. The frontend parts describe anothe
 - **Revoking operations**: the revocation with Google or the unlinking with Kakao takes place when the user aborts a
   pending sign-up or linking, logs in to a linked or social account through a provider other than that of the
   account, unlinks the account, or withdraws, and when a social login is rejected because the email belongs to a normal
-  account whose member is banned or inactive.
+  account whose member is banned or inactive, or because `sub` differs from the stored one.
 
 ---
 

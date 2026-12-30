@@ -7,6 +7,8 @@ import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.exception.InvalidValueException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_GOOGLE_USER_PROVIDER_ID;
 import static kr.modusplant.domains.account.identity.common.constant.MemberAuthConstant.MEMBER_AUTH_KAKAO_USER_PROVIDER_ID;
@@ -52,13 +54,31 @@ class SocialCredentialsTest implements SocialCredentialsTestUtils {
         assertThat(exception.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
     }
 
-    @Test
-    @DisplayName("유효하지 않은 길이의 providerId로 생성 시 예외 발생")
-    void testCreate_givenInvalidProviderIdLength_willThrowException() {
-        InvalidValueException kakaoException = assertThrows(InvalidValueException.class, () -> SocialCredentials.create(AuthProvider.KAKAO, "123456789"));
-        InvalidValueException googleException = assertThrows(InvalidValueException.class, () -> SocialCredentials.create(AuthProvider.GOOGLE, "12345678901234567890"));
-        assertThat(kakaoException.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
-        assertThat(googleException.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
+    @ParameterizedTest
+    @CsvSource({"KAKAO, 20", "BASIC_KAKAO, 20", "GOOGLE, 256", "BASIC_GOOGLE, 256"})
+    @DisplayName("최대 길이를 초과한 providerId로 SocialCredentials 생성 시 예외 반환")
+    void testCreate_givenProviderIdOverMaxLength_willThrowException(AuthProvider provider, int providerIdLength) {
+        // given
+        String providerId = "1".repeat(providerIdLength);
+
+        // when
+        InvalidValueException exception = assertThrows(InvalidValueException.class,
+                () -> SocialCredentials.create(provider, providerId));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(SocialIdentityErrorCode.INVALID_PROVIDER_ID);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"KAKAO, 1", "KAKAO, 9", "KAKAO, 19", "BASIC_KAKAO, 19", "GOOGLE, 1", "GOOGLE, 20", "GOOGLE, 255", "BASIC_GOOGLE, 255"})
+    @DisplayName("최대 길이 이하인 providerId로 생성 시 SocialCredentials 반환")
+    void testCreate_givenProviderIdWithinMaxLength_willReturnSocialCredentials(AuthProvider provider, int providerIdLength) {
+        String providerId = "1".repeat(providerIdLength);
+
+        SocialCredentials credentials = SocialCredentials.create(provider, providerId);
+
+        assertThat(credentials.getProvider()).isEqualTo(provider);
+        assertThat(credentials.getProviderId()).isEqualTo(providerId);
     }
 
     @Test

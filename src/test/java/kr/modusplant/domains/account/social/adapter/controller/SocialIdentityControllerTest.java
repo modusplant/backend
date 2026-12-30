@@ -33,7 +33,6 @@ import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.ExistsValueException;
-import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.exception.enums.GeneralErrorCode;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
@@ -270,12 +269,13 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
 
         // then
         assertThat(exception.getErrorCode()).isEqualTo(errorCode);
+        verify(authClient, never()).revokeAccess(any());
         verify(socialIdentityRepository, never()).updateLoggedInAtAndGetProfile(any());
     }
 
     @Test
-    @DisplayName("providerid가 provider의 값이 아닌 경우 예외 발생")
-    void testHandleSocialLogin_givenInvalidProviderId_willThrowException() {
+    @DisplayName("저장된 제공자 id와 다른 제공자 id로 소셜 로그인 시 예외 반환")
+    void testHandleSocialLogin_givenMismatchedProviderId_willThrowException() {
         // given
         SocialAuthClient authClient = mock(SocialAuthClient.class);
         String code = testKakaoLoginRequest.code();
@@ -293,8 +293,14 @@ class SocialIdentityControllerTest implements SocialAuthRequestTestUtils, Social
         given(socialIdentityMapper.toSocialProfile(SocialProvider.KAKAO, userInfo)).willReturn(testKakaoSocialProfile);
         given(socialIdentityRepository.getSocialAccountProfileByEmail(any())).willReturn(Optional.of(differentProviderIdProfile));
 
-        // when & then
-        assertThatThrownBy(() -> socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, code, false)).isInstanceOf(InvalidValueException.class);
+        // when
+        SocialAccountConflictException exception = assertThrows(SocialAccountConflictException.class,
+                () -> socialIdentityController.handleSocialLogin(SocialProvider.KAKAO, code, false));
+
+        // then
+        assertThat(exception.getErrorCode()).isEqualTo(SocialIdentityErrorCode.PROVIDER_ID_MISMATCH);
+        verify(authClient).revokeAccess(TEST_SOCIAL_KAKAO_SOCIAL_ACCESS_TOKEN);
+        verify(socialIdentityRepository, never()).updateLoggedInAtAndGetProfile(any());
     }
 
     @Test

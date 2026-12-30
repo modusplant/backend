@@ -20,7 +20,6 @@ import kr.modusplant.infrastructure.security.service.DefaultUserDetailsService;
 import kr.modusplant.shared.enums.AuthProvider;
 import kr.modusplant.shared.enums.Role;
 import kr.modusplant.shared.exception.ExistsValueException;
-import kr.modusplant.shared.exception.InvalidValueException;
 import kr.modusplant.shared.kernel.Email;
 import kr.modusplant.shared.kernel.Nickname;
 import kr.modusplant.shared.kernel.enums.KernelErrorCode;
@@ -95,7 +94,9 @@ public class SocialIdentityController {
             });
             return handleExistingSocialAccount(existingAccountId);
         }
-        throw new InvalidValueException(SocialIdentityErrorCode.INVALID_PROVIDER_ID, "providerId");
+        // 같은 소셜이지만 이 이메일로 가입된 계정의 제공자 식별자가 다를 경우 예외 처리
+        clientFactory.getClient(provider).revokeAccess(socialAccessToken);
+        throw new SocialAccountConflictException(SocialIdentityErrorCode.PROVIDER_ID_MISMATCH);
     }
 
     private LoginResult handleExistingSocialAccount(AccountId accountId) {

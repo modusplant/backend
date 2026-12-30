@@ -62,9 +62,26 @@ class SocialProfileTest implements SocialProfileTestUtils {
     }
 
     @ParameterizedTest
-    @CsvSource({"KAKAO, 123456789", "GOOGLE, 12345678901234567890"})
-    @DisplayName("길이가 유효하지 않은 제공자 id로 SocialProfile 생성 시 예외 반환")
-    void testCreate_givenInvalidProviderIdLength_willThrowException(SocialProvider socialProvider, String providerId) {
+    @CsvSource({"KAKAO, 9", "KAKAO, 19", "GOOGLE, 20", "GOOGLE, 255"})
+    @DisplayName("최대 길이 이하인 제공자 id로 생성 시 SocialProfile 반환")
+    void testCreate_givenProviderIdWithinMaxLength_willReturnSocialProfile(SocialProvider socialProvider, int providerIdLength) {
+        // given
+        String providerId = "1".repeat(providerIdLength);
+
+        // when
+        SocialProfile profile = SocialProfile.create(socialProvider, providerId, testKakaoUserEmail, testKakaoSocialNickname);
+
+        // then
+        assertThat(profile.getSocialCredentials().getProviderId()).isEqualTo(providerId);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"KAKAO, 20", "GOOGLE, 256"})
+    @DisplayName("최대 길이를 초과한 제공자 id로 SocialProfile 생성 시 예외 반환")
+    void testCreate_givenProviderIdOverMaxLength_willThrowException(SocialProvider socialProvider, int providerIdLength) {
+        // given
+        String providerId = "1".repeat(providerIdLength);
+
         // when
         InvalidValueException exception = assertThrows(InvalidValueException.class, () -> SocialProfile.create(
                 socialProvider, providerId, testKakaoUserEmail, testKakaoSocialNickname));
