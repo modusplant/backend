@@ -30,6 +30,7 @@ import static kr.modusplant.domains.member.common.util.domain.vo.ReportIdTestUti
 import static kr.modusplant.domains.member.common.util.domain.vo.ReportTimeTestUtils.testReportTime;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.PostAbuseReportDashboardReadModelTestUtils.testPostAbuseReportDashboardReadModelList;
 import static kr.modusplant.domains.member.common.util.usecase.model.read.ProposalOrBugReportDashboardReadModelTestUtils.testProposalOrBugReportDashboardCheckedReadModel;
+import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_COMMENT_ABUSE_REPORT;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_POST_ABUSE_REPORT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -116,16 +117,18 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재하지 않을 때 isDismissedInPostAbuseReportDashboard로 false 반환")
-    void testIsDismissedInPostAbuseReportDashboard_givenNotFoundEntity_willReturnFalse() {
+    @DisplayName("엔티티가 존재하지 않을 때 isDismissedInPostAbuseReportDashboard로 예외 반환")
+    void testIsDismissedInPostAbuseReportDashboard_givenNotFoundEntity_willThrowException() {
         // given
         given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
 
         // when
-        boolean result = reportDashboardRepositoryAdapter.isDismissedInPostAbuseReportDashboard(ActivitySubjectPostId.create(TEST_POST_ULID));
+        NotFoundEntityException notFoundEntityException = assertThrows(
+                NotFoundEntityException.class,
+                () -> reportDashboardRepositoryAdapter.isDismissedInPostAbuseReportDashboard(ActivitySubjectPostId.create(TEST_POST_ULID)));
 
         // then
-        assertThat(result).isFalse();
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_POST_ABUSE_REPORT);
     }
 
     @Test
@@ -222,16 +225,18 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
     }
 
     @Test
-    @DisplayName("엔티티가 존재하지 않을 때 isApprovedInPostAbuseReportDashboard로 false 반환")
-    void testIsApprovedInPostAbuseReportDashboard_givenNotFoundEntity_willReturnFalse() {
+    @DisplayName("엔티티가 존재하지 않을 때 isApprovedInPostAbuseReportDashboard로 예외 반환")
+    void testIsApprovedInPostAbuseReportDashboard_givenNotFoundEntity_willThrowException() {
         // given
         given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
 
         // when
-        boolean result = reportDashboardRepositoryAdapter.isApprovedInPostAbuseReportDashboard(testActivitySubjectPostId);
+        NotFoundEntityException notFoundEntityException = assertThrows(
+                NotFoundEntityException.class,
+                () -> reportDashboardRepositoryAdapter.isApprovedInPostAbuseReportDashboard(testActivitySubjectPostId));
 
         // then
-        assertThat(result).isFalse();
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_POST_ABUSE_REPORT);
     }
 
     @Test
@@ -338,5 +343,91 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
         verify(commentAbuseReportDashboardJpaRepository, times(1)).saveAndFlush(uncheckedEntity);
         assertThat(uncheckedEntity.getStatus()).isEqualTo(AbuseReportStatus.BLINDED);
         assertThat(uncheckedEntity.getStatusChangedAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("DISMISSED 상태의 엔티티가 존재할 때 isDismissedInCommentAbuseReportDashboard로 true 반환")
+    void testIsDismissedInCommentAbuseReportDashboard_givenDismissedEntity_willReturnTrue() {
+        // given
+        CommentAbuseReportDashboardEntity dismissedEntity = createCommentAbuseReportDashboardDismissedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(dismissedEntity));
+
+        // when
+        boolean result = reportDashboardRepositoryAdapter.isDismissedInCommentAbuseReportDashboard(testActivitySubjectCommentId);
+
+        // then
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    @DisplayName("UNCHECKED 상태의 엔티티가 존재할 때 isDismissedInCommentAbuseReportDashboard로 false 반환")
+    void testIsDismissedInCommentAbuseReportDashboard_givenUncheckedEntity_willReturnFalse() {
+        // given
+        CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(uncheckedEntity));
+
+        // when
+        boolean result = reportDashboardRepositoryAdapter.isDismissedInCommentAbuseReportDashboard(testActivitySubjectCommentId);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("엔티티가 존재하지 않을 때 isDismissedInCommentAbuseReportDashboard로 예외 반환")
+    void testIsDismissedInCommentAbuseReportDashboard_givenNotFoundEntity_willThrowException() {
+        // given
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.empty());
+
+        // when
+        NotFoundEntityException notFoundEntityException = assertThrows(
+                NotFoundEntityException.class,
+                () -> reportDashboardRepositoryAdapter.isDismissedInCommentAbuseReportDashboard(testActivitySubjectCommentId));
+
+        // then
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT_ABUSE_REPORT);
+    }
+
+    @Test
+    @DisplayName("BLINDED 상태의 엔티티가 존재할 때 isApprovedInCommentAbuseReportDashboard로 true 반환")
+    void testIsApprovedInCommentAbuseReportDashboard_givenBlindedEntity_willReturnTrue() {
+        // given
+        CommentAbuseReportDashboardEntity blindedEntity = createCommentAbuseReportDashboardBlindedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(blindedEntity));
+
+        // when
+        boolean result = reportDashboardRepositoryAdapter.isApprovedInCommentAbuseReportDashboard(testActivitySubjectCommentId);
+
+        // then
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    @DisplayName("UNCHECKED 상태의 엔티티가 존재할 때 isApprovedInCommentAbuseReportDashboard로 false 반환")
+    void testIsApprovedInCommentAbuseReportDashboard_givenUncheckedEntity_willReturnFalse() {
+        // given
+        CommentAbuseReportDashboardEntity uncheckedEntity = createCommentAbuseReportDashboardUncheckedEntityBuilder().build();
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.of(uncheckedEntity));
+
+        // when
+        boolean result = reportDashboardRepositoryAdapter.isApprovedInCommentAbuseReportDashboard(testActivitySubjectCommentId);
+
+        // then
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("엔티티가 존재하지 않을 때 isApprovedInCommentAbuseReportDashboard로 예외 반환")
+    void testIsApprovedInCommentAbuseReportDashboard_givenNotFoundEntity_willThrowException() {
+        // given
+        given(commentAbuseReportDashboardJpaRepository.findById(any())).willReturn(Optional.empty());
+
+        // when
+        NotFoundEntityException notFoundEntityException = assertThrows(
+                NotFoundEntityException.class,
+                () -> reportDashboardRepositoryAdapter.isApprovedInCommentAbuseReportDashboard(testActivitySubjectCommentId));
+
+        // then
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT_ABUSE_REPORT);
     }
 }

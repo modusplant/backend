@@ -143,7 +143,8 @@ Every path is relative to the directory of a domain.
 **Repository Adapter** (`framework/outbound/`) — `@Repository @RequiredArgsConstructor`; implements usecase repository
 ports directly:
 - A lookup that must return a value throws an exception when the row is absent; a state check runs only after the row's
-  existence is verified, so it always returns a boolean
+  existence is verified, so it always returns a boolean. A state check that runs an exists query through a jOOQ
+  Repository leaves this verification to its caller.
 
 **Redis Repository** (`framework/outbound/redis/`) — stores its entries through a `StringRedisTemplate`:
 - A bulk read or deletion walks the keys with a cursor-based `SCAN`, never `KEYS`, and reads or deletes the matches in

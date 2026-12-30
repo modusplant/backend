@@ -184,28 +184,11 @@ class CommentQueryRepositoryAdapterTest implements CommentAuthorIdTestUtils, Com
     @DisplayName("저자가 탈퇴한 댓글의 경로로 true 반환")
     void testIsCommentAuthorWithdrawn_givenPathOfWithdrawnAuthor_willReturnTrue() {
         // given
-        given(commentJpaRepository.existsByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
-                .willReturn(true);
         given(commentQueryJooqRepository.isCommentAuthorWithdrawn(testParentPostId.getValue(), testCommentPath.getValue()))
                 .willReturn(true);
 
         // when & then
         assertThat(commentQueryRepositoryAdapter.isCommentAuthorWithdrawn(testParentPostId, testCommentPath)).isTrue();
-    }
-
-    @Test
-    @DisplayName("존재하지 않는 댓글의 저자 탈퇴 여부 확인 시 예외 반환")
-    void testIsCommentAuthorWithdrawn_givenNotFoundPath_willThrowException() {
-        // given
-        given(commentJpaRepository.existsByPostUlidAndPath(testParentPostId.getValue(), testCommentPath.getValue()))
-                .willReturn(false);
-
-        // when
-        NotFoundEntityException ex = assertThrows(NotFoundEntityException.class,
-                () -> commentQueryRepositoryAdapter.isCommentAuthorWithdrawn(testParentPostId, testCommentPath));
-
-        // then
-        assertThat(ex.getErrorCode()).isEqualTo(EntityErrorCode.NOT_FOUND_COMMENT);
     }
 
     @Test

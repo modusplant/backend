@@ -131,15 +131,15 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
     @Override
     public boolean isDismissedInPostAbuseReportDashboard(ActivitySubjectPostId postId) {
         return postAbuseReportDashboardJpaRepository.findById(postId.getValue())
-                .map(e -> e.getStatus() == AbuseReportStatus.DISMISSED)
-                .orElse(false);
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST_ABUSE_REPORT, "postAbuseReport"))
+                .getStatus() == AbuseReportStatus.DISMISSED;
     }
 
     @Override
     public boolean isApprovedInPostAbuseReportDashboard(ActivitySubjectPostId postId) {
         return postAbuseReportDashboardJpaRepository.findById(postId.getValue())
-                .map(e -> e.getStatus() == AbuseReportStatus.BLINDED)
-                .orElse(false);
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_POST_ABUSE_REPORT, "postAbuseReport"))
+                .getStatus() == AbuseReportStatus.BLINDED;
     }
 
     @Override
@@ -221,8 +221,8 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
         String path = commentId.getActivitySubjectCommentPath().getValue();
         return commentAbuseReportDashboardJpaRepository
                 .findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
-                .map(e -> e.getStatus() == AbuseReportStatus.DISMISSED)
-                .orElse(false);
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT_ABUSE_REPORT, "commentAbuseReport"))
+                .getStatus() == AbuseReportStatus.DISMISSED;
     }
 
     @Override
@@ -231,7 +231,7 @@ public class ReportDashboardRepositoryAdapter implements ReportDashboardReposito
         String path = commentId.getActivitySubjectCommentPath().getValue();
         return commentAbuseReportDashboardJpaRepository
                 .findById(new CommentAbuseReportDashboardCompositeKey(postUlid, path))
-                .map(e -> e.getStatus() == AbuseReportStatus.BLINDED)
-                .orElse(false);
+                .orElseThrow(() -> new NotFoundEntityException(NOT_FOUND_COMMENT_ABUSE_REPORT, "commentAbuseReport"))
+                .getStatus() == AbuseReportStatus.BLINDED;
     }
 }
