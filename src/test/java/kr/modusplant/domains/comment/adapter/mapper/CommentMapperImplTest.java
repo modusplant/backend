@@ -19,6 +19,8 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
+import static kr.modusplant.shared.constant.DisplayNickname.DELETED_COMMENT_DISPLAY_NICKNAME;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -81,8 +83,8 @@ public class CommentMapperImplTest implements
     }
 
     @Test
-    @DisplayName("삭제된 답글 대상을 가진 읽기 모델을 답글 대상 닉네임 없이 응답으로 변환")
-    public void testToCommentOfPostResponse_givenDeletedReplyToComment_willReturnResponseWithNullReplyToNickname() {
+    @DisplayName("삭제된 답글 대상을 가진 읽기 모델을 닉네임이 대체된 답글 대상으로 응답 변환")
+    public void testToCommentOfPostResponse_givenDeletedReplyToComment_willReturnResponseWithDeletedReplyToNickname() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
                 testCommentOfPostReadModel.replyToPath(), true, testCommentOfPostReadModel.replyToNickname(), CommentDeletionType.SOFT, false);
@@ -93,7 +95,7 @@ public class CommentMapperImplTest implements
         // then
         assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
         assertThat(result.replyToIsExisted()).isTrue();
-        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToNickname()).isEqualTo(DELETED_COMMENT_DISPLAY_NICKNAME);
         assertThat(result.replyToIsDeleted()).isTrue();
         assertThat(result.replyToDeletionType()).isEqualTo(CommentDeletionType.SOFT);
     }
@@ -111,7 +113,7 @@ public class CommentMapperImplTest implements
         // then
         assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
         assertThat(result.replyToIsExisted()).isFalse();
-        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToNickname()).isEqualTo(DELETED_COMMENT_DISPLAY_NICKNAME);
         assertThat(result.replyToIsDeleted()).isTrue();
         assertThat(result.replyToDeletionType()).isNull();
     }
@@ -133,7 +135,7 @@ public class CommentMapperImplTest implements
     }
 
     @Test
-    @DisplayName("저자가 탈퇴한 답글 대상을 가진 읽기 모델을 존재하는 답글 대상으로 응답 변환")
+    @DisplayName("저자가 탈퇴한 답글 대상을 가진 읽기 모델을 닉네임이 대체된 답글 대상으로 응답 변환")
     public void testToCommentOfPostResponse_givenWithdrawnReplyToAuthor_willReturnResponseWithWithdrawnReplyTo() {
         // given
         CommentOfPostReadModel readModel = createReadModelWithReplyTo(
@@ -146,7 +148,7 @@ public class CommentMapperImplTest implements
         assertThat(result.isWithdrawn()).isFalse();
         assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
         assertThat(result.replyToIsExisted()).isTrue();
-        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToNickname()).isEqualTo(WITHDRAWN_MEMBER_DISPLAY_NICKNAME);
         assertThat(result.replyToIsDeleted()).isFalse();
         assertThat(result.replyToIsWithdrawn()).isTrue();
     }
@@ -164,14 +166,14 @@ public class CommentMapperImplTest implements
         // then
         assertThat(result.replyToPath()).isEqualTo(testCommentOfPostReadModel.replyToPath());
         assertThat(result.replyToIsExisted()).isTrue();
-        assertThat(result.replyToNickname()).isNull();
+        assertThat(result.replyToNickname()).isEqualTo(DELETED_COMMENT_DISPLAY_NICKNAME);
         assertThat(result.replyToIsDeleted()).isTrue();
         assertThat(result.replyToDeletionType()).isEqualTo(CommentDeletionType.ABUSE_REPORT);
         assertThat(result.replyToIsWithdrawn()).isTrue();
     }
 
     @Test
-    @DisplayName("탈퇴한 저자의 읽기 모델을 내용이 유지된 응답으로 변환")
+    @DisplayName("탈퇴한 저자의 읽기 모델을 닉네임이 대체되고 내용이 유지된 응답으로 변환")
     public void testToCommentOfPostResponse_givenWithdrawnAuthor_willReturnResponseWithContent() {
         // given
         CommentOfPostReadModel readModel = new CommentOfPostReadModel(
@@ -185,7 +187,7 @@ public class CommentMapperImplTest implements
 
         // then
         assertThat(result.profileImagePath()).isNull();
-        assertThat(result.nickname()).isNull();
+        assertThat(result.nickname()).isEqualTo(WITHDRAWN_MEMBER_DISPLAY_NICKNAME);
         assertThat(result.isWithdrawn()).isTrue();
         assertThat(result.content()).isEqualTo(testCommentOfPostReadModel.content());
         assertThat(result.isDeleted()).isFalse();

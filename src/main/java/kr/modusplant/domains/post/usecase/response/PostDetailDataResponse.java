@@ -28,7 +28,7 @@ public record PostDetailDataResponse(
         @JsonProperty("authorId")
         UUID authorUuid,
 
-        @Schema(description = "게시글을 작성한 회원의 닉네임(탈퇴한 회원이면 null)", example = "제트드랍")
+        @Schema(description = "게시글을 작성한 회원의 닉네임(탈퇴한 회원이면 `탈퇴한 사용자`)", example = "제트드랍")
         String nickname,
 
         @Schema(description = "게시글을 작성한 회원의 탈퇴 여부", example = "false")

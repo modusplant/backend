@@ -13,6 +13,8 @@ import kr.modusplant.domains.post.usecase.response.PostSummaryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
+
 @Component
 @RequiredArgsConstructor
 public class PostMapperImpl implements PostMapper {
@@ -26,7 +28,7 @@ public class PostMapperImpl implements PostMapper {
                 postDetailReadModel.secondaryCategoryId(),
                 postDetailReadModel.secondaryCategory(),
                 postDetailReadModel.isWithdrawn() ? null : postDetailReadModel.authorUuid(),
-                postDetailReadModel.nickname(),
+                postDetailReadModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : postDetailReadModel.nickname(),
                 postDetailReadModel.isWithdrawn(),
                 profileImageUrl,
                 postDetailReadModel.likeCount(),
@@ -50,7 +52,7 @@ public class PostMapperImpl implements PostMapper {
                 postDetailDataReadModel.secondaryCategoryId(),
                 postDetailDataReadModel.secondaryCategory(),
                 postDetailDataReadModel.isWithdrawn() ? null : postDetailDataReadModel.authorUuid(),
-                postDetailDataReadModel.nickname(),
+                postDetailDataReadModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : postDetailDataReadModel.nickname(),
                 postDetailDataReadModel.isWithdrawn(),
                 postDetailDataReadModel.title(),
                 content,
@@ -67,7 +69,7 @@ public class PostMapperImpl implements PostMapper {
                 postSummaryReadModel.ulid(),
                 postSummaryReadModel.primaryCategory(),
                 postSummaryReadModel.secondaryCategory(),
-                postSummaryReadModel.nickname(),
+                postSummaryReadModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : postSummaryReadModel.nickname(),
                 postSummaryReadModel.isWithdrawn(),
                 postSummaryReadModel.title(),
                 content,

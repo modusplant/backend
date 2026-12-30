@@ -14,7 +14,7 @@ public record NotificationResponse(
         @Schema(description = "알림 행위자의 ID(탈퇴한 회원이면 null)", example = "550e8400-e29b-41d4-a716-446655440000")
         UUID actorId,
 
-        @Schema(description = "알림 행위자의 닉네임(탈퇴한 회원이면 null)", example = "홍길동")
+        @Schema(description = "알림 행위자의 닉네임(탈퇴한 회원이면 `탈퇴한 사용자`)", example = "홍길동")
         String actorNickname,
 
         @Schema(description = "알림 행위자의 탈퇴 여부", example = "false")

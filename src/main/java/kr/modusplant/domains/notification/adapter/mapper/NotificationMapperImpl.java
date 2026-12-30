@@ -10,6 +10,8 @@ import kr.modusplant.domains.notification.usecase.response.NotificationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
+
 @Component
 @RequiredArgsConstructor
 public class NotificationMapperImpl implements NotificationMapper {
@@ -19,7 +21,7 @@ public class NotificationMapperImpl implements NotificationMapper {
         return new NotificationResponse(
                 readModel.ulid(),
                 readModel.actorIsWithdrawn() ? null : readModel.actorId(),
-                readModel.actorIsWithdrawn() ? null : readModel.actorNickname(),
+                readModel.actorIsWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.actorNickname(),
                 readModel.actorIsWithdrawn(),
                 readModel.action().name(),
                 readModel.status().getValue(),

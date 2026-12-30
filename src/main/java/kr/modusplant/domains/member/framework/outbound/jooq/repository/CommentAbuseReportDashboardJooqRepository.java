@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static kr.modusplant.jooq.Tables.*;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.val;
 
@@ -97,7 +98,8 @@ public class CommentAbuseReportDashboardJooqRepository {
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.IS_AUTO_DETECTED),
                 record.get(COMM_COMMENT_ABUSE_REPORT_DASHBOARD.AUTO_DETECTED_AT),
                 record.get(getDisplayTimestampField()),
-                record.get(SITE_MEMBER.NICKNAME),
+                Boolean.TRUE.equals(record.get(SITE_MEMBER.IS_WITHDRAWN))
+                        ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : record.get(SITE_MEMBER.NICKNAME),
                 BooleanWithUnknown.fromNullableBoolean(record.get(SITE_MEMBER.IS_WITHDRAWN)).getValue()
         );
     }

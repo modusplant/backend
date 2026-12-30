@@ -18,6 +18,7 @@ import java.util.List;
 
 import static kr.modusplant.domains.member.common.constant.ReportConstant.TEST_REPORT_SIZE;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.createResult;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -107,6 +108,24 @@ class PostAbuseReportDashboardJooqRepositoryTest implements PostAbuseReportDashb
             assertThat(readModel.isDeleted()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
             assertThat(readModel.deletionType()).isNull();
             assertThat(readModel.isWithdrawn()).isEqualTo(BooleanWithUnknown.UNKNOWN.getValue());
+        });
+    }
+
+    @Test
+    @DisplayName("탈퇴한 회원의 게시글에 대한 신고 조회 시 닉네임이 대체된 List 반환")
+    void testGetReadModelsByPageSizeAndStatusAndPostUlid_givenWithdrawnMember_willReturnList() {
+        // given
+        PostAbuseReportDashboardJooqRepository repository =
+                createRepository(StatementRecordingDataProvider.create(createReadModelResult(false, true)));
+
+        // when
+        List<PostAbuseReportDashboardReadModel> result =
+                repository.getReadModelsByPageSizeAndStatusAndPostUlid(TEST_REPORT_SIZE, null, null);
+
+        // then
+        assertThat(result).singleElement().satisfies(readModel -> {
+            assertThat(readModel.nickname()).isEqualTo(WITHDRAWN_MEMBER_DISPLAY_NICKNAME);
+            assertThat(readModel.isWithdrawn()).isEqualTo(BooleanWithUnknown.TRUE.getValue());
         });
     }
 

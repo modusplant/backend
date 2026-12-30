@@ -16,6 +16,7 @@ import java.util.List;
 
 import static kr.modusplant.domains.member.common.constant.ReportConstant.*;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_PROPOSAL_OR_BUG_REPORT;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static kr.modusplant.shared.library.jooq.common.helper.StatementRecordingDataProvider.createResult;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -103,15 +104,37 @@ class ProposalOrBugReportDashboardJooqRepositoryTest implements ProposalOrBugRep
         assertThat(statement.bindings()).hasSize(STATUS_BINDINGS.length + 1).endsWith(TEST_REPORT_SIZE + 1L);
     }
 
+    @Test
+    @DisplayName("탈퇴한 회원의 보고서 조회 시 닉네임이 대체된 List 반환")
+    void testGetReadModelsByPageSizeAndStatusAndReportId_givenWithdrawnMember_willReturnList() {
+        // given
+        ProposalOrBugReportDashboardJooqRepository repository =
+                createRepository(StatementRecordingDataProvider.create(createReadModelResult(null, true)));
+
+        // when
+        List<ProposalOrBugReportDashboardReadModel> result =
+                repository.getReadModelsByPageSizeAndStatusAndReportId(TEST_REPORT_SIZE, null, null);
+
+        // then
+        assertThat(result).singleElement().satisfies(readModel -> {
+            assertThat(readModel.nickname()).isEqualTo(WITHDRAWN_MEMBER_DISPLAY_NICKNAME);
+            assertThat(readModel.isWithdrawn()).isTrue();
+        });
+    }
+
     private ProposalOrBugReportDashboardJooqRepository createRepository(StatementRecordingDataProvider provider) {
         return new ProposalOrBugReportDashboardJooqRepository(provider.createDslContext());
     }
 
     private Result<?> createReadModelResult() {
+        return createReadModelResult(testProposalOrBugReportDashboardCheckedReadModel.nickname(), false);
+    }
+
+    private Result<?> createReadModelResult(String nickname, boolean isWithdrawn) {
         ProposalOrBugReportDashboardReadModel readModel = testProposalOrBugReportDashboardCheckedReadModel;
         return createResult(new Object[][]{{
                 readModel.ulid(), readModel.title(), readModel.content(), TEST_REPORT_IMAGE_JSONB, readModel.checkedAt(),
-                readModel.createdAt(), readModel.displayTimestamp(), readModel.nickname(), readModel.isWithdrawn(),
+                readModel.createdAt(), readModel.displayTimestamp(), nickname, isWithdrawn,
                 readModel.status(), readModel.statusValue()}});
     }
 }

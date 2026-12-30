@@ -7,6 +7,8 @@ import kr.modusplant.domains.search.usecase.response.SearchPostResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
+
 @Component
 @RequiredArgsConstructor
 public class SearchMapperImpl implements SearchMapper {
@@ -17,7 +19,7 @@ public class SearchMapperImpl implements SearchMapper {
                 readModel.ulid(),
                 readModel.primaryCategory(),
                 readModel.secondaryCategory(),
-                readModel.nickname(),
+                readModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.nickname(),
                 readModel.isWithdrawn(),
                 readModel.title(),
                 content,

@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+import static kr.modusplant.shared.constant.DisplayNickname.DELETED_COMMENT_DISPLAY_NICKNAME;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
+
 @Component
 @RequiredArgsConstructor
 public class CommentMapperImpl implements CommentMapper {
@@ -35,10 +38,16 @@ public class CommentMapperImpl implements CommentMapper {
         boolean replyToIsDeleted = replyToIsExisted
                 ? readModel.replyToIsDeleted()
                 : readModel.replyToPath() != null;
-        String replyToNickname = replyToIsExisted && !replyToIsDeleted ? readModel.replyToNickname() : null;
+        String replyToNickname = null;
+        if (replyToIsDeleted) {
+            replyToNickname = DELETED_COMMENT_DISPLAY_NICKNAME;
+        } else if (replyToIsExisted) {
+            replyToNickname = readModel.replyToIsWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.replyToNickname();
+        }
         return new CommentOfPostResponse(
                 readModel.profileImage() == null ? null : fileService.generateGetPresignedUrl(readModel.profileImage()),
-                readModel.nickname(), readModel.isWithdrawn(), readModel.path(), readModel.content(), readModel.likeCount(),
+                readModel.isWithdrawn() ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : readModel.nickname(),
+                readModel.isWithdrawn(), readModel.path(), readModel.content(), readModel.likeCount(),
                 readModel.isLiked(), readModel.createdAt(), readModel.updatedAt(), readModel.isDeleted(),
                 readModel.deletionType(), readModel.isChosen(), readModel.replyToPath(), replyToIsExisted, replyToNickname, replyToIsDeleted,
                 readModel.replyToDeletionType(), readModel.replyToIsWithdrawn()

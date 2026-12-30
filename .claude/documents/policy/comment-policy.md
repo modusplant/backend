@@ -61,9 +61,15 @@ Applies to the registration, update, deletion, and choice of a comment and the d
 - **Deleted target comment**: A target comment counts as deleted when it is a deleted comment or is no longer stored.
 - **Existence of a target comment**: A target comment is marked as not existing only when no target comment is stored,
   because the comment has no target comment or its target comment is no longer stored.
+- **Nickname of a target comment's author**: A reply comment is displayed with the following value as the nickname of
+  its target comment's author.
+  - When the target comment counts as deleted: `삭제된 댓글`
+  - When the target comment does not count as deleted and its author is a withdrawn member: `탈퇴한 사용자`
+  - When the target comment does not count as deleted and its author is not a withdrawn member: the nickname of the
+    author
 - **Display of an unavailable target comment**: A reply comment whose target comment counts as deleted or was written
-  by a withdrawn member is displayed without the nickname of the target comment's author, with the path of the target
-  comment as stored, and with the following marks on the target comment.
+  by a withdrawn member is displayed with the path of the target comment as stored and with the following marks on the
+  target comment.
 
 | Target comment | Existence and author | Deletion |
 |---|---|---|

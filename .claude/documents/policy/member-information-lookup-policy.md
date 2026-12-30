@@ -17,10 +17,9 @@ features for admins.
 
 ## 1. Withdrawn Member
 
-- **Identifier and nickname of a withdrawn member**: A response field that holds the identifier or nickname of a
-  withdrawn member is null, and the response marks the member as withdrawn. A response for admins is no exception.
-  Because a member withdrawal deletes the stored nickname, a response that returns the stored nickname as it is meets
-  this policy.
+- **Identifier and nickname of a withdrawn member**: A response field that holds the identifier of a withdrawn member is
+  null, and the response marks the member as withdrawn. One that holds the nickname is `탈퇴한 사용자`, unless the
+  requirements of the feature that displays it call for another value. A response for admins is no exception.
 - **Image path of a withdrawn member's proposal or bug report**: The image paths of a proposal or bug report are
   returned to admins as stored, even when they contain the identifier of a withdrawn member, because admins find the
   images by these paths.

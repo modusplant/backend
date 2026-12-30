@@ -88,6 +88,40 @@ public class CommentEntityTest implements CommentEntityTestUtils {
         assertThat(commentEntity.getIsChosen()).isEqualTo(false);
     }
 
+    @Test
+    @DisplayName("저장한 댓글의 수정 시 버전을 증가시키는 활동 수행")
+    void testFlush_givenUpdatedComment_willProcessVersionIncrease() {
+        // given
+        MemberEntity member = createMemberBasicUserEntity();
+        PrimaryCategoryEntity primaryCategory = createPrimaryCategoryEntity();
+        SecondaryCategoryEntity secondaryCategory = createSecondaryCategoryEntityBuilder().primaryCategory(primaryCategory).build();
+        entityManager.persist(primaryCategory);
+        entityManager.persist(secondaryCategory);
+        PostEntity postEntity = createPublishedPostEntityBuilder()
+                .primaryCategory(primaryCategory)
+                .secondaryCategory(secondaryCategory)
+                .authMember(member)
+                .likeCount(1)
+                .viewCount(1L)
+                .build();
+        CommentEntity commentEntity = createCommentEntityBuilder()
+                .post(postEntity)
+                .authMember(member)
+                .build();
+        entityManager.persist(postEntity);
+        entityManager.persist(commentEntity);
+        entityManager.flush();
+        Long versionAfterPersist = commentEntity.getVer();
+
+        // when
+        commentEntity.markAsChosen();
+        entityManager.flush();
+
+        // then
+        assertEquals(0L, versionAfterPersist);
+        assertEquals(1L, commentEntity.getVer());
+    }
+
     @ParameterizedTest
     @CsvSource({"true, false, true", "false, true, true", "true, true, true", "false, false, false"})
     @DisplayName("isDeleted로 댓글의 삭제 여부 반환")

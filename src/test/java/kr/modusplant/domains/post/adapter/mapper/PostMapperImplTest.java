@@ -4,6 +4,7 @@ import kr.modusplant.domains.post.common.util.usecase.model.PostReadModelTestUti
 import kr.modusplant.domains.post.usecase.port.mapper.PostMapper;
 import kr.modusplant.domains.post.usecase.record.PostDetailDataReadModel;
 import kr.modusplant.domains.post.usecase.record.PostDetailReadModel;
+import kr.modusplant.domains.post.usecase.record.PostSummaryReadModel;
 import kr.modusplant.domains.post.usecase.response.DraftPostResponse;
 import kr.modusplant.domains.post.usecase.response.PostDetailDataResponse;
 import kr.modusplant.domains.post.usecase.response.PostDetailResponse;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import static kr.modusplant.domains.member.common.constant.MemberProfileConstant.MEMBER_PROFILE_BASIC_USER_IMAGE_URL;
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.TEST_POST_CONTENT;
 import static kr.modusplant.domains.post.common.constant.PostJsonNodeConstant.TEST_POST_CONTENT_THUMBNAIL_FILENAME;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,7 +53,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
     }
 
     @Test
-    @DisplayName("탈퇴한 저자의 게시글로 저자 정보가 null인 PostDetailResponse 반환하기")
+    @DisplayName("탈퇴한 저자의 게시글로 저자의 식별자가 없고 닉네임이 대체된 PostDetailResponse 반환하기")
     void testToPostDetailResponse_givenWithdrawnAuthor_willReturnPostDetailResponse() {
         // given
         PostDetailReadModel readModel = new PostDetailReadModel(
@@ -69,7 +71,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
 
         // then
         assertNull(result.authorUuid());
-        assertNull(result.nickname());
+        assertEquals(WITHDRAWN_MEMBER_DISPLAY_NICKNAME, result.nickname());
         assertTrue(result.isWithdrawn());
         assertNull(result.authorImageUrl());
         assertEquals(result.title(), readModel.title());
@@ -77,7 +79,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
     }
 
     @Test
-    @DisplayName("탈퇴한 저자의 게시글로 저자 정보가 null인 PostDetailDataResponse 반환하기")
+    @DisplayName("탈퇴한 저자의 게시글로 저자의 식별자가 없고 닉네임이 대체된 PostDetailDataResponse 반환하기")
     void testToPostDetailDataResponse_givenWithdrawnAuthor_willReturnPostDetailDataResponse() {
         // given
         PostDetailDataReadModel source = TEST_PUBLISHED_POST_DETAIL_DATA_READ_MODEL;
@@ -91,7 +93,7 @@ class PostMapperImplTest implements PostReadModelTestUtils {
 
         // then
         assertNull(result.authorUuid());
-        assertNull(result.nickname());
+        assertEquals(WITHDRAWN_MEMBER_DISPLAY_NICKNAME, result.nickname());
         assertTrue(result.isWithdrawn());
     }
 
@@ -133,6 +135,24 @@ class PostMapperImplTest implements PostReadModelTestUtils {
         assertEquals(TEST_POST_CONTENT, result.content());
         assertEquals(result.publishedAt(),TEST_POST_SUMMARY_READ_MODEL.publishedAt());
 
+    }
+
+    @Test
+    @DisplayName("탈퇴한 저자의 게시글로 저자의 닉네임이 대체된 PostSummaryResponse 반환하기")
+    void testToPostSummaryResponse_givenWithdrawnAuthor_willReturnPostSummaryResponse() {
+        // given
+        PostSummaryReadModel source = TEST_POST_SUMMARY_READ_MODEL;
+        PostSummaryReadModel readModel = new PostSummaryReadModel(
+                source.ulid(), source.primaryCategory(), source.secondaryCategory(), null, true,
+                source.title(), source.content(), source.thumbnailPath(), source.likeCount(),
+                source.publishedAt(), source.commentCount(), source.isLiked(), source.isBookmarked());
+
+        // when
+        PostSummaryResponse result = postMapper.toPostSummaryResponse(readModel, TEST_POST_CONTENT);
+
+        // then
+        assertEquals(WITHDRAWN_MEMBER_DISPLAY_NICKNAME, result.nickname());
+        assertTrue(result.isWithdrawn());
     }
 
     @Test

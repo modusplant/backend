@@ -19,6 +19,7 @@ import java.util.List;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_PROPOSAL_OR_BUG_REPORT;
 import static kr.modusplant.jooq.Tables.PROP_BUG_REP;
 import static kr.modusplant.jooq.Tables.SITE_MEMBER;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static org.jooq.impl.DSL.*;
 
 @Repository
@@ -84,7 +85,8 @@ public class ProposalOrBugReportDashboardJooqRepository {
                 record.get(PROP_BUG_REP.CHECKED_AT),
                 record.get(PROP_BUG_REP.CREATED_AT),
                 record.get(getDisplayTimeFieldFromPropBugRep()),
-                record.get(SITE_MEMBER.NICKNAME),
+                record.get(SITE_MEMBER.IS_WITHDRAWN)
+                        ? WITHDRAWN_MEMBER_DISPLAY_NICKNAME : record.get(SITE_MEMBER.NICKNAME),
                 record.get(SITE_MEMBER.IS_WITHDRAWN),
                 record.get(getStatusFieldFromPropBugRep()),
                 record.get(getStatusValueFieldFromPropBugRep())

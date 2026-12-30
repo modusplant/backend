@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static kr.modusplant.domains.notification.common.constant.NotificationConstant.*;
+import static kr.modusplant.shared.constant.DisplayNickname.WITHDRAWN_MEMBER_DISPLAY_NICKNAME;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NotificationMapperImplTest implements NotificationTestUtils {
@@ -55,7 +56,7 @@ class NotificationMapperImplTest implements NotificationTestUtils {
     }
 
     @Test
-    @DisplayName("탈퇴한 행위자의 알림으로 행위자 정보가 null인 NotificationResponse 반환하기")
+    @DisplayName("탈퇴한 행위자의 알림으로 행위자의 식별자가 없고 닉네임이 대체된 NotificationResponse 반환하기")
     void testToNotificationResponse_givenWithdrawnActor_willReturnResponse() {
         // given
         NotificationReadModel readModel = new NotificationReadModel(
@@ -77,7 +78,7 @@ class NotificationMapperImplTest implements NotificationTestUtils {
 
         // then
         assertNull(result.actorId());
-        assertNull(result.actorNickname());
+        assertEquals(WITHDRAWN_MEMBER_DISPLAY_NICKNAME, result.actorNickname());
         assertTrue(result.actorIsWithdrawn());
         assertEquals(result.contentPreview(), readModel.contentPreview());
     }
