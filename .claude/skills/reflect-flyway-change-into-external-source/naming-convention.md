@@ -1,7 +1,7 @@
 # Naming Convention — `테이블 정의서`
 
 The ubiquitous language of the Confluence `테이블 정의서` pages, used to draft Korean labels and to render derived facts. A
-label found in the glossary is used as-is; a label drafted from its tokens and patterns needs user approval.
+label found in the glossary is used as-is; one that is missing is decided per Label Decision.
 
 ## Glossary
 
@@ -31,6 +31,13 @@ Access the glossary through the scripts below, each run from the project root as
 - Exit code `0` on success (including `MISSING`, `EXISTS`, and `NONE`); exit code `1` with an `ERROR<TAB><message>`
   line on invalid arguments, an invalid identifier or label, or a malformed file.
 
+## Label Decision
+
+- Start from the draft candidate, and settle any ambiguity in it (e.g. an unresolved fragment, several Korean
+  equivalents, or a pattern that does not fit the meaning) by your own judgment, based on the glossary's labels, the
+  term documents under `.claude/documents/term/`, and what the code stores in the column.
+- Ask the user only when candidates with different meanings remain and none of these sources decides between them.
+
 ## Rendering Rules
 
 - 타입:
@@ -38,11 +45,21 @@ Access the glossary through the scripts below, each run from the project root as
     `decimal(5, 2)`).
   - Letter case follows the existing rows of the same section; for a new section, the section immediately before it.
 - null 허용: `NOT NULL` or `NULL`; a primary-key column is `NOT NULL`.
-- 제약 조건: `PK` (on every column of a composite key), `UNIQUE`, or `FK (<table>.<column>)`; empty when none. If a column
-  carries more than one, ask the user how to render it.
+- 제약 조건: `PK` (on every column of a composite key), `UNIQUE`, `UNIQUE (<column>, <column>)` (on every column of a
+  composite `UNIQUE` constraint), or `FK (<table>.<column>)`; empty when none. If a column carries more than one, ask
+  the user how to render it.
 - 도메인: always empty.
 - 디폴트 값:
   - `NOW()`, `CURRENT_TIMESTAMP`, `@CreatedDate`, `@LastModifiedDate` → `현재 시각`.
   - Booleans → `true` / `false`.
   - String literals → without quotes (e.g. `'v1.0.0'` → `v1.0.0`).
-  - Numbers and enum constants → as written (e.g. `0`, `0L`, `USER`, `UNCHECKED`).
+  - Numbers and enum constants → as written (e.g. `0`, `0L`, `USER`, `UNCHECKED`).
+
+## Detail Description Rules
+
+- A description states what the value of the column means, its allowed values, and its unit, whichever apply, and stays
+  true while the code that uses the column is refactored. It leaves out processing steps, code identifiers other than
+  allowed values, and what the main table or the Defaults Section already shows.
+- Each sentence is one `- ` list item in Korean, as in the existing rows.
+- Allowed values are listed as stored, in the form `<VALUE>, <VALUE>로 제한.` (`으로` where the last value needs it), in
+  the declared order of the enum or the `sort_order` of the `common_code` rows.

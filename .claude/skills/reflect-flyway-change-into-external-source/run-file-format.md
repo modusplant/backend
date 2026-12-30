@@ -15,8 +15,8 @@ under `.claude/temp/`. Each holds only the current run's content and is deleted 
 
 ## Handoff File
 
-`reflect-flyway-change-into-external-source__handoff.md`, written by the `-draft` skill, changed only by the `-revise`
-skill, and read by the orchestrating skill and the `-apply` skill:
+`reflect-flyway-change-into-external-source__handoff.md`, written by the `-draft` skill, and read by the
+orchestrating skill and the `-apply` skill:
 
 ````markdown
 # Run
@@ -35,18 +35,12 @@ skill, and read by the orchestrating skill and the `-apply` skill:
 
 # Labels
 
-| page-slug | table | column | label | origin |
-|---|---|---|---|---|
+| page-slug | table | column | label |
+|---|---|---|---|
 
 # Document Errors
 
 - <change left out>: <how the page departs from the Flyway history>
-
-# Review
-
-## <page-slug>
-
-<the page's edit>
 ````
 
 - Run start time: the `date -Iseconds` output recorded at the start of the run (e.g. `2026-10-07T11:23:17+09:00`).
@@ -56,9 +50,5 @@ skill, and read by the orchestrating skill and the `-apply` skill:
 - Removed Tables: every table whose section the page's edit removes; `none` when there is no such table.
 - Renamed Tables: every table whose section heading the page's edit renames, as its old and new names; `none` when
   there is no such table.
-- Labels: one row per Korean label in the edit that the glossary does not hold; `column` is empty for a table label;
-  `origin` is `drafted` for a label completed from a `draft_glossary_label.py` candidate and `user` for a label the user
-  gave.
+- Labels: one row per Korean label in the edit that the glossary does not hold; `column` is empty for a table label.
 - Document Errors: `none` when there is no document error.
-- Review: the full edit of each page for user approval: every added, changed, or removed row and section, with each
-  `drafted` label marked `(초안)`.

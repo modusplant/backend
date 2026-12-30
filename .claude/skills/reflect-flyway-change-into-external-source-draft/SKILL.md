@@ -1,6 +1,6 @@
 ---
 name: reflect-flyway-change-into-external-source-draft
-description: Derives the Confluence `테이블 정의서` edits that unpushed Flyway migration and JPA entity changes require, for the `reflect-flyway-change-into-external-source` skill to approve and apply.
+description: Derives the Confluence `테이블 정의서` edits that unpushed Flyway migration, JPA entity, and enum changes require, for the `reflect-flyway-change-into-external-source` skill to apply.
 user-invocable: false
 allowed-tools: Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/list_target_sources.py) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/lookup_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/draft_glossary_label.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*) Edit(/.claude/temp/reflect-flyway-change-into-external-source__*.edits.json) Edit(/.claude/temp/reflect-flyway-change-into-external-source__handoff.md) Edit(/.claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-draft-prompt-to-*.md)
 disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source-draft/SKILL.md) Edit(/.claude/skills/reflect-flyway-change-into-external-source-draft/prompt-template.md) Edit(/src/**) Read(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**)
@@ -10,10 +10,16 @@ context: fork
 
 # Preconditions
 
-- This skill only reads Flyway migrations, JPA entity classes, their referenced constant classes, and git metadata, plus
-  the code that uses a table's entity (controllers and repositories) only to choose the page for a table absent from the
-  Table Index, and the code that initializes a table's record values only to judge a removed default. It only writes the
-  run files and its own prompt files under `.claude/temp/`, and reads the Confluence pages listed in
+- This skill only reads Flyway migrations, JPA entity classes, their referenced constant classes, enum classes, and git
+  metadata, plus:
+  - the code that uses a table's entity (controllers and repositories), only to choose the page for a table absent from
+    the Table Index;
+  - the code that initializes a table's record values, only to judge a removed default;
+  - the code that reads or writes a column, the policy documents under `.claude/documents/policy/`, and the term
+    documents under `.claude/documents/term/`, only to find the columns that store an enum's constants, to describe a
+    column, or to decide a Korean label.
+
+  It only writes the run files and its own prompt files under `.claude/temp/`, and reads the Confluence pages listed in
   `confluence-structure.md` through the `atlassian-mcp-connector` subagent only; never call an Atlassian MCP tool
   directly, and never change Confluence.
 - @.claude/skills/reflect-flyway-change-into-external-source/run-file-format.md defines the run files: the page files
@@ -26,15 +32,14 @@ context: fork
 
 # User Decisions
 
-The user's answers to an earlier run's `DECISION NEEDED` questions and any revision request the
-`reflect-flyway-change-into-external-source-revise` skill could not apply, each applied in the step it concerns; empty
-when there are none:
+The user's answers to an earlier run's `DECISION NEEDED` questions, each applied in the step it concerns; empty when
+there are none:
 
 $ARGUMENTS
 
 # Target Sources
 
-- Every Flyway migration and JPA entity class not yet pushed to the remote, as printed by
+- Every Flyway migration, JPA entity class, and enum class not yet pushed to the remote, as printed by
   `python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/list_target_sources.py`,
   whose docstring defines the output. If it prints `ERROR`, terminate with `DRAFT FAILED`, stating the cause.
 - There is no Affected cascade.
@@ -56,7 +61,8 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 ## Migration Changes
 
 - Read the migration's DDL as it currently is (for a `.java` migration, from its SQL string literals). DML (`INSERT`,
-  `UPDATE`, `DELETE`, `SELECT`) requires no change.
+  `UPDATE`, `DELETE`, `SELECT`) requires no change, except that a changed row of `common_code` changes the allowed
+  values of the column that stores the codes of its group (see Detail Changes).
 - Collapse the file's statements into their net result per table (e.g. a column added and then renamed in the same file
   is one added row under its final name).
 - Process multiple migrations in Flyway version order (`V<major>.<minor>.<patch>` and `V<major>_<minor>_<patch>`
@@ -92,11 +98,26 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
   Target Sources (every entity default for an added file), applied to the Defaults Section. An entity default wins over
   a DB default for the same column.
 
+## Detail Changes
+
+Derive changes of the Detail Section (`## 세부 사항`, `한글명 | 영문명 | 설명`), and write each description per
+`naming-convention.md`'s Detail Description Rules:
+
+- Dropped column → remove its row; renamed column → rename it in place, in the row and in every description of the
+  table that names it.
+- Added column, including those of a new table → add a row only when its Korean label and Main Column Table row do not
+  make its meaning clear.
+- Changed meaning, allowed values, or unit of a column → update its description only when the change makes the
+  description wrong. Never reword a description that is still correct.
+- Changed constants of an enum → update the allowed values in the row of every column that stores the constants, whether
+  the entity field has the enum type or holds the constant as a string. An enum that no column stores requires no
+  change.
+
 ## Effect Scope
 
-- Never derive `## 세부 사항`, the `도메인` column, or any other section.
-- Termination: if every derived change is skipped as already reflected, terminate with `ALREADY REFLECTED`, stating
-  which sources were dropped and why.
+- Never derive the `도메인` column or any other section.
+- Termination: if no Target Source requires a change that is not already reflected, terminate with `ALREADY REFLECTED`,
+  stating which sources were dropped and why.
 
 # Workflow
 
@@ -137,8 +158,9 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
 
    Then run `scripts/lookup_glossary_label.py` for every table and column in the edit, looking up a table that the
    edit renames and its columns under the table's old name, because its labels move to the new name only when the edit
-   is applied; then `scripts/draft_glossary_label.py` for each `MISSING` one, and complete each draft candidate's
-   unresolved fragments.
+   is applied; then `scripts/draft_glossary_label.py` for each `MISSING` one, and decide its label per
+   `naming-convention.md`'s Label Decision. If it leaves any label to the user, terminate with `DECISION NEEDED`,
+   listing each such table or column with its candidates and what each one means.
 
    Then write the edit to the page's edits file as a JSON array of `updateConfluenceContent` `edits` operations, each
    `{"name": "<operation>", "arguments": {"localId": "<target>", "value": "<HTML>"}}` with a `value` of one root node
@@ -149,7 +171,8 @@ reconstruct a table's state. Render every value per `naming-convention.md`'s Ren
      consecutive `insertNodeAfter` operations on the same node place each node after the one before it; when appended
      at the end, one `appendNodeToEnd` without `localId` per node, in node order.
    - every new node copies its attributes (e.g. `data-colwidth`, `data-background`, cell text color) from the matching
-     node of an existing section in the section file, without `data-local-id`.
+     node of an existing section in the section file, without `data-local-id`. A node of a Detail Section with no
+     matching node there copies them from the matching node of a Defaults Section or, without one, of a main table.
 6. Write the handoff file per `run-file-format.md`, with the run start time recorded in step 1.
 7. Delete the prompt file written in step 4 by its exact path. Every termination from step 4 on runs this step first,
    and also deletes this run's run files.

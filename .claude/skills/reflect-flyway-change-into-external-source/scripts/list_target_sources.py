@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the Flyway migrations and JPA entity classes not yet pushed to the remote.
+"""List the unpushed Flyway migrations, JPA entity classes, and enum classes, leaving out the enums of exceptions.
 
 Usage:
   list_target_sources.py
@@ -19,6 +19,8 @@ PATHSPECS = (
     "src/main/resources/db/migration/*.sql",
     "src/main/java/db/migration/*.java",
     "src/main/java/*/jpa/entity/*Entity.java",
+    "src/main/java/*/enums/*.java",
+    ":(exclude)src/main/java/*/exception/enums/*.java",
 )
 
 

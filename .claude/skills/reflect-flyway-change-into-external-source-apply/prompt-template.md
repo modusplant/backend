@@ -1,6 +1,6 @@
 # Prompt
 
-Apply the approved edits in each page's edits file under Resources to its Confluence page.
+Apply the edits in each page's edits file under Resources to its Confluence page.
 
 Workflow, per page:
 1. Take the snapshot token from the first line of the page's section file, `snapshotToken<TAB><token>`.

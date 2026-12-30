@@ -1,6 +1,6 @@
 ---
 name: reflect-flyway-change-into-external-source-apply
-description: Applies the user-approved Confluence `테이블 정의서` edits of a `reflect-flyway-change-into-external-source` run, then moves and registers their Korean labels, updates the Table Index, and logs the result.
+description: Applies the drafted Confluence `테이블 정의서` edits of a `reflect-flyway-change-into-external-source` run, then moves and registers their Korean labels, updates the Table Index, and logs the result.
 user-invocable: false
 allowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-result/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/confluence-structure.md) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/move_glossary_label.py*) Bash(python3 .claude/skills/reflect-flyway-change-into-external-source/scripts/add_glossary_label.py*) Bash(rm -f .claude/temp/reflect-flyway-change-into-external-source__*) Edit(/.claude/temp/reflect-flyway-change-into-external-source-apply-prompt-to-*.md) Bash(rm .claude/temp/reflect-flyway-change-into-external-source-apply-prompt-to-*.md)
 disallowed-tools: Edit(/.claude/skills/reflect-flyway-change-into-external-source-apply/SKILL.md) Edit(/.claude/skills/reflect-flyway-change-into-external-source-apply/prompt-template.md) Edit(/src/**) Read(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**) Edit(/.claude/skills/reflect-flyway-change-into-external-source/glossary/**)
@@ -10,7 +10,7 @@ context: fork
 
 # Preconditions
 
-- Run only after the user approved every edit in the current run files.
+- Run only on the run files of a `reflect-flyway-change-into-external-source-draft` run that returned `DRAFT READY`.
 - This skill only reads the run files, and only writes under
   `.claude/skills/reflect-flyway-change-into-external-source/confluence-result/`, to its `glossary/` (through
   `scripts/move_glossary_label.py` and `scripts/add_glossary_label.py`) and `confluence-structure.md`, to its own prompt
@@ -52,8 +52,8 @@ context: fork
 
 End with one of these as the first line of the final message, followed by its details:
 
-- `APPLY SUCCEEDED`: the summary the connector returned, the result lines appended, and every `EXISTS` line the
-  glossary scripts printed.
+- `APPLY SUCCEEDED`: the summary the connector returned, the result lines appended, and every `ADDED` and `EXISTS`
+  line the glossary scripts printed.
 - `APPLY FAILED`: the cause and the Confluence changes already made.
 
 # Result Log Format
@@ -70,11 +70,11 @@ One line per (Target Source, page) pair whose edit was applied successfully, wit
 
 - `<run-start-time>`: the handoff file's run start time, identical on every line of a run.
 - `<source-file-name>`: a source of the page's handoff `Target Sources` (e.g. `V5.2.0__Create_plant_variety_table.sql`,
-  `V5_2_1__Insert_plant_variety_table_default_data.java`, `PostEntity.java`); it distinguishes a Flyway migration from a
-  JPA entity.
+  `V5_2_1__Insert_plant_variety_table_default_data.java`, `PostEntity.java`, `AuthProvider.java`); it tells a Flyway
+  migration, a JPA entity, and an enum apart.
 - `<page-slug>`: the page's slug from `confluence-structure.md`.
 - Only append; never rewrite or remove an existing line.
 
 # Hard Constraints
 
-- Never create, modify, or delete anything in Confluence except the approved edits in the edits files.
+- Never create, modify, or delete anything in Confluence except through the edits in the edits files.
