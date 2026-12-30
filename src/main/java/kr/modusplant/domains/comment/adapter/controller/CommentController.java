@@ -145,7 +145,6 @@ public class CommentController {
         CommentPath path = CommentPath.create(request.path());
         CommentAuthorId commentAuthorId = CommentAuthorId.fromUuid(authorId);
         commentValidationHelper.validateIfAuthorCanWriteCommentWithinPost(parentPostId, path, commentAuthorId);
-        commentValidationHelper.validateIfReplyToCommentAuthorIsNotWithdrawn(parentPostId, path);
         ProhibitedWordInspectionAndMaskingResult contentInspectionAndMaskingResult =
                 prohibitedWordHolder.inspectAndMaskProhibitedWord(request.content());
 
