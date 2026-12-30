@@ -41,12 +41,5 @@ public interface CommentQueryRepository {
 
     boolean isCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path);
 
-    boolean isCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path);
-
-    /**
-     * {@code path} 댓글의 답글 대상 댓글을 작성한 회원이 탈퇴했는지 확인한다. 답글 대상 댓글이 없으면 {@code false}를 반환한다.
-     */
-    boolean isReplyToCommentAuthorWithdrawn(ParentPostId parentPostId, CommentPath path);
-
     boolean isCommentWrittenByAuthor(ParentPostId parentPostId, CommentPath path, CommentAuthorId commentAuthorId);
 }

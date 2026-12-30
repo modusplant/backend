@@ -120,35 +120,6 @@ class ActivitySubjectCommentRepositoryAdapterTest {
         assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT);
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    @DisplayName("isAuthorWithdrawn으로 저자의 탈퇴 여부 반환")
-    void testIsAuthorWithdrawn_givenExistingComment_willReturnBoolean(boolean isWithdrawn) {
-        // given
-        CommentEntity mockComment = mock(CommentEntity.class);
-        MemberEntity mockAuthor = mock(MemberEntity.class);
-        given(mockComment.getAuthMember()).willReturn(mockAuthor);
-        given(mockAuthor.getIsWithdrawn()).willReturn(isWithdrawn);
-        given(commentJpaRepository.findByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(Optional.of(mockComment));
-
-        // when & then
-        assertThat(activitySubjectCommentRepositoryJpaAdapter.isAuthorWithdrawn(testActivitySubjectCommentId)).isEqualTo(isWithdrawn);
-    }
-
-    @Test
-    @DisplayName("존재하지 않는 댓글에 대한 isAuthorWithdrawn으로 예외 반환")
-    void testIsAuthorWithdrawn_givenNotFoundComment_willThrowException() {
-        // given
-        given(commentJpaRepository.findByPostUlidAndPath(TEST_POST_ULID, TEST_COMMENT_PATH)).willReturn(Optional.empty());
-
-        // when
-        NotFoundEntityException exception = assertThrows(NotFoundEntityException.class,
-                () -> activitySubjectCommentRepositoryJpaAdapter.isAuthorWithdrawn(testActivitySubjectCommentId));
-
-        // then
-        assertThat(exception.getErrorCode()).isEqualTo(NOT_FOUND_COMMENT);
-    }
-
     @Test
     @DisplayName("isDeleted로 true 반환")
     void testIsDeleted_givenDeletedComment_willReturnTrue() {
