@@ -26,8 +26,13 @@ The role of each component, by which the components that make up a piece of logi
 - **Infra Dependency on Domains**: an infra depends only on the domain classes under `framework/outbound/jooq/` and
   `framework/outbound/jpa/`. `WebConfig` may also depend on the domain enums that request parameters bind to, because it
   registers a converter for each of those types.
+- **Repository Dependencies**:
+  - Repositories depend on each other in the direction Repository Adapter → (Redis Repository) → JPA Repository or jOOQ
+    Repository, where the Redis Repository may be skipped.
+  - Every Repository Adapter may use the jOOQ Repositories, JPA Repositories, Redis Repositories, JPA entities,
+    composite keys, and Entity Records of any domain or infra.
 - **Exempt Classes**: a class of any area or layer may depend on `*Event`, `*Task`, and `*ErrorCode` classes
-  regardless of the two rules above.
+  regardless of the rules above.
 
 ### 1.2 Class Name Suffixes
 
@@ -109,7 +114,8 @@ The layer may depend on `shared.library`.
 - **jOOQ Repository** (`framework/outbound/jooq/repository/`): serves bulk operations, aggregations, joins (avoiding
   N+1 queries), and paginated read models.
 - **Entity Record** (`framework/outbound/jpa/entity/record/`): holds the value of one JSON column of a JPA entity, or
-  one element of a JSON array column. Used only by JPA entities and the classes that build them.
+  one element of a JSON array column. Used only by JPA entities, the classes that build them, and
+  Repository Adapters.
 - **JPA Repository** (`framework/outbound/jpa/repository/`): serves simple DML and writes through Hibernate dirty
   checking. It may also run a JPQL query, even for a bulk operation, when all of these conditions hold:
   - The query uses a single entity and neither joins, aggregates, nor returns a Read Model. A path to the identifier of
@@ -118,12 +124,10 @@ The layer may depend on `shared.library`.
   - After an update or delete query, the same transaction does not use an affected entity that it loaded earlier,
     because the persistence context still holds the old state.
 - **Repository Adapter** (`framework/outbound/`): `*RepositoryAdapter`, implements usecase repository ports over JPA,
-  jOOQ, and Redis Repositories (other domains' included) and JPA mappers. It builds no SQL itself.
+  jOOQ, and Redis Repositories and JPA mappers. It builds no SQL itself.
 - **Redis Repository** (`framework/outbound/redis/`): implements a usecase cache port. A Redis Repository may use the
   JPA and jOOQ Repositories of any domain. Redis serves multi-purpose caching (e.g. concurrency control) and the JWT
   access-token blacklist.
-- **Repository dependency direction**: Repository Adapter → (Redis Repository) → JPA Repository or jOOQ Repository,
-  where the Redis Repository may be skipped.
 - **Scheduler** (`framework/outbound/scheduler/`): runs `@Scheduled` jobs.
 
 ---
