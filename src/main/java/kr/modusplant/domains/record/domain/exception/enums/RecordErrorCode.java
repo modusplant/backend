@@ -20,7 +20,7 @@ public enum RecordErrorCode implements ErrorCode {
     RECORD_DESCRIPTION_OVER_LENGTH(HttpStatus.BAD_REQUEST.value(), "record_description_over_length", "기록 설명이 최대 길이를 초과했습니다"),
     EMPTY_RECORD_VIDEO(HttpStatus.BAD_REQUEST.value(), "empty_record_video", "기록 영상 정보가 비어 있습니다"),
     INVALID_RECORD_VIDEO_SIZE(HttpStatus.BAD_REQUEST.value(), "invalid_record_video_size", "기록 영상 크기가 올바르지 않습니다"),
-    EMPTY_RECORD_PUBLISHED_STATUS(HttpStatus.BAD_REQUEST.value(), "empty_record_published_status", "기록 공개 상태가 비어 있습니다");
+    EMPTY_RECORD_STATUS(HttpStatus.BAD_REQUEST.value(), "empty_record_status", "기록 상태가 비어 있습니다");
 
     private final int httpStatus;
     private final String code;

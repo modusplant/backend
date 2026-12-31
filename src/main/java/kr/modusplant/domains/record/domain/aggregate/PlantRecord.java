@@ -1,6 +1,6 @@
 package kr.modusplant.domains.record.domain.aggregate;
 
-import kr.modusplant.domains.record.domain.enums.RecordPublishedStatus;
+import kr.modusplant.domains.record.domain.enums.RecordStatus;
 import kr.modusplant.domains.record.domain.vo.RecordAuthorId;
 import kr.modusplant.domains.record.domain.vo.RecordDescription;
 import kr.modusplant.domains.record.domain.vo.RecordId;
@@ -21,21 +21,21 @@ public class PlantRecord {
     private final RecordAuthorId authorId;
     private final RecordDescription description;
     private final RecordVideo video;
-    private final RecordPublishedStatus publishedStatus;
+    private final RecordStatus status;
 
     public static PlantRecord create(RecordId recordId, RecordAuthorId authorId, RecordDescription description,
-                                     RecordVideo video, RecordPublishedStatus publishedStatus) {
+                                     RecordVideo video, RecordStatus status) {
         if (recordId == null) {
             throw new EmptyValueException(EMPTY_RECORD_ID, "recordId");
         } else if (authorId == null) {
             throw new EmptyValueException(EMPTY_RECORD_AUTHOR_ID, "recordAuthorId");
         } else if (video == null) {
             throw new EmptyValueException(EMPTY_RECORD_VIDEO, "recordVideo");
-        } else if (publishedStatus == null) {
-            throw new EmptyValueException(EMPTY_RECORD_PUBLISHED_STATUS, "recordPublishedStatus");
+        } else if (status == null) {
+            throw new EmptyValueException(EMPTY_RECORD_STATUS, "recordStatus");
         }
         return new PlantRecord(recordId, authorId,
-                description == null ? RecordDescription.create(null) : description, video, publishedStatus);
+                description == null ? RecordDescription.create(null) : description, video, status);
     }
 
     @Override

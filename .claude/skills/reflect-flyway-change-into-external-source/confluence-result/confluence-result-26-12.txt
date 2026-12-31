@@ -15,3 +15,9 @@
 2026-12-30T15:48:15+09:00	PostEntity.java	post
 2026-12-30T15:48:15+09:00	CommentEntity.java	user-activity
 2026-12-30T16:39:59+09:00	V11.0.0__Add_ver_column_to_comm_comment.sql	user-activity
+2026-12-31T12:20:49+09:00	V1.2.0__Create_plant_info_table.sql	environment-and-plant
+2026-12-31T12:20:49+09:00	V7.3.0__Create_plant_record_table.sql	environment-and-plant
+2026-12-31T12:20:49+09:00	V12.0.0__Rename_is_published_to_status_in_plant_record.sql	environment-and-plant
+2026-12-31T12:20:49+09:00	PlantRecordEntity.java	environment-and-plant
+2026-12-31T12:20:49+09:00	RecordStatus.java	environment-and-plant
+2026-12-31T12:28:03+09:00	V1.2.0__Create_plant_info_table.sql	environment-and-plant

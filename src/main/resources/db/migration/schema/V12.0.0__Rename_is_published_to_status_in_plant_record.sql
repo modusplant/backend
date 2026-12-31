@@ -1,0 +1,3 @@
+ALTER TABLE public.plant_record RENAME COLUMN is_published TO status;
+
+ALTER TABLE public.plant_record RENAME CONSTRAINT "CHK_PLANT_RECORD_IS_PUBLISHED" TO "CHK_PLANT_RECORD_STATUS";

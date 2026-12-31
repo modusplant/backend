@@ -2,7 +2,7 @@ package kr.modusplant.domains.record.adapter.controller;
 
 import com.github.f4b6a3.ulid.UlidCreator;
 import kr.modusplant.domains.record.domain.aggregate.PlantRecord;
-import kr.modusplant.domains.record.domain.enums.RecordPublishedStatus;
+import kr.modusplant.domains.record.domain.enums.RecordStatus;
 import kr.modusplant.domains.record.domain.exception.*;
 import kr.modusplant.domains.record.domain.vo.RecordAuthorId;
 import kr.modusplant.domains.record.domain.vo.RecordDescription;
@@ -239,7 +239,7 @@ public class RecordController {
                 RecordDescription.create(description),
                 RecordVideo.create(claims.originalFilename(), finalVideoKey, thumbnailKey,
                         FINAL_VIDEO_CONTENT_TYPE, finalVideoSizeBytes),
-                RecordPublishedStatus.PUBLISHED
+                RecordStatus.PUBLISHED
         ));
 
         List<String> keysToUntrack = finalVideoKey.equals(claims.videoKey())

@@ -2,7 +2,7 @@ package kr.modusplant.domains.record.framework.outbound.jpa.entity;
 
 import jakarta.persistence.*;
 import kr.modusplant.domains.member.framework.outbound.jpa.entity.MemberEntity;
-import kr.modusplant.domains.record.domain.enums.RecordPublishedStatus;
+import kr.modusplant.domains.record.domain.enums.RecordStatus;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -75,8 +75,8 @@ public class PlantRecordEntity implements Persistable<String> {
     private Long sizeBytes;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "is_published", nullable = false, length = 20)
-    private RecordPublishedStatus isPublished;
+    @Column(name = "status", nullable = false, length = 20)
+    private RecordStatus status;
 
     @Column(name = CREATED_AT, nullable = false, updatable = false)
     @CreatedDate
@@ -91,19 +91,19 @@ public class PlantRecordEntity implements Persistable<String> {
     }
 
     public void markAsHidden() {
-        this.isPublished = RecordPublishedStatus.HIDDEN;
+        this.status = RecordStatus.HIDDEN;
     }
 
     public void markAsPublished() {
-        this.isPublished = RecordPublishedStatus.PUBLISHED;
+        this.status = RecordStatus.PUBLISHED;
     }
 
     public void markAsBlocked() {
-        this.isPublished = RecordPublishedStatus.BLOCKED;
+        this.status = RecordStatus.BLOCKED;
     }
 
     public void markAsDeleted() {
-        this.isPublished = RecordPublishedStatus.DELETED;
+        this.status = RecordStatus.DELETED;
     }
 
     @Override
@@ -127,7 +127,7 @@ public class PlantRecordEntity implements Persistable<String> {
             String thumbnailKey,
             String contentType,
             Long sizeBytes,
-            RecordPublishedStatus isPublished
+            RecordStatus status
     ) {
         this.ulid = ulid;
         this.authMember = authMember;
@@ -137,7 +137,7 @@ public class PlantRecordEntity implements Persistable<String> {
         this.thumbnailKey = thumbnailKey;
         this.contentType = contentType;
         this.sizeBytes = sizeBytes;
-        this.isPublished = isPublished;
+        this.status = status;
     }
 
     public static PlantRecordEntityBuilder builder() {
@@ -153,7 +153,7 @@ public class PlantRecordEntity implements Persistable<String> {
         private String thumbnailKey;
         private String contentType;
         private Long sizeBytes;
-        private RecordPublishedStatus isPublished;
+        private RecordStatus status;
 
         public PlantRecordEntityBuilder ulid(final String ulid) {
             this.ulid = ulid;
@@ -195,8 +195,8 @@ public class PlantRecordEntity implements Persistable<String> {
             return this;
         }
 
-        public PlantRecordEntityBuilder isPublished(final RecordPublishedStatus isPublished) {
-            this.isPublished = isPublished;
+        public PlantRecordEntityBuilder status(final RecordStatus status) {
+            this.status = status;
             return this;
         }
 
@@ -209,7 +209,7 @@ public class PlantRecordEntity implements Persistable<String> {
             this.thumbnailKey = entity.thumbnailKey;
             this.contentType = entity.contentType;
             this.sizeBytes = entity.sizeBytes;
-            this.isPublished = entity.isPublished;
+            this.status = entity.status;
             return this;
         }
 
@@ -223,7 +223,7 @@ public class PlantRecordEntity implements Persistable<String> {
                     this.thumbnailKey,
                     this.contentType,
                     this.sizeBytes,
-                    this.isPublished
+                    this.status
             );
         }
     }

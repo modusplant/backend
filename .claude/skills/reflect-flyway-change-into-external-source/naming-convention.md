@@ -54,6 +54,8 @@ Access the glossary through the scripts below, each run from the project root as
   - Booleans → `true` / `false`.
   - String literals → without quotes (e.g. `'v1.0.0'` → `v1.0.0`).
   - Numbers and enum constants → as written (e.g. `0`, `0L`, `USER`, `UNCHECKED`).
+  - A generated UUID or ULID (e.g. `uuid_generate_v4()`) → no Defaults Section row, because being randomly generated is
+    already part of what a UUID or ULID means.
 
 ## Detail Description Rules
 

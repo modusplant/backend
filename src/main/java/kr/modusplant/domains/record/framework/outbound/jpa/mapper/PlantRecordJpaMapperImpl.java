@@ -22,7 +22,7 @@ public class PlantRecordJpaMapperImpl implements PlantRecordJpaMapper {
                 .thumbnailKey(video.getThumbnailKey())
                 .contentType(video.getContentType())
                 .sizeBytes(video.getSizeBytes())
-                .isPublished(plantRecord.getPublishedStatus())
+                .status(plantRecord.getStatus())
                 .build();
     }
 }

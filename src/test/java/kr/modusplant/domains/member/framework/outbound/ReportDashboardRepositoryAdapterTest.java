@@ -42,6 +42,7 @@ import static kr.modusplant.domains.member.common.util.usecase.model.read.Propos
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_COMMENT_ABUSE_REPORT;
 import static kr.modusplant.domains.member.domain.exception.enums.MemberErrorCode.NOT_FOUND_POST_ABUSE_REPORT;
 import static kr.modusplant.domains.post.common.constant.PostConstant.TEST_POST_ULID;
+import static kr.modusplant.shared.library.jpa.exception.enums.EntityErrorCode.NOT_FOUND_POST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -384,6 +385,24 @@ class ReportDashboardRepositoryAdapterTest implements PostAbuseReportEntityTestU
 
         // then
         verifyNoInteractions(postAbuseReportDashboardJpaRepository);
+    }
+
+    @Test
+    @DisplayName("게시글이 없을 때 markPostAsAutoDetected 호출 시 예외 반환")
+    void testMarkPostAsAutoDetected_givenNotFoundPost_willThrowException() {
+        // given
+        given(postAutoAbuseReportJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.of(
+                PostAutoAbuseReportEntity.builder().postUlid(TEST_POST_ULID).analyzedAt(TEST_REPORT_LATER_ANALYZED_AT).build()));
+        given(postAbuseReportDashboardJpaRepository.findById(TEST_POST_ULID)).willReturn(Optional.empty());
+        given(postJpaRepository.findByUlid(TEST_POST_ULID)).willReturn(Optional.empty());
+
+        // when
+        NotFoundEntityException notFoundEntityException = assertThrows(NotFoundEntityException.class, () ->
+                reportDashboardRepositoryAdapter.markPostAsAutoDetected(testActivitySubjectPostId));
+
+        // then
+        assertThat(notFoundEntityException.getErrorCode()).isEqualTo(NOT_FOUND_POST);
+        verify(postAbuseReportDashboardJpaRepository, never()).save(any());
     }
 
     @Test
